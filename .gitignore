@@ -1,0 +1,19 @@
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Build and device artifacts
+*.apk
+*.aab
+*.idsig
+*.pdb
+*.dll
+*.exe
+*.runtimeconfig.json
+*.deps.json
+
+# Local verification captures
+*.png
+tombstone_*.txt

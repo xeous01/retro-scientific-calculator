@@ -1,0 +1,213 @@
+using Calculator.Core;
+
+namespace Calculator.Core.Tests;
+
+public sealed class StandardCalculatorEngineTests
+{
+    [Fact]
+    public void Press_CalculatesBasicAddition()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        Press(calculator, "1", "+", "2", "=");
+
+        Assert.Equal("3", calculator.Display);
+        Assert.Equal("1+2 = 3", calculator.History[0].Display);
+    }
+
+    [Fact]
+    public void Press_CalculatesMultiplication()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        Press(calculator, "8", "×", "7", "=");
+
+        Assert.Equal("56", calculator.Display);
+    }
+
+    [Fact]
+    public void Press_ReportsDivisionByZero()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        Press(calculator, "9", "÷", "0", "=");
+
+        Assert.Equal("Error", calculator.Display);
+    }
+
+    [Fact]
+    public void Press_BackspaceRemovesLastDigit()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        Press(calculator, "1", "2", "3", "⌫");
+
+        Assert.Equal("12", calculator.Expression);
+    }
+
+    [Fact]
+    public void Press_PercentConvertsCurrentEntry()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        Press(calculator, "5", "%", "=");
+
+        Assert.Equal("0.05", calculator.Display);
+    }
+
+    [Fact]
+    public void ClearHistory_RemovesPreviousEntries()
+    {
+        var calculator = new StandardCalculatorEngine();
+        Press(calculator, "1", "+", "2", "=");
+
+        calculator.ClearHistory();
+
+        Assert.Empty(calculator.History);
+    }
+
+    [Fact]
+    public void Press_KeepsFullExpressionInHistory()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        Press(calculator, "2", "×", "3", "÷", "3", "=");
+
+        Assert.Equal("2", calculator.Display);
+        Assert.Equal("2×3÷3 = 2", calculator.History[0].Display);
+    }
+
+    [Fact]
+    public void Press_EvaluatesParenthesesAndPowers()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        Press(calculator, "(", "5", "+", "7", ")", "^", "2", "=");
+
+        Assert.Equal("144", calculator.Display);
+        Assert.Equal("(5+7)^2 = 144", calculator.History[0].Display);
+    }
+
+    [Fact]
+    public void Press_EvaluatesImplicitMultiplicationBeforeParentheses()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        Press(calculator, "1", "+", "2", "(", "3", "+", "5", ")", "=");
+
+        Assert.Equal("17", calculator.Display);
+        Assert.Equal("1+2(3+5) = 17", calculator.History[0].Display);
+    }
+
+    [Fact]
+    public void Press_EvaluatesSquareRoot()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        Press(calculator, "√", "(", "9", ")", "=");
+
+        Assert.Equal("3", calculator.Display);
+    }
+
+    [Fact]
+    public void Press_EvaluatesPi()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        Press(calculator, "π", "=");
+
+        Assert.Equal("3.14159265359", calculator.Display);
+    }
+
+    [Fact]
+    public void Press_ReportsErrorForPowerOverflowInsteadOfThrowing()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        calculator.SetExpression("69 ÷ (256) ^ 96");
+        var exception = Record.Exception(() => calculator.Press("="));
+
+        Assert.Null(exception);
+        Assert.Equal("Error", calculator.Display);
+    }
+
+    [Fact]
+    public void UseHistoryResult_LoadsExpressionForEditing()
+    {
+        var calculator = new StandardCalculatorEngine();
+        Press(calculator, "2", "×", "3", "=");
+
+        calculator.UseHistoryResult(calculator.History[0]);
+
+        Assert.Equal("2×3", calculator.Expression);
+        Assert.Equal("6", calculator.Display);
+    }
+
+    [Fact]
+    public void LoadHistory_RestoresPreviousEntries()
+    {
+        var calculator = new StandardCalculatorEngine();
+        var createdAt = new DateTimeOffset(2026, 5, 12, 17, 30, 45, TimeSpan.FromHours(9));
+        var entries = new[]
+        {
+            new StandardHistoryEntry("1+2", "3", createdAt, "first memo"),
+            new StandardHistoryEntry("4×5", "20")
+        };
+
+        calculator.LoadHistory(entries);
+
+        Assert.Equal(2, calculator.History.Count);
+        Assert.Equal("1+2 = 3", calculator.History[0].Display);
+        Assert.Equal(createdAt, calculator.History[0].CreatedAt);
+        Assert.Equal("first memo", calculator.History[0].Note);
+        Assert.Equal("4×5 = 20", calculator.History[1].Display);
+        Assert.NotEqual(default, calculator.History[1].CreatedAt);
+    }
+
+    [Fact]
+    public void LoadHistory_KeepsNewestTwentyEntries()
+    {
+        var calculator = new StandardCalculatorEngine();
+        var entries = Enumerable.Range(1, 25)
+            .Select(value => new StandardHistoryEntry(value.ToString(), value.ToString()));
+
+        calculator.LoadHistory(entries);
+
+        Assert.Equal(20, calculator.History.Count);
+        Assert.Equal("1", calculator.History[0].Expression);
+        Assert.Equal("20", calculator.History[^1].Expression);
+    }
+
+    [Fact]
+    public void Press_AddsCreationTimeToHistoryEntry()
+    {
+        var calculator = new StandardCalculatorEngine();
+        var before = DateTimeOffset.Now;
+
+        Press(calculator, "1", "+", "2", "=");
+
+        var after = DateTimeOffset.Now;
+        Assert.InRange(calculator.History[0].CreatedAt, before, after);
+        Assert.Matches(@"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}", calculator.History[0].CreatedAtDisplay);
+    }
+
+    [Fact]
+    public void UpdateHistoryNote_SavesTrimmedMemo()
+    {
+        var calculator = new StandardCalculatorEngine();
+        Press(calculator, "1", "+", "2", "=");
+
+        calculator.UpdateHistoryNote(calculator.History[0], "  important total  ");
+
+        Assert.Equal("important total", calculator.History[0].Note);
+        Assert.True(calculator.History[0].HasNote);
+    }
+
+    private static void Press(StandardCalculatorEngine calculator, params string[] keys)
+    {
+        foreach (var key in keys)
+        {
+            calculator.Press(key);
+        }
+    }
+}

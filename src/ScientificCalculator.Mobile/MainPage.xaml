@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:ScientificCalculator.Mobile"
+             x:Class="ScientificCalculator.Mobile.MainPage"
+             BackgroundColor="#E9E8DF"
+             Shell.NavBarIsVisible="False">
+    <Grid Padding="6,6,6,8">
+        <Border Stroke="#BEBBAF"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 28"
+                Padding="8"
+                HorizontalOptions="Fill"
+                VerticalOptions="Fill">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#F4F1E8" Offset="0.00" />
+                    <GradientStop Color="#D7D3C3" Offset="0.45" />
+                    <GradientStop Color="#BEB9A9" Offset="1.00" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Shadow>
+                <Shadow Brush="#8C887A" Offset="0,7" Radius="11" Opacity="0.35" />
+            </Border.Shadow>
+
+            <Border Stroke="#8B887C"
+                    StrokeThickness="3"
+                    StrokeShape="RoundRectangle 24"
+                    Padding="10"
+                    HorizontalOptions="Fill"
+                    VerticalOptions="Fill">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#E7E3D6" Offset="0.0" />
+                        <GradientStop Color="#C8C2B2" Offset="0.55" />
+                        <GradientStop Color="#AAA391" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+
+                <Grid RowDefinitions="218,*" RowSpacing="10">
+                    <Border Grid.Row="0"
+                            Stroke="#232522"
+                            StrokeThickness="8"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="8"
+                            Background="#171A18">
+                        <Border.Shadow>
+                            <Shadow Brush="#25251F" Offset="0,4" Radius="8" Opacity="0.6" />
+                        </Border.Shadow>
+                        <Border Stroke="#77796B"
+                                StrokeThickness="1.5"
+                                StrokeShape="RoundRectangle 8"
+                                Padding="8">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#C8CAB9" Offset="0.0" />
+                                    <GradientStop Color="#AEB2A2" Offset="0.55" />
+                                    <GradientStop Color="#D4D4C7" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Grid RowDefinitions="*,Auto,56" RowSpacing="2">
+                                <Label x:Name="MiniHistoryText"
+                                       TextColor="#3B3D37"
+                                       FontSize="13.2"
+                                       FontFamily="monospace"
+                                       LineBreakMode="WordWrap"
+                                       MaxLines="5"
+                                       HorizontalOptions="Fill"
+                                       VerticalOptions="Start"
+                                       Margin="0,0,34,0" />
+
+                                <Label Text="▤"
+                                       TextColor="#333633"
+                                       FontSize="20"
+                                       FontAttributes="Bold"
+                                       HorizontalOptions="End"
+                                       VerticalOptions="Start">
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="HistoryPanel_Tapped" />
+                                    </Label.GestureRecognizers>
+                                </Label>
+
+                                <Entry x:Name="ExpressionEntry"
+                                       AutomationId="ExpressionEntry"
+                                       Grid.Row="1"
+                                       TextColor="#232622"
+                                       FontSize="19.8"
+                                       FontFamily="monospace"
+                                       BackgroundColor="Transparent"
+                                       ClearButtonVisibility="Never"
+                                       IsSpellCheckEnabled="False"
+                                       IsTextPredictionEnabled="False"
+                                       Keyboard="Plain"
+                                       TextChanged="ExpressionEntry_TextChanged"
+                                       Focused="ExpressionEntry_Focused"
+                                       HorizontalTextAlignment="Start"
+                                       VerticalOptions="End"
+                                       Margin="0,0,0,-22" />
+
+                                <Label x:Name="ResultDisplay"
+                                       Grid.Row="2"
+                                       Text="0"
+                                       TextColor="#232622"
+                                       FontSize="36"
+                                       FontAttributes="Bold"
+                                       FontFamily="monospace"
+                                       LineBreakMode="TailTruncation"
+                                       MaxLines="1"
+                                       HorizontalOptions="Fill"
+                                       VerticalOptions="End"
+                                       HorizontalTextAlignment="End"
+                                       VerticalTextAlignment="End"
+                                       Padding="0,0,6,-8" />
+                            </Grid>
+                        </Border>
+                    </Border>
+
+                    <Grid Grid.Row="1"
+                          ColumnDefinitions="*,*,*,*"
+                          RowDefinitions="*,*,*,*,*,*"
+                          ColumnSpacing="9"
+                          RowSpacing="8">
+                        <Button Text="()" Grid.Row="0" Grid.Column="0" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="()" FontSize="24" />
+                        <Button Text="xʸ" Grid.Row="0" Grid.Column="1" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="^" FontSize="24" />
+                        <Button Text="√" Grid.Row="0" Grid.Column="2" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="√" FontSize="24" />
+                        <Button Text="π" Grid.Row="0" Grid.Column="3" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="π" FontSize="24" />
+
+                        <Button Text="AC" Grid.Row="1" Grid.Column="0" Style="{StaticResource CasioAccentKeyStyle}" Clicked="Key_Clicked" CommandParameter="AC" />
+                        <Button Text="⌫" Grid.Row="1" Grid.Column="1" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="⌫" />
+                        <Button Text="%" Grid.Row="1" Grid.Column="2" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="%" />
+                        <Button Text="÷" Grid.Row="1" Grid.Column="3" Style="{StaticResource CasioOperatorKeyStyle}" Clicked="Key_Clicked" CommandParameter="÷" />
+
+                        <Button Text="7" Grid.Row="2" Grid.Column="0" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="7" />
+                        <Button Text="8" Grid.Row="2" Grid.Column="1" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="8" />
+                        <Button Text="9" Grid.Row="2" Grid.Column="2" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="9" />
+                        <Button Text="×" Grid.Row="2" Grid.Column="3" Style="{StaticResource CasioOperatorKeyStyle}" Clicked="Key_Clicked" CommandParameter="×" />
+
+                        <Button Text="4" Grid.Row="3" Grid.Column="0" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="4" />
+                        <Button Text="5" Grid.Row="3" Grid.Column="1" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="5" />
+                        <Button Text="6" Grid.Row="3" Grid.Column="2" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="6" />
+                        <Button Text="−" Grid.Row="3" Grid.Column="3" Style="{StaticResource CasioOperatorKeyStyle}" Clicked="Key_Clicked" CommandParameter="−" />
+
+                        <Button Text="1" Grid.Row="4" Grid.Column="0" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="1" />
+                        <Button Text="2" Grid.Row="4" Grid.Column="1" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="2" />
+                        <Button Text="3" Grid.Row="4" Grid.Column="2" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="3" />
+                        <Button Text="+" Grid.Row="4" Grid.Column="3" Style="{StaticResource CasioOperatorKeyStyle}" Clicked="Key_Clicked" CommandParameter="+" />
+
+                        <Button Text="0" Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="0" />
+                        <Button Text="." Grid.Row="5" Grid.Column="2" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="." />
+                        <Button Text="=" Grid.Row="5" Grid.Column="3" Style="{StaticResource CasioEqualKeyStyle}" Clicked="Key_Clicked" CommandParameter="=" />
+                    </Grid>
+
+                </Grid>
+            </Border>
+        </Border>
+
+        <Grid x:Name="ExpandedHistoryOverlay"
+              IsVisible="False"
+              Opacity="0"
+              RowDefinitions="*,Auto"
+              Padding="18,0,18,20"
+              BackgroundColor="#55000000">
+            <BoxView Grid.RowSpan="2"
+                     BackgroundColor="Transparent">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="HistoryBackdrop_Tapped" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+
+            <Border Grid.Row="1"
+                    x:Name="ExpandedHistorySheet"
+                    Stroke="#151613"
+                    StrokeThickness="7"
+                    StrokeShape="RoundRectangle 18"
+                    Padding="4"
+                    Background="#161714">
+                <Border.Shadow>
+                    <Shadow Brush="#11110F" Offset="0,-4" Radius="12" Opacity="0.65" />
+                </Border.Shadow>
+                <Border Stroke="#78796E"
+                        StrokeThickness="1.5"
+                        StrokeShape="RoundRectangle 11"
+                        Padding="16,12"
+                        HeightRequest="600">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#D4D2C5" Offset="0.0" />
+                            <GradientStop Color="#B5B3A8" Offset="0.58" />
+                            <GradientStop Color="#E0DED2" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                        <Grid ColumnDefinitions="*,Auto" Padding="0,0,0,4">
+                            <VerticalStackLayout Spacing="1">
+                                <Label Text="HISTORY"
+                                       TextColor="#33352F"
+                                       FontSize="18"
+                                       FontFamily="OpenSansSemibold" />
+                                <Label Text="MEMORY RECALL"
+                                       TextColor="#6D6C62"
+                                       FontSize="10"
+                                       FontFamily="OpenSansRegular" />
+                            </VerticalStackLayout>
+                            <Button Text="Clear"
+                                    Grid.Column="1"
+                                    Clicked="ClearHistory_Clicked"
+                                    BackgroundColor="Transparent"
+                                    TextColor="#A33D25"
+                                    FontSize="14"
+                                    MinimumHeightRequest="36"
+                                    MinimumWidthRequest="64"
+                                    Padding="0" />
+                        </Grid>
+
+                        <CollectionView x:Name="ExpandedHistoryList"
+                                        Grid.Row="1"
+                                        SelectionMode="Single"
+                                        SelectionChanged="ExpandedHistoryList_SelectionChanged">
+                            <CollectionView.Footer>
+                                <BoxView HeightRequest="160"
+                                         Color="Transparent" />
+                            </CollectionView.Footer>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Stroke="#8E8D84"
+                                            StrokeThickness="0.8"
+                                            StrokeShape="RoundRectangle 8"
+                                            Background="#C8C6BA"
+                                            Padding="12,8"
+                                            Margin="0,0,0,8">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="HistoryItem_Tapped"
+                                                                  CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <Grid RowDefinitions="Auto,Auto" RowSpacing="4">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                                <VerticalStackLayout Spacing="2">
+                                                    <Label Text="{Binding CreatedAtDisplay}"
+                                                           TextColor="#6D6C62"
+                                                           FontSize="12"
+                                                           FontFamily="monospace" />
+                                                    <Label Text="{Binding Expression}"
+                                                           TextColor="#343631"
+                                                           FontSize="18"
+                                                           FontFamily="monospace"
+                                                           LineBreakMode="WordWrap"
+                                                           VerticalTextAlignment="Center" />
+                                                    <Label Text="{Binding Note}"
+                                                           TextColor="#5D5B52"
+                                                           FontSize="13"
+                                                           FontFamily="OpenSansRegular"
+                                                           LineBreakMode="TailTruncation"
+                                                           MaxLines="1"
+                                                           IsVisible="{Binding HasNote}" />
+                                                </VerticalStackLayout>
+                                                <Button Text="✎"
+                                                        Grid.Column="1"
+                                                        Clicked="HistoryNote_Clicked"
+                                                        CommandParameter="{Binding .}"
+                                                        BackgroundColor="Transparent"
+                                                        TextColor="#343631"
+                                                        FontSize="22"
+                                                        MinimumWidthRequest="46"
+                                                        MinimumHeightRequest="46"
+                                                        Padding="0" />
+                                            </Grid>
+                                            <Label Grid.Row="1"
+                                                   Text="{Binding Result, StringFormat='= {0}'}"
+                                                   TextColor="#343631"
+                                                   FontSize="18"
+                                                   FontFamily="monospace"
+                                                   HorizontalTextAlignment="End"
+                                                   VerticalTextAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </Grid>
+                </Border>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

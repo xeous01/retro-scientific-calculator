@@ -1,0 +1,388 @@
+using Calculator.Core;
+using System.Text.Json;
+
+namespace ScientificCalculator.Mobile;
+
+public partial class MainPage : ContentPage
+{
+    private const int MiniHistoryLineLimit = 5;
+    private const int MiniHistoryCharactersPerLine = 35;
+    private const int ResultDisplayLimit = 24;
+    private static readonly JsonSerializerOptions HistoryJsonOptions = new(JsonSerializerDefaults.Web);
+    private readonly StandardCalculatorEngine calculator = new();
+    private readonly HistoryPanelState historyPanelState = new();
+    private bool syncingExpression;
+    private bool startNewExpressionOnNextInput;
+
+    public MainPage()
+    {
+        InitializeComponent();
+        LoadHistory();
+        SaveHistory();
+        UpdateDisplay();
+    }
+
+    private async void Key_Clicked(object? sender, EventArgs e)
+    {
+        if (sender is not Button button || button.CommandParameter is not string key)
+        {
+            return;
+        }
+
+        await button.TranslateTo(0, 3, 35, Easing.CubicOut);
+        await button.TranslateTo(0, 0, 70, Easing.CubicOut);
+
+        HandleCalculatorKey(key);
+        UpdateDisplay();
+    }
+
+    private void HandleCalculatorKey(string key)
+    {
+        key = ResolveKey(key);
+
+        if (key is "AC")
+        {
+            startNewExpressionOnNextInput = false;
+            calculator.Press(key);
+            SyncExpressionFromEngine();
+            ExpressionEntry.Unfocus();
+            return;
+        }
+
+        if (key is "=" or "APPLY")
+        {
+            calculator.SetExpression(ExpressionEntry.Text ?? string.Empty);
+            calculator.Press("APPLY");
+            SaveHistory();
+            SyncExpressionFromEngine();
+            ExpressionEntry.Unfocus();
+            startNewExpressionOnNextInput = true;
+            return;
+        }
+
+        if (key is "⌫")
+        {
+            startNewExpressionOnNextInput = false;
+            DeleteBeforeCursor();
+            calculator.SetExpression(ExpressionEntry.Text ?? string.Empty);
+            return;
+        }
+
+        PrepareExpressionForNextInput(key);
+        InsertAtCursor(DisplayToken(key));
+        calculator.SetExpression(ExpressionEntry.Text ?? string.Empty);
+        startNewExpressionOnNextInput = false;
+    }
+
+    private string ResolveKey(string key)
+    {
+        return key is "()"
+            ? SmartParenthesisPolicy.GetNextToken(ExpressionEntry.Text ?? string.Empty)
+            : key;
+    }
+
+    private void ClearHistory_Clicked(object? sender, EventArgs e)
+    {
+        calculator.ClearHistory();
+        historyPanelState.ClearSelection();
+        SaveHistory();
+        RefreshHistory();
+    }
+
+    private void HistoryItem_Tapped(object? sender, TappedEventArgs e)
+    {
+        if (e.Parameter is StandardHistoryEntry entry)
+        {
+            UseHistoryEntry(entry);
+            return;
+        }
+
+        if (sender is BindableObject { BindingContext: StandardHistoryEntry boundEntry })
+        {
+            UseHistoryEntry(boundEntry);
+        }
+    }
+
+    private void ExpandedHistoryList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (e.CurrentSelection.FirstOrDefault() is not StandardHistoryEntry entry)
+        {
+            return;
+        }
+
+        if (sender is CollectionView collectionView)
+        {
+            collectionView.SelectedItem = null;
+        }
+
+        UseHistoryEntry(entry);
+    }
+
+    private async void HistoryNote_Clicked(object? sender, EventArgs e)
+    {
+        if (sender is not Button { CommandParameter: StandardHistoryEntry entry })
+        {
+            return;
+        }
+
+        var note = await DisplayPromptAsync(
+            "History memo",
+            entry.Display,
+            accept: "Save",
+            cancel: "Cancel",
+            placeholder: "Memo",
+            initialValue: entry.Note,
+            maxLength: 200,
+            keyboard: Keyboard.Text);
+
+        if (note is null)
+        {
+            return;
+        }
+
+        calculator.UpdateHistoryNote(entry, note);
+        SaveHistory();
+        RefreshHistory();
+    }
+
+    private void UseHistoryEntry(StandardHistoryEntry entry)
+    {
+        calculator.UseHistoryResult(entry);
+        historyPanelState.CollapseAfterSelection();
+        startNewExpressionOnNextInput = false;
+        SyncExpressionFromEngine();
+        UpdateDisplay();
+        _ = ApplyHistoryPanelStateAsync();
+    }
+
+    private void UpdateDisplay()
+    {
+        var displayText = FormatForDisplay(calculator.Display);
+        ResultDisplay.Text = displayText;
+        ResultDisplay.FontSize = GetResultFontSize(displayText);
+        RefreshHistory();
+    }
+
+    private void RefreshHistory()
+    {
+        var history = calculator.History.ToList();
+        MiniHistoryText.Text = string.Join(
+            Environment.NewLine,
+            HistoryPreviewFormatter.BuildMiniPreview(
+                history,
+                MiniHistoryLineLimit,
+                MiniHistoryCharactersPerLine));
+        ExpandedHistoryList.ItemsSource = history;
+    }
+
+    private void LoadHistory()
+    {
+        var path = HistoryFilePath;
+        if (!File.Exists(path))
+        {
+            return;
+        }
+
+        try
+        {
+            var json = File.ReadAllText(path);
+            var entries = JsonSerializer.Deserialize<List<StandardHistoryEntry>>(json, HistoryJsonOptions);
+            if (entries is not null)
+            {
+                calculator.LoadHistory(entries);
+            }
+        }
+        catch (JsonException)
+        {
+            File.Delete(path);
+        }
+        catch (IOException)
+        {
+        }
+    }
+
+    private void SaveHistory()
+    {
+        try
+        {
+            var json = JsonSerializer.Serialize(calculator.History, HistoryJsonOptions);
+            File.WriteAllText(HistoryFilePath, json);
+        }
+        catch (IOException)
+        {
+        }
+    }
+
+    private static string HistoryFilePath => Path.Combine(FileSystem.AppDataDirectory, "history.json");
+
+    private async void HistoryPanel_Tapped(object? sender, TappedEventArgs e)
+    {
+        historyPanelState.Toggle();
+        await ApplyHistoryPanelStateAsync();
+    }
+
+    private async void HistoryBackdrop_Tapped(object? sender, TappedEventArgs e)
+    {
+        historyPanelState.Collapse();
+        await ApplyHistoryPanelStateAsync();
+    }
+
+    private void ExpressionEntry_TextChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (!syncingExpression)
+        {
+            calculator.SetExpression(e.NewTextValue ?? string.Empty);
+        }
+    }
+
+    private void ExpressionEntry_Focused(object? sender, FocusEventArgs e)
+    {
+        startNewExpressionOnNextInput = false;
+    }
+
+    private void SyncExpressionFromEngine()
+    {
+        syncingExpression = true;
+        ExpressionEntry.Text = calculator.Expression;
+        ExpressionEntry.CursorPosition = ExpressionEntry.Text?.Length ?? 0;
+        syncingExpression = false;
+    }
+
+    private async Task ApplyHistoryPanelStateAsync()
+    {
+        if (historyPanelState.IsExpanded)
+        {
+            ExpandedHistorySheet.AbortAnimation("TranslateTo");
+            ExpandedHistorySheet.TranslationY = 0;
+            ExpandedHistoryOverlay.IsVisible = true;
+            await ExpandedHistoryOverlay.FadeTo(1, 90, Easing.CubicOut);
+            return;
+        }
+
+        await Task.WhenAll(
+            ExpandedHistoryOverlay.FadeTo(0, 90, Easing.CubicOut),
+            ExpandedHistorySheet.TranslateTo(0, 360, 150, Easing.CubicIn));
+        ExpandedHistoryOverlay.IsVisible = false;
+        ExpandedHistorySheet.TranslationY = 0;
+    }
+
+    private static string FormatForDisplay(string value)
+    {
+        if (value == "Error")
+        {
+            return "Error";
+        }
+
+        if (decimal.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number))
+        {
+            return FormatDecimalForDisplay(number);
+        }
+
+        return value.Length > ResultDisplayLimit ? value[..ResultDisplayLimit] : value;
+    }
+
+    private static string FormatDecimalForDisplay(decimal number)
+    {
+        var formatted = number.ToString("0.############################", System.Globalization.CultureInfo.InvariantCulture);
+        if (formatted.Length <= ResultDisplayLimit)
+        {
+            return formatted;
+        }
+
+        var decimalIndex = formatted.IndexOf('.');
+        if (decimalIndex >= 0)
+        {
+            var availableFractionDigits = ResultDisplayLimit - decimalIndex - 1;
+            if (availableFractionDigits <= 0)
+            {
+                return formatted[..Math.Min(decimalIndex, ResultDisplayLimit)];
+            }
+
+            return formatted[..(decimalIndex + 1 + availableFractionDigits)];
+        }
+
+        return formatted[..ResultDisplayLimit];
+    }
+
+    private static double GetResultFontSize(string value)
+    {
+        return value.Length switch
+        {
+            <= 8 => 38,
+            <= 12 => 34,
+            <= 16 => 30,
+            <= 20 => 26,
+            _ => 22
+        };
+    }
+
+    private void InsertAtCursor(string token)
+    {
+        var text = ExpressionEntry.Text ?? string.Empty;
+        var start = Math.Clamp(ExpressionEntry.CursorPosition, 0, text.Length);
+        var length = Math.Clamp(ExpressionEntry.SelectionLength, 0, text.Length - start);
+        var next = text.Remove(start, length).Insert(start, token);
+        ExpressionEntry.Text = next;
+        ExpressionEntry.CursorPosition = start + token.Length;
+    }
+
+    private void PrepareExpressionForNextInput(string key)
+    {
+        if (!startNewExpressionOnNextInput)
+        {
+            return;
+        }
+
+        if (ResultLockedInputPolicy.ShouldContinueFromResult(key) && calculator.Display != "Error")
+        {
+            SetExpressionText(calculator.Display);
+            return;
+        }
+
+        calculator.Press("AC");
+        SyncExpressionFromEngine();
+        if (key is ".")
+        {
+            SetExpressionText("0");
+        }
+    }
+
+    private void SetExpressionText(string text)
+    {
+        syncingExpression = true;
+        ExpressionEntry.Text = text;
+        ExpressionEntry.CursorPosition = text.Length;
+        syncingExpression = false;
+        calculator.SetExpression(text);
+    }
+
+    private void DeleteBeforeCursor()
+    {
+        var text = ExpressionEntry.Text ?? string.Empty;
+        var start = Math.Clamp(ExpressionEntry.CursorPosition, 0, text.Length);
+        var length = Math.Clamp(ExpressionEntry.SelectionLength, 0, text.Length - start);
+        if (length > 0)
+        {
+            ExpressionEntry.Text = text.Remove(start, length);
+            ExpressionEntry.CursorPosition = start;
+            return;
+        }
+
+        if (start <= 0)
+        {
+            return;
+        }
+
+        ExpressionEntry.Text = text.Remove(start - 1, 1);
+        ExpressionEntry.CursorPosition = start - 1;
+    }
+
+    private static string DisplayToken(string key)
+    {
+        return key switch
+        {
+            "√" => "√(",
+            _ => key
+        };
+    }
+}
