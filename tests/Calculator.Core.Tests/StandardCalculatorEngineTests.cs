@@ -262,6 +262,20 @@ public sealed class StandardCalculatorEngineTests
         Assert.True(calculator.History[0].HasNote);
     }
 
+    [Fact]
+    public void SetNextHistoryNote_AttachesMemoToNextCalculationOnly()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        calculator.SetNextHistoryNote("  quote check  ");
+        Press(calculator, "4", "+", "5", "=");
+        Press(calculator, "1", "+", "2", "=");
+
+        Assert.Equal("quote check", calculator.History[1].Note);
+        Assert.True(calculator.History[1].HasNote);
+        Assert.Equal(string.Empty, calculator.History[0].Note);
+    }
+
     private static void Press(StandardCalculatorEngine calculator, params string[] keys)
     {
         foreach (var key in keys)

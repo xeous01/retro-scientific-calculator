@@ -111,32 +111,33 @@
                                 Text="SCI"
                                 Grid.Column="0"
                                 Clicked="ScientificMode_Clicked"
-                                Style="{StaticResource CasioFunctionKeyStyle}"
+                                Style="{StaticResource CasioToolbarKeyStyle}"
                                 FontSize="13"
                                 MinimumHeightRequest="34" />
                         <Button x:Name="AngleModeButton"
                                 Text="DEG"
                                 Grid.Column="1"
                                 Clicked="AngleMode_Clicked"
-                                Style="{StaticResource CasioFunctionKeyStyle}"
+                                Style="{StaticResource CasioToolbarKeyStyle}"
                                 FontSize="13"
                                 MinimumHeightRequest="34" />
                         <Button Text="HIST"
                                 Grid.Column="2"
                                 Clicked="ToolbarHistory_Clicked"
-                                Style="{StaticResource CasioFunctionKeyStyle}"
+                                Style="{StaticResource CasioToolbarKeyStyle}"
                                 FontSize="13"
                                 MinimumHeightRequest="34" />
-                        <Button Text="MEMO"
+                        <Button x:Name="MemoButton"
+                                Text="MEMO"
                                 Grid.Column="3"
-                                Clicked="ToolbarHistory_Clicked"
-                                Style="{StaticResource CasioFunctionKeyStyle}"
+                                Clicked="CurrentMemo_Clicked"
+                                Style="{StaticResource CasioToolbarKeyStyle}"
                                 FontSize="12"
                                 MinimumHeightRequest="34" />
                         <Button Text="SET"
                                 Grid.Column="4"
                                 Clicked="Settings_Clicked"
-                                Style="{StaticResource CasioFunctionKeyStyle}"
+                                Style="{StaticResource CasioToolbarKeyStyle}"
                                 FontSize="13"
                                 MinimumHeightRequest="34" />
                     </Grid>
@@ -148,17 +149,17 @@
                           ColumnDefinitions="*,*,*,*,*"
                           ColumnSpacing="6"
                           RowSpacing="6">
-                        <Button Text="sin" Grid.Row="0" Grid.Column="0" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="sin" FontSize="14" MinimumHeightRequest="34" />
-                        <Button Text="cos" Grid.Row="0" Grid.Column="1" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="cos" FontSize="14" MinimumHeightRequest="34" />
-                        <Button Text="tan" Grid.Row="0" Grid.Column="2" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="tan" FontSize="14" MinimumHeightRequest="34" />
-                        <Button Text="log" Grid.Row="0" Grid.Column="3" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="log" FontSize="14" MinimumHeightRequest="34" />
-                        <Button Text="ln" Grid.Row="0" Grid.Column="4" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="ln" FontSize="14" MinimumHeightRequest="34" />
+                        <Button Text="sin" Grid.Row="0" Grid.Column="0" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="sin" FontSize="14" MinimumHeightRequest="34" />
+                        <Button Text="cos" Grid.Row="0" Grid.Column="1" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="cos" FontSize="14" MinimumHeightRequest="34" />
+                        <Button Text="tan" Grid.Row="0" Grid.Column="2" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="tan" FontSize="14" MinimumHeightRequest="34" />
+                        <Button Text="log" Grid.Row="0" Grid.Column="3" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="log" FontSize="14" MinimumHeightRequest="34" />
+                        <Button Text="ln" Grid.Row="0" Grid.Column="4" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="ln" FontSize="14" MinimumHeightRequest="34" />
 
-                        <Button Text="x²" Grid.Row="1" Grid.Column="0" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="x²" FontSize="15" MinimumHeightRequest="34" />
-                        <Button Text="1/x" Grid.Row="1" Grid.Column="1" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="1/x" FontSize="14" MinimumHeightRequest="34" />
-                        <Button Text="!" Grid.Row="1" Grid.Column="2" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="!" FontSize="16" MinimumHeightRequest="34" />
-                        <Button Text="e" Grid.Row="1" Grid.Column="3" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="e" FontSize="16" MinimumHeightRequest="34" />
-                        <Button Text="ANS" Grid.Row="1" Grid.Column="4" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="ANS" FontSize="13" MinimumHeightRequest="34" />
+                        <Button Text="x²" Grid.Row="1" Grid.Column="0" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="x²" FontSize="15" MinimumHeightRequest="34" />
+                        <Button Text="1/x" Grid.Row="1" Grid.Column="1" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="1/x" FontSize="14" MinimumHeightRequest="34" />
+                        <Button Text="!" Grid.Row="1" Grid.Column="2" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="!" FontSize="16" MinimumHeightRequest="34" />
+                        <Button Text="e" Grid.Row="1" Grid.Column="3" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="e" FontSize="16" MinimumHeightRequest="34" />
+                        <Button Text="ANS" Grid.Row="1" Grid.Column="4" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="ANS" FontSize="13" MinimumHeightRequest="34" />
                     </Grid>
 
                     <Grid Grid.Row="3"

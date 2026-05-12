@@ -62,13 +62,44 @@
                 <Setter Property="Background">
                     <Setter.Value>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#E8E5DA" Offset="0.00" />
-                            <GradientStop Color="#C9C6BA" Offset="0.55" />
-                            <GradientStop Color="#A8A59A" Offset="1.00" />
+                            <GradientStop Color="#E3E8E3" Offset="0.00" />
+                            <GradientStop Color="#BFC6BF" Offset="0.50" />
+                            <GradientStop Color="#8F9891" Offset="1.00" />
                         </LinearGradientBrush>
                     </Setter.Value>
                 </Setter>
+                <Setter Property="BorderColor" Value="#5F6861" />
                 <Setter Property="FontSize" Value="25" />
+            </Style>
+
+            <Style x:Key="CasioToolbarKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
+                <Setter Property="TextColor" Value="#EEF6FF" />
+                <Setter Property="BorderColor" Value="#163656" />
+                <Setter Property="Background">
+                    <Setter.Value>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#3D78AC" Offset="0.00" />
+                            <GradientStop Color="#285982" Offset="0.55" />
+                            <GradientStop Color="#183754" Offset="1.00" />
+                        </LinearGradientBrush>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="FontSize" Value="13" />
+            </Style>
+
+            <Style x:Key="CasioScientificKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
+                <Setter Property="TextColor" Value="#F3F1E8" />
+                <Setter Property="BorderColor" Value="#444944" />
+                <Setter Property="Background">
+                    <Setter.Value>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#8C918B" Offset="0.00" />
+                            <GradientStop Color="#686D68" Offset="0.58" />
+                            <GradientStop Color="#50544F" Offset="1.00" />
+                        </LinearGradientBrush>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="FontSize" Value="14" />
             </Style>
 
             <Style x:Key="CasioOperatorKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">

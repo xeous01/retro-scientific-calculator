@@ -9,6 +9,7 @@ public sealed class StandardCalculatorEngine
     private string currentExpression = string.Empty;
     private string currentEntry = "0";
     private string lastAnswer = "0";
+    private string nextHistoryNote = string.Empty;
     private bool hasError;
 
     public string Display => hasError ? "Error" : currentEntry;
@@ -134,6 +135,11 @@ public sealed class StandardCalculatorEngine
         history[index] = history[index] with { Note = note.Trim() };
     }
 
+    public void SetNextHistoryNote(string note)
+    {
+        nextHistoryNote = note.Trim();
+    }
+
     private void Apply()
     {
         if (string.IsNullOrWhiteSpace(currentExpression))
@@ -147,7 +153,8 @@ public sealed class StandardCalculatorEngine
             currentEntry = Format(result);
             lastAnswer = currentEntry;
             hasError = false;
-            history.Insert(0, new StandardHistoryEntry(currentExpression, currentEntry, DateTimeOffset.Now));
+            history.Insert(0, new StandardHistoryEntry(currentExpression, currentEntry, DateTimeOffset.Now, nextHistoryNote));
+            nextHistoryNote = string.Empty;
             if (history.Count > HistoryLimit)
             {
                 history.RemoveAt(history.Count - 1);

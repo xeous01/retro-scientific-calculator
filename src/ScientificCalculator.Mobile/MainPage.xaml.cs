@@ -14,6 +14,7 @@ public partial class MainPage : ContentPage
     private bool syncingExpression;
     private bool startNewExpressionOnNextInput;
     private bool isScientificMode;
+    private string currentCalculationNote = string.Empty;
 
     public MainPage()
     {
@@ -44,6 +45,8 @@ public partial class MainPage : ContentPage
         if (key is "AC")
         {
             startNewExpressionOnNextInput = false;
+            currentCalculationNote = string.Empty;
+            UpdateMemoButtonState();
             calculator.Press(key);
             SyncExpressionFromEngine();
             ExpressionEntry.Unfocus();
@@ -53,7 +56,15 @@ public partial class MainPage : ContentPage
         if (key is "=" or "APPLY")
         {
             calculator.SetExpression(ExpressionEntry.Text ?? string.Empty);
+            calculator.SetNextHistoryNote(currentCalculationNote);
+            var historyCount = calculator.History.Count;
             calculator.Press("APPLY");
+            if (calculator.History.Count > historyCount)
+            {
+                currentCalculationNote = string.Empty;
+                UpdateMemoButtonState();
+            }
+
             SaveHistory();
             SyncExpressionFromEngine();
             ExpressionEntry.Unfocus();
@@ -236,6 +247,31 @@ public partial class MainPage : ContentPage
         await ApplyHistoryPanelStateAsync();
     }
 
+    private async void CurrentMemo_Clicked(object? sender, EventArgs e)
+    {
+        var expression = ExpressionEntry.Text;
+        var prompt = string.IsNullOrWhiteSpace(expression)
+            ? "Current calculation"
+            : expression;
+        var note = await DisplayPromptAsync(
+            "Current memo",
+            prompt,
+            accept: "Save",
+            cancel: "Cancel",
+            placeholder: "Memo for this calculation",
+            initialValue: currentCalculationNote,
+            maxLength: 200,
+            keyboard: Keyboard.Text);
+
+        if (note is null)
+        {
+            return;
+        }
+
+        currentCalculationNote = note.Trim();
+        UpdateMemoButtonState();
+    }
+
     private void ScientificMode_Clicked(object? sender, EventArgs e)
     {
         isScientificMode = !isScientificMode;
@@ -375,6 +411,8 @@ public partial class MainPage : ContentPage
             return;
         }
 
+        currentCalculationNote = string.Empty;
+        UpdateMemoButtonState();
         calculator.Press("AC");
         SyncExpressionFromEngine();
         if (key is ".")
@@ -390,6 +428,11 @@ public partial class MainPage : ContentPage
         ExpressionEntry.CursorPosition = text.Length;
         syncingExpression = false;
         calculator.SetExpression(text);
+    }
+
+    private void UpdateMemoButtonState()
+    {
+        MemoButton.Text = string.IsNullOrWhiteSpace(currentCalculationNote) ? "MEMO" : "MEMO*";
     }
 
     private void DeleteBeforeCursor()
