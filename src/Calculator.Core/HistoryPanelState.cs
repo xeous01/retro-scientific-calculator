@@ -13,6 +13,11 @@ public sealed class HistoryPanelState
         IsExpanded = !IsExpanded;
     }
 
+    public void Expand()
+    {
+        IsExpanded = true;
+    }
+
     public void Collapse()
     {
         IsExpanded = false;

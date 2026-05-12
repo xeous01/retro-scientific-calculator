@@ -120,6 +120,65 @@ public sealed class StandardCalculatorEngineTests
     }
 
     [Fact]
+    public void Press_EvaluatesScientificFunctionsInDegreeMode()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        calculator.SetExpression("sin(30)+cos(60)+tan(45)");
+        calculator.Press("=");
+
+        Assert.Equal("2", calculator.Display);
+    }
+
+    [Fact]
+    public void Press_EvaluatesScientificFunctionsInRadianMode()
+    {
+        var calculator = new StandardCalculatorEngine();
+        calculator.ToggleAngleMode();
+
+        calculator.SetExpression("sin(π/2)+cos(0)");
+        calculator.Press("=");
+
+        Assert.Equal("2", calculator.Display);
+    }
+
+    [Fact]
+    public void Press_EvaluatesLogLnEAndFactorial()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        calculator.SetExpression("log(100)+ln(e)+5!");
+        calculator.Press("=");
+
+        Assert.Equal("123", calculator.Display);
+    }
+
+    [Fact]
+    public void Press_InsertsLastAnswerToken()
+    {
+        var calculator = new StandardCalculatorEngine();
+        Press(calculator, "1", "+", "2", "=");
+        calculator.Press("AC");
+
+        Press(calculator, "ANS", "×", "4", "=");
+
+        Assert.Equal("12", calculator.Display);
+        Assert.Equal("ANS×4", calculator.History[0].Expression);
+    }
+
+    [Fact]
+    public void ToggleAngleMode_SwitchesBetweenDegreesAndRadians()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        Assert.Equal(AngleMode.Degrees, calculator.AngleMode);
+
+        calculator.ToggleAngleMode();
+
+        Assert.Equal(AngleMode.Radians, calculator.AngleMode);
+    }
+
+    [Fact]
     public void Press_ReportsErrorForPowerOverflowInsteadOfThrowing()
     {
         var calculator = new StandardCalculatorEngine();

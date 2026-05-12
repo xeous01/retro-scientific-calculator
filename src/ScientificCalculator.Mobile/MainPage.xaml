@@ -37,7 +37,7 @@
                     </LinearGradientBrush>
                 </Border.Background>
 
-                <Grid RowDefinitions="218,*" RowSpacing="10">
+                <Grid RowDefinitions="188,38,Auto,*" RowSpacing="8">
                     <Border Grid.Row="0"
                             Stroke="#232522"
                             StrokeThickness="8"
@@ -64,21 +64,10 @@
                                        FontSize="13.2"
                                        FontFamily="monospace"
                                        LineBreakMode="WordWrap"
-                                       MaxLines="5"
+                                       MaxLines="3"
                                        HorizontalOptions="Fill"
                                        VerticalOptions="Start"
-                                       Margin="0,0,34,0" />
-
-                                <Label Text="▤"
-                                       TextColor="#333633"
-                                       FontSize="20"
-                                       FontAttributes="Bold"
-                                       HorizontalOptions="End"
-                                       VerticalOptions="Start">
-                                    <Label.GestureRecognizers>
-                                        <TapGestureRecognizer Tapped="HistoryPanel_Tapped" />
-                                    </Label.GestureRecognizers>
-                                </Label>
+                                       Margin="0" />
 
                                 <Entry x:Name="ExpressionEntry"
                                        AutomationId="ExpressionEntry"
@@ -116,6 +105,63 @@
                     </Border>
 
                     <Grid Grid.Row="1"
+                          ColumnDefinitions="*,*,*,*,*"
+                          ColumnSpacing="6">
+                        <Button x:Name="ScientificModeButton"
+                                Text="SCI"
+                                Grid.Column="0"
+                                Clicked="ScientificMode_Clicked"
+                                Style="{StaticResource CasioFunctionKeyStyle}"
+                                FontSize="13"
+                                MinimumHeightRequest="34" />
+                        <Button x:Name="AngleModeButton"
+                                Text="DEG"
+                                Grid.Column="1"
+                                Clicked="AngleMode_Clicked"
+                                Style="{StaticResource CasioFunctionKeyStyle}"
+                                FontSize="13"
+                                MinimumHeightRequest="34" />
+                        <Button Text="HIST"
+                                Grid.Column="2"
+                                Clicked="ToolbarHistory_Clicked"
+                                Style="{StaticResource CasioFunctionKeyStyle}"
+                                FontSize="13"
+                                MinimumHeightRequest="34" />
+                        <Button Text="MEMO"
+                                Grid.Column="3"
+                                Clicked="ToolbarHistory_Clicked"
+                                Style="{StaticResource CasioFunctionKeyStyle}"
+                                FontSize="12"
+                                MinimumHeightRequest="34" />
+                        <Button Text="SET"
+                                Grid.Column="4"
+                                Clicked="Settings_Clicked"
+                                Style="{StaticResource CasioFunctionKeyStyle}"
+                                FontSize="13"
+                                MinimumHeightRequest="34" />
+                    </Grid>
+
+                    <Grid x:Name="ScientificPanel"
+                          Grid.Row="2"
+                          IsVisible="False"
+                          RowDefinitions="38,38"
+                          ColumnDefinitions="*,*,*,*,*"
+                          ColumnSpacing="6"
+                          RowSpacing="6">
+                        <Button Text="sin" Grid.Row="0" Grid.Column="0" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="sin" FontSize="14" MinimumHeightRequest="34" />
+                        <Button Text="cos" Grid.Row="0" Grid.Column="1" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="cos" FontSize="14" MinimumHeightRequest="34" />
+                        <Button Text="tan" Grid.Row="0" Grid.Column="2" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="tan" FontSize="14" MinimumHeightRequest="34" />
+                        <Button Text="log" Grid.Row="0" Grid.Column="3" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="log" FontSize="14" MinimumHeightRequest="34" />
+                        <Button Text="ln" Grid.Row="0" Grid.Column="4" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="ln" FontSize="14" MinimumHeightRequest="34" />
+
+                        <Button Text="x²" Grid.Row="1" Grid.Column="0" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="x²" FontSize="15" MinimumHeightRequest="34" />
+                        <Button Text="1/x" Grid.Row="1" Grid.Column="1" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="1/x" FontSize="14" MinimumHeightRequest="34" />
+                        <Button Text="!" Grid.Row="1" Grid.Column="2" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="!" FontSize="16" MinimumHeightRequest="34" />
+                        <Button Text="e" Grid.Row="1" Grid.Column="3" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="e" FontSize="16" MinimumHeightRequest="34" />
+                        <Button Text="ANS" Grid.Row="1" Grid.Column="4" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="ANS" FontSize="13" MinimumHeightRequest="34" />
+                    </Grid>
+
+                    <Grid Grid.Row="3"
                           ColumnDefinitions="*,*,*,*"
                           RowDefinitions="*,*,*,*,*,*"
                           ColumnSpacing="9"

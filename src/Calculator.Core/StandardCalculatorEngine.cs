@@ -8,11 +8,14 @@ public sealed class StandardCalculatorEngine
     private readonly List<StandardHistoryEntry> history = [];
     private string currentExpression = string.Empty;
     private string currentEntry = "0";
+    private string lastAnswer = "0";
     private bool hasError;
 
     public string Display => hasError ? "Error" : currentEntry;
 
     public string Expression => currentExpression;
+
+    public AngleMode AngleMode { get; private set; } = AngleMode.Degrees;
 
     public IReadOnlyList<StandardHistoryEntry> History => history;
 
@@ -59,6 +62,26 @@ public sealed class StandardCalculatorEngine
             case "π":
                 currentExpression += key;
                 break;
+            case "sin":
+            case "cos":
+            case "tan":
+            case "log":
+            case "ln":
+                currentExpression += key + "(";
+                break;
+            case "x²":
+                currentExpression += "^2";
+                break;
+            case "1/x":
+                currentExpression = string.IsNullOrWhiteSpace(currentExpression)
+                    ? "1/(" + currentEntry + ")"
+                    : "1/(" + currentExpression + ")";
+                break;
+            case "!":
+            case "e":
+            case "ANS":
+                currentExpression += key;
+                break;
             default:
                 if (key.Length == 1 && char.IsDigit(key[0]))
                 {
@@ -72,6 +95,11 @@ public sealed class StandardCalculatorEngine
     {
         currentExpression = expression.Trim();
         hasError = false;
+    }
+
+    public void ToggleAngleMode()
+    {
+        AngleMode = AngleMode == AngleMode.Degrees ? AngleMode.Radians : AngleMode.Degrees;
     }
 
     public void ClearHistory()
@@ -115,8 +143,9 @@ public sealed class StandardCalculatorEngine
 
         try
         {
-            var result = new ExpressionParser(currentExpression).Parse();
+            var result = new ExpressionParser(currentExpression, AngleMode, lastAnswer).Parse();
             currentEntry = Format(result);
+            lastAnswer = currentEntry;
             hasError = false;
             history.Insert(0, new StandardHistoryEntry(currentExpression, currentEntry, DateTimeOffset.Now));
             if (history.Count > HistoryLimit)
@@ -181,7 +210,7 @@ public sealed class StandardCalculatorEngine
         return value.ToString("G12", CultureInfo.InvariantCulture);
     }
 
-    private sealed class ExpressionParser(string expression)
+    private sealed class ExpressionParser(string expression, AngleMode angleMode, string lastAnswer)
     {
         private int position;
 
@@ -295,18 +324,73 @@ public sealed class StandardCalculatorEngine
             while (true)
             {
                 SkipWhiteSpace();
-                if (!Match('%'))
+                if (Match('%'))
+                {
+                    value /= 100m;
+                }
+                else if (Match('!'))
+                {
+                    value = Factorial(value);
+                }
+                else
                 {
                     return value;
                 }
-
-                value /= 100m;
             }
         }
 
         private decimal ParsePrimary()
         {
             SkipWhiteSpace();
+            if (MatchIdentifier("ANS"))
+            {
+                return decimal.TryParse(lastAnswer, NumberStyles.Float, CultureInfo.InvariantCulture, out var answer)
+                    ? answer
+                    : throw new InvalidOperationException("Invalid answer.");
+            }
+
+            if (MatchIdentifier("sin"))
+            {
+                return ApplyTrig(Math.Sin, ParseFunctionArgument());
+            }
+
+            if (MatchIdentifier("cos"))
+            {
+                return ApplyTrig(Math.Cos, ParseFunctionArgument());
+            }
+
+            if (MatchIdentifier("tan"))
+            {
+                return ApplyTrig(Math.Tan, ParseFunctionArgument());
+            }
+
+            if (MatchIdentifier("log"))
+            {
+                var value = ParseFunctionArgument();
+                if (value <= 0m)
+                {
+                    throw new InvalidOperationException("Logarithm requires a positive value.");
+                }
+
+                return (decimal)Math.Log10((double)value);
+            }
+
+            if (MatchIdentifier("ln"))
+            {
+                var value = ParseFunctionArgument();
+                if (value <= 0m)
+                {
+                    throw new InvalidOperationException("Logarithm requires a positive value.");
+                }
+
+                return (decimal)Math.Log((double)value);
+            }
+
+            if (Match('e'))
+            {
+                return (decimal)Math.E;
+            }
+
             if (Match('π'))
             {
                 return (decimal)Math.PI;
@@ -347,6 +431,48 @@ public sealed class StandardCalculatorEngine
                 : throw new InvalidOperationException("Invalid number.");
         }
 
+        private decimal ParseFunctionArgument()
+        {
+            SkipWhiteSpace();
+            if (!Match('('))
+            {
+                throw new InvalidOperationException("Function argument requires parentheses.");
+            }
+
+            var value = ParseAddSubtract();
+            SkipWhiteSpace();
+            if (!Match(')'))
+            {
+                throw new InvalidOperationException("Missing closing parenthesis.");
+            }
+
+            return value;
+        }
+
+        private decimal ApplyTrig(Func<double, double> function, decimal value)
+        {
+            var radians = angleMode == AngleMode.Degrees
+                ? (double)value * Math.PI / 180d
+                : (double)value;
+            return (decimal)function(radians);
+        }
+
+        private static decimal Factorial(decimal value)
+        {
+            if (value < 0m || value != decimal.Truncate(value) || value > 27m)
+            {
+                throw new InvalidOperationException("Factorial requires a non-negative integer up to 27.");
+            }
+
+            var result = 1m;
+            for (var i = 2; i <= (int)value; i++)
+            {
+                result *= i;
+            }
+
+            return result;
+        }
+
         private bool Match(char expected)
         {
             if (position >= expression.Length || expression[position] != expected)
@@ -358,10 +484,28 @@ public sealed class StandardCalculatorEngine
             return true;
         }
 
+        private bool MatchIdentifier(string expected)
+        {
+            if (!expression[position..].StartsWith(expected, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            position += expected.Length;
+            return true;
+        }
+
         private bool IsImplicitMultiplicationStart()
         {
             SkipWhiteSpace();
-            return position < expression.Length && expression[position] is '(' or '√';
+            return position < expression.Length
+                && (expression[position] is '(' or '√' or 'π' or 'e'
+                    || expression[position..].StartsWith("ANS", StringComparison.Ordinal)
+                    || expression[position..].StartsWith("sin", StringComparison.Ordinal)
+                    || expression[position..].StartsWith("cos", StringComparison.Ordinal)
+                    || expression[position..].StartsWith("tan", StringComparison.Ordinal)
+                    || expression[position..].StartsWith("log", StringComparison.Ordinal)
+                    || expression[position..].StartsWith("ln", StringComparison.Ordinal));
         }
 
         private void SkipWhiteSpace()

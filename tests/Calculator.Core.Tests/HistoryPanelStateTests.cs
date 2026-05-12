@@ -28,6 +28,18 @@ public sealed class HistoryPanelStateTests
     }
 
     [Fact]
+    public void Expand_keeps_history_panel_open()
+    {
+        var state = new HistoryPanelState();
+
+        state.Expand();
+        Assert.True(state.IsExpanded);
+
+        state.Expand();
+        Assert.True(state.IsExpanded);
+    }
+
+    [Fact]
     public void Toggle_selection_starts_and_clears_history_selection()
     {
         var state = new HistoryPanelState();

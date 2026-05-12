@@ -5,7 +5,7 @@ namespace ScientificCalculator.Mobile;
 
 public partial class MainPage : ContentPage
 {
-    private const int MiniHistoryLineLimit = 5;
+    private const int MiniHistoryLineLimit = 3;
     private const int MiniHistoryCharactersPerLine = 35;
     private const int ResultDisplayLimit = 24;
     private static readonly JsonSerializerOptions HistoryJsonOptions = new(JsonSerializerDefaults.Web);
@@ -13,6 +13,7 @@ public partial class MainPage : ContentPage
     private readonly HistoryPanelState historyPanelState = new();
     private bool syncingExpression;
     private bool startNewExpressionOnNextInput;
+    private bool isScientificMode;
 
     public MainPage()
     {
@@ -69,6 +70,14 @@ public partial class MainPage : ContentPage
         }
 
         PrepareExpressionForNextInput(key);
+        if (key is "1/x")
+        {
+            WrapExpressionAsReciprocal();
+            calculator.SetExpression(ExpressionEntry.Text ?? string.Empty);
+            startNewExpressionOnNextInput = false;
+            return;
+        }
+
         InsertAtCursor(DisplayToken(key));
         calculator.SetExpression(ExpressionEntry.Text ?? string.Empty);
         startNewExpressionOnNextInput = false;
@@ -219,6 +228,33 @@ public partial class MainPage : ContentPage
     {
         historyPanelState.Toggle();
         await ApplyHistoryPanelStateAsync();
+    }
+
+    private async void ToolbarHistory_Clicked(object? sender, EventArgs e)
+    {
+        historyPanelState.Expand();
+        await ApplyHistoryPanelStateAsync();
+    }
+
+    private void ScientificMode_Clicked(object? sender, EventArgs e)
+    {
+        isScientificMode = !isScientificMode;
+        ScientificPanel.IsVisible = isScientificMode;
+        ScientificModeButton.Text = isScientificMode ? "SCI+" : "SCI";
+    }
+
+    private void AngleMode_Clicked(object? sender, EventArgs e)
+    {
+        calculator.ToggleAngleMode();
+        AngleModeButton.Text = calculator.AngleMode == AngleMode.Degrees ? "DEG" : "RAD";
+    }
+
+    private async void Settings_Clicked(object? sender, EventArgs e)
+    {
+        await DisplayAlert(
+            "Settings",
+            $"Angle: {calculator.AngleMode}\nHistory: 20 items\nMemo: history card pencil",
+            "OK");
     }
 
     private async void HistoryBackdrop_Tapped(object? sender, TappedEventArgs e)
@@ -377,11 +413,28 @@ public partial class MainPage : ContentPage
         ExpressionEntry.CursorPosition = start - 1;
     }
 
+    private void WrapExpressionAsReciprocal()
+    {
+        var expression = ExpressionEntry.Text ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(expression))
+        {
+            expression = calculator.Display == "Error" ? "0" : calculator.Display;
+        }
+
+        SetExpressionText($"1/({expression})");
+    }
+
     private static string DisplayToken(string key)
     {
         return key switch
         {
             "√" => "√(",
+            "sin" => "sin(",
+            "cos" => "cos(",
+            "tan" => "tan(",
+            "log" => "log(",
+            "ln" => "ln(",
+            "x²" => "^2",
             _ => key
         };
     }
