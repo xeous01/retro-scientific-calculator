@@ -37,8 +37,13 @@
                     </LinearGradientBrush>
                 </Border.Background>
 
-                <Grid RowDefinitions="188,38,Auto,*" RowSpacing="8">
+                <Grid x:Name="CalculatorContent"
+                      RowDefinitions="188,38,Auto,*"
+                      ColumnDefinitions="*"
+                      RowSpacing="8"
+                      ColumnSpacing="8">
                     <Border Grid.Row="0"
+                            x:Name="DisplayPanel"
                             Stroke="#232522"
                             StrokeThickness="8"
                             StrokeShape="RoundRectangle 16"
@@ -105,6 +110,7 @@
                     </Border>
 
                     <Grid Grid.Row="1"
+                          x:Name="ToolbarPanel"
                           ColumnDefinitions="*,*,*,*,*"
                           ColumnSpacing="6">
                         <Button x:Name="ScientificModeButton"
@@ -163,6 +169,7 @@
                     </Grid>
 
                     <Grid Grid.Row="3"
+                          x:Name="KeypadGrid"
                           ColumnDefinitions="*,*,*,*"
                           RowDefinitions="*,*,*,*,*,*"
                           ColumnSpacing="9"
@@ -224,7 +231,8 @@
                 <Border.Shadow>
                     <Shadow Brush="#11110F" Offset="0,-4" Radius="12" Opacity="0.65" />
                 </Border.Shadow>
-                <Border Stroke="#78796E"
+                <Border x:Name="ExpandedHistoryPanel"
+                        Stroke="#78796E"
                         StrokeThickness="1.5"
                         StrokeShape="RoundRectangle 11"
                         Padding="16,12"
@@ -277,10 +285,10 @@
                                             Margin="0,0,0,8">
                                         <Border.GestureRecognizers>
                                             <TapGestureRecognizer Tapped="HistoryItem_Tapped"
-                                                                  CommandParameter="{Binding .}" />
+                                                                  CommandParameter="{Binding Entry}" />
                                         </Border.GestureRecognizers>
                                         <Grid RowDefinitions="Auto,Auto" RowSpacing="4">
-                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
                                                 <VerticalStackLayout Spacing="2">
                                                     <Label Text="{Binding CreatedAtDisplay}"
                                                            TextColor="#6D6C62"
@@ -303,16 +311,26 @@
                                                 <Button Text="✎"
                                                         Grid.Column="1"
                                                         Clicked="HistoryNote_Clicked"
-                                                        CommandParameter="{Binding .}"
+                                                        CommandParameter="{Binding Entry}"
                                                         BackgroundColor="Transparent"
                                                         TextColor="#343631"
                                                         FontSize="22"
                                                         MinimumWidthRequest="46"
                                                         MinimumHeightRequest="46"
                                                         Padding="0" />
+                                                <Button Text="×"
+                                                        Grid.Column="2"
+                                                        Clicked="HistoryDelete_Clicked"
+                                                        CommandParameter="{Binding Entry}"
+                                                        BackgroundColor="Transparent"
+                                                        TextColor="#A33D25"
+                                                        FontSize="24"
+                                                        MinimumWidthRequest="46"
+                                                        MinimumHeightRequest="46"
+                                                        Padding="0" />
                                             </Grid>
                                             <Label Grid.Row="1"
-                                                   Text="{Binding Result, StringFormat='= {0}'}"
+                                                   Text="{Binding ResultDisplay, StringFormat='= {0}'}"
                                                    TextColor="#343631"
                                                    FontSize="18"
                                                    FontFamily="monospace"

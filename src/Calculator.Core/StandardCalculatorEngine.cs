@@ -66,6 +66,15 @@ public sealed class StandardCalculatorEngine
             case "sin":
             case "cos":
             case "tan":
+            case "asin":
+            case "acos":
+            case "atan":
+            case "sinh":
+            case "cosh":
+            case "tanh":
+            case "asinh":
+            case "acosh":
+            case "atanh":
             case "log":
             case "ln":
                 currentExpression += key + "(";
@@ -98,6 +107,33 @@ public sealed class StandardCalculatorEngine
         hasError = false;
     }
 
+    public bool TryPreviewExpression(string expression, out string result)
+    {
+        result = string.Empty;
+        if (string.IsNullOrWhiteSpace(expression))
+        {
+            return false;
+        }
+
+        try
+        {
+            result = Format(new ExpressionParser(expression.Trim(), AngleMode, lastAnswer).Parse());
+            return true;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+        catch (DivideByZeroException)
+        {
+            return false;
+        }
+        catch (OverflowException)
+        {
+            return false;
+        }
+    }
+
     public void ToggleAngleMode()
     {
         AngleMode = AngleMode == AngleMode.Degrees ? AngleMode.Radians : AngleMode.Degrees;
@@ -106,6 +142,18 @@ public sealed class StandardCalculatorEngine
     public void ClearHistory()
     {
         history.Clear();
+    }
+
+    public bool DeleteHistoryEntry(StandardHistoryEntry entry)
+    {
+        var index = FindHistoryEntryIndex(entry);
+        if (index < 0)
+        {
+            return false;
+        }
+
+        history.RemoveAt(index);
+        return true;
     }
 
     public void LoadHistory(IEnumerable<StandardHistoryEntry> entries)
@@ -123,10 +171,7 @@ public sealed class StandardCalculatorEngine
 
     public void UpdateHistoryNote(StandardHistoryEntry entry, string note)
     {
-        var index = history.FindIndex(candidate =>
-            candidate.CreatedAt == entry.CreatedAt
-            && candidate.Expression == entry.Expression
-            && candidate.Result == entry.Result);
+        var index = FindHistoryEntryIndex(entry);
         if (index < 0)
         {
             return;
@@ -210,6 +255,14 @@ public sealed class StandardCalculatorEngine
         return entry.CreatedAt == default
             ? entry with { CreatedAt = DateTimeOffset.Now }
             : entry;
+    }
+
+    private int FindHistoryEntryIndex(StandardHistoryEntry entry)
+    {
+        return history.FindIndex(candidate =>
+            candidate.CreatedAt == entry.CreatedAt
+            && candidate.Expression == entry.Expression
+            && candidate.Result == entry.Result);
     }
 
     private static string Format(decimal value)
@@ -356,19 +409,64 @@ public sealed class StandardCalculatorEngine
                     : throw new InvalidOperationException("Invalid answer.");
             }
 
+            if (MatchIdentifier("asinh"))
+            {
+                return ExpandedScientificFunctions.Asinh(ParseFunctionArgument());
+            }
+
+            if (MatchIdentifier("acosh"))
+            {
+                return ExpandedScientificFunctions.Acosh(ParseFunctionArgument());
+            }
+
+            if (MatchIdentifier("atanh"))
+            {
+                return ExpandedScientificFunctions.Atanh(ParseFunctionArgument());
+            }
+
+            if (MatchIdentifier("asin"))
+            {
+                return ExpandedScientificFunctions.Asin(ParseFunctionArgument(), angleMode);
+            }
+
+            if (MatchIdentifier("acos"))
+            {
+                return ExpandedScientificFunctions.Acos(ParseFunctionArgument(), angleMode);
+            }
+
+            if (MatchIdentifier("atan"))
+            {
+                return ExpandedScientificFunctions.Atan(ParseFunctionArgument(), angleMode);
+            }
+
+            if (MatchIdentifier("sinh"))
+            {
+                return ExpandedScientificFunctions.Sinh(ParseFunctionArgument());
+            }
+
+            if (MatchIdentifier("cosh"))
+            {
+                return ExpandedScientificFunctions.Cosh(ParseFunctionArgument());
+            }
+
+            if (MatchIdentifier("tanh"))
+            {
+                return ExpandedScientificFunctions.Tanh(ParseFunctionArgument());
+            }
+
             if (MatchIdentifier("sin"))
             {
-                return ApplyTrig(Math.Sin, ParseFunctionArgument());
+                return HighPrecisionTrig.Sin(ParseFunctionArgument(), angleMode);
             }
 
             if (MatchIdentifier("cos"))
             {
-                return ApplyTrig(Math.Cos, ParseFunctionArgument());
+                return HighPrecisionTrig.Cos(ParseFunctionArgument(), angleMode);
             }
 
             if (MatchIdentifier("tan"))
             {
-                return ApplyTrig(Math.Tan, ParseFunctionArgument());
+                return HighPrecisionTrig.Tan(ParseFunctionArgument(), angleMode);
             }
 
             if (MatchIdentifier("log"))
@@ -456,14 +554,6 @@ public sealed class StandardCalculatorEngine
             return value;
         }
 
-        private decimal ApplyTrig(Func<double, double> function, decimal value)
-        {
-            var radians = angleMode == AngleMode.Degrees
-                ? (double)value * Math.PI / 180d
-                : (double)value;
-            return (decimal)function(radians);
-        }
-
         private static decimal Factorial(decimal value)
         {
             if (value < 0m || value != decimal.Truncate(value) || value > 27m)
@@ -498,6 +588,12 @@ public sealed class StandardCalculatorEngine
                 return false;
             }
 
+            var end = position + expected.Length;
+            if (end < expression.Length && char.IsLetter(expression[end]))
+            {
+                return false;
+            }
+
             position += expected.Length;
             return true;
         }
@@ -508,6 +604,15 @@ public sealed class StandardCalculatorEngine
             return position < expression.Length
                 && (expression[position] is '(' or '√' or 'π' or 'e'
                     || expression[position..].StartsWith("ANS", StringComparison.Ordinal)
+                    || expression[position..].StartsWith("asinh", StringComparison.Ordinal)
+                    || expression[position..].StartsWith("acosh", StringComparison.Ordinal)
+                    || expression[position..].StartsWith("atanh", StringComparison.Ordinal)
+                    || expression[position..].StartsWith("asin", StringComparison.Ordinal)
+                    || expression[position..].StartsWith("acos", StringComparison.Ordinal)
+                    || expression[position..].StartsWith("atan", StringComparison.Ordinal)
+                    || expression[position..].StartsWith("sinh", StringComparison.Ordinal)
+                    || expression[position..].StartsWith("cosh", StringComparison.Ordinal)
+                    || expression[position..].StartsWith("tanh", StringComparison.Ordinal)
                     || expression[position..].StartsWith("sin", StringComparison.Ordinal)
                     || expression[position..].StartsWith("cos", StringComparison.Ordinal)
                     || expression[position..].StartsWith("tan", StringComparison.Ordinal)

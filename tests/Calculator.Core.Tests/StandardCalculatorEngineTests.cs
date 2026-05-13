@@ -276,6 +276,111 @@ public sealed class StandardCalculatorEngineTests
         Assert.Equal(string.Empty, calculator.History[0].Note);
     }
 
+    [Fact]
+    public void TryPreviewExpression_ReturnsResultWithoutAddingHistory()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        var previewed = calculator.TryPreviewExpression("1+2×3", out var result);
+
+        Assert.True(previewed);
+        Assert.Equal("7", result);
+        Assert.Equal("0", calculator.Display);
+        Assert.Empty(calculator.History);
+    }
+
+    [Fact]
+    public void TryPreviewExpression_UsesLastAnswerWithoutMutatingIt()
+    {
+        var calculator = new StandardCalculatorEngine();
+        Press(calculator, "1", "+", "2", "=");
+        var historyCount = calculator.History.Count;
+
+        var previewed = calculator.TryPreviewExpression("ANS×4", out var result);
+
+        Assert.True(previewed);
+        Assert.Equal("12", result);
+        Assert.Equal("3", calculator.Display);
+        Assert.Equal(historyCount, calculator.History.Count);
+    }
+
+    [Fact]
+    public void TryPreviewExpression_ReturnsFalseForIncompleteExpression()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        var previewed = calculator.TryPreviewExpression("1+", out var result);
+
+        Assert.False(previewed);
+        Assert.Equal(string.Empty, result);
+        Assert.Equal("0", calculator.Display);
+        Assert.Empty(calculator.History);
+    }
+
+    [Fact]
+    public void TryPreviewExpression_ReturnsFalseForOpenParenthesisExpression()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        var previewed = calculator.TryPreviewExpression("1000+(", out var result);
+
+        Assert.False(previewed);
+        Assert.Equal(string.Empty, result);
+        Assert.Equal("0", calculator.Display);
+        Assert.Empty(calculator.History);
+    }
+
+    [Fact]
+    public void DeleteHistoryEntry_RemovesOnlyMatchingEntry()
+    {
+        var calculator = new StandardCalculatorEngine();
+        Press(calculator, "1", "+", "1", "=");
+        calculator.Press("AC");
+        Press(calculator, "2", "+", "2", "=");
+        calculator.Press("AC");
+        Press(calculator, "3", "+", "3", "=");
+        var entryToDelete = calculator.History[1];
+
+        var deleted = calculator.DeleteHistoryEntry(entryToDelete);
+
+        Assert.True(deleted);
+        Assert.Equal(2, calculator.History.Count);
+        Assert.Equal("3+3", calculator.History[0].Expression);
+        Assert.Equal("1+1", calculator.History[1].Expression);
+    }
+
+    [Fact]
+    public void DeleteHistoryEntry_PreservesOtherEntriesAndMemos()
+    {
+        var calculator = new StandardCalculatorEngine();
+        calculator.SetNextHistoryNote("keep this");
+        Press(calculator, "1", "+", "1", "=");
+        calculator.Press("AC");
+        calculator.SetNextHistoryNote("remove this");
+        Press(calculator, "2", "+", "2", "=");
+        calculator.Press("AC");
+        calculator.SetNextHistoryNote("also keep this");
+        Press(calculator, "3", "+", "3", "=");
+
+        calculator.DeleteHistoryEntry(calculator.History[1]);
+
+        Assert.Equal(["also keep this", "keep this"], calculator.History.Select(entry => entry.Note));
+    }
+
+    [Fact]
+    public void DeleteHistoryEntry_ReturnsFalseForStaleEntry()
+    {
+        var calculator = new StandardCalculatorEngine();
+        Press(calculator, "1", "+", "1", "=");
+        var staleEntry = new StandardHistoryEntry("9+9", "18", DateTimeOffset.Now);
+
+        var deleted = calculator.DeleteHistoryEntry(staleEntry);
+
+        Assert.False(deleted);
+        Assert.Single(calculator.History);
+        Assert.Equal("1+1", calculator.History[0].Expression);
+    }
+
     private static void Press(StandardCalculatorEngine calculator, params string[] keys)
     {
         foreach (var key in keys)

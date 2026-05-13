@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="ScientificCalculator.Mobile.Pages.StatisticsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    BackgroundColor="#D9D7BF"
+    Title="Statistics">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="22" Spacing="14">
+            <Label
+                FontFamily="OpenSansSemibold"
+                FontSize="26"
+                Text="Statistics"
+                TextColor="#2E332C" />
+
+            <Editor
+                x:Name="ValuesEditor"
+                AutoSize="TextChanges"
+                BackgroundColor="#EEE7CC"
+                HeightRequest="130"
+                Placeholder="Enter values separated by comma, space, or line break"
+                Text="1, 2, 3, 4, 5" />
+
+            <Button
+                BackgroundColor="#285982"
+                Clicked="Calculate_Clicked"
+                CornerRadius="8"
+                Text="Calculate"
+                TextColor="#EEF6FF" />
+
+            <Grid
+                x:Name="ResultGrid"
+                ColumnDefinitions="*,Auto"
+                RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                RowSpacing="8" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

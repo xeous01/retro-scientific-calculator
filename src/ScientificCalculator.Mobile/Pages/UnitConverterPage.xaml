@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="ScientificCalculator.Mobile.Pages.UnitConverterPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    BackgroundColor="#D9D7BF"
+    Title="Unit Converter">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="22" Spacing="14">
+            <Label
+                FontFamily="OpenSansSemibold"
+                FontSize="26"
+                Text="Unit Converter"
+                TextColor="#2E332C" />
+
+            <Picker
+                x:Name="CategoryPicker"
+                SelectedIndexChanged="CategoryPicker_SelectedIndexChanged"
+                Title="Category" />
+
+            <Entry
+                x:Name="ValueEntry"
+                Keyboard="Numeric"
+                Placeholder="Value" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Picker
+                    x:Name="FromUnitPicker"
+                    Title="From" />
+                <Picker
+                    x:Name="ToUnitPicker"
+                    Grid.Column="1"
+                    Title="To" />
+            </Grid>
+
+            <Button
+                BackgroundColor="#285982"
+                Clicked="Convert_Clicked"
+                CornerRadius="8"
+                Text="Convert"
+                TextColor="#EEF6FF" />
+
+            <Border
+                Padding="18"
+                BackgroundColor="#C8CAB9"
+                Stroke="#77796B"
+                StrokeThickness="1.5">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="8" />
+                </Border.StrokeShape>
+                <Label
+                    x:Name="ResultLabel"
+                    FontFamily="monospace"
+                    FontSize="28"
+                    HorizontalTextAlignment="End"
+                    Text="0"
+                    TextColor="#343633" />
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

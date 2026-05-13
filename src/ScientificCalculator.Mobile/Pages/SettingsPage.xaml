@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="ScientificCalculator.Mobile.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    BackgroundColor="#D9D7BF"
+    Title="Settings">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="22" Spacing="18">
+            <Label
+                FontFamily="OpenSansSemibold"
+                FontSize="26"
+                Text="Retro Scientific Calculator"
+                TextColor="#2E332C" />
+
+            <Border
+                Padding="16"
+                BackgroundColor="#EEE7CC"
+                Stroke="#92977B"
+                StrokeThickness="1.5">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="8" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="14">
+                    <Label
+                        FontFamily="OpenSansSemibold"
+                        FontSize="17"
+                        Text="General"
+                        TextColor="#2E332C" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="18">
+                        <VerticalStackLayout>
+                            <Label
+                                FontFamily="OpenSansSemibold"
+                                Text="Haptic feedback"
+                                TextColor="#2E332C" />
+                            <Label
+                                FontSize="12"
+                                Text="Vibrate lightly when a calculator key is pressed."
+                                TextColor="#6D725F" />
+                        </VerticalStackLayout>
+                        <Switch
+                            x:Name="HapticSwitch"
+                            Grid.Column="1"
+                            Toggled="HapticSwitch_Toggled" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="18">
+                        <VerticalStackLayout>
+                            <Label
+                                FontFamily="OpenSansSemibold"
+                                Text="Sound"
+                                TextColor="#2E332C" />
+                            <Label
+                                FontSize="12"
+                                Text="Prepared for v1.0 Pro polish."
+                                TextColor="#6D725F" />
+                        </VerticalStackLayout>
+                        <Switch
+                            x:Name="SoundSwitch"
+                            Grid.Column="1"
+                            Toggled="SoundSwitch_Toggled" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border
+                Padding="16"
+                BackgroundColor="#EEE7CC"
+                Stroke="#92977B"
+                StrokeThickness="1.5">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="8" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="14">
+                    <Label
+                        FontFamily="OpenSansSemibold"
+                        FontSize="17"
+                        Text="Pro launch"
+                        TextColor="#2E332C" />
+                    <Label
+                        Text="Pro unlock, themes, unit conversion, statistics, graph, widget, ads, and restore purchases will be connected through this settings surface."
+                        TextColor="#4A4E43" />
+                    <Button
+                        BackgroundColor="#285982"
+                        Clicked="ProPreview_Clicked"
+                        CornerRadius="8"
+                        Text="View Pro roadmap"
+                        TextColor="#EEF6FF" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button
+                            BackgroundColor="#5F6861"
+                            Clicked="UnitConverter_Clicked"
+                            CornerRadius="8"
+                            Text="Units"
+                            TextColor="#F3F1E8" />
+                        <Button
+                            Grid.Column="1"
+                            BackgroundColor="#5F6861"
+                            Clicked="Statistics_Clicked"
+                            CornerRadius="8"
+                            Text="Stats"
+                            TextColor="#F3F1E8" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border
+                Padding="16"
+                BackgroundColor="#EEE7CC"
+                Stroke="#92977B"
+                StrokeThickness="1.5">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="8" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="12">
+                    <Label
+                        FontFamily="OpenSansSemibold"
+                        FontSize="17"
+                        Text="App"
+                        TextColor="#2E332C" />
+                    <Label
+                        x:Name="VersionLabel"
+                        TextColor="#4A4E43" />
+                    <Button
+                        BackgroundColor="#5F6861"
+                        Clicked="PrivacyPolicy_Clicked"
+                        CornerRadius="8"
+                        Text="Privacy policy"
+                        TextColor="#F3F1E8" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

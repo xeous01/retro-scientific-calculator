@@ -1,4 +1,6 @@
 using Calculator.Core;
+using ScientificCalculator.Mobile.Services;
+using System.Globalization;
 using System.Text.Json;
 
 namespace ScientificCalculator.Mobile;
@@ -14,6 +16,8 @@ public partial class MainPage : ContentPage
     private bool syncingExpression;
     private bool startNewExpressionOnNextInput;
     private bool isScientificMode;
+    private bool isLandscapeLayout;
+    private string lastValidDisplayText = "0";
     private string currentCalculationNote = string.Empty;
 
     public MainPage()
@@ -33,6 +37,7 @@ public partial class MainPage : ContentPage
 
         await button.TranslateTo(0, 3, 35, Easing.CubicOut);
         await button.TranslateTo(0, 0, 70, Easing.CubicOut);
+        HapticService.Light();
 
         HandleCalculatorKey(key);
         UpdateDisplay();
@@ -101,8 +106,23 @@ public partial class MainPage : ContentPage
             : key;
     }
 
-    private void ClearHistory_Clicked(object? sender, EventArgs e)
+    private async void ClearHistory_Clicked(object? sender, EventArgs e)
     {
+        if (calculator.History.Count == 0)
+        {
+            return;
+        }
+
+        var shouldClear = await DisplayAlert(
+            "Clear history",
+            "Delete all calculation history?",
+            "Clear",
+            "Cancel");
+        if (!shouldClear)
+        {
+            return;
+        }
+
         calculator.ClearHistory();
         historyPanelState.ClearSelection();
         SaveHistory();
@@ -125,7 +145,13 @@ public partial class MainPage : ContentPage
 
     private void ExpandedHistoryList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (e.CurrentSelection.FirstOrDefault() is not StandardHistoryEntry entry)
+        var entry = e.CurrentSelection.FirstOrDefault() switch
+        {
+            StandardHistoryEntry historyEntry => historyEntry,
+            HistoryEntryView historyEntryView => historyEntryView.Entry,
+            _ => null
+        };
+        if (entry is null)
         {
             return;
         }
@@ -165,6 +191,23 @@ public partial class MainPage : ContentPage
         RefreshHistory();
     }
 
+    private void HistoryDelete_Clicked(object? sender, EventArgs e)
+    {
+        if (sender is not Button { CommandParameter: StandardHistoryEntry entry })
+        {
+            return;
+        }
+
+        if (!calculator.DeleteHistoryEntry(entry))
+        {
+            return;
+        }
+
+        historyPanelState.ClearSelection();
+        SaveHistory();
+        RefreshHistory();
+    }
+
     private void UseHistoryEntry(StandardHistoryEntry entry)
     {
         calculator.UseHistoryResult(entry);
@@ -177,7 +220,7 @@ public partial class MainPage : ContentPage
 
     private void UpdateDisplay()
     {
-        var displayText = FormatForDisplay(calculator.Display);
+        var displayText = GetDisplayText();
         ResultDisplay.Text = displayText;
         ResultDisplay.FontSize = GetResultFontSize(displayText);
         RefreshHistory();
@@ -188,11 +231,10 @@ public partial class MainPage : ContentPage
         var history = calculator.History.ToList();
         MiniHistoryText.Text = string.Join(
             Environment.NewLine,
-            HistoryPreviewFormatter.BuildMiniPreview(
-                history,
-                MiniHistoryLineLimit,
-                MiniHistoryCharactersPerLine));
-        ExpandedHistoryList.ItemsSource = history;
+            BuildFormattedMiniPreview(history));
+        ExpandedHistoryList.ItemsSource = history
+            .Select(entry => new HistoryEntryView(entry, FormatForDisplay(entry.Result)))
+            .ToList();
     }
 
     private void LoadHistory()
@@ -285,12 +327,15 @@ public partial class MainPage : ContentPage
         AngleModeButton.Text = calculator.AngleMode == AngleMode.Degrees ? "DEG" : "RAD";
     }
 
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+        ApplyResponsiveLayout(width, height);
+    }
+
     private async void Settings_Clicked(object? sender, EventArgs e)
     {
-        await DisplayAlert(
-            "Settings",
-            $"Angle: {calculator.AngleMode}\nHistory: 20 items\nMemo: history card pencil",
-            "OK");
+        await Shell.Current.GoToAsync("settings");
     }
 
     private async void HistoryBackdrop_Tapped(object? sender, TappedEventArgs e)
@@ -304,6 +349,7 @@ public partial class MainPage : ContentPage
         if (!syncingExpression)
         {
             calculator.SetExpression(e.NewTextValue ?? string.Empty);
+            UpdateDisplay();
         }
     }
 
@@ -338,6 +384,77 @@ public partial class MainPage : ContentPage
         ExpandedHistorySheet.TranslationY = 0;
     }
 
+    private void ApplyResponsiveLayout(double width, double height)
+    {
+        if (width <= 0 || height <= 0)
+        {
+            return;
+        }
+
+        var useLandscape = width > height;
+        if (useLandscape == isLandscapeLayout)
+        {
+            UpdateHistoryPanelSize(width, height, useLandscape);
+            return;
+        }
+
+        isLandscapeLayout = useLandscape;
+        CalculatorContent.RowDefinitions.Clear();
+        CalculatorContent.ColumnDefinitions.Clear();
+
+        if (useLandscape)
+        {
+            CalculatorContent.RowDefinitions.Add(new RowDefinition { Height = GridLength.Star });
+            CalculatorContent.RowDefinitions.Add(new RowDefinition { Height = new GridLength(36) });
+            CalculatorContent.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            CalculatorContent.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.05, GridUnitType.Star) });
+            CalculatorContent.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.45, GridUnitType.Star) });
+            CalculatorContent.RowSpacing = 6;
+            CalculatorContent.ColumnSpacing = 10;
+
+            Grid.SetRow(DisplayPanel, 0);
+            Grid.SetColumn(DisplayPanel, 0);
+            Grid.SetRowSpan(DisplayPanel, 1);
+            Grid.SetRow(ToolbarPanel, 1);
+            Grid.SetColumn(ToolbarPanel, 0);
+            Grid.SetRow(ScientificPanel, 2);
+            Grid.SetColumn(ScientificPanel, 0);
+            Grid.SetRow(KeypadGrid, 0);
+            Grid.SetColumn(KeypadGrid, 1);
+            Grid.SetRowSpan(KeypadGrid, 3);
+        }
+        else
+        {
+            CalculatorContent.RowDefinitions.Add(new RowDefinition { Height = new GridLength(188) });
+            CalculatorContent.RowDefinitions.Add(new RowDefinition { Height = new GridLength(38) });
+            CalculatorContent.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            CalculatorContent.RowDefinitions.Add(new RowDefinition { Height = GridLength.Star });
+            CalculatorContent.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Star });
+            CalculatorContent.RowSpacing = 8;
+            CalculatorContent.ColumnSpacing = 8;
+
+            Grid.SetRow(DisplayPanel, 0);
+            Grid.SetColumn(DisplayPanel, 0);
+            Grid.SetRowSpan(DisplayPanel, 1);
+            Grid.SetRow(ToolbarPanel, 1);
+            Grid.SetColumn(ToolbarPanel, 0);
+            Grid.SetRow(ScientificPanel, 2);
+            Grid.SetColumn(ScientificPanel, 0);
+            Grid.SetRow(KeypadGrid, 3);
+            Grid.SetColumn(KeypadGrid, 0);
+            Grid.SetRowSpan(KeypadGrid, 1);
+        }
+
+        UpdateHistoryPanelSize(width, height, useLandscape);
+    }
+
+    private void UpdateHistoryPanelSize(double width, double height, bool useLandscape)
+    {
+        ExpandedHistoryPanel.HeightRequest = Math.Min(useLandscape ? height * 0.78 : 600, height * 0.86);
+        ExpandedHistorySheet.WidthRequest = useLandscape ? Math.Min(width * 0.72, 620) : -1;
+        ExpandedHistorySheet.HorizontalOptions = useLandscape ? LayoutOptions.Center : LayoutOptions.Fill;
+    }
+
     private static string FormatForDisplay(string value)
     {
         if (value == "Error")
@@ -345,7 +462,7 @@ public partial class MainPage : ContentPage
             return "Error";
         }
 
-        if (decimal.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number))
+        if (decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
         {
             return FormatDecimalForDisplay(number);
         }
@@ -355,7 +472,7 @@ public partial class MainPage : ContentPage
 
     private static string FormatDecimalForDisplay(decimal number)
     {
-        var formatted = number.ToString("0.############################", System.Globalization.CultureInfo.InvariantCulture);
+        var formatted = number.ToString("#,0.############################", CultureInfo.InvariantCulture);
         if (formatted.Length <= ResultDisplayLimit)
         {
             return formatted;
@@ -374,6 +491,34 @@ public partial class MainPage : ContentPage
         }
 
         return formatted[..ResultDisplayLimit];
+    }
+
+    private string GetDisplayText()
+    {
+        var expression = ExpressionEntry.Text ?? string.Empty;
+        if (!startNewExpressionOnNextInput && !string.IsNullOrWhiteSpace(expression))
+        {
+            if (calculator.TryPreviewExpression(expression, out var preview))
+            {
+                lastValidDisplayText = preview == calculator.Display
+                    ? FormatForDisplay(preview)
+                    : $"= {FormatForDisplay(preview)}";
+                return lastValidDisplayText;
+            }
+
+            return lastValidDisplayText;
+        }
+
+        lastValidDisplayText = FormatForDisplay(calculator.Display);
+        return lastValidDisplayText;
+    }
+
+    private static IReadOnlyList<string> BuildFormattedMiniPreview(IEnumerable<StandardHistoryEntry> history)
+    {
+        return HistoryPreviewFormatter.BuildMiniPreview(
+            history.Select(entry => entry with { Result = FormatForDisplay(entry.Result) }),
+            MiniHistoryLineLimit,
+            MiniHistoryCharactersPerLine);
     }
 
     private static double GetResultFontSize(string value)
@@ -480,5 +625,16 @@ public partial class MainPage : ContentPage
             "x²" => "^2",
             _ => key
         };
+    }
+
+    private sealed record HistoryEntryView(StandardHistoryEntry Entry, string ResultDisplay)
+    {
+        public string CreatedAtDisplay => Entry.CreatedAtDisplay;
+
+        public string Expression => Entry.Expression;
+
+        public string Note => Entry.Note;
+
+        public bool HasNote => Entry.HasNote;
     }
 }
