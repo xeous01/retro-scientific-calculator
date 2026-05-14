@@ -6,6 +6,8 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Dimensions.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Typography.xaml" />
                 <ResourceDictionary Source="Resources/Themes/CasioGreen.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <markup:StringNotEmptyConverter x:Key="StringNotEmptyConverter" />
