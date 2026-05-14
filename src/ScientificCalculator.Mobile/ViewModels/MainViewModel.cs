@@ -97,6 +97,24 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private int resultLandedTick;
 
+    [ObservableProperty]
+    private bool isCoachmarkVisible;
+
+    private Action? onCoachmarkDismissed;
+
+    public void ConfigureCoachmark(bool initiallyVisible, Action? onDismissed)
+    {
+        IsCoachmarkVisible = initiallyVisible;
+        onCoachmarkDismissed = onDismissed;
+    }
+
+    [RelayCommand]
+    private void DismissCoachmark()
+    {
+        IsCoachmarkVisible = false;
+        onCoachmarkDismissed?.Invoke();
+    }
+
     public bool HasMemo => !string.IsNullOrWhiteSpace(CurrentMemo);
 
     public string ResultAnnouncement =>

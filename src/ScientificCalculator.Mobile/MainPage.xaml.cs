@@ -8,11 +8,16 @@ public partial class MainPage : ContentPage
 {
     private MainViewModel ViewModel => (MainViewModel)BindingContext;
 
+    private const string CoachmarkDismissedKey = "ui.coachmark.dismissed";
+
     public MainPage()
     {
         InitializeComponent();
         BindingContext = Application.Current?.Handler?.MauiContext?.Services.GetService<MainViewModel>()
             ?? throw new InvalidOperationException("MainViewModel is not registered in the MAUI service provider.");
+        ViewModel.ConfigureCoachmark(
+            initiallyVisible: !Preferences.Default.Get(CoachmarkDismissedKey, false),
+            onDismissed: () => Preferences.Default.Set(CoachmarkDismissedKey, true));
         _ = ViewModel.LoadHistoryAsync();
     }
 
