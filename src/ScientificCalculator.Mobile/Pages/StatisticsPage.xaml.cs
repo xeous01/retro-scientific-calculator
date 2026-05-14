@@ -9,6 +9,6 @@ public partial class StatisticsPage : ContentPage
     {
         InitializeComponent();
         BindingContext = Application.Current?.Handler?.MauiContext?.Services.GetService<StatisticsViewModel>()
-            ?? new StatisticsViewModel();
+            ?? throw new InvalidOperationException("StatisticsViewModel is not registered in the MAUI service provider.");
     }
 }

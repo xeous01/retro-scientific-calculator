@@ -11,7 +11,7 @@ public partial class GraphPage : ContentPage
     {
         InitializeComponent();
         BindingContext = Application.Current?.Handler?.MauiContext?.Services.GetService<GraphViewModel>()
-            ?? new GraphViewModel();
+            ?? throw new InvalidOperationException("GraphViewModel is not registered in the MAUI service provider.");
         GraphCanvas.Drawable = new GraphDrawable(ViewModel);
         ViewModel.PropertyChanged += (_, args) => { if (args.PropertyName is nameof(GraphViewModel.Series) or nameof(GraphViewModel.Viewport)) GraphCanvas.Invalidate(); };
         ViewModel.RedrawRequested += (_, _) => GraphCanvas.Invalidate();

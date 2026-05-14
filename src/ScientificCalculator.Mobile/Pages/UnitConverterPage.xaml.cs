@@ -9,6 +9,6 @@ public partial class UnitConverterPage : ContentPage
     {
         InitializeComponent();
         BindingContext = Application.Current?.Handler?.MauiContext?.Services.GetService<UnitConverterViewModel>()
-            ?? new UnitConverterViewModel();
+            ?? throw new InvalidOperationException("UnitConverterViewModel is not registered in the MAUI service provider.");
     }
 }
