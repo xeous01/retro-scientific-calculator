@@ -335,7 +335,11 @@
   <data name="Unit_Angle_Turn" xml:space="preserve"><value>회전</value></data>
   <data name="Stats_Title" xml:space="preserve"><value>통계</value></data>
   <data name="Stats_InputPlaceholder" xml:space="preserve"><value>쉼표, 공백, 줄바꿈으로 값을 입력하세요</value></data>
+  <data name="Stats_PairsPlaceholder" xml:space="preserve"><value>x,y 쌍을 한 줄에 하나씩 입력하세요</value></data>
   <data name="Stats_Calculate" xml:space="preserve"><value>계산</value></data>
+  <data name="Stats_Copy" xml:space="preserve"><value>복사</value></data>
+  <data name="Stats_OneVariable" xml:space="preserve"><value>1변수</value></data>
+  <data name="Stats_TwoVariable" xml:space="preserve"><value>2변수</value></data>
   <data name="Stats_Count" xml:space="preserve"><value>개수</value></data>
   <data name="Stats_Sum" xml:space="preserve"><value>합계</value></data>
   <data name="Stats_Mean" xml:space="preserve"><value>평균</value></data>
@@ -344,8 +348,28 @@
   <data name="Stats_Max" xml:space="preserve"><value>최대</value></data>
   <data name="Stats_Variance" xml:space="preserve"><value>분산</value></data>
   <data name="Stats_StdDev" xml:space="preserve"><value>표준편차</value></data>
+  <data name="Stats_Q1" xml:space="preserve"><value>1사분위수</value></data>
+  <data name="Stats_Q3" xml:space="preserve"><value>3사분위수</value></data>
+  <data name="Stats_Iqr" xml:space="preserve"><value>사분위 범위</value></data>
+  <data name="Stats_Mode" xml:space="preserve"><value>최빈값</value></data>
+  <data name="Stats_NoMode" xml:space="preserve"><value>최빈값 없음</value></data>
+  <data name="Stats_Range" xml:space="preserve"><value>범위</value></data>
+  <data name="Stats_SampleVariance" xml:space="preserve"><value>표본분산</value></data>
+  <data name="Stats_SampleStdDev" xml:space="preserve"><value>표본표준편차</value></data>
+  <data name="Stats_StandardError" xml:space="preserve"><value>표준오차</value></data>
+  <data name="Stats_Skewness" xml:space="preserve"><value>왜도</value></data>
+  <data name="Stats_Kurtosis" xml:space="preserve"><value>첨도</value></data>
+  <data name="Stats_Slope" xml:space="preserve"><value>기울기</value></data>
+  <data name="Stats_Intercept" xml:space="preserve"><value>절편</value></data>
+  <data name="Stats_RSquared" xml:space="preserve"><value>결정계수</value></data>
+  <data name="Stats_PearsonR" xml:space="preserve"><value>피어슨 r</value></data>
+  <data name="Error_Stats_Input" xml:space="preserve"><value>올바른 통계 값을 입력하세요.</value></data>
   <data name="A11y_Stats_Values" xml:space="preserve"><value>통계 값 입력</value></data>
+  <data name="A11y_Stats_Pairs" xml:space="preserve"><value>2변수 x y 쌍 입력</value></data>
   <data name="A11y_Stats_Calculate" xml:space="preserve"><value>통계 계산</value></data>
+  <data name="A11y_Stats_Copy" xml:space="preserve"><value>통계 결과 복사</value></data>
+  <data name="A11y_Stats_OneVariable" xml:space="preserve"><value>1변수 통계 보기</value></data>
+  <data name="A11y_Stats_TwoVariable" xml:space="preserve"><value>2변수 회귀 보기</value></data>
   <data name="Graph_Title" xml:space="preserve"><value>그래프</value></data>
   <data name="Graph_Expression" xml:space="preserve"><value>식</value></data>
   <data name="Graph_XMin" xml:space="preserve"><value>X 최소</value></data>

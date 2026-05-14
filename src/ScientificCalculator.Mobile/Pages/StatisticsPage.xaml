@@ -12,13 +12,21 @@
     <ScrollView>
         <VerticalStackLayout Padding="22" Spacing="14">
             <Label FontFamily="OpenSansSemibold" FontSize="26" Text="{loc:Translate Stats_Title}" TextColor="{DynamicResource PrimaryText}" />
-            <Editor AutomationId="Stats_ValuesEditor" AutoSize="TextChanges" BackgroundColor="{DynamicResource PanelBackground}" HeightRequest="130" Placeholder="{loc:Translate Stats_InputPlaceholder}" Text="{Binding ValuesText, Mode=TwoWay}" SemanticProperties.Description="{loc:Translate A11y_Stats_Values}" />
-            <Button AutomationId="Stats_CalculateButton" BackgroundColor="{DynamicResource AccentKey}" Command="{Binding CalculateCommand}" CornerRadius="8" Text="{loc:Translate Stats_Calculate}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Stats_Calculate}" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button AutomationId="Stats_OneVariableButton" BackgroundColor="{DynamicResource ToolbarKey}" Command="{Binding ShowOneVariableCommand}" CornerRadius="8" Text="{loc:Translate Stats_OneVariable}" TextColor="{DynamicResource PrimaryText}" SemanticProperties.Description="{loc:Translate A11y_Stats_OneVariable}" />
+                <Button AutomationId="Stats_TwoVariableButton" Grid.Column="1" BackgroundColor="{DynamicResource ToolbarKey}" Command="{Binding ShowTwoVariableCommand}" CornerRadius="8" Text="{loc:Translate Stats_TwoVariable}" TextColor="{DynamicResource PrimaryText}" SemanticProperties.Description="{loc:Translate A11y_Stats_TwoVariable}" />
+            </Grid>
+            <Editor AutomationId="Stats_ValuesEditor" AutoSize="TextChanges" BackgroundColor="{DynamicResource PanelBackground}" HeightRequest="130" IsVisible="{Binding IsTwoVariableMode, Converter={StaticResource InvertedBoolConverter}}" Placeholder="{loc:Translate Stats_InputPlaceholder}" Text="{Binding ValuesText, Mode=TwoWay}" SemanticProperties.Description="{loc:Translate A11y_Stats_Values}" />
+            <Editor AutomationId="Stats_PairsEditor" AutoSize="TextChanges" BackgroundColor="{DynamicResource PanelBackground}" HeightRequest="150" IsVisible="{Binding IsTwoVariableMode}" Placeholder="{loc:Translate Stats_PairsPlaceholder}" Text="{Binding PairsText, Mode=TwoWay}" SemanticProperties.Description="{loc:Translate A11y_Stats_Pairs}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <Button AutomationId="Stats_CalculateButton" BackgroundColor="{DynamicResource AccentKey}" Command="{Binding CalculateCommand}" CornerRadius="8" Text="{loc:Translate Stats_Calculate}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Stats_Calculate}" />
+                <Button AutomationId="Stats_CopyButton" Grid.Column="1" BackgroundColor="{DynamicResource ToolbarKey}" Command="{Binding CopyResultsCommand}" CornerRadius="8" Text="{loc:Translate Stats_Copy}" TextColor="{DynamicResource PrimaryText}" SemanticProperties.Description="{loc:Translate A11y_Stats_Copy}" />
+            </Grid>
             <Label Text="{Binding ErrorText}" TextColor="#A33D25" IsVisible="{Binding ErrorText, Converter={StaticResource StringNotEmptyConverter}}" />
             <CollectionView AutomationId="Stats_ResultList" ItemsSource="{Binding Results}">
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="vm:StatisticRow">
-                        <Grid ColumnDefinitions="*,Auto" Padding="0,4">
+                        <Grid ColumnDefinitions="*,Auto" Padding="0,4" SemanticProperties.Description="{Binding Description}">
                             <Label Text="{Binding Label}" TextColor="{DynamicResource PrimaryText}" FontFamily="OpenSansSemibold" />
                             <Label Grid.Column="1" Text="{Binding Value}" TextColor="{DynamicResource PrimaryText}" FontFamily="monospace" HorizontalTextAlignment="End" />
                         </Grid>

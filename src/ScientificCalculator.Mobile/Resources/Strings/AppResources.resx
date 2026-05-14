@@ -335,7 +335,11 @@
   <data name="Unit_Angle_Turn" xml:space="preserve"><value>Turn</value></data>
   <data name="Stats_Title" xml:space="preserve"><value>Statistics</value></data>
   <data name="Stats_InputPlaceholder" xml:space="preserve"><value>Enter values separated by comma, space, or line break</value></data>
+  <data name="Stats_PairsPlaceholder" xml:space="preserve"><value>Enter x,y pairs, one pair per line</value></data>
   <data name="Stats_Calculate" xml:space="preserve"><value>Calculate</value></data>
+  <data name="Stats_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Stats_OneVariable" xml:space="preserve"><value>1-variable</value></data>
+  <data name="Stats_TwoVariable" xml:space="preserve"><value>2-variable</value></data>
   <data name="Stats_Count" xml:space="preserve"><value>Count</value></data>
   <data name="Stats_Sum" xml:space="preserve"><value>Sum</value></data>
   <data name="Stats_Mean" xml:space="preserve"><value>Mean</value></data>
@@ -344,8 +348,28 @@
   <data name="Stats_Max" xml:space="preserve"><value>Max</value></data>
   <data name="Stats_Variance" xml:space="preserve"><value>Variance</value></data>
   <data name="Stats_StdDev" xml:space="preserve"><value>Std dev</value></data>
+  <data name="Stats_Q1" xml:space="preserve"><value>Q1</value></data>
+  <data name="Stats_Q3" xml:space="preserve"><value>Q3</value></data>
+  <data name="Stats_Iqr" xml:space="preserve"><value>IQR</value></data>
+  <data name="Stats_Mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="Stats_NoMode" xml:space="preserve"><value>No mode</value></data>
+  <data name="Stats_Range" xml:space="preserve"><value>Range</value></data>
+  <data name="Stats_SampleVariance" xml:space="preserve"><value>Sample variance</value></data>
+  <data name="Stats_SampleStdDev" xml:space="preserve"><value>Sample std dev</value></data>
+  <data name="Stats_StandardError" xml:space="preserve"><value>Standard error</value></data>
+  <data name="Stats_Skewness" xml:space="preserve"><value>Skewness</value></data>
+  <data name="Stats_Kurtosis" xml:space="preserve"><value>Kurtosis</value></data>
+  <data name="Stats_Slope" xml:space="preserve"><value>Slope</value></data>
+  <data name="Stats_Intercept" xml:space="preserve"><value>Intercept</value></data>
+  <data name="Stats_RSquared" xml:space="preserve"><value>R squared</value></data>
+  <data name="Stats_PearsonR" xml:space="preserve"><value>Pearson r</value></data>
+  <data name="Error_Stats_Input" xml:space="preserve"><value>Enter valid statistics values.</value></data>
   <data name="A11y_Stats_Values" xml:space="preserve"><value>Statistics values</value></data>
+  <data name="A11y_Stats_Pairs" xml:space="preserve"><value>Two variable x y pairs</value></data>
   <data name="A11y_Stats_Calculate" xml:space="preserve"><value>Calculate statistics</value></data>
+  <data name="A11y_Stats_Copy" xml:space="preserve"><value>Copy statistics results</value></data>
+  <data name="A11y_Stats_OneVariable" xml:space="preserve"><value>Show one variable statistics</value></data>
+  <data name="A11y_Stats_TwoVariable" xml:space="preserve"><value>Show two variable regression</value></data>
   <data name="Graph_Title" xml:space="preserve"><value>Graph</value></data>
   <data name="Graph_Expression" xml:space="preserve"><value>Expression</value></data>
   <data name="Graph_XMin" xml:space="preserve"><value>X min</value></data>

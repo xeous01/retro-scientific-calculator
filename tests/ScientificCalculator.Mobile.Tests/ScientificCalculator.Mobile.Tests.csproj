@@ -13,6 +13,7 @@
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\IHistoryRepository.cs" Link="Services\IHistoryRepository.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\INavigationService.cs" Link="Services\INavigationService.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\IThemeService.cs" Link="Services\IThemeService.cs" />
+    <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\IClipboardService.cs" Link="Services\IClipboardService.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\IUnitConversionStore.cs" Link="Services\IUnitConversionStore.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\ViewModels\MainViewModel.cs" Link="ViewModels\MainViewModel.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\ViewModels\SettingsViewModel.cs" Link="ViewModels\SettingsViewModel.cs" />

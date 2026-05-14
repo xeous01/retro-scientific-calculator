@@ -9,6 +9,7 @@
                 <ResourceDictionary Source="Resources/Themes/CasioGreen.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <markup:StringNotEmptyConverter x:Key="StringNotEmptyConverter" />
+            <markup:InvertedBoolConverter x:Key="InvertedBoolConverter" />
 
             <Style x:Key="CasioKeyBaseStyle" TargetType="Button">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextDark}" />

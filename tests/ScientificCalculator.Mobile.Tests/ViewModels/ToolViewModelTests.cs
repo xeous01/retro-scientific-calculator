@@ -185,8 +185,10 @@ public sealed class ToolViewModelTests
 
         vm.CalculateCommand.Execute(null);
 
-        Assert.Equal(8, vm.Results.Count);
+        Assert.Equal(18, vm.Results.Count);
         Assert.Contains(vm.Results, row => row.LabelKey == "Stats_Mean" && row.Value == "3");
+        Assert.Contains(vm.Results, row => row.LabelKey == "Stats_Q1" && row.Value == "2");
+        Assert.Contains(vm.Results, row => row.LabelKey == "Stats_StandardError");
     }
 
     [Fact]
@@ -230,6 +232,39 @@ public sealed class ToolViewModelTests
 
         Assert.Equal(string.Empty, vm.ErrorText);
         Assert.Contains(vm.Results, row => row.LabelKey == "Stats_Mean" && row.Value == "3");
+    }
+
+    [Fact]
+    public void Statistics_TwoVariableCalculatesRegression()
+    {
+        var vm = new StatisticsViewModel { PairsText = "1,1\n2,2\n3,3" };
+
+        vm.ShowTwoVariableCommand.Execute(null);
+
+        Assert.Contains(vm.Results, row => row.LabelKey == "Stats_Slope" && row.Value == "1");
+        Assert.Contains(vm.Results, row => row.LabelKey == "Stats_RSquared" && row.Value == "1");
+    }
+
+    [Fact]
+    public void Statistics_InvalidPairSetsError()
+    {
+        var vm = new StatisticsViewModel { PairsText = "1,2,3" };
+
+        vm.ShowTwoVariableCommand.Execute(null);
+
+        Assert.NotEmpty(vm.ErrorText);
+    }
+
+    [Fact]
+    public async Task Statistics_CopyResultsUsesClipboard()
+    {
+        var clipboard = new FakeClipboardService();
+        var vm = new StatisticsViewModel(key => key, clipboard);
+        vm.CalculateCommand.Execute(null);
+
+        await vm.CopyResultsCommand.ExecuteAsync(null);
+
+        Assert.Contains("Stats_Mean", clipboard.Text);
     }
 
     [Fact]
@@ -404,6 +439,17 @@ public sealed class ToolViewModelTests
         public void SaveLastPair(UnitPair pair)
         {
             lastPairs[pair.Category] = pair;
+        }
+    }
+
+    private sealed class FakeClipboardService : IClipboardService
+    {
+        public string Text { get; private set; } = string.Empty;
+
+        public Task SetTextAsync(string text)
+        {
+            Text = text;
+            return Task.CompletedTask;
         }
     }
 }
