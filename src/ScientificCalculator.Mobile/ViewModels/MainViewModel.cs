@@ -94,6 +94,9 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private int errorPulseTick;
 
+    [ObservableProperty]
+    private int resultLandedTick;
+
     public bool HasMemo => !string.IsNullOrWhiteSpace(CurrentMemo);
 
     public string ResultAnnouncement =>
@@ -161,7 +164,8 @@ public sealed partial class MainViewModel : ObservableObject
         calculator.SetNextHistoryNote(CurrentMemo);
         var historyCount = calculator.History.Count;
         calculator.Press("APPLY");
-        if (calculator.History.Count > historyCount)
+        var historyGrew = calculator.History.Count > historyCount;
+        if (historyGrew)
         {
             CurrentMemo = string.Empty;
         }
@@ -171,6 +175,10 @@ public sealed partial class MainViewModel : ObservableObject
         SaveHistory();
         RefreshHistory(force: true);
         UpdateDisplay();
+        if (historyGrew && !IsError)
+        {
+            ResultLandedTick++;
+        }
     }
 
     [RelayCommand]

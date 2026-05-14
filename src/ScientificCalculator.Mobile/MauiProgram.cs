@@ -46,6 +46,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IResponsiveLayoutService, ResponsiveLayoutService>();
         builder.Services.AddSingleton<ICalculatorEngineFactory, CalculatorEngineFactory>();
         builder.Services.AddSingleton<IHapticService, HapticService>();
+        builder.Services.AddSingleton<IMotionSettings, MotionSettings>();
         builder.Services.AddSingleton<IHistoryExportService, HistoryExportService>();
         builder.Services.AddSingleton<IUnitConversionStore, UnitConversionStore>();
         builder.Services.AddSingleton<IClipboardService, ClipboardService>();
@@ -78,7 +79,8 @@ public static class MauiProgram
                 services.GetRequiredService<ISettingsDialog>(),
                 services.GetRequiredService<IExternalLauncher>(),
                 services.GetRequiredService<IAppInfoService>(),
-                key => localization[key]);
+                key => localization[key],
+                services.GetRequiredService<IMotionSettings>());
         });
         builder.Services.AddTransient<UnitConverterViewModel>(services =>
         {

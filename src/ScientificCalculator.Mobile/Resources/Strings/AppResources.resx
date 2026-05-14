@@ -402,4 +402,6 @@
   <data name="Empty_UnitsHint" xml:space="preserve"><value>Pin your favorite unit pairs for one-tap access.</value></data>
   <data name="Empty_StatsHint" xml:space="preserve"><value>Paste numbers separated by space, comma, or line break.</value></data>
   <data name="Empty_GraphHint" xml:space="preserve"><value>Try a preset to get started.</value></data>
+  <data name="Settings_ReduceMotion" xml:space="preserve"><value>Reduce motion</value></data>
+  <data name="Settings_ReduceMotion_Hint" xml:space="preserve"><value>Disable shake and slide animations.</value></data>
 </root>

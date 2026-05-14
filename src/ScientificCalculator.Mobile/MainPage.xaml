@@ -205,6 +205,7 @@
                                     </Label.Shadow>
                                     <Label.Behaviors>
                                         <behaviors:ShakeBehavior TriggerTick="{Binding ErrorPulseTick}" />
+                                        <behaviors:ResultEntryAnimationBehavior TriggerTick="{Binding ResultLandedTick}" />
                                     </Label.Behaviors>
                                 </Label>
                             </Grid>

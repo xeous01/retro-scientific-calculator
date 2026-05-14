@@ -40,6 +40,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly INavigationService navigationService;
     private readonly ISettingsDialog dialog;
     private readonly IExternalLauncher launcher;
+    private readonly IMotionSettings? motionSettings;
     private bool syncingTheme;
 
     public SettingsViewModel(
@@ -50,7 +51,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         ISettingsDialog dialog,
         IExternalLauncher launcher,
         IAppInfoService appInfo,
-        Func<string, string> localize)
+        Func<string, string> localize,
+        IMotionSettings? motionSettings = null)
     {
         this.themeService = themeService;
         this.hapticSettings = hapticSettings;
@@ -58,8 +60,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         this.navigationService = navigationService;
         this.dialog = dialog;
         this.launcher = launcher;
+        this.motionSettings = motionSettings;
         HapticsEnabled = hapticSettings.IsEnabled;
         SoundEnabled = soundSettings.IsEnabled;
+        ReduceMotion = motionSettings?.ReduceMotion ?? false;
         VersionText = appInfo.VersionText;
 
         foreach (var theme in themeService.Themes)
@@ -77,6 +81,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     private bool soundEnabled;
+
+    [ObservableProperty]
+    private bool reduceMotion;
 
     [ObservableProperty]
     private ThemeOption? selectedTheme;
@@ -97,6 +104,14 @@ public sealed partial class SettingsViewModel : ObservableObject
     partial void OnSoundEnabledChanged(bool value)
     {
         soundSettings.IsEnabled = value;
+    }
+
+    partial void OnReduceMotionChanged(bool value)
+    {
+        if (motionSettings is not null)
+        {
+            motionSettings.ReduceMotion = value;
+        }
     }
 
     partial void OnSelectedThemeChanged(ThemeOption? value)

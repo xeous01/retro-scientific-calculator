@@ -25,18 +25,21 @@ public sealed class ShakeBehavior : Behavior<VisualElement>
 
     private VisualElement? attached;
     private IHapticService? haptic;
+    private IMotionSettings? motion;
 
     protected override void OnAttachedTo(VisualElement bindable)
     {
         base.OnAttachedTo(bindable);
         attached = bindable;
         haptic = Application.Current?.Handler?.MauiContext?.Services.GetService<IHapticService>();
+        motion = Application.Current?.Handler?.MauiContext?.Services.GetService<IMotionSettings>();
     }
 
     protected override void OnDetachingFrom(VisualElement bindable)
     {
         attached = null;
         haptic = null;
+        motion = null;
         base.OnDetachingFrom(bindable);
     }
 
@@ -51,6 +54,10 @@ public sealed class ShakeBehavior : Behavior<VisualElement>
             return;
         }
         self.haptic?.Heavy();
+        if (self.motion?.ReduceMotion == true)
+        {
+            return;
+        }
         _ = ShakeAsync(self.attached);
     }
 

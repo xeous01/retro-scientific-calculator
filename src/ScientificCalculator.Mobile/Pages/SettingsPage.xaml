@@ -67,6 +67,25 @@
                             SemanticProperties.Description="{loc:Translate A11y_Settings_SoundSwitch}"
                             IsToggled="{Binding SoundEnabled, Mode=TwoWay}" />
                     </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="18">
+                        <VerticalStackLayout>
+                            <Label
+                                FontFamily="OpenSansSemibold"
+                                Text="{loc:Translate Settings_ReduceMotion}"
+                                TextColor="{DynamicResource PrimaryText}" />
+                            <Label
+                                FontSize="12"
+                                Text="{loc:Translate Settings_ReduceMotion_Hint}"
+                                TextColor="{DynamicResource SecondaryText}" />
+                        </VerticalStackLayout>
+                        <Switch
+                            AutomationId="Settings_ReduceMotionSwitch"
+                            Grid.Column="1"
+                            SemanticProperties.Description="{loc:Translate Settings_ReduceMotion}"
+                            IsToggled="{Binding ReduceMotion, Mode=TwoWay}" />
+                    </Grid>
+
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="18">
                         <VerticalStackLayout>
                             <Label
