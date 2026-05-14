@@ -1,0 +1,74 @@
+using ScientificCalculator.Mobile.Resources.Themes;
+
+namespace ScientificCalculator.Mobile.Services;
+
+public sealed class ThemeService : IThemeService
+{
+    private const string ThemePreferenceKey = "settings.theme";
+    private const string ThemeDictionaryNameKey = "ThemeDictionaryName";
+
+    public ThemeService()
+    {
+        CurrentTheme = ReadSavedTheme();
+        ApplyTheme(CurrentTheme);
+    }
+
+    public CalculatorTheme CurrentTheme { get; private set; }
+
+    public IReadOnlyList<CalculatorTheme> Themes { get; } =
+    [
+        CalculatorTheme.CasioGreen,
+        CalculatorTheme.PureDark,
+        CalculatorTheme.SolarLight,
+        CalculatorTheme.Sepia
+    ];
+
+    public event EventHandler<ThemeChangedEventArgs>? ThemeChanged;
+
+    public void ApplyTheme(CalculatorTheme theme)
+    {
+        CurrentTheme = theme;
+        Preferences.Default.Set(ThemePreferenceKey, theme.ToString());
+
+        var resources = Application.Current?.Resources;
+        if (resources is not null)
+        {
+            ReplaceThemeDictionary(resources, theme);
+        }
+
+        ThemeChanged?.Invoke(this, new ThemeChangedEventArgs(theme));
+    }
+
+    private static CalculatorTheme ReadSavedTheme()
+    {
+        var saved = Preferences.Default.Get(ThemePreferenceKey, CalculatorTheme.CasioGreen.ToString());
+        return Enum.TryParse<CalculatorTheme>(saved, out var theme)
+            ? theme
+            : CalculatorTheme.CasioGreen;
+    }
+
+    private static void ReplaceThemeDictionary(ResourceDictionary resources, CalculatorTheme theme)
+    {
+        var themeDictionaries = resources.MergedDictionaries
+            .Where(dictionary => dictionary.ContainsKey(ThemeDictionaryNameKey))
+            .ToList();
+
+        foreach (var dictionary in themeDictionaries)
+        {
+            resources.MergedDictionaries.Remove(dictionary);
+        }
+
+        resources.MergedDictionaries.Add(CreateThemeDictionary(theme));
+    }
+
+    private static ResourceDictionary CreateThemeDictionary(CalculatorTheme theme)
+    {
+        return theme switch
+        {
+            CalculatorTheme.PureDark => new PureDark(),
+            CalculatorTheme.SolarLight => new SolarLight(),
+            CalculatorTheme.Sepia => new Sepia(),
+            _ => new CasioGreen()
+        };
+    }
+}

@@ -4,32 +4,19 @@
              x:Class="ScientificCalculator.Mobile.App">
     <Application.Resources>
         <ResourceDictionary>
-            <Color x:Key="ShellBackground">#D9D7BF</Color>
-            <Color x:Key="BodyColor">#D1D4B7</Color>
-            <Color x:Key="BodyStroke">#92977B</Color>
-            <Color x:Key="LcdPanel">#F1E7B8</Color>
-            <Color x:Key="LcdDigit">#343633</Color>
-            <Color x:Key="NumberKey">#F5EED7</Color>
-            <Color x:Key="FunctionKey">#D8D9BE</Color>
-            <Color x:Key="OperatorKey">#9EA267</Color>
-            <Color x:Key="AccentKey">#F6764E</Color>
-            <Color x:Key="KeyText">#333632</Color>
-            <Color x:Key="LightText">#FFF5D8</Color>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Themes/CasioGreen.xaml" />
+            </ResourceDictionary.MergedDictionaries>
 
             <Style x:Key="CasioKeyBaseStyle" TargetType="Button">
-                <Setter Property="TextColor" Value="#2F302D" />
+                <Setter Property="TextColor" Value="{DynamicResource ButtonTextDark}" />
                 <Setter Property="CornerRadius" Value="8" />
                 <Setter Property="BorderWidth" Value="1.4" />
-                <Setter Property="BorderColor" Value="#6B6A60" />
+                <Setter Property="BorderColor" Value="{DynamicResource HistoryDivider}" />
                 <Setter Property="FontFamily" Value="OpenSansSemibold" />
                 <Setter Property="FontSize" Value="28" />
                 <Setter Property="Padding" Value="0" />
                 <Setter Property="MinimumHeightRequest" Value="54" />
-                <Setter Property="Shadow">
-                    <Setter.Value>
-                        <Shadow Brush="#2A2B25" Offset="0,4" Radius="5" Opacity="0.55" />
-                    </Setter.Value>
-                </Setter>
                 <Setter Property="VisualStateManager.VisualStateGroups">
                     <VisualStateGroupList>
                         <VisualStateGroup Name="CommonStates">
@@ -46,118 +33,57 @@
             </Style>
 
             <Style x:Key="CasioNumberKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
-                <Setter Property="Background">
-                    <Setter.Value>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#FAF6EA" Offset="0.00" />
-                            <GradientStop Color="#E9E2D1" Offset="0.58" />
-                            <GradientStop Color="#CFC7B5" Offset="1.00" />
-                        </LinearGradientBrush>
-                    </Setter.Value>
-                </Setter>
+                <Setter Property="Background" Value="{DynamicResource CasioNumberKeyBrush}" />
                 <Setter Property="FontSize" Value="31" />
             </Style>
 
             <Style x:Key="CasioFunctionKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
-                <Setter Property="Background">
-                    <Setter.Value>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#E3E8E3" Offset="0.00" />
-                            <GradientStop Color="#BFC6BF" Offset="0.50" />
-                            <GradientStop Color="#8F9891" Offset="1.00" />
-                        </LinearGradientBrush>
-                    </Setter.Value>
-                </Setter>
-                <Setter Property="BorderColor" Value="#5F6861" />
+                <Setter Property="Background" Value="{DynamicResource CasioFunctionKeyBrush}" />
+                <Setter Property="BorderColor" Value="{DynamicResource ScientificKey}" />
                 <Setter Property="FontSize" Value="25" />
             </Style>
 
             <Style x:Key="CasioToolbarKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
-                <Setter Property="TextColor" Value="#EEF6FF" />
-                <Setter Property="BorderColor" Value="#163656" />
-                <Setter Property="Background">
-                    <Setter.Value>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#3D78AC" Offset="0.00" />
-                            <GradientStop Color="#285982" Offset="0.55" />
-                            <GradientStop Color="#183754" Offset="1.00" />
-                        </LinearGradientBrush>
-                    </Setter.Value>
-                </Setter>
+                <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
+                <Setter Property="BorderColor" Value="{DynamicResource ToolbarKey}" />
+                <Setter Property="Background" Value="{DynamicResource CasioToolbarKeyBrush}" />
                 <Setter Property="FontSize" Value="13" />
             </Style>
 
             <Style x:Key="CasioScientificKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
-                <Setter Property="TextColor" Value="#F3F1E8" />
-                <Setter Property="BorderColor" Value="#444944" />
-                <Setter Property="Background">
-                    <Setter.Value>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#8C918B" Offset="0.00" />
-                            <GradientStop Color="#686D68" Offset="0.58" />
-                            <GradientStop Color="#50544F" Offset="1.00" />
-                        </LinearGradientBrush>
-                    </Setter.Value>
-                </Setter>
+                <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
+                <Setter Property="BorderColor" Value="{DynamicResource ScientificKey}" />
+                <Setter Property="Background" Value="{DynamicResource CasioScientificKeyBrush}" />
                 <Setter Property="FontSize" Value="14" />
             </Style>
 
             <Style x:Key="CasioOperatorKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
-                <Setter Property="TextColor" Value="#F5F1E5" />
-                <Setter Property="Background">
-                    <Setter.Value>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#9B9C94" Offset="0.00" />
-                            <GradientStop Color="#70736D" Offset="0.58" />
-                            <GradientStop Color="#575A56" Offset="1.00" />
-                        </LinearGradientBrush>
-                    </Setter.Value>
-                </Setter>
+                <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
+                <Setter Property="Background" Value="{DynamicResource CasioOperatorKeyBrush}" />
                 <Setter Property="FontSize" Value="31" />
             </Style>
 
             <Style x:Key="CasioAccentKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
-                <Setter Property="TextColor" Value="#FFF5E8" />
-                <Setter Property="Background">
-                    <Setter.Value>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#F2794C" Offset="0.00" />
-                            <GradientStop Color="#D7552E" Offset="0.62" />
-                            <GradientStop Color="#A93922" Offset="1.00" />
-                        </LinearGradientBrush>
-                    </Setter.Value>
-                </Setter>
+                <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
+                <Setter Property="Background" Value="{DynamicResource CasioAccentKeyBrush}" />
                 <Setter Property="FontSize" Value="25" />
             </Style>
 
             <Style x:Key="CasioEqualKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
-                <Setter Property="TextColor" Value="#FFF5E8" />
-                <Setter Property="Background">
-                    <Setter.Value>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#F39A3D" Offset="0.00" />
-                            <GradientStop Color="#E17B22" Offset="0.60" />
-                            <GradientStop Color="#B85A18" Offset="1.00" />
-                        </LinearGradientBrush>
-                    </Setter.Value>
-                </Setter>
+                <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
+                <Setter Property="Background" Value="{DynamicResource CasioEqualKeyBrush}" />
                 <Setter Property="FontSize" Value="32" />
             </Style>
 
             <Style x:Key="CalculatorKeyStyle" TargetType="Button">
-                <Setter Property="TextColor" Value="{StaticResource KeyText}" />
+                <Setter Property="TextColor" Value="{DynamicResource ButtonTextDark}" />
                 <Setter Property="CornerRadius" Value="14" />
                 <Setter Property="BorderWidth" Value="1.5" />
-                <Setter Property="BorderColor" Value="#777A60" />
+                <Setter Property="BorderColor" Value="{DynamicResource HistoryDivider}" />
                 <Setter Property="FontFamily" Value="OpenSansSemibold" />
                 <Setter Property="FontSize" Value="26" />
                 <Setter Property="Padding" Value="0" />
                 <Setter Property="MinimumHeightRequest" Value="68" />
-                <Setter Property="Shadow">
-                    <Setter.Value>
-                        <Shadow Brush="#3B3B2D" Offset="0,5" Radius="6" Opacity="0.42" />
-                    </Setter.Value>
-                </Setter>
                 <Setter Property="VisualStateManager.VisualStateGroups">
                     <VisualStateGroupList>
                         <VisualStateGroup Name="CommonStates">
@@ -174,24 +100,24 @@
             </Style>
 
             <Style x:Key="NumberKeyStyle" TargetType="Button" BasedOn="{StaticResource CalculatorKeyStyle}">
-                <Setter Property="BackgroundColor" Value="{StaticResource NumberKey}" />
+                <Setter Property="BackgroundColor" Value="{DynamicResource KeyBackground}" />
                 <Setter Property="FontSize" Value="34" />
             </Style>
 
             <Style x:Key="FunctionKeyStyle" TargetType="Button" BasedOn="{StaticResource CalculatorKeyStyle}">
-                <Setter Property="BackgroundColor" Value="{StaticResource FunctionKey}" />
+                <Setter Property="BackgroundColor" Value="{DynamicResource PanelBackground}" />
                 <Setter Property="FontSize" Value="25" />
             </Style>
 
             <Style x:Key="OperatorKeyStyle" TargetType="Button" BasedOn="{StaticResource CalculatorKeyStyle}">
-                <Setter Property="BackgroundColor" Value="{StaticResource OperatorKey}" />
-                <Setter Property="TextColor" Value="{StaticResource LightText}" />
+                <Setter Property="BackgroundColor" Value="{DynamicResource OperatorKey}" />
+                <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
                 <Setter Property="FontSize" Value="34" />
             </Style>
 
             <Style x:Key="AccentKeyStyle" TargetType="Button" BasedOn="{StaticResource CalculatorKeyStyle}">
-                <Setter Property="BackgroundColor" Value="{StaticResource AccentKey}" />
-                <Setter Property="TextColor" Value="{StaticResource LightText}" />
+                <Setter Property="BackgroundColor" Value="{DynamicResource AccentKey}" />
+                <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
                 <Setter Property="FontSize" Value="34" />
             </Style>
         </ResourceDictionary>

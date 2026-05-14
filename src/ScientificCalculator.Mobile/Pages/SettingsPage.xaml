@@ -3,21 +3,22 @@
     x:Class="ScientificCalculator.Mobile.Pages.SettingsPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    BackgroundColor="#D9D7BF"
-    Title="Settings">
+    xmlns:loc="clr-namespace:ScientificCalculator.Mobile.Markup"
+    BackgroundColor="{DynamicResource PageBackground}"
+    Title="{loc:Translate Settings_Title}">
 
     <ScrollView>
         <VerticalStackLayout Padding="22" Spacing="18">
             <Label
                 FontFamily="OpenSansSemibold"
                 FontSize="26"
-                Text="Retro Scientific Calculator"
-                TextColor="#2E332C" />
+                Text="{loc:Translate AppName}"
+                TextColor="{DynamicResource PrimaryText}" />
 
             <Border
                 Padding="16"
-                BackgroundColor="#EEE7CC"
-                Stroke="#92977B"
+                BackgroundColor="{DynamicResource PanelBackground}"
+                Stroke="{DynamicResource PanelStroke}"
                 StrokeThickness="1.5">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="8" />
@@ -26,23 +27,25 @@
                     <Label
                         FontFamily="OpenSansSemibold"
                         FontSize="17"
-                        Text="General"
-                        TextColor="#2E332C" />
+                        Text="{loc:Translate Settings_General}"
+                        TextColor="{DynamicResource PrimaryText}" />
 
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="18">
                         <VerticalStackLayout>
                             <Label
                                 FontFamily="OpenSansSemibold"
-                                Text="Haptic feedback"
-                                TextColor="#2E332C" />
+                                Text="{loc:Translate Settings_Haptic}"
+                                TextColor="{DynamicResource PrimaryText}" />
                             <Label
                                 FontSize="12"
-                                Text="Vibrate lightly when a calculator key is pressed."
-                                TextColor="#6D725F" />
+                                Text="{loc:Translate Settings_Haptic_Hint}"
+                                TextColor="{DynamicResource SecondaryText}" />
                         </VerticalStackLayout>
                         <Switch
                             x:Name="HapticSwitch"
+                            AutomationId="Settings_HapticSwitch"
                             Grid.Column="1"
+                            SemanticProperties.Description="{loc:Translate A11y_Settings_HapticSwitch}"
                             Toggled="HapticSwitch_Toggled" />
                     </Grid>
 
@@ -50,25 +53,46 @@
                         <VerticalStackLayout>
                             <Label
                                 FontFamily="OpenSansSemibold"
-                                Text="Sound"
-                                TextColor="#2E332C" />
+                                Text="{loc:Translate Settings_Sound}"
+                                TextColor="{DynamicResource PrimaryText}" />
                             <Label
                                 FontSize="12"
-                                Text="Prepared for v1.0 Pro polish."
-                                TextColor="#6D725F" />
+                                Text="{loc:Translate Settings_Sound_Hint}"
+                                TextColor="{DynamicResource SecondaryText}" />
                         </VerticalStackLayout>
                         <Switch
                             x:Name="SoundSwitch"
+                            AutomationId="Settings_SoundSwitch"
                             Grid.Column="1"
+                            SemanticProperties.Description="{loc:Translate A11y_Settings_SoundSwitch}"
                             Toggled="SoundSwitch_Toggled" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="18">
+                        <VerticalStackLayout>
+                            <Label
+                                FontFamily="OpenSansSemibold"
+                                Text="{loc:Translate Settings_Theme}"
+                                TextColor="{DynamicResource PrimaryText}" />
+                            <Label
+                                FontSize="12"
+                                Text="{loc:Translate Settings_Theme_Hint}"
+                                TextColor="{DynamicResource SecondaryText}" />
+                        </VerticalStackLayout>
+                        <Picker
+                            x:Name="ThemePicker"
+                            AutomationId="Settings_ThemePicker"
+                            Grid.Column="1"
+                            SemanticProperties.Description="{loc:Translate A11y_Settings_ThemePicker}"
+                            SelectedIndexChanged="ThemePicker_SelectedIndexChanged"
+                            WidthRequest="150" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>
 
             <Border
                 Padding="16"
-                BackgroundColor="#EEE7CC"
-                Stroke="#92977B"
+                BackgroundColor="{DynamicResource PanelBackground}"
+                Stroke="{DynamicResource PanelStroke}"
                 StrokeThickness="1.5">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="8" />
@@ -77,39 +101,45 @@
                     <Label
                         FontFamily="OpenSansSemibold"
                         FontSize="17"
-                        Text="Pro launch"
-                        TextColor="#2E332C" />
+                        Text="{loc:Translate Settings_Pro}"
+                        TextColor="{DynamicResource PrimaryText}" />
                     <Label
-                        Text="Pro unlock, themes, unit conversion, statistics, graph, widget, ads, and restore purchases will be connected through this settings surface."
-                        TextColor="#4A4E43" />
+                        Text="{loc:Translate Settings_Pro_Body}"
+                        TextColor="{DynamicResource MutedText}" />
                     <Button
-                        BackgroundColor="#285982"
+                        AutomationId="Settings_ProRoadmapButton"
+                        BackgroundColor="{DynamicResource ToolbarKey}"
                         Clicked="ProPreview_Clicked"
                         CornerRadius="8"
-                        Text="View Pro roadmap"
-                        TextColor="#EEF6FF" />
+                        SemanticProperties.Description="{loc:Translate A11y_Settings_ProRoadmap}"
+                        Text="{loc:Translate Settings_Pro_Roadmap}"
+                        TextColor="{DynamicResource ButtonTextLight}" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                         <Button
-                            BackgroundColor="#5F6861"
+                            AutomationId="Settings_UnitsButton"
+                            BackgroundColor="{DynamicResource ScientificKey}"
                             Clicked="UnitConverter_Clicked"
                             CornerRadius="8"
-                            Text="Units"
-                            TextColor="#F3F1E8" />
+                            SemanticProperties.Description="{loc:Translate A11y_Settings_Units}"
+                            Text="{loc:Translate Settings_Units}"
+                            TextColor="{DynamicResource ButtonTextLight}" />
                         <Button
                             Grid.Column="1"
-                            BackgroundColor="#5F6861"
+                            AutomationId="Settings_StatsButton"
+                            BackgroundColor="{DynamicResource ScientificKey}"
                             Clicked="Statistics_Clicked"
                             CornerRadius="8"
-                            Text="Stats"
-                            TextColor="#F3F1E8" />
+                            SemanticProperties.Description="{loc:Translate A11y_Settings_Stats}"
+                            Text="{loc:Translate Settings_Stats}"
+                            TextColor="{DynamicResource ButtonTextLight}" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>
 
             <Border
                 Padding="16"
-                BackgroundColor="#EEE7CC"
-                Stroke="#92977B"
+                BackgroundColor="{DynamicResource PanelBackground}"
+                Stroke="{DynamicResource PanelStroke}"
                 StrokeThickness="1.5">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="8" />
@@ -118,17 +148,19 @@
                     <Label
                         FontFamily="OpenSansSemibold"
                         FontSize="17"
-                        Text="App"
-                        TextColor="#2E332C" />
+                        Text="{loc:Translate Settings_About}"
+                        TextColor="{DynamicResource PrimaryText}" />
                     <Label
                         x:Name="VersionLabel"
-                        TextColor="#4A4E43" />
+                        TextColor="{DynamicResource MutedText}" />
                     <Button
-                        BackgroundColor="#5F6861"
+                        AutomationId="Settings_PrivacyPolicyButton"
+                        BackgroundColor="{DynamicResource ScientificKey}"
                         Clicked="PrivacyPolicy_Clicked"
                         CornerRadius="8"
-                        Text="Privacy policy"
-                        TextColor="#F3F1E8" />
+                        SemanticProperties.Description="{loc:Translate A11y_Settings_PrivacyPolicy}"
+                        Text="{loc:Translate Settings_PrivacyPolicy}"
+                        TextColor="{DynamicResource ButtonTextLight}" />
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>

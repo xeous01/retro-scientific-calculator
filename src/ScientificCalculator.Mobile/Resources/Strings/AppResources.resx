@@ -21,4 +21,142 @@
   <data name="PrivacyPolicy" xml:space="preserve">
     <value>Privacy policy</value>
   </data>
+  <data name="Action_OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Action_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Action_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Action_Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Action_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Toolbar_Sci" xml:space="preserve">
+    <value>SCI</value>
+  </data>
+  <data name="Toolbar_Sci_Plus" xml:space="preserve">
+    <value>SCI+</value>
+  </data>
+  <data name="Toolbar_Deg" xml:space="preserve">
+    <value>DEG</value>
+  </data>
+  <data name="Toolbar_Rad" xml:space="preserve">
+    <value>RAD</value>
+  </data>
+  <data name="Toolbar_Hist" xml:space="preserve">
+    <value>HIST</value>
+  </data>
+  <data name="Toolbar_Memo" xml:space="preserve">
+    <value>MEMO</value>
+  </data>
+  <data name="Toolbar_Set" xml:space="preserve">
+    <value>SET</value>
+  </data>
+  <data name="Confirm_ClearHistory_Title" xml:space="preserve">
+    <value>Clear history</value>
+  </data>
+  <data name="Confirm_ClearHistory_Body" xml:space="preserve">
+    <value>Delete all calculation history?</value>
+  </data>
+  <data name="Memo_Title" xml:space="preserve">
+    <value>History memo</value>
+  </data>
+  <data name="Memo_Placeholder" xml:space="preserve">
+    <value>Memo</value>
+  </data>
+  <data name="Memo_CurrentTitle" xml:space="preserve">
+    <value>Current memo</value>
+  </data>
+  <data name="Settings_Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings_General" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="Settings_Haptic" xml:space="preserve">
+    <value>Haptic feedback</value>
+  </data>
+  <data name="Settings_Haptic_Hint" xml:space="preserve">
+    <value>Vibrate lightly when a calculator key is pressed.</value>
+  </data>
+  <data name="Settings_Sound" xml:space="preserve">
+    <value>Sound</value>
+  </data>
+  <data name="Settings_Sound_Hint" xml:space="preserve">
+    <value>Prepared for v1.0 Pro polish.</value>
+  </data>
+  <data name="Settings_Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Settings_Theme_Hint" xml:space="preserve">
+    <value>Switch the premium surface theme immediately.</value>
+  </data>
+  <data name="Theme_CasioGreen" xml:space="preserve">
+    <value>Casio Green</value>
+  </data>
+  <data name="Theme_PureDark" xml:space="preserve">
+    <value>Pure Dark</value>
+  </data>
+  <data name="Theme_SolarLight" xml:space="preserve">
+    <value>Solar Light</value>
+  </data>
+  <data name="Theme_Sepia" xml:space="preserve">
+    <value>Sepia</value>
+  </data>
+  <data name="Settings_Pro" xml:space="preserve">
+    <value>Pro launch</value>
+  </data>
+  <data name="Settings_Pro_Body" xml:space="preserve">
+    <value>Pro unlock, themes, unit conversion, statistics, graph, widget, ads, and restore purchases will be connected through this settings surface.</value>
+  </data>
+  <data name="Settings_Pro_Roadmap" xml:space="preserve">
+    <value>View Pro roadmap</value>
+  </data>
+  <data name="Settings_Pro_Roadmap_Title" xml:space="preserve">
+    <value>Pro roadmap</value>
+  </data>
+  <data name="Settings_Pro_Roadmap_Body" xml:space="preserve">
+    <value>Pro unlock will include unlimited history, CSV export, themes, unit conversion, statistics, graph, widget, and advanced scientific functions.</value>
+  </data>
+  <data name="Settings_Units" xml:space="preserve">
+    <value>Units</value>
+  </data>
+  <data name="Settings_Stats" xml:space="preserve">
+    <value>Stats</value>
+  </data>
+  <data name="Settings_About" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="Settings_PrivacyPolicy" xml:space="preserve">
+    <value>Privacy policy</value>
+  </data>
+  <data name="Settings_Version" xml:space="preserve">
+    <value>Version {0} ({1})</value>
+  </data>
+  <data name="A11y_Settings_HapticSwitch" xml:space="preserve">
+    <value>Toggle haptic feedback</value>
+  </data>
+  <data name="A11y_Settings_SoundSwitch" xml:space="preserve">
+    <value>Toggle sound feedback</value>
+  </data>
+  <data name="A11y_Settings_ThemePicker" xml:space="preserve">
+    <value>Choose calculator theme</value>
+  </data>
+  <data name="A11y_Settings_ProRoadmap" xml:space="preserve">
+    <value>Show Pro roadmap</value>
+  </data>
+  <data name="A11y_Settings_Units" xml:space="preserve">
+    <value>Open unit converter</value>
+  </data>
+  <data name="A11y_Settings_Stats" xml:space="preserve">
+    <value>Open statistics tool</value>
+  </data>
+  <data name="A11y_Settings_PrivacyPolicy" xml:space="preserve">
+    <value>Open privacy policy</value>
+  </data>
 </root>

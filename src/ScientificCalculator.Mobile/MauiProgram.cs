@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using ScientificCalculator.Mobile.Services;
 #if ANDROID
 using Microsoft.Maui.Handlers;
 #endif
@@ -31,6 +32,9 @@ public static class MauiProgram
 #if DEBUG
         builder.Logging.AddDebug();
 #endif
+
+        builder.Services.AddSingleton<IThemeService, ThemeService>();
+        builder.Services.AddSingleton<ILocalizationService, LocalizationService>();
 
         return builder.Build();
     }

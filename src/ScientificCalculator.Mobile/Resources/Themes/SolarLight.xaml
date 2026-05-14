@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ScientificCalculator.Mobile.Resources.Themes.SolarLight">
+    <x:String x:Key="ThemeDictionaryName">SolarLight</x:String>
+    <Color x:Key="PageBackground">#EFEBDD</Color>
+    <Color x:Key="PanelBackground">#FBF5E5</Color>
+    <Color x:Key="PanelStroke">#B7A985</Color>
+    <Color x:Key="PrimaryText">#2F332B</Color>
+    <Color x:Key="SecondaryText">#766E55</Color>
+    <Color x:Key="MutedText">#4F513F</Color>
+    <Color x:Key="DisplayBackground">#E1DFCB</Color>
+    <Color x:Key="DisplayText">#262A23</Color>
+    <Color x:Key="KeyBackground">#FFF8E8</Color>
+    <Color x:Key="OperatorKey">#9E8C55</Color>
+    <Color x:Key="AccentKey">#D46842</Color>
+    <Color x:Key="EqualKey">#D8912E</Color>
+    <Color x:Key="ToolbarKey">#4F7290</Color>
+    <Color x:Key="ScientificKey">#7A806B</Color>
+    <Color x:Key="HistoryRowBackground">#E8DFC8</Color>
+    <Color x:Key="HistoryDivider">#B7A985</Color>
+    <Color x:Key="ButtonTextLight">#FFF8EA</Color>
+    <Color x:Key="ButtonTextDark">#2F302D</Color>
+
+    <SolidColorBrush x:Key="CasioNumberKeyBrush" Color="#FFF8E8" />
+    <SolidColorBrush x:Key="CasioFunctionKeyBrush" Color="#E7E1C9" />
+    <SolidColorBrush x:Key="CasioToolbarKeyBrush" Color="#4F7290" />
+    <SolidColorBrush x:Key="CasioScientificKeyBrush" Color="#7A806B" />
+    <SolidColorBrush x:Key="CasioOperatorKeyBrush" Color="#9E8C55" />
+    <SolidColorBrush x:Key="CasioAccentKeyBrush" Color="#D46842" />
+    <SolidColorBrush x:Key="CasioEqualKeyBrush" Color="#D8912E" />
+</ResourceDictionary>
