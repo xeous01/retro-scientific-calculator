@@ -100,7 +100,7 @@
                                 StrokeShape="RoundRectangle 8"
                                 Padding="10,8"
                                 Background="{DynamicResource CasioDisplayGlassBrush}">
-                            <Grid RowDefinitions="60,Auto,*" RowSpacing="4">
+                            <Grid RowDefinitions="*,48,56" RowSpacing="2">
                                 <Label Text="{Binding MiniHistoryPreview}"
                                        TextColor="{DynamicResource DisplayMutedText}"
                                        FontSize="13"
@@ -117,15 +117,15 @@
                                        FontSize="18"
                                        FontFamily="monospace"
                                        BackgroundColor="Transparent"
-                                       MinimumHeightRequest="32"
-                                       HeightRequest="34"
+                                       MinimumHeightRequest="48"
+                                       HeightRequest="48"
                                        ClearButtonVisibility="Never"
                                        IsSpellCheckEnabled="False"
                                        IsTextPredictionEnabled="False"
                                        Keyboard="Plain"
                                        HorizontalTextAlignment="Start"
-                                       VerticalOptions="Center"
-                                       Margin="0,-4,0,0" />
+                                       VerticalOptions="Fill"
+                                       Margin="0" />
 
                                 <Label Grid.Row="2"
                                        Text="{Binding Display}"
