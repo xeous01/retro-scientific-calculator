@@ -63,6 +63,12 @@
   <data name="Confirm_ClearHistory_Body" xml:space="preserve">
     <value>모든 계산 기록을 삭제할까요?</value>
   </data>
+  <data name="History_Title" xml:space="preserve">
+    <value>계산 기록</value>
+  </data>
+  <data name="History_Subtitle" xml:space="preserve">
+    <value>메모리 불러오기</value>
+  </data>
   <data name="Memo_Title" xml:space="preserve">
     <value>기록 메모</value>
   </data>
@@ -78,6 +84,39 @@
   <data name="Memo_CurrentPlaceholder" xml:space="preserve">
     <value>현재 계산 메모</value>
   </data>
+  <data name="A11y_Key_0" xml:space="preserve"><value>영</value></data>
+  <data name="A11y_Key_1" xml:space="preserve"><value>일</value></data>
+  <data name="A11y_Key_2" xml:space="preserve"><value>이</value></data>
+  <data name="A11y_Key_3" xml:space="preserve"><value>삼</value></data>
+  <data name="A11y_Key_4" xml:space="preserve"><value>사</value></data>
+  <data name="A11y_Key_5" xml:space="preserve"><value>오</value></data>
+  <data name="A11y_Key_6" xml:space="preserve"><value>육</value></data>
+  <data name="A11y_Key_7" xml:space="preserve"><value>칠</value></data>
+  <data name="A11y_Key_8" xml:space="preserve"><value>팔</value></data>
+  <data name="A11y_Key_9" xml:space="preserve"><value>구</value></data>
+  <data name="A11y_Key_Backspace" xml:space="preserve"><value>한 글자 지우기</value></data>
+  <data name="A11y_Key_Clear" xml:space="preserve"><value>전체 지우기</value></data>
+  <data name="A11y_Key_Decimal" xml:space="preserve"><value>소수점</value></data>
+  <data name="A11y_Key_Divide" xml:space="preserve"><value>나누기</value></data>
+  <data name="A11y_Key_Equals" xml:space="preserve"><value>같음</value></data>
+  <data name="A11y_Key_Minus" xml:space="preserve"><value>빼기</value></data>
+  <data name="A11y_Key_Multiply" xml:space="preserve"><value>곱하기</value></data>
+  <data name="A11y_Key_Parentheses" xml:space="preserve"><value>괄호</value></data>
+  <data name="A11y_Key_Percent" xml:space="preserve"><value>퍼센트</value></data>
+  <data name="A11y_Key_Pi" xml:space="preserve"><value>파이</value></data>
+  <data name="A11y_Key_Plus" xml:space="preserve"><value>더하기</value></data>
+  <data name="A11y_Key_Power" xml:space="preserve"><value>거듭제곱</value></data>
+  <data name="A11y_Key_Sqrt" xml:space="preserve"><value>제곱근</value></data>
+  <data name="A11y_Key_Ans" xml:space="preserve"><value>이전 답</value></data>
+  <data name="A11y_Key_Cos" xml:space="preserve"><value>코사인</value></data>
+  <data name="A11y_Key_E" xml:space="preserve"><value>오일러 수</value></data>
+  <data name="A11y_Key_Factorial" xml:space="preserve"><value>팩토리얼</value></data>
+  <data name="A11y_Key_Ln" xml:space="preserve"><value>자연로그</value></data>
+  <data name="A11y_Key_Log" xml:space="preserve"><value>상용로그</value></data>
+  <data name="A11y_Key_Reciprocal" xml:space="preserve"><value>역수</value></data>
+  <data name="A11y_Key_Sin" xml:space="preserve"><value>사인</value></data>
+  <data name="A11y_Key_Square" xml:space="preserve"><value>제곱</value></data>
+  <data name="A11y_Key_Tan" xml:space="preserve"><value>탄젠트</value></data>
   <data name="Settings_Title" xml:space="preserve">
     <value>설정</value>
   </data>

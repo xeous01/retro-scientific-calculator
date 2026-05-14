@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using ScientificCalculator.Mobile.Services;
+using ScientificCalculator.Mobile.ViewModels;
 #if ANDROID
 using Microsoft.Maui.Handlers;
 #endif
@@ -43,6 +44,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<ICalculatorEngineFactory, CalculatorEngineFactory>();
         builder.Services.AddSingleton<IHapticService, HapticService>();
         builder.Services.AddSingleton<IHistoryExportService, HistoryExportService>();
+        builder.Services.AddTransient<IMainPageDialogs, MainPageDialogs>();
+        builder.Services.AddTransient<MainViewModel>();
 
         return builder.Build();
     }

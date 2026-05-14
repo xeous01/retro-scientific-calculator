@@ -1,0 +1,283 @@
+using Calculator.Core;
+using ScientificCalculator.Mobile.Services;
+using ScientificCalculator.Mobile.ViewModels;
+
+namespace ScientificCalculator.Mobile.Tests.ViewModels;
+
+public sealed class MainViewModelTests
+{
+    [Fact]
+    public void PressKeyCommand_BuildsExpressionAndPreviewsResult()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.PressKeyCommand.Execute("1");
+        viewModel.PressKeyCommand.Execute("+");
+        viewModel.PressKeyCommand.Execute("2");
+
+        Assert.Equal("1+2", viewModel.Expression);
+        Assert.Equal("= 3", viewModel.Display);
+    }
+
+    [Fact]
+    public void ApplyCommand_EvaluatesExpressionAndAddsHistory()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.PressKeyCommand.Execute("1");
+        viewModel.PressKeyCommand.Execute("+");
+        viewModel.PressKeyCommand.Execute("2");
+        viewModel.ApplyCommand.Execute(null);
+
+        Assert.Equal("3", viewModel.Display);
+        Assert.Single(viewModel.ExpandedHistory);
+        Assert.Equal("1+2", viewModel.ExpandedHistory[0].Expression);
+        Assert.Contains("1+2 = 3", viewModel.MiniHistoryPreview);
+    }
+
+    [Fact]
+    public void BackspaceCommand_RemovesLastCharacterAndKeepsPreview()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.PressKeyCommand.Execute("1");
+        viewModel.PressKeyCommand.Execute("+");
+        viewModel.PressKeyCommand.Execute("2");
+        viewModel.BackspaceCommand.Execute(null);
+
+        Assert.Equal("1+", viewModel.Expression);
+        Assert.Equal("= 3", viewModel.Display);
+    }
+
+    [Fact]
+    public void ClearCommand_ResetsExpressionDisplayAndMemo()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.CurrentMemo = "keep me";
+        viewModel.PressKeyCommand.Execute("9");
+        viewModel.ClearCommand.Execute(null);
+
+        Assert.Equal(string.Empty, viewModel.Expression);
+        Assert.Equal("0", viewModel.Display);
+        Assert.Equal(string.Empty, viewModel.CurrentMemo);
+        Assert.False(viewModel.HasMemo);
+    }
+
+    [Fact]
+    public void ToggleScientificCommand_UpdatesScientificState()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.ToggleScientificCommand.Execute(null);
+
+        Assert.True(viewModel.IsScientificMode);
+        Assert.Equal("SCI+", viewModel.ScientificModeText);
+    }
+
+    [Fact]
+    public void ToggleAngleCommand_SwitchesFromDegreesToRadians()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.ToggleAngleCommand.Execute(null);
+
+        Assert.Equal(AngleMode.Radians, viewModel.AngleMode);
+        Assert.Equal("RAD", viewModel.AngleModeText);
+    }
+
+    [Fact]
+    public void SetIsLandscape_UpdatesOrientationState()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.SetIsLandscape(true);
+
+        Assert.True(viewModel.IsLandscape);
+    }
+
+    [Fact]
+    public async Task ClearHistoryCommand_ConfirmsAndClearsRepository()
+    {
+        var dialogs = new FakeMainPageDialogs { ConfirmClearHistoryResult = true };
+        var historyRepository = new FakeHistoryRepository();
+        var viewModel = CreateViewModel(dialogs: dialogs, historyRepository: historyRepository);
+        viewModel.PressKeyCommand.Execute("1");
+        viewModel.PressKeyCommand.Execute("+");
+        viewModel.PressKeyCommand.Execute("2");
+        viewModel.ApplyCommand.Execute(null);
+
+        await viewModel.ClearHistoryCommand.ExecuteAsync(null);
+
+        Assert.Empty(viewModel.ExpandedHistory);
+        Assert.True(historyRepository.WasCleared);
+    }
+
+    [Fact]
+    public async Task EditMemoCommand_StoresTrimmedCurrentMemo()
+    {
+        var dialogs = new FakeMainPageDialogs { CurrentMemoResult = " note " };
+        var viewModel = CreateViewModel(dialogs: dialogs);
+
+        await viewModel.EditMemoCommand.ExecuteAsync(null);
+
+        Assert.Equal("note", viewModel.CurrentMemo);
+        Assert.True(viewModel.HasMemo);
+    }
+
+    [Fact]
+    public void UseHistoryEntryCommand_LoadsHistoryExpression()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.PressKeyCommand.Execute("4");
+        viewModel.PressKeyCommand.Execute("+");
+        viewModel.PressKeyCommand.Execute("5");
+        viewModel.ApplyCommand.Execute(null);
+
+        viewModel.UseHistoryEntryCommand.Execute(viewModel.ExpandedHistory[0].Entry);
+
+        Assert.Equal("4+5", viewModel.Expression);
+        Assert.Equal("9", viewModel.Display);
+        Assert.False(viewModel.IsHistoryExpanded);
+    }
+
+    [Fact]
+    public void DeleteHistoryEntryCommand_RemovesEntry()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.PressKeyCommand.Execute("4");
+        viewModel.PressKeyCommand.Execute("+");
+        viewModel.PressKeyCommand.Execute("5");
+        viewModel.ApplyCommand.Execute(null);
+
+        viewModel.DeleteHistoryEntryCommand.Execute(viewModel.ExpandedHistory[0].Entry);
+
+        Assert.Empty(viewModel.ExpandedHistory);
+    }
+
+    [Fact]
+    public async Task EditHistoryNoteCommand_UpdatesEntryNote()
+    {
+        var dialogs = new FakeMainPageDialogs { HistoryNoteResult = "memo" };
+        var viewModel = CreateViewModel(dialogs: dialogs);
+        viewModel.PressKeyCommand.Execute("4");
+        viewModel.PressKeyCommand.Execute("+");
+        viewModel.PressKeyCommand.Execute("5");
+        viewModel.ApplyCommand.Execute(null);
+
+        await viewModel.EditHistoryNoteCommand.ExecuteAsync(viewModel.ExpandedHistory[0].Entry);
+
+        Assert.Equal("memo", viewModel.ExpandedHistory[0].Note);
+    }
+
+    [Fact]
+    public void OpenHistoryCommand_ExpandsHistory()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.OpenHistoryCommand.Execute(null);
+
+        Assert.True(viewModel.IsHistoryExpanded);
+    }
+
+    [Fact]
+    public async Task OpenSettingsCommand_NavigatesToSettings()
+    {
+        var navigation = new FakeNavigationService();
+        var viewModel = CreateViewModel(navigationService: navigation);
+
+        await viewModel.OpenSettingsCommand.ExecuteAsync(null);
+
+        Assert.Equal("settings", navigation.LastRoute);
+    }
+
+    [Fact]
+    public async Task LoadHistoryAsync_PopulatesHistoryWithoutSaving()
+    {
+        var historyRepository = new FakeHistoryRepository(
+            [new StandardHistoryEntry("8+1", "9", DateTimeOffset.Now)]);
+        var viewModel = CreateViewModel(historyRepository: historyRepository);
+
+        await viewModel.LoadHistoryAsync();
+
+        Assert.Single(viewModel.ExpandedHistory);
+        Assert.False(historyRepository.WasSaved);
+    }
+
+    private static MainViewModel CreateViewModel(
+        FakeHistoryRepository? historyRepository = null,
+        FakeNavigationService? navigationService = null,
+        FakeMainPageDialogs? dialogs = null)
+    {
+        return new MainViewModel(
+            new CalculatorEngineFactory(),
+            historyRepository ?? new FakeHistoryRepository(),
+            new DisplayFormatter(),
+            navigationService ?? new FakeNavigationService(),
+            dialogs ?? new FakeMainPageDialogs());
+    }
+
+    private sealed class FakeHistoryRepository(IReadOnlyList<StandardHistoryEntry>? initialEntries = null) : IHistoryRepository
+    {
+        private readonly List<StandardHistoryEntry> entries = initialEntries?.ToList() ?? [];
+
+        public bool WasSaved { get; private set; }
+
+        public bool WasCleared { get; private set; }
+
+        public Task<IReadOnlyList<StandardHistoryEntry>> LoadAsync(CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult<IReadOnlyList<StandardHistoryEntry>>(entries);
+        }
+
+        public Task SaveAsync(IEnumerable<StandardHistoryEntry> nextEntries, CancellationToken cancellationToken = default)
+        {
+            WasSaved = true;
+            entries.Clear();
+            entries.AddRange(nextEntries);
+            return Task.CompletedTask;
+        }
+
+        public Task ClearAsync(CancellationToken cancellationToken = default)
+        {
+            WasCleared = true;
+            entries.Clear();
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakeNavigationService : INavigationService
+    {
+        public string? LastRoute { get; private set; }
+
+        public Task GoToAsync(string route)
+        {
+            LastRoute = route;
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakeMainPageDialogs : IMainPageDialogs
+    {
+        public bool ConfirmClearHistoryResult { get; init; }
+
+        public string? CurrentMemoResult { get; init; }
+
+        public string? HistoryNoteResult { get; init; }
+
+        public Task<bool> ConfirmClearHistoryAsync()
+        {
+            return Task.FromResult(ConfirmClearHistoryResult);
+        }
+
+        public Task<string?> EditCurrentMemoAsync(string message, string initialValue)
+        {
+            return Task.FromResult(CurrentMemoResult);
+        }
+
+        public Task<string?> EditHistoryNoteAsync(StandardHistoryEntry entry)
+        {
+            return Task.FromResult(HistoryNoteResult);
+        }
+    }
+}

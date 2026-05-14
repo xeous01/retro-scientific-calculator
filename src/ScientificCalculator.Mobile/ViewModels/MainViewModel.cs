@@ -1,0 +1,400 @@
+using Calculator.Core;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ScientificCalculator.Mobile.Services;
+using System.Collections.ObjectModel;
+
+namespace ScientificCalculator.Mobile.ViewModels;
+
+public interface IMainPageDialogs
+{
+    Task<bool> ConfirmClearHistoryAsync();
+
+    Task<string?> EditCurrentMemoAsync(string message, string initialValue);
+
+    Task<string?> EditHistoryNoteAsync(StandardHistoryEntry entry);
+}
+
+public sealed partial class MainViewModel : ObservableObject
+{
+    private const int MiniHistoryLineLimit = 3;
+    private const int MiniHistoryCharactersPerLine = 35;
+    private readonly StandardCalculatorEngine calculator;
+    private readonly IHistoryRepository historyRepository;
+    private readonly IDisplayFormatter displayFormatter;
+    private readonly INavigationService navigationService;
+    private readonly IMainPageDialogs dialogs;
+    private bool startNewExpressionOnNextInput;
+    private string lastValidDisplayText = "0";
+
+    public MainViewModel(
+        ICalculatorEngineFactory calculatorEngineFactory,
+        IHistoryRepository historyRepository,
+        IDisplayFormatter displayFormatter,
+        INavigationService navigationService,
+        IMainPageDialogs dialogs)
+    {
+        calculator = calculatorEngineFactory.CreateStandardEngine();
+        this.historyRepository = historyRepository;
+        this.displayFormatter = displayFormatter;
+        this.navigationService = navigationService;
+        this.dialogs = dialogs;
+        Display = "0";
+        ScientificModeText = "SCI";
+        AngleModeText = "DEG";
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMemo))]
+    private string currentMemo = string.Empty;
+
+    [ObservableProperty]
+    private string expression = string.Empty;
+
+    [ObservableProperty]
+    private string display;
+
+    [ObservableProperty]
+    private double displayFontSize = 38;
+
+    [ObservableProperty]
+    private string miniHistoryPreview = string.Empty;
+
+    [ObservableProperty]
+    private bool isScientificMode;
+
+    [ObservableProperty]
+    private AngleMode angleMode = AngleMode.Degrees;
+
+    [ObservableProperty]
+    private bool isLandscape;
+
+    [ObservableProperty]
+    private bool isHistoryExpanded;
+
+    [ObservableProperty]
+    private string scientificModeText;
+
+    [ObservableProperty]
+    private string angleModeText;
+
+    public bool HasMemo => !string.IsNullOrWhiteSpace(CurrentMemo);
+
+    public ObservableCollection<HistoryEntryView> ExpandedHistory { get; } = [];
+
+    public async Task LoadHistoryAsync()
+    {
+        var entries = await historyRepository.LoadAsync();
+        calculator.LoadHistory(entries);
+        RefreshHistory();
+    }
+
+    public void SetIsLandscape(bool value)
+    {
+        IsLandscape = value;
+    }
+
+    [RelayCommand]
+    private void PressKey(string key)
+    {
+        if (key is "=" or "APPLY")
+        {
+            Apply();
+            return;
+        }
+
+        if (key is "AC")
+        {
+            Clear();
+            return;
+        }
+
+        if (key is "⌫")
+        {
+            Backspace();
+            return;
+        }
+
+        key = ResolveKey(key);
+        PrepareExpressionForNextInput(key);
+
+        if (key is "1/x")
+        {
+            WrapExpressionAsReciprocal();
+            calculator.SetExpression(Expression);
+            startNewExpressionOnNextInput = false;
+            UpdateDisplay();
+            return;
+        }
+
+        Expression += DisplayToken(key);
+        calculator.SetExpression(Expression);
+        startNewExpressionOnNextInput = false;
+        UpdateDisplay();
+    }
+
+    [RelayCommand]
+    private void Apply()
+    {
+        calculator.SetExpression(Expression);
+        calculator.SetNextHistoryNote(CurrentMemo);
+        var historyCount = calculator.History.Count;
+        calculator.Press("APPLY");
+        if (calculator.History.Count > historyCount)
+        {
+            CurrentMemo = string.Empty;
+        }
+
+        Expression = calculator.Expression;
+        startNewExpressionOnNextInput = true;
+        SaveHistory();
+        UpdateDisplay();
+    }
+
+    [RelayCommand]
+    private void Clear()
+    {
+        startNewExpressionOnNextInput = false;
+        CurrentMemo = string.Empty;
+        calculator.Press("AC");
+        Expression = calculator.Expression;
+        UpdateDisplay();
+    }
+
+    [RelayCommand]
+    private void Backspace()
+    {
+        startNewExpressionOnNextInput = false;
+        if (Expression.Length > 0)
+        {
+            Expression = Expression[..^1];
+        }
+
+        calculator.SetExpression(Expression);
+        UpdateDisplay();
+    }
+
+    [RelayCommand]
+    private void ToggleScientific()
+    {
+        IsScientificMode = !IsScientificMode;
+        ScientificModeText = IsScientificMode ? "SCI+" : "SCI";
+    }
+
+    [RelayCommand]
+    private void ToggleAngle()
+    {
+        calculator.ToggleAngleMode();
+        AngleMode = calculator.AngleMode;
+        AngleModeText = AngleMode == AngleMode.Degrees ? "DEG" : "RAD";
+        UpdateDisplay();
+    }
+
+    [RelayCommand]
+    private Task OpenSettings()
+    {
+        return navigationService.GoToAsync("settings");
+    }
+
+    [RelayCommand]
+    private void OpenHistory()
+    {
+        IsHistoryExpanded = true;
+    }
+
+    [RelayCommand]
+    private void CloseHistory()
+    {
+        IsHistoryExpanded = false;
+    }
+
+    [RelayCommand]
+    private async Task EditMemo()
+    {
+        var prompt = string.IsNullOrWhiteSpace(Expression) ? "Current calculation" : Expression;
+        var note = await dialogs.EditCurrentMemoAsync(prompt, CurrentMemo);
+        if (note is null)
+        {
+            return;
+        }
+
+        CurrentMemo = note.Trim();
+    }
+
+    [RelayCommand]
+    private void UseHistoryEntry(StandardHistoryEntry? entry)
+    {
+        if (entry is null)
+        {
+            return;
+        }
+
+        calculator.UseHistoryResult(entry);
+        Expression = calculator.Expression;
+        startNewExpressionOnNextInput = false;
+        IsHistoryExpanded = false;
+        UpdateDisplay();
+    }
+
+    [RelayCommand]
+    private void DeleteHistoryEntry(StandardHistoryEntry? entry)
+    {
+        if (entry is null || !calculator.DeleteHistoryEntry(entry))
+        {
+            return;
+        }
+
+        SaveHistory();
+        RefreshHistory();
+    }
+
+    [RelayCommand]
+    private async Task EditHistoryNote(StandardHistoryEntry? entry)
+    {
+        if (entry is null)
+        {
+            return;
+        }
+
+        var note = await dialogs.EditHistoryNoteAsync(entry);
+        if (note is null)
+        {
+            return;
+        }
+
+        calculator.UpdateHistoryNote(entry, note);
+        SaveHistory();
+        RefreshHistory();
+    }
+
+    [RelayCommand]
+    private async Task ClearHistory()
+    {
+        if (calculator.History.Count == 0)
+        {
+            return;
+        }
+
+        if (!await dialogs.ConfirmClearHistoryAsync())
+        {
+            return;
+        }
+
+        calculator.ClearHistory();
+        await historyRepository.ClearAsync();
+        RefreshHistory();
+    }
+
+    private string ResolveKey(string key)
+    {
+        return key is "()"
+            ? SmartParenthesisPolicy.GetNextToken(Expression)
+            : key;
+    }
+
+    private void PrepareExpressionForNextInput(string key)
+    {
+        if (!startNewExpressionOnNextInput)
+        {
+            return;
+        }
+
+        if (ResultLockedInputPolicy.ShouldContinueFromResult(key) && calculator.Display != "Error")
+        {
+            Expression = calculator.Display;
+            calculator.SetExpression(Expression);
+            return;
+        }
+
+        CurrentMemo = string.Empty;
+        calculator.Press("AC");
+        Expression = calculator.Expression;
+        if (key is ".")
+        {
+            Expression = "0";
+            calculator.SetExpression(Expression);
+        }
+    }
+
+    private void WrapExpressionAsReciprocal()
+    {
+        var source = string.IsNullOrWhiteSpace(Expression)
+            ? calculator.Display == "Error" ? "0" : calculator.Display
+            : Expression;
+        Expression = $"1/({source})";
+    }
+
+    private void UpdateDisplay()
+    {
+        Display = GetDisplayText();
+        DisplayFontSize = displayFormatter.GetResultFontSize(Display);
+        RefreshHistory();
+    }
+
+    private string GetDisplayText()
+    {
+        if (!startNewExpressionOnNextInput && !string.IsNullOrWhiteSpace(Expression))
+        {
+            if (calculator.TryPreviewExpression(Expression, out var preview))
+            {
+                lastValidDisplayText = preview == calculator.Display
+                    ? displayFormatter.FormatForDisplay(preview)
+                    : $"= {displayFormatter.FormatForDisplay(preview)}";
+                return lastValidDisplayText;
+            }
+
+            return lastValidDisplayText;
+        }
+
+        lastValidDisplayText = displayFormatter.FormatForDisplay(calculator.Display);
+        return lastValidDisplayText;
+    }
+
+    private void RefreshHistory()
+    {
+        var history = calculator.History.ToList();
+        MiniHistoryPreview = string.Join(
+            Environment.NewLine,
+            HistoryPreviewFormatter.BuildMiniPreview(
+                history.Select(entry => entry with { Result = displayFormatter.FormatForDisplay(entry.Result) }),
+                MiniHistoryLineLimit,
+                MiniHistoryCharactersPerLine));
+
+        ExpandedHistory.Clear();
+        foreach (var entry in history)
+        {
+            ExpandedHistory.Add(new HistoryEntryView(entry, displayFormatter.FormatForDisplay(entry.Result)));
+        }
+    }
+
+    private void SaveHistory()
+    {
+        _ = historyRepository.SaveAsync(calculator.History);
+    }
+
+    private static string DisplayToken(string key)
+    {
+        return key switch
+        {
+            "√" => "√(",
+            "sin" => "sin(",
+            "cos" => "cos(",
+            "tan" => "tan(",
+            "log" => "log(",
+            "ln" => "ln(",
+            "x²" => "^2",
+            _ => key
+        };
+    }
+}
+
+public sealed record HistoryEntryView(StandardHistoryEntry Entry, string ResultDisplay)
+{
+    public string CreatedAtDisplay => Entry.CreatedAtDisplay;
+
+    public string Expression => Entry.Expression;
+
+    public string Note => Entry.Note;
+
+    public bool HasNote => Entry.HasNote;
+}

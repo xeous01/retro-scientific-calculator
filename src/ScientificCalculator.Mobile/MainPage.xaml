@@ -1,10 +1,23 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:local="clr-namespace:ScientificCalculator.Mobile"
+             xmlns:behaviors="clr-namespace:ScientificCalculator.Mobile.Views.Behaviors"
+             xmlns:converters="clr-namespace:ScientificCalculator.Mobile.Markup"
+             xmlns:loc="clr-namespace:ScientificCalculator.Mobile.Markup"
+             xmlns:vm="clr-namespace:ScientificCalculator.Mobile.ViewModels"
              x:Class="ScientificCalculator.Mobile.MainPage"
-             BackgroundColor="#E9E8DF"
+             x:Name="RootPage"
+             x:DataType="vm:MainViewModel"
+             BackgroundColor="{DynamicResource PageBackground}"
              Shell.NavBarIsVisible="False">
+    <ContentPage.Resources>
+        <converters:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+        <Style x:Key="AnimatedButtonStyle" TargetType="Button">
+            <Setter Property="MinimumHeightRequest" Value="48" />
+            <Setter Property="MinimumWidthRequest" Value="48" />
+        </Style>
+    </ContentPage.Resources>
+
     <Grid Padding="6,6,6,8">
         <Border Stroke="#BEBBAF"
                 StrokeThickness="1"
@@ -38,10 +51,53 @@
                 </Border.Background>
 
                 <Grid x:Name="CalculatorContent"
-                      RowDefinitions="188,38,Auto,*"
+                      RowDefinitions="188,48,Auto,*"
                       ColumnDefinitions="*"
                       RowSpacing="8"
                       ColumnSpacing="8">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroup x:Name="Orientation">
+                            <VisualState x:Name="Portrait">
+                                <VisualState.StateTriggers>
+                                    <StateTrigger IsActive="{Binding IsLandscape, Converter={StaticResource InvertedBoolConverter}}" />
+                                </VisualState.StateTriggers>
+                                <VisualState.Setters>
+                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="188,48,Auto,*" />
+                                    <Setter TargetName="CalculatorContent" Property="ColumnDefinitions" Value="*" />
+                                    <Setter TargetName="DisplayPanel" Property="Grid.Row" Value="0" />
+                                    <Setter TargetName="DisplayPanel" Property="Grid.Column" Value="0" />
+                                    <Setter TargetName="DisplayPanel" Property="Grid.RowSpan" Value="1" />
+                                    <Setter TargetName="ToolbarPanel" Property="Grid.Row" Value="1" />
+                                    <Setter TargetName="ToolbarPanel" Property="Grid.Column" Value="0" />
+                                    <Setter TargetName="ScientificPanel" Property="Grid.Row" Value="2" />
+                                    <Setter TargetName="ScientificPanel" Property="Grid.Column" Value="0" />
+                                    <Setter TargetName="KeypadGrid" Property="Grid.Row" Value="3" />
+                                    <Setter TargetName="KeypadGrid" Property="Grid.Column" Value="0" />
+                                    <Setter TargetName="KeypadGrid" Property="Grid.RowSpan" Value="1" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="Landscape">
+                                <VisualState.StateTriggers>
+                                    <StateTrigger IsActive="{Binding IsLandscape}" />
+                                </VisualState.StateTriggers>
+                                <VisualState.Setters>
+                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="*,48,Auto" />
+                                    <Setter TargetName="CalculatorContent" Property="ColumnDefinitions" Value="1.05*,1.45*" />
+                                    <Setter TargetName="DisplayPanel" Property="Grid.Row" Value="0" />
+                                    <Setter TargetName="DisplayPanel" Property="Grid.Column" Value="0" />
+                                    <Setter TargetName="DisplayPanel" Property="Grid.RowSpan" Value="1" />
+                                    <Setter TargetName="ToolbarPanel" Property="Grid.Row" Value="1" />
+                                    <Setter TargetName="ToolbarPanel" Property="Grid.Column" Value="0" />
+                                    <Setter TargetName="ScientificPanel" Property="Grid.Row" Value="2" />
+                                    <Setter TargetName="ScientificPanel" Property="Grid.Column" Value="0" />
+                                    <Setter TargetName="KeypadGrid" Property="Grid.Row" Value="0" />
+                                    <Setter TargetName="KeypadGrid" Property="Grid.Column" Value="1" />
+                                    <Setter TargetName="KeypadGrid" Property="Grid.RowSpan" Value="3" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateManager.VisualStateGroups>
+
                     <Border Grid.Row="0"
                             x:Name="DisplayPanel"
                             Stroke="#232522"
@@ -64,19 +120,18 @@
                                 </LinearGradientBrush>
                             </Border.Background>
                             <Grid RowDefinitions="*,Auto,56" RowSpacing="2">
-                                <Label x:Name="MiniHistoryText"
+                                <Label Text="{Binding MiniHistoryPreview}"
                                        TextColor="#3B3D37"
                                        FontSize="13.2"
                                        FontFamily="monospace"
                                        LineBreakMode="WordWrap"
                                        MaxLines="3"
                                        HorizontalOptions="Fill"
-                                       VerticalOptions="Start"
-                                       Margin="0" />
+                                       VerticalOptions="Start" />
 
-                                <Entry x:Name="ExpressionEntry"
-                                       AutomationId="ExpressionEntry"
+                                <Entry AutomationId="ExpressionEntry"
                                        Grid.Row="1"
+                                       Text="{Binding Expression, Mode=TwoWay}"
                                        TextColor="#232622"
                                        FontSize="19.8"
                                        FontFamily="monospace"
@@ -85,17 +140,14 @@
                                        IsSpellCheckEnabled="False"
                                        IsTextPredictionEnabled="False"
                                        Keyboard="Plain"
-                                       TextChanged="ExpressionEntry_TextChanged"
-                                       Focused="ExpressionEntry_Focused"
                                        HorizontalTextAlignment="Start"
                                        VerticalOptions="End"
                                        Margin="0,0,0,-22" />
 
-                                <Label x:Name="ResultDisplay"
-                                       Grid.Row="2"
-                                       Text="0"
+                                <Label Grid.Row="2"
+                                       Text="{Binding Display}"
                                        TextColor="#232622"
-                                       FontSize="36"
+                                       FontSize="{Binding DisplayFontSize}"
                                        FontAttributes="Bold"
                                        FontFamily="monospace"
                                        LineBreakMode="TailTruncation"
@@ -113,59 +165,61 @@
                           x:Name="ToolbarPanel"
                           ColumnDefinitions="*,*,*,*,*"
                           ColumnSpacing="6">
-                        <Button x:Name="ScientificModeButton"
-                                Text="SCI"
+                        <Button AutomationId="Toolbar_Sci"
+                                Text="{Binding ScientificModeText}"
                                 Grid.Column="0"
-                                Clicked="ScientificMode_Clicked"
+                                Command="{Binding ToggleScientificCommand}"
                                 Style="{StaticResource CasioToolbarKeyStyle}"
                                 FontSize="13"
-                                MinimumHeightRequest="34" />
-                        <Button x:Name="AngleModeButton"
-                                Text="DEG"
+                                MinimumHeightRequest="48" />
+                        <Button AutomationId="Toolbar_Angle"
+                                Text="{Binding AngleModeText}"
                                 Grid.Column="1"
-                                Clicked="AngleMode_Clicked"
+                                Command="{Binding ToggleAngleCommand}"
                                 Style="{StaticResource CasioToolbarKeyStyle}"
                                 FontSize="13"
-                                MinimumHeightRequest="34" />
-                        <Button Text="HIST"
+                                MinimumHeightRequest="48" />
+                        <Button AutomationId="Toolbar_Hist"
+                                Text="{loc:Translate Toolbar_Hist}"
                                 Grid.Column="2"
-                                Clicked="ToolbarHistory_Clicked"
+                                Command="{Binding OpenHistoryCommand}"
                                 Style="{StaticResource CasioToolbarKeyStyle}"
                                 FontSize="13"
-                                MinimumHeightRequest="34" />
-                        <Button x:Name="MemoButton"
-                                Text="MEMO"
+                                MinimumHeightRequest="48" />
+                        <Button AutomationId="Toolbar_Memo"
+                                Text="{loc:Translate Toolbar_Memo}"
                                 Grid.Column="3"
-                                Clicked="CurrentMemo_Clicked"
+                                Command="{Binding EditMemoCommand}"
                                 Style="{StaticResource CasioToolbarKeyStyle}"
                                 FontSize="12"
-                                MinimumHeightRequest="34" />
-                        <Button Text="SET"
+                                MinimumHeightRequest="48" />
+                        <Button AutomationId="Toolbar_Set"
+                                Text="{loc:Translate Toolbar_Set}"
                                 Grid.Column="4"
-                                Clicked="Settings_Clicked"
+                                Command="{Binding OpenSettingsCommand}"
                                 Style="{StaticResource CasioToolbarKeyStyle}"
                                 FontSize="13"
-                                MinimumHeightRequest="34" />
+                                MinimumHeightRequest="48" />
                     </Grid>
 
                     <Grid x:Name="ScientificPanel"
                           Grid.Row="2"
-                          IsVisible="False"
-                          RowDefinitions="38,38"
+                          IsVisible="{Binding IsScientificMode}"
+                          RowDefinitions="48,48"
                           ColumnDefinitions="*,*,*,*,*"
                           ColumnSpacing="6"
                           RowSpacing="6">
-                        <Button Text="sin" Grid.Row="0" Grid.Column="0" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="sin" FontSize="14" MinimumHeightRequest="34" />
-                        <Button Text="cos" Grid.Row="0" Grid.Column="1" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="cos" FontSize="14" MinimumHeightRequest="34" />
-                        <Button Text="tan" Grid.Row="0" Grid.Column="2" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="tan" FontSize="14" MinimumHeightRequest="34" />
-                        <Button Text="log" Grid.Row="0" Grid.Column="3" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="log" FontSize="14" MinimumHeightRequest="34" />
-                        <Button Text="ln" Grid.Row="0" Grid.Column="4" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="ln" FontSize="14" MinimumHeightRequest="34" />
+                        <Button AutomationId="Key_Sin" SemanticProperties.Description="{loc:Translate A11y_Key_Sin}" Text="sin" Grid.Row="0" Grid.Column="0" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="sin" FontSize="14" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Cos" SemanticProperties.Description="{loc:Translate A11y_Key_Cos}" Text="cos" Grid.Row="0" Grid.Column="1" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="cos" FontSize="14" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Tan" SemanticProperties.Description="{loc:Translate A11y_Key_Tan}" Text="tan" Grid.Row="0" Grid.Column="2" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="tan" FontSize="14" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Log" SemanticProperties.Description="{loc:Translate A11y_Key_Log}" Text="log" Grid.Row="0" Grid.Column="3" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="log" FontSize="14" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Ln" SemanticProperties.Description="{loc:Translate A11y_Key_Ln}" Text="ln" Grid.Row="0" Grid.Column="4" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="ln" FontSize="14" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
 
-                        <Button Text="x²" Grid.Row="1" Grid.Column="0" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="x²" FontSize="15" MinimumHeightRequest="34" />
-                        <Button Text="1/x" Grid.Row="1" Grid.Column="1" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="1/x" FontSize="14" MinimumHeightRequest="34" />
-                        <Button Text="!" Grid.Row="1" Grid.Column="2" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="!" FontSize="16" MinimumHeightRequest="34" />
-                        <Button Text="e" Grid.Row="1" Grid.Column="3" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="e" FontSize="16" MinimumHeightRequest="34" />
-                        <Button Text="ANS" Grid.Row="1" Grid.Column="4" Style="{StaticResource CasioScientificKeyStyle}" Clicked="Key_Clicked" CommandParameter="ANS" FontSize="13" MinimumHeightRequest="34" />
+                        <Button AutomationId="Key_Square" SemanticProperties.Description="{loc:Translate A11y_Key_Square}" Text="x²" Grid.Row="1" Grid.Column="0" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="x²" FontSize="15" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Reciprocal" SemanticProperties.Description="{loc:Translate A11y_Key_Reciprocal}" Text="1/x" Grid.Row="1" Grid.Column="1" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="1/x" FontSize="14" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Factorial" SemanticProperties.Description="{loc:Translate A11y_Key_Factorial}" Text="!" Grid.Row="1" Grid.Column="2" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="!" FontSize="16" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_E" SemanticProperties.Description="{loc:Translate A11y_Key_E}" Text="e" Grid.Row="1" Grid.Column="3" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="e" FontSize="16" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Ans" SemanticProperties.Description="{loc:Translate A11y_Key_Ans}" Text="ANS" Grid.Row="1" Grid.Column="4" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="ANS" FontSize="13" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                     </Grid>
 
                     <Grid Grid.Row="3"
@@ -174,50 +228,47 @@
                           RowDefinitions="*,*,*,*,*,*"
                           ColumnSpacing="9"
                           RowSpacing="8">
-                        <Button Text="()" Grid.Row="0" Grid.Column="0" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="()" FontSize="24" />
-                        <Button Text="xʸ" Grid.Row="0" Grid.Column="1" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="^" FontSize="24" />
-                        <Button Text="√" Grid.Row="0" Grid.Column="2" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="√" FontSize="24" />
-                        <Button Text="π" Grid.Row="0" Grid.Column="3" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="π" FontSize="24" />
+                        <Button AutomationId="Key_Parentheses" SemanticProperties.Description="{loc:Translate A11y_Key_Parentheses}" Text="()" Grid.Row="0" Grid.Column="0" Style="{StaticResource CasioFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="()" FontSize="24"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Power" SemanticProperties.Description="{loc:Translate A11y_Key_Power}" Text="xʸ" Grid.Row="0" Grid.Column="1" Style="{StaticResource CasioFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="^" FontSize="24"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Sqrt" SemanticProperties.Description="{loc:Translate A11y_Key_Sqrt}" Text="√" Grid.Row="0" Grid.Column="2" Style="{StaticResource CasioFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="√" FontSize="24"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Pi" SemanticProperties.Description="{loc:Translate A11y_Key_Pi}" Text="π" Grid.Row="0" Grid.Column="3" Style="{StaticResource CasioFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="π" FontSize="24"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
 
-                        <Button Text="AC" Grid.Row="1" Grid.Column="0" Style="{StaticResource CasioAccentKeyStyle}" Clicked="Key_Clicked" CommandParameter="AC" />
-                        <Button Text="⌫" Grid.Row="1" Grid.Column="1" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="⌫" />
-                        <Button Text="%" Grid.Row="1" Grid.Column="2" Style="{StaticResource CasioFunctionKeyStyle}" Clicked="Key_Clicked" CommandParameter="%" />
-                        <Button Text="÷" Grid.Row="1" Grid.Column="3" Style="{StaticResource CasioOperatorKeyStyle}" Clicked="Key_Clicked" CommandParameter="÷" />
+                        <Button AutomationId="Key_Clear" SemanticProperties.Description="{loc:Translate A11y_Key_Clear}" Text="AC" Grid.Row="1" Grid.Column="0" Style="{StaticResource CasioAccentKeyStyle}" Command="{Binding ClearCommand}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Backspace" SemanticProperties.Description="{loc:Translate A11y_Key_Backspace}" Text="⌫" Grid.Row="1" Grid.Column="1" Style="{StaticResource CasioFunctionKeyStyle}" Command="{Binding BackspaceCommand}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Percent" SemanticProperties.Description="{loc:Translate A11y_Key_Percent}" Text="%" Grid.Row="1" Grid.Column="2" Style="{StaticResource CasioFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="%"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Divide" SemanticProperties.Description="{loc:Translate A11y_Key_Divide}" Text="÷" Grid.Row="1" Grid.Column="3" Style="{StaticResource CasioOperatorKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="÷"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
 
-                        <Button Text="7" Grid.Row="2" Grid.Column="0" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="7" />
-                        <Button Text="8" Grid.Row="2" Grid.Column="1" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="8" />
-                        <Button Text="9" Grid.Row="2" Grid.Column="2" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="9" />
-                        <Button Text="×" Grid.Row="2" Grid.Column="3" Style="{StaticResource CasioOperatorKeyStyle}" Clicked="Key_Clicked" CommandParameter="×" />
+                        <Button AutomationId="Key_7" SemanticProperties.Description="{loc:Translate A11y_Key_7}" Text="7" Grid.Row="2" Grid.Column="0" Style="{StaticResource CasioNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="7"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_8" SemanticProperties.Description="{loc:Translate A11y_Key_8}" Text="8" Grid.Row="2" Grid.Column="1" Style="{StaticResource CasioNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="8"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_9" SemanticProperties.Description="{loc:Translate A11y_Key_9}" Text="9" Grid.Row="2" Grid.Column="2" Style="{StaticResource CasioNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="9"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Multiply" SemanticProperties.Description="{loc:Translate A11y_Key_Multiply}" Text="×" Grid.Row="2" Grid.Column="3" Style="{StaticResource CasioOperatorKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="×"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
 
-                        <Button Text="4" Grid.Row="3" Grid.Column="0" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="4" />
-                        <Button Text="5" Grid.Row="3" Grid.Column="1" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="5" />
-                        <Button Text="6" Grid.Row="3" Grid.Column="2" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="6" />
-                        <Button Text="−" Grid.Row="3" Grid.Column="3" Style="{StaticResource CasioOperatorKeyStyle}" Clicked="Key_Clicked" CommandParameter="−" />
+                        <Button AutomationId="Key_4" SemanticProperties.Description="{loc:Translate A11y_Key_4}" Text="4" Grid.Row="3" Grid.Column="0" Style="{StaticResource CasioNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="4"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_5" SemanticProperties.Description="{loc:Translate A11y_Key_5}" Text="5" Grid.Row="3" Grid.Column="1" Style="{StaticResource CasioNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="5"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_6" SemanticProperties.Description="{loc:Translate A11y_Key_6}" Text="6" Grid.Row="3" Grid.Column="2" Style="{StaticResource CasioNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="6"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Minus" SemanticProperties.Description="{loc:Translate A11y_Key_Minus}" Text="−" Grid.Row="3" Grid.Column="3" Style="{StaticResource CasioOperatorKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="−"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
 
-                        <Button Text="1" Grid.Row="4" Grid.Column="0" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="1" />
-                        <Button Text="2" Grid.Row="4" Grid.Column="1" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="2" />
-                        <Button Text="3" Grid.Row="4" Grid.Column="2" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="3" />
-                        <Button Text="+" Grid.Row="4" Grid.Column="3" Style="{StaticResource CasioOperatorKeyStyle}" Clicked="Key_Clicked" CommandParameter="+" />
+                        <Button AutomationId="Key_1" SemanticProperties.Description="{loc:Translate A11y_Key_1}" Text="1" Grid.Row="4" Grid.Column="0" Style="{StaticResource CasioNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="1"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_2" SemanticProperties.Description="{loc:Translate A11y_Key_2}" Text="2" Grid.Row="4" Grid.Column="1" Style="{StaticResource CasioNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="2"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_3" SemanticProperties.Description="{loc:Translate A11y_Key_3}" Text="3" Grid.Row="4" Grid.Column="2" Style="{StaticResource CasioNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="3"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Plus" SemanticProperties.Description="{loc:Translate A11y_Key_Plus}" Text="+" Grid.Row="4" Grid.Column="3" Style="{StaticResource CasioOperatorKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="+"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
 
-                        <Button Text="0" Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="0" />
-                        <Button Text="." Grid.Row="5" Grid.Column="2" Style="{StaticResource CasioNumberKeyStyle}" Clicked="Key_Clicked" CommandParameter="." />
-                        <Button Text="=" Grid.Row="5" Grid.Column="3" Style="{StaticResource CasioEqualKeyStyle}" Clicked="Key_Clicked" CommandParameter="=" />
+                        <Button AutomationId="Key_0" SemanticProperties.Description="{loc:Translate A11y_Key_0}" Text="0" Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource CasioNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="0"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Decimal" SemanticProperties.Description="{loc:Translate A11y_Key_Decimal}" Text="." Grid.Row="5" Grid.Column="2" Style="{StaticResource CasioNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="."><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Equals" SemanticProperties.Description="{loc:Translate A11y_Key_Equals}" Text="=" Grid.Row="5" Grid.Column="3" Style="{StaticResource CasioEqualKeyStyle}" Command="{Binding ApplyCommand}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                     </Grid>
-
                 </Grid>
             </Border>
         </Border>
 
-        <Grid x:Name="ExpandedHistoryOverlay"
-              IsVisible="False"
-              Opacity="0"
+        <Grid IsVisible="{Binding IsHistoryExpanded}"
               RowDefinitions="*,Auto"
               Padding="18,0,18,20"
               BackgroundColor="#55000000">
             <BoxView Grid.RowSpan="2"
                      BackgroundColor="Transparent">
                 <BoxView.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="HistoryBackdrop_Tapped" />
+                    <TapGestureRecognizer Command="{Binding CloseHistoryCommand}" />
                 </BoxView.GestureRecognizers>
             </BoxView>
 
@@ -231,8 +282,7 @@
                 <Border.Shadow>
                     <Shadow Brush="#11110F" Offset="0,-4" Radius="12" Opacity="0.65" />
                 </Border.Shadow>
-                <Border x:Name="ExpandedHistoryPanel"
-                        Stroke="#78796E"
+                <Border Stroke="#78796E"
                         StrokeThickness="1.5"
                         StrokeShape="RoundRectangle 11"
                         Padding="16,12"
@@ -247,44 +297,44 @@
                     <Grid RowDefinitions="Auto,*" RowSpacing="10">
                         <Grid ColumnDefinitions="*,Auto" Padding="0,0,0,4">
                             <VerticalStackLayout Spacing="1">
-                                <Label Text="HISTORY"
+                                <Label Text="{loc:Translate History_Title}"
                                        TextColor="#33352F"
                                        FontSize="18"
                                        FontFamily="OpenSansSemibold" />
-                                <Label Text="MEMORY RECALL"
+                                <Label Text="{loc:Translate History_Subtitle}"
                                        TextColor="#6D6C62"
                                        FontSize="10"
                                        FontFamily="OpenSansRegular" />
                             </VerticalStackLayout>
-                            <Button Text="Clear"
+                            <Button Text="{loc:Translate Action_Clear}"
                                     Grid.Column="1"
-                                    Clicked="ClearHistory_Clicked"
+                                    Command="{Binding ClearHistoryCommand}"
                                     BackgroundColor="Transparent"
                                     TextColor="#A33D25"
                                     FontSize="14"
-                                    MinimumHeightRequest="36"
+                                    MinimumHeightRequest="48"
                                     MinimumWidthRequest="64"
                                     Padding="0" />
                         </Grid>
 
-                        <CollectionView x:Name="ExpandedHistoryList"
-                                        Grid.Row="1"
-                                        SelectionMode="Single"
-                                        SelectionChanged="ExpandedHistoryList_SelectionChanged">
+                        <CollectionView Grid.Row="1"
+                                        ItemsSource="{Binding ExpandedHistory}"
+                                        SelectionMode="None">
                             <CollectionView.Footer>
                                 <BoxView HeightRequest="160"
                                          Color="Transparent" />
                             </CollectionView.Footer>
                             <CollectionView.ItemTemplate>
-                                <DataTemplate>
+                                <DataTemplate x:DataType="vm:HistoryEntryView">
                                     <Border Stroke="#8E8D84"
                                             StrokeThickness="0.8"
                                             StrokeShape="RoundRectangle 8"
                                             Background="#C8C6BA"
                                             Padding="12,8"
-                                            Margin="0,0,0,8">
+                                            Margin="0,0,0,8"
+                                            SemanticProperties.Description="{Binding Entry.Display}">
                                         <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Tapped="HistoryItem_Tapped"
+                                            <TapGestureRecognizer Command="{Binding BindingContext.UseHistoryEntryCommand, Source={x:Reference RootPage}}"
                                                                   CommandParameter="{Binding Entry}" />
                                         </Border.GestureRecognizers>
                                         <Grid RowDefinitions="Auto,Auto" RowSpacing="4">
@@ -310,23 +360,23 @@
                                                 </VerticalStackLayout>
                                                 <Button Text="✎"
                                                         Grid.Column="1"
-                                                        Clicked="HistoryNote_Clicked"
+                                                        Command="{Binding BindingContext.EditHistoryNoteCommand, Source={x:Reference RootPage}}"
                                                         CommandParameter="{Binding Entry}"
                                                         BackgroundColor="Transparent"
                                                         TextColor="#343631"
                                                         FontSize="22"
-                                                        MinimumWidthRequest="46"
-                                                        MinimumHeightRequest="46"
+                                                        MinimumWidthRequest="48"
+                                                        MinimumHeightRequest="48"
                                                         Padding="0" />
                                                 <Button Text="×"
                                                         Grid.Column="2"
-                                                        Clicked="HistoryDelete_Clicked"
+                                                        Command="{Binding BindingContext.DeleteHistoryEntryCommand, Source={x:Reference RootPage}}"
                                                         CommandParameter="{Binding Entry}"
                                                         BackgroundColor="Transparent"
                                                         TextColor="#A33D25"
                                                         FontSize="24"
-                                                        MinimumWidthRequest="46"
-                                                        MinimumHeightRequest="46"
+                                                        MinimumWidthRequest="48"
+                                                        MinimumHeightRequest="48"
                                                         Padding="0" />
                                             </Grid>
                                             <Label Grid.Row="1"

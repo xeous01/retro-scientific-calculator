@@ -63,6 +63,12 @@
   <data name="Confirm_ClearHistory_Body" xml:space="preserve">
     <value>Delete all calculation history?</value>
   </data>
+  <data name="History_Title" xml:space="preserve">
+    <value>HISTORY</value>
+  </data>
+  <data name="History_Subtitle" xml:space="preserve">
+    <value>MEMORY RECALL</value>
+  </data>
   <data name="Memo_Title" xml:space="preserve">
     <value>History memo</value>
   </data>
@@ -78,6 +84,39 @@
   <data name="Memo_CurrentPlaceholder" xml:space="preserve">
     <value>Memo for this calculation</value>
   </data>
+  <data name="A11y_Key_0" xml:space="preserve"><value>Zero</value></data>
+  <data name="A11y_Key_1" xml:space="preserve"><value>One</value></data>
+  <data name="A11y_Key_2" xml:space="preserve"><value>Two</value></data>
+  <data name="A11y_Key_3" xml:space="preserve"><value>Three</value></data>
+  <data name="A11y_Key_4" xml:space="preserve"><value>Four</value></data>
+  <data name="A11y_Key_5" xml:space="preserve"><value>Five</value></data>
+  <data name="A11y_Key_6" xml:space="preserve"><value>Six</value></data>
+  <data name="A11y_Key_7" xml:space="preserve"><value>Seven</value></data>
+  <data name="A11y_Key_8" xml:space="preserve"><value>Eight</value></data>
+  <data name="A11y_Key_9" xml:space="preserve"><value>Nine</value></data>
+  <data name="A11y_Key_Backspace" xml:space="preserve"><value>Backspace</value></data>
+  <data name="A11y_Key_Clear" xml:space="preserve"><value>Clear all</value></data>
+  <data name="A11y_Key_Decimal" xml:space="preserve"><value>Decimal point</value></data>
+  <data name="A11y_Key_Divide" xml:space="preserve"><value>Divide</value></data>
+  <data name="A11y_Key_Equals" xml:space="preserve"><value>Equals</value></data>
+  <data name="A11y_Key_Minus" xml:space="preserve"><value>Minus</value></data>
+  <data name="A11y_Key_Multiply" xml:space="preserve"><value>Multiply</value></data>
+  <data name="A11y_Key_Parentheses" xml:space="preserve"><value>Parentheses</value></data>
+  <data name="A11y_Key_Percent" xml:space="preserve"><value>Percent</value></data>
+  <data name="A11y_Key_Pi" xml:space="preserve"><value>Pi</value></data>
+  <data name="A11y_Key_Plus" xml:space="preserve"><value>Plus</value></data>
+  <data name="A11y_Key_Power" xml:space="preserve"><value>Power</value></data>
+  <data name="A11y_Key_Sqrt" xml:space="preserve"><value>Square root</value></data>
+  <data name="A11y_Key_Ans" xml:space="preserve"><value>Answer</value></data>
+  <data name="A11y_Key_Cos" xml:space="preserve"><value>Cosine</value></data>
+  <data name="A11y_Key_E" xml:space="preserve"><value>Euler number</value></data>
+  <data name="A11y_Key_Factorial" xml:space="preserve"><value>Factorial</value></data>
+  <data name="A11y_Key_Ln" xml:space="preserve"><value>Natural logarithm</value></data>
+  <data name="A11y_Key_Log" xml:space="preserve"><value>Logarithm</value></data>
+  <data name="A11y_Key_Reciprocal" xml:space="preserve"><value>Reciprocal</value></data>
+  <data name="A11y_Key_Sin" xml:space="preserve"><value>Sine</value></data>
+  <data name="A11y_Key_Square" xml:space="preserve"><value>Square</value></data>
+  <data name="A11y_Key_Tan" xml:space="preserve"><value>Tangent</value></data>
   <data name="Settings_Title" xml:space="preserve">
     <value>Settings</value>
   </data>

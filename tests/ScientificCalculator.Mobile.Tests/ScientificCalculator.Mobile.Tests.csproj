@@ -10,9 +10,13 @@
   <ItemGroup>
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\IDisplayFormatter.cs" Link="Services\IDisplayFormatter.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\ICalculatorEngineFactory.cs" Link="Services\ICalculatorEngineFactory.cs" />
+    <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\IHistoryRepository.cs" Link="Services\IHistoryRepository.cs" />
+    <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\INavigationService.cs" Link="Services\INavigationService.cs" />
+    <Compile Include="..\..\src\ScientificCalculator.Mobile\ViewModels\MainViewModel.cs" Link="ViewModels\MainViewModel.cs" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="coverlet.collector" Version="6.0.2" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
     <PackageReference Include="xunit" Version="2.9.2" />
