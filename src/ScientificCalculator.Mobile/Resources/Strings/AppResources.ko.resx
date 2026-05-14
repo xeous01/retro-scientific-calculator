@@ -216,11 +216,123 @@
   <data name="Units_From" xml:space="preserve"><value>변환 전</value></data>
   <data name="Units_To" xml:space="preserve"><value>변환 후</value></data>
   <data name="Units_Convert" xml:space="preserve"><value>변환</value></data>
+  <data name="Units_Pin" xml:space="preserve"><value>핀</value></data>
+  <data name="Units_Favorites" xml:space="preserve"><value>즐겨찾기</value></data>
+  <data name="Units_Recent" xml:space="preserve"><value>최근 변환</value></data>
+  <data name="Error_Unit_Input" xml:space="preserve"><value>올바른 숫자와 단위 쌍을 입력하세요.</value></data>
+  <data name="Error_Unit_Unsupported" xml:space="preserve"><value>지원하지 않는 단위 변환입니다.</value></data>
   <data name="A11y_Units_Category" xml:space="preserve"><value>단위 분류</value></data>
   <data name="A11y_Units_Value" xml:space="preserve"><value>변환할 값</value></data>
   <data name="A11y_Units_From" xml:space="preserve"><value>변환 전 단위</value></data>
   <data name="A11y_Units_To" xml:space="preserve"><value>변환 후 단위</value></data>
   <data name="A11y_Units_Convert" xml:space="preserve"><value>단위 변환 실행</value></data>
+  <data name="A11y_Units_Pin" xml:space="preserve"><value>현재 단위 쌍 즐겨찾기 고정</value></data>
+  <data name="A11y_Units_Favorites" xml:space="preserve"><value>즐겨찾기 단위 쌍</value></data>
+  <data name="A11y_Units_Recent" xml:space="preserve"><value>최근 단위 변환</value></data>
+  <data name="Unit_Category_Length" xml:space="preserve"><value>길이</value></data>
+  <data name="Unit_Category_Weight" xml:space="preserve"><value>무게</value></data>
+  <data name="Unit_Category_Temperature" xml:space="preserve"><value>온도</value></data>
+  <data name="Unit_Category_Area" xml:space="preserve"><value>면적</value></data>
+  <data name="Unit_Category_Volume" xml:space="preserve"><value>부피</value></data>
+  <data name="Unit_Category_Time" xml:space="preserve"><value>시간</value></data>
+  <data name="Unit_Category_Speed" xml:space="preserve"><value>속도</value></data>
+  <data name="Unit_Category_Data" xml:space="preserve"><value>데이터</value></data>
+  <data name="Unit_Category_Pressure" xml:space="preserve"><value>압력</value></data>
+  <data name="Unit_Category_Energy" xml:space="preserve"><value>에너지</value></data>
+  <data name="Unit_Category_Frequency" xml:space="preserve"><value>주파수</value></data>
+  <data name="Unit_Category_Angle" xml:space="preserve"><value>각도</value></data>
+  <data name="Unit_Length_Meter" xml:space="preserve"><value>미터 (m)</value></data>
+  <data name="Unit_Length_Centimeter" xml:space="preserve"><value>센티미터 (cm)</value></data>
+  <data name="Unit_Length_Millimeter" xml:space="preserve"><value>밀리미터 (mm)</value></data>
+  <data name="Unit_Length_Kilometer" xml:space="preserve"><value>킬로미터 (km)</value></data>
+  <data name="Unit_Length_Micrometer" xml:space="preserve"><value>마이크로미터 (um)</value></data>
+  <data name="Unit_Length_Nanometer" xml:space="preserve"><value>나노미터 (nm)</value></data>
+  <data name="Unit_Length_Inch" xml:space="preserve"><value>인치 (in)</value></data>
+  <data name="Unit_Length_Foot" xml:space="preserve"><value>피트 (ft)</value></data>
+  <data name="Unit_Length_Yard" xml:space="preserve"><value>야드 (yd)</value></data>
+  <data name="Unit_Length_Mile" xml:space="preserve"><value>마일 (mi)</value></data>
+  <data name="Unit_Length_NauticalMile" xml:space="preserve"><value>해리 (nmi)</value></data>
+  <data name="Unit_Length_Angstrom" xml:space="preserve"><value>옹스트롬 (A)</value></data>
+  <data name="Unit_Weight_Kilogram" xml:space="preserve"><value>킬로그램 (kg)</value></data>
+  <data name="Unit_Weight_Gram" xml:space="preserve"><value>그램 (g)</value></data>
+  <data name="Unit_Weight_Milligram" xml:space="preserve"><value>밀리그램 (mg)</value></data>
+  <data name="Unit_Weight_Tonne" xml:space="preserve"><value>톤 (t)</value></data>
+  <data name="Unit_Weight_Pound" xml:space="preserve"><value>파운드 (lb)</value></data>
+  <data name="Unit_Weight_Ounce" xml:space="preserve"><value>온스 (oz)</value></data>
+  <data name="Unit_Weight_Carat" xml:space="preserve"><value>캐럿 (ct)</value></data>
+  <data name="Unit_Weight_Grain" xml:space="preserve"><value>그레인 (gr)</value></data>
+  <data name="Unit_Temperature_Celsius" xml:space="preserve"><value>섭씨 (C)</value></data>
+  <data name="Unit_Temperature_Fahrenheit" xml:space="preserve"><value>화씨 (F)</value></data>
+  <data name="Unit_Temperature_Kelvin" xml:space="preserve"><value>켈빈 (K)</value></data>
+  <data name="Unit_Temperature_Rankine" xml:space="preserve"><value>랭킨 (R)</value></data>
+  <data name="Unit_Area_SquareMeter" xml:space="preserve"><value>제곱미터 (m2)</value></data>
+  <data name="Unit_Area_SquareCentimeter" xml:space="preserve"><value>제곱센티미터 (cm2)</value></data>
+  <data name="Unit_Area_SquareKilometer" xml:space="preserve"><value>제곱킬로미터 (km2)</value></data>
+  <data name="Unit_Area_Hectare" xml:space="preserve"><value>헥타르 (ha)</value></data>
+  <data name="Unit_Area_SquareFoot" xml:space="preserve"><value>제곱피트 (ft2)</value></data>
+  <data name="Unit_Area_Acre" xml:space="preserve"><value>에이커</value></data>
+  <data name="Unit_Area_SquareMile" xml:space="preserve"><value>제곱마일 (mi2)</value></data>
+  <data name="Unit_Area_Pyeong" xml:space="preserve"><value>평</value></data>
+  <data name="Unit_Volume_Liter" xml:space="preserve"><value>리터 (L)</value></data>
+  <data name="Unit_Volume_Milliliter" xml:space="preserve"><value>밀리리터 (mL)</value></data>
+  <data name="Unit_Volume_CubicMeter" xml:space="preserve"><value>세제곱미터 (m3)</value></data>
+  <data name="Unit_Volume_CubicCentimeter" xml:space="preserve"><value>세제곱센티미터 (cm3)</value></data>
+  <data name="Unit_Volume_GallonUs" xml:space="preserve"><value>미국 갤런</value></data>
+  <data name="Unit_Volume_GallonUk" xml:space="preserve"><value>영국 갤런</value></data>
+  <data name="Unit_Volume_FluidOunce" xml:space="preserve"><value>액량 온스</value></data>
+  <data name="Unit_Volume_Pint" xml:space="preserve"><value>파인트</value></data>
+  <data name="Unit_Volume_Quart" xml:space="preserve"><value>쿼트</value></data>
+  <data name="Unit_Volume_Cup" xml:space="preserve"><value>컵</value></data>
+  <data name="Unit_Volume_Tablespoon" xml:space="preserve"><value>큰술</value></data>
+  <data name="Unit_Volume_Teaspoon" xml:space="preserve"><value>작은술</value></data>
+  <data name="Unit_Time_Nanosecond" xml:space="preserve"><value>나노초 (ns)</value></data>
+  <data name="Unit_Time_Microsecond" xml:space="preserve"><value>마이크로초 (us)</value></data>
+  <data name="Unit_Time_Millisecond" xml:space="preserve"><value>밀리초 (ms)</value></data>
+  <data name="Unit_Time_Second" xml:space="preserve"><value>초 (s)</value></data>
+  <data name="Unit_Time_Minute" xml:space="preserve"><value>분 (min)</value></data>
+  <data name="Unit_Time_Hour" xml:space="preserve"><value>시간 (h)</value></data>
+  <data name="Unit_Time_Day" xml:space="preserve"><value>일</value></data>
+  <data name="Unit_Time_Week" xml:space="preserve"><value>주</value></data>
+  <data name="Unit_Time_Month" xml:space="preserve"><value>월 (30일)</value></data>
+  <data name="Unit_Time_Year" xml:space="preserve"><value>년 (365.25일)</value></data>
+  <data name="Unit_Speed_MeterPerSecond" xml:space="preserve"><value>미터 매 초 (m/s)</value></data>
+  <data name="Unit_Speed_KilometerPerHour" xml:space="preserve"><value>킬로미터 매 시 (km/h)</value></data>
+  <data name="Unit_Speed_MilePerHour" xml:space="preserve"><value>마일 매 시 (mph)</value></data>
+  <data name="Unit_Speed_Knot" xml:space="preserve"><value>노트 (kn)</value></data>
+  <data name="Unit_Speed_FootPerSecond" xml:space="preserve"><value>피트 매 초 (ft/s)</value></data>
+  <data name="Unit_Speed_Mach" xml:space="preserve"><value>마하</value></data>
+  <data name="Unit_Data_Byte" xml:space="preserve"><value>바이트 (B)</value></data>
+  <data name="Unit_Data_Bit" xml:space="preserve"><value>비트</value></data>
+  <data name="Unit_Data_Kilobyte" xml:space="preserve"><value>킬로바이트 (kB)</value></data>
+  <data name="Unit_Data_Megabyte" xml:space="preserve"><value>메가바이트 (MB)</value></data>
+  <data name="Unit_Data_Gigabyte" xml:space="preserve"><value>기가바이트 (GB)</value></data>
+  <data name="Unit_Data_Terabyte" xml:space="preserve"><value>테라바이트 (TB)</value></data>
+  <data name="Unit_Data_Petabyte" xml:space="preserve"><value>페타바이트 (PB)</value></data>
+  <data name="Unit_Data_Kibibyte" xml:space="preserve"><value>키비바이트 (KiB)</value></data>
+  <data name="Unit_Data_Mebibyte" xml:space="preserve"><value>메비바이트 (MiB)</value></data>
+  <data name="Unit_Data_Gibibyte" xml:space="preserve"><value>기비바이트 (GiB)</value></data>
+  <data name="Unit_Data_Tebibyte" xml:space="preserve"><value>테비바이트 (TiB)</value></data>
+  <data name="Unit_Data_Pebibyte" xml:space="preserve"><value>페비바이트 (PiB)</value></data>
+  <data name="Unit_Pressure_Pascal" xml:space="preserve"><value>파스칼 (Pa)</value></data>
+  <data name="Unit_Pressure_Kilopascal" xml:space="preserve"><value>킬로파스칼 (kPa)</value></data>
+  <data name="Unit_Pressure_Bar" xml:space="preserve"><value>바</value></data>
+  <data name="Unit_Pressure_Atmosphere" xml:space="preserve"><value>기압 (atm)</value></data>
+  <data name="Unit_Pressure_Psi" xml:space="preserve"><value>제곱인치당 파운드 (psi)</value></data>
+  <data name="Unit_Pressure_MillimeterMercury" xml:space="preserve"><value>밀리미터 수은주 (mmHg)</value></data>
+  <data name="Unit_Energy_Joule" xml:space="preserve"><value>줄 (J)</value></data>
+  <data name="Unit_Energy_Kilojoule" xml:space="preserve"><value>킬로줄 (kJ)</value></data>
+  <data name="Unit_Energy_Calorie" xml:space="preserve"><value>칼로리 (cal)</value></data>
+  <data name="Unit_Energy_Kilocalorie" xml:space="preserve"><value>킬로칼로리 (kcal)</value></data>
+  <data name="Unit_Energy_KilowattHour" xml:space="preserve"><value>킬로와트시 (kWh)</value></data>
+  <data name="Unit_Energy_Btu" xml:space="preserve"><value>영국 열량 단위 (BTU)</value></data>
+  <data name="Unit_Frequency_Hertz" xml:space="preserve"><value>헤르츠 (Hz)</value></data>
+  <data name="Unit_Frequency_Kilohertz" xml:space="preserve"><value>킬로헤르츠 (kHz)</value></data>
+  <data name="Unit_Frequency_Megahertz" xml:space="preserve"><value>메가헤르츠 (MHz)</value></data>
+  <data name="Unit_Frequency_Gigahertz" xml:space="preserve"><value>기가헤르츠 (GHz)</value></data>
+  <data name="Unit_Angle_Degree" xml:space="preserve"><value>도 (deg)</value></data>
+  <data name="Unit_Angle_Radian" xml:space="preserve"><value>라디안 (rad)</value></data>
+  <data name="Unit_Angle_Gradian" xml:space="preserve"><value>그라디안 (grad)</value></data>
+  <data name="Unit_Angle_Turn" xml:space="preserve"><value>회전</value></data>
   <data name="Stats_Title" xml:space="preserve"><value>통계</value></data>
   <data name="Stats_InputPlaceholder" xml:space="preserve"><value>쉼표, 공백, 줄바꿈으로 값을 입력하세요</value></data>
   <data name="Stats_Calculate" xml:space="preserve"><value>계산</value></data>

@@ -66,8 +66,8 @@ public sealed class ToolViewModelTests
     {
         var vm = new UnitConverterViewModel();
 
-        Assert.NotEmpty(vm.Categories);
-        Assert.NotEmpty(vm.Units);
+        Assert.NotEmpty(vm.CategoryOptions);
+        Assert.NotEmpty(vm.UnitOptions);
         Assert.Equal("1", vm.ValueText);
     }
 
@@ -75,7 +75,7 @@ public sealed class ToolViewModelTests
     public void UnitConverter_ConvertsLength()
     {
         var vm = new UnitConverterViewModel { ValueText = "1000" };
-        vm.SelectedCategory = UnitCategory.Length;
+        vm.SelectedCategoryOption = vm.CategoryOptions.Single(option => option.Category == UnitCategory.Length);
         vm.FromUnit = "m";
         vm.ToUnit = "km";
 
@@ -99,9 +99,9 @@ public sealed class ToolViewModelTests
     {
         var vm = new UnitConverterViewModel();
 
-        vm.SelectedCategory = UnitCategory.Temperature;
+        vm.SelectedCategoryOption = vm.CategoryOptions.Single(option => option.Category == UnitCategory.Temperature);
 
-        Assert.Contains("C", vm.Units);
+        Assert.Contains(vm.UnitOptions, unit => unit.Code == "C");
     }
 
     [Fact]
@@ -112,6 +112,70 @@ public sealed class ToolViewModelTests
         vm.ConvertCommand.Execute(null);
 
         Assert.Equal("42", vm.ResultText);
+    }
+
+    [Fact]
+    public void UnitConverter_LoadsLocalizedLabels()
+    {
+        var vm = new UnitConverterViewModel(null, key => key == "Unit_Length_Meter" ? "미터 (m)" : key);
+
+        Assert.Contains(vm.UnitOptions, unit => unit.Label == "미터 (m)");
+    }
+
+    [Fact]
+    public void UnitConverter_PinCurrentPairPersistsFavorite()
+    {
+        var store = new FakeUnitConversionStore();
+        var vm = new UnitConverterViewModel(store);
+
+        vm.FromUnit = "m";
+        vm.ToUnit = "ft";
+        vm.PinCurrentPairCommand.Execute(null);
+
+        Assert.Single(vm.FavoritePairs);
+        Assert.Contains(store.Favorites, pair => pair.FromUnit == "m" && pair.ToUnit == "ft");
+    }
+
+    [Fact]
+    public void UnitConverter_RestoresLastPairForCategory()
+    {
+        var store = new FakeUnitConversionStore();
+        store.SaveLastPair(new UnitPair(UnitCategory.Length, "km", "mi"));
+
+        var vm = new UnitConverterViewModel(store);
+
+        Assert.Equal("km", vm.FromUnit);
+        Assert.Equal("mi", vm.ToUnit);
+    }
+
+    [Fact]
+    public void UnitConverter_RecentConversionsAreCappedAtFive()
+    {
+        var store = new FakeUnitConversionStore();
+        var vm = new UnitConverterViewModel(store);
+
+        foreach (var pair in new[] { ("m", "cm"), ("m", "mm"), ("m", "km"), ("m", "in"), ("m", "ft"), ("m", "yd") })
+        {
+            vm.FromUnit = pair.Item1;
+            vm.ToUnit = pair.Item2;
+            vm.ConvertCommand.Execute(null);
+        }
+
+        Assert.Equal(5, vm.RecentConversions.Count);
+        Assert.Equal(5, store.Recent.Count);
+    }
+
+    [Fact]
+    public async Task UnitConverter_ConvertsAfterInputDebounce()
+    {
+        var vm = new UnitConverterViewModel();
+        vm.FromUnit = "m";
+        vm.ToUnit = "cm";
+
+        vm.ValueText = "2";
+        await Task.Delay(150);
+
+        Assert.Equal("200", vm.ResultText);
     }
 
     [Fact]
@@ -302,5 +366,44 @@ public sealed class ToolViewModelTests
     private sealed class FakeAppInfo : IAppInfoService
     {
         public string VersionText => "Version 1.2 (3)";
+    }
+
+    private sealed class FakeUnitConversionStore : IUnitConversionStore
+    {
+        private readonly Dictionary<UnitCategory, UnitPair> lastPairs = [];
+
+        public List<UnitPair> Favorites { get; private set; } = [];
+
+        public List<UnitConversionRecord> Recent { get; private set; } = [];
+
+        public IReadOnlyList<UnitPair> LoadFavorites()
+        {
+            return Favorites;
+        }
+
+        public IReadOnlyList<UnitConversionRecord> LoadRecent()
+        {
+            return Recent;
+        }
+
+        public UnitPair? LoadLastPair(UnitCategory category)
+        {
+            return lastPairs.TryGetValue(category, out var pair) ? pair : null;
+        }
+
+        public void SaveFavorites(IReadOnlyList<UnitPair> favorites)
+        {
+            Favorites = favorites.ToList();
+        }
+
+        public void SaveRecent(IReadOnlyList<UnitConversionRecord> recent)
+        {
+            Recent = recent.ToList();
+        }
+
+        public void SaveLastPair(UnitPair pair)
+        {
+            lastPairs[pair.Category] = pair;
+        }
     }
 }

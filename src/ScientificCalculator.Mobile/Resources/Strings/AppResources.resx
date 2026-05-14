@@ -216,11 +216,123 @@
   <data name="Units_From" xml:space="preserve"><value>From</value></data>
   <data name="Units_To" xml:space="preserve"><value>To</value></data>
   <data name="Units_Convert" xml:space="preserve"><value>Convert</value></data>
+  <data name="Units_Pin" xml:space="preserve"><value>Pin</value></data>
+  <data name="Units_Favorites" xml:space="preserve"><value>Favorites</value></data>
+  <data name="Units_Recent" xml:space="preserve"><value>Recent</value></data>
+  <data name="Error_Unit_Input" xml:space="preserve"><value>Enter a valid number and unit pair.</value></data>
+  <data name="Error_Unit_Unsupported" xml:space="preserve"><value>This unit conversion is not supported.</value></data>
   <data name="A11y_Units_Category" xml:space="preserve"><value>Unit category</value></data>
   <data name="A11y_Units_Value" xml:space="preserve"><value>Value to convert</value></data>
   <data name="A11y_Units_From" xml:space="preserve"><value>Source unit</value></data>
   <data name="A11y_Units_To" xml:space="preserve"><value>Target unit</value></data>
   <data name="A11y_Units_Convert" xml:space="preserve"><value>Convert units</value></data>
+  <data name="A11y_Units_Pin" xml:space="preserve"><value>Pin current unit pair</value></data>
+  <data name="A11y_Units_Favorites" xml:space="preserve"><value>Favorite unit pairs</value></data>
+  <data name="A11y_Units_Recent" xml:space="preserve"><value>Recent unit conversions</value></data>
+  <data name="Unit_Category_Length" xml:space="preserve"><value>Length</value></data>
+  <data name="Unit_Category_Weight" xml:space="preserve"><value>Weight</value></data>
+  <data name="Unit_Category_Temperature" xml:space="preserve"><value>Temperature</value></data>
+  <data name="Unit_Category_Area" xml:space="preserve"><value>Area</value></data>
+  <data name="Unit_Category_Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Unit_Category_Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Unit_Category_Speed" xml:space="preserve"><value>Speed</value></data>
+  <data name="Unit_Category_Data" xml:space="preserve"><value>Data</value></data>
+  <data name="Unit_Category_Pressure" xml:space="preserve"><value>Pressure</value></data>
+  <data name="Unit_Category_Energy" xml:space="preserve"><value>Energy</value></data>
+  <data name="Unit_Category_Frequency" xml:space="preserve"><value>Frequency</value></data>
+  <data name="Unit_Category_Angle" xml:space="preserve"><value>Angle</value></data>
+  <data name="Unit_Length_Meter" xml:space="preserve"><value>Meter (m)</value></data>
+  <data name="Unit_Length_Centimeter" xml:space="preserve"><value>Centimeter (cm)</value></data>
+  <data name="Unit_Length_Millimeter" xml:space="preserve"><value>Millimeter (mm)</value></data>
+  <data name="Unit_Length_Kilometer" xml:space="preserve"><value>Kilometer (km)</value></data>
+  <data name="Unit_Length_Micrometer" xml:space="preserve"><value>Micrometer (um)</value></data>
+  <data name="Unit_Length_Nanometer" xml:space="preserve"><value>Nanometer (nm)</value></data>
+  <data name="Unit_Length_Inch" xml:space="preserve"><value>Inch (in)</value></data>
+  <data name="Unit_Length_Foot" xml:space="preserve"><value>Foot (ft)</value></data>
+  <data name="Unit_Length_Yard" xml:space="preserve"><value>Yard (yd)</value></data>
+  <data name="Unit_Length_Mile" xml:space="preserve"><value>Mile (mi)</value></data>
+  <data name="Unit_Length_NauticalMile" xml:space="preserve"><value>Nautical mile (nmi)</value></data>
+  <data name="Unit_Length_Angstrom" xml:space="preserve"><value>Angstrom (A)</value></data>
+  <data name="Unit_Weight_Kilogram" xml:space="preserve"><value>Kilogram (kg)</value></data>
+  <data name="Unit_Weight_Gram" xml:space="preserve"><value>Gram (g)</value></data>
+  <data name="Unit_Weight_Milligram" xml:space="preserve"><value>Milligram (mg)</value></data>
+  <data name="Unit_Weight_Tonne" xml:space="preserve"><value>Tonne (t)</value></data>
+  <data name="Unit_Weight_Pound" xml:space="preserve"><value>Pound (lb)</value></data>
+  <data name="Unit_Weight_Ounce" xml:space="preserve"><value>Ounce (oz)</value></data>
+  <data name="Unit_Weight_Carat" xml:space="preserve"><value>Carat (ct)</value></data>
+  <data name="Unit_Weight_Grain" xml:space="preserve"><value>Grain (gr)</value></data>
+  <data name="Unit_Temperature_Celsius" xml:space="preserve"><value>Celsius (C)</value></data>
+  <data name="Unit_Temperature_Fahrenheit" xml:space="preserve"><value>Fahrenheit (F)</value></data>
+  <data name="Unit_Temperature_Kelvin" xml:space="preserve"><value>Kelvin (K)</value></data>
+  <data name="Unit_Temperature_Rankine" xml:space="preserve"><value>Rankine (R)</value></data>
+  <data name="Unit_Area_SquareMeter" xml:space="preserve"><value>Square meter (m2)</value></data>
+  <data name="Unit_Area_SquareCentimeter" xml:space="preserve"><value>Square centimeter (cm2)</value></data>
+  <data name="Unit_Area_SquareKilometer" xml:space="preserve"><value>Square kilometer (km2)</value></data>
+  <data name="Unit_Area_Hectare" xml:space="preserve"><value>Hectare (ha)</value></data>
+  <data name="Unit_Area_SquareFoot" xml:space="preserve"><value>Square foot (ft2)</value></data>
+  <data name="Unit_Area_Acre" xml:space="preserve"><value>Acre</value></data>
+  <data name="Unit_Area_SquareMile" xml:space="preserve"><value>Square mile (mi2)</value></data>
+  <data name="Unit_Area_Pyeong" xml:space="preserve"><value>Pyeong</value></data>
+  <data name="Unit_Volume_Liter" xml:space="preserve"><value>Liter (L)</value></data>
+  <data name="Unit_Volume_Milliliter" xml:space="preserve"><value>Milliliter (mL)</value></data>
+  <data name="Unit_Volume_CubicMeter" xml:space="preserve"><value>Cubic meter (m3)</value></data>
+  <data name="Unit_Volume_CubicCentimeter" xml:space="preserve"><value>Cubic centimeter (cm3)</value></data>
+  <data name="Unit_Volume_GallonUs" xml:space="preserve"><value>US gallon</value></data>
+  <data name="Unit_Volume_GallonUk" xml:space="preserve"><value>UK gallon</value></data>
+  <data name="Unit_Volume_FluidOunce" xml:space="preserve"><value>Fluid ounce</value></data>
+  <data name="Unit_Volume_Pint" xml:space="preserve"><value>Pint</value></data>
+  <data name="Unit_Volume_Quart" xml:space="preserve"><value>Quart</value></data>
+  <data name="Unit_Volume_Cup" xml:space="preserve"><value>Cup</value></data>
+  <data name="Unit_Volume_Tablespoon" xml:space="preserve"><value>Tablespoon</value></data>
+  <data name="Unit_Volume_Teaspoon" xml:space="preserve"><value>Teaspoon</value></data>
+  <data name="Unit_Time_Nanosecond" xml:space="preserve"><value>Nanosecond (ns)</value></data>
+  <data name="Unit_Time_Microsecond" xml:space="preserve"><value>Microsecond (us)</value></data>
+  <data name="Unit_Time_Millisecond" xml:space="preserve"><value>Millisecond (ms)</value></data>
+  <data name="Unit_Time_Second" xml:space="preserve"><value>Second (s)</value></data>
+  <data name="Unit_Time_Minute" xml:space="preserve"><value>Minute (min)</value></data>
+  <data name="Unit_Time_Hour" xml:space="preserve"><value>Hour (h)</value></data>
+  <data name="Unit_Time_Day" xml:space="preserve"><value>Day</value></data>
+  <data name="Unit_Time_Week" xml:space="preserve"><value>Week</value></data>
+  <data name="Unit_Time_Month" xml:space="preserve"><value>Month (30d)</value></data>
+  <data name="Unit_Time_Year" xml:space="preserve"><value>Year (365.25d)</value></data>
+  <data name="Unit_Speed_MeterPerSecond" xml:space="preserve"><value>Meter per second (m/s)</value></data>
+  <data name="Unit_Speed_KilometerPerHour" xml:space="preserve"><value>Kilometer per hour (km/h)</value></data>
+  <data name="Unit_Speed_MilePerHour" xml:space="preserve"><value>Mile per hour (mph)</value></data>
+  <data name="Unit_Speed_Knot" xml:space="preserve"><value>Knot (kn)</value></data>
+  <data name="Unit_Speed_FootPerSecond" xml:space="preserve"><value>Foot per second (ft/s)</value></data>
+  <data name="Unit_Speed_Mach" xml:space="preserve"><value>Mach</value></data>
+  <data name="Unit_Data_Byte" xml:space="preserve"><value>Byte (B)</value></data>
+  <data name="Unit_Data_Bit" xml:space="preserve"><value>Bit</value></data>
+  <data name="Unit_Data_Kilobyte" xml:space="preserve"><value>Kilobyte (kB)</value></data>
+  <data name="Unit_Data_Megabyte" xml:space="preserve"><value>Megabyte (MB)</value></data>
+  <data name="Unit_Data_Gigabyte" xml:space="preserve"><value>Gigabyte (GB)</value></data>
+  <data name="Unit_Data_Terabyte" xml:space="preserve"><value>Terabyte (TB)</value></data>
+  <data name="Unit_Data_Petabyte" xml:space="preserve"><value>Petabyte (PB)</value></data>
+  <data name="Unit_Data_Kibibyte" xml:space="preserve"><value>Kibibyte (KiB)</value></data>
+  <data name="Unit_Data_Mebibyte" xml:space="preserve"><value>Mebibyte (MiB)</value></data>
+  <data name="Unit_Data_Gibibyte" xml:space="preserve"><value>Gibibyte (GiB)</value></data>
+  <data name="Unit_Data_Tebibyte" xml:space="preserve"><value>Tebibyte (TiB)</value></data>
+  <data name="Unit_Data_Pebibyte" xml:space="preserve"><value>Pebibyte (PiB)</value></data>
+  <data name="Unit_Pressure_Pascal" xml:space="preserve"><value>Pascal (Pa)</value></data>
+  <data name="Unit_Pressure_Kilopascal" xml:space="preserve"><value>Kilopascal (kPa)</value></data>
+  <data name="Unit_Pressure_Bar" xml:space="preserve"><value>Bar</value></data>
+  <data name="Unit_Pressure_Atmosphere" xml:space="preserve"><value>Atmosphere (atm)</value></data>
+  <data name="Unit_Pressure_Psi" xml:space="preserve"><value>Pound per square inch (psi)</value></data>
+  <data name="Unit_Pressure_MillimeterMercury" xml:space="preserve"><value>Millimeter of mercury (mmHg)</value></data>
+  <data name="Unit_Energy_Joule" xml:space="preserve"><value>Joule (J)</value></data>
+  <data name="Unit_Energy_Kilojoule" xml:space="preserve"><value>Kilojoule (kJ)</value></data>
+  <data name="Unit_Energy_Calorie" xml:space="preserve"><value>Calorie (cal)</value></data>
+  <data name="Unit_Energy_Kilocalorie" xml:space="preserve"><value>Kilocalorie (kcal)</value></data>
+  <data name="Unit_Energy_KilowattHour" xml:space="preserve"><value>Kilowatt hour (kWh)</value></data>
+  <data name="Unit_Energy_Btu" xml:space="preserve"><value>British thermal unit (BTU)</value></data>
+  <data name="Unit_Frequency_Hertz" xml:space="preserve"><value>Hertz (Hz)</value></data>
+  <data name="Unit_Frequency_Kilohertz" xml:space="preserve"><value>Kilohertz (kHz)</value></data>
+  <data name="Unit_Frequency_Megahertz" xml:space="preserve"><value>Megahertz (MHz)</value></data>
+  <data name="Unit_Frequency_Gigahertz" xml:space="preserve"><value>Gigahertz (GHz)</value></data>
+  <data name="Unit_Angle_Degree" xml:space="preserve"><value>Degree (deg)</value></data>
+  <data name="Unit_Angle_Radian" xml:space="preserve"><value>Radian (rad)</value></data>
+  <data name="Unit_Angle_Gradian" xml:space="preserve"><value>Gradian (grad)</value></data>
+  <data name="Unit_Angle_Turn" xml:space="preserve"><value>Turn</value></data>
   <data name="Stats_Title" xml:space="preserve"><value>Statistics</value></data>
   <data name="Stats_InputPlaceholder" xml:space="preserve"><value>Enter values separated by comma, space, or line break</value></data>
   <data name="Stats_Calculate" xml:space="preserve"><value>Calculate</value></data>

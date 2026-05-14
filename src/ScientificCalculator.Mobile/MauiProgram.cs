@@ -44,6 +44,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ICalculatorEngineFactory, CalculatorEngineFactory>();
         builder.Services.AddSingleton<IHapticService, HapticService>();
         builder.Services.AddSingleton<IHistoryExportService, HistoryExportService>();
+        builder.Services.AddSingleton<IUnitConversionStore, UnitConversionStore>();
         builder.Services.AddTransient<IMainPageDialogs, MainPageDialogs>();
         builder.Services.AddTransient<MainViewModel>();
         builder.Services.AddSingleton<IHapticSettings, HapticSettingsAdapter>();
@@ -64,7 +65,13 @@ public static class MauiProgram
                 services.GetRequiredService<IAppInfoService>(),
                 key => localization[key]);
         });
-        builder.Services.AddTransient<UnitConverterViewModel>();
+        builder.Services.AddTransient<UnitConverterViewModel>(services =>
+        {
+            var localization = services.GetRequiredService<ILocalizationService>();
+            return new UnitConverterViewModel(
+                services.GetRequiredService<IUnitConversionStore>(),
+                key => localization[key]);
+        });
         builder.Services.AddTransient<StatisticsViewModel>(services =>
         {
             var localization = services.GetRequiredService<ILocalizationService>();
