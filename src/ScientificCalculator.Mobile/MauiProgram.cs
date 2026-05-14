@@ -26,6 +26,8 @@ public static class MauiProgram
             if (view.AutomationId == "ExpressionEntry")
             {
                 handler.PlatformView.ShowSoftInputOnFocus = false;
+                handler.PlatformView.Background = null;
+                handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
             }
         });
 #endif
