@@ -82,7 +82,7 @@
                             AutomationId="Settings_ThemePicker"
                             Grid.Column="1"
                             ItemsSource="{Binding ThemeOptions}"
-                            ItemDisplayBinding="{Binding Name}"
+                            ItemDisplayBinding="{Binding Name, x:DataType=vm:ThemeOption}"
                             SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
                             SemanticProperties.Description="{loc:Translate A11y_Settings_ThemePicker}"
                             WidthRequest="150" />

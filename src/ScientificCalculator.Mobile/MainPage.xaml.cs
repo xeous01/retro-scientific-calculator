@@ -12,12 +12,7 @@ public partial class MainPage : ContentPage
     {
         InitializeComponent();
         BindingContext = Application.Current?.Handler?.MauiContext?.Services.GetService<MainViewModel>()
-            ?? new MainViewModel(
-                new CalculatorEngineFactory(),
-                new JsonHistoryRepository(),
-                new DisplayFormatter(),
-                new ShellNavigationService(),
-                new MainPageDialogs(new DialogService(new LocalizationService()), new LocalizationService()));
+            ?? throw new InvalidOperationException("MainViewModel is not registered in the MAUI service provider.");
         _ = ViewModel.LoadHistoryAsync();
     }
 

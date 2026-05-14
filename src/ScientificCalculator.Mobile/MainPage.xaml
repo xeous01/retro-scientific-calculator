@@ -19,37 +19,24 @@
     </ContentPage.Resources>
 
     <Grid Padding="6,6,6,8">
-        <Border Stroke="#BEBBAF"
+        <Border Stroke="{DynamicResource CasioOuterShellStroke}"
                 StrokeThickness="1"
                 StrokeShape="RoundRectangle 28"
+                Background="{DynamicResource CasioOuterShellBrush}"
                 Padding="8"
                 HorizontalOptions="Fill"
                 VerticalOptions="Fill">
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#F4F1E8" Offset="0.00" />
-                    <GradientStop Color="#D7D3C3" Offset="0.45" />
-                    <GradientStop Color="#BEB9A9" Offset="1.00" />
-                </LinearGradientBrush>
-            </Border.Background>
             <Border.Shadow>
-                <Shadow Brush="#8C887A" Offset="0,7" Radius="11" Opacity="0.35" />
+                <Shadow Brush="{DynamicResource CasioOuterShadowBrush}" Offset="0,7" Radius="11" Opacity="0.35" />
             </Border.Shadow>
 
-            <Border Stroke="#8B887C"
+            <Border Stroke="{DynamicResource CasioInnerShellStroke}"
                     StrokeThickness="3"
                     StrokeShape="RoundRectangle 24"
+                    Background="{DynamicResource CasioInnerShellBrush}"
                     Padding="10"
                     HorizontalOptions="Fill"
                     VerticalOptions="Fill">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#E7E3D6" Offset="0.0" />
-                        <GradientStop Color="#C8C2B2" Offset="0.55" />
-                        <GradientStop Color="#AAA391" Offset="1.0" />
-                    </LinearGradientBrush>
-                </Border.Background>
-
                 <Grid x:Name="CalculatorContent"
                       RowDefinitions="188,48,Auto,*"
                       ColumnDefinitions="*"
@@ -100,28 +87,22 @@
 
                     <Border Grid.Row="0"
                             x:Name="DisplayPanel"
-                            Stroke="#232522"
+                            Stroke="{DynamicResource CasioDisplayFrameStroke}"
                             StrokeThickness="8"
                             StrokeShape="RoundRectangle 16"
                             Padding="8"
-                            Background="#171A18">
+                            BackgroundColor="{DynamicResource CasioDisplayFrame}">
                         <Border.Shadow>
-                            <Shadow Brush="#25251F" Offset="0,4" Radius="8" Opacity="0.6" />
+                            <Shadow Brush="{DynamicResource CasioDisplayShadowBrush}" Offset="0,4" Radius="8" Opacity="0.6" />
                         </Border.Shadow>
-                        <Border Stroke="#77796B"
+                        <Border Stroke="{DynamicResource CasioDisplayInnerStroke}"
                                 StrokeThickness="1.5"
                                 StrokeShape="RoundRectangle 8"
-                                Padding="8">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#C8CAB9" Offset="0.0" />
-                                    <GradientStop Color="#AEB2A2" Offset="0.55" />
-                                    <GradientStop Color="#D4D4C7" Offset="1.0" />
-                                </LinearGradientBrush>
-                            </Border.Background>
+                                Padding="8"
+                                Background="{DynamicResource CasioDisplayGlassBrush}">
                             <Grid RowDefinitions="*,Auto,56" RowSpacing="2">
                                 <Label Text="{Binding MiniHistoryPreview}"
-                                       TextColor="#3B3D37"
+                                       TextColor="{DynamicResource DisplayText}"
                                        FontSize="13.2"
                                        FontFamily="monospace"
                                        LineBreakMode="WordWrap"
@@ -132,7 +113,7 @@
                                 <Entry AutomationId="ExpressionEntry"
                                        Grid.Row="1"
                                        Text="{Binding Expression, Mode=TwoWay}"
-                                       TextColor="#232622"
+                                       TextColor="{DynamicResource DisplayText}"
                                        FontSize="19.8"
                                        FontFamily="monospace"
                                        BackgroundColor="Transparent"
@@ -146,7 +127,7 @@
 
                                 <Label Grid.Row="2"
                                        Text="{Binding Display}"
-                                       TextColor="#232622"
+                                       TextColor="{DynamicResource DisplayText}"
                                        FontSize="{Binding DisplayFontSize}"
                                        FontAttributes="Bold"
                                        FontFamily="monospace"
@@ -264,7 +245,7 @@
         <Grid IsVisible="{Binding IsHistoryExpanded}"
               RowDefinitions="*,Auto"
               Padding="18,0,18,20"
-              BackgroundColor="#55000000">
+              BackgroundColor="{DynamicResource CasioHistoryScrim}">
             <BoxView Grid.RowSpan="2"
                      BackgroundColor="Transparent">
                 <BoxView.GestureRecognizers>
@@ -274,35 +255,29 @@
 
             <Border Grid.Row="1"
                     x:Name="ExpandedHistorySheet"
-                    Stroke="#151613"
+                    Stroke="{DynamicResource CasioHistorySheetStroke}"
                     StrokeThickness="7"
                     StrokeShape="RoundRectangle 18"
                     Padding="4"
-                    Background="#161714">
+                    BackgroundColor="{DynamicResource CasioHistorySheetFrame}">
                 <Border.Shadow>
-                    <Shadow Brush="#11110F" Offset="0,-4" Radius="12" Opacity="0.65" />
+                    <Shadow Brush="{DynamicResource CasioHistorySheetShadowBrush}" Offset="0,-4" Radius="12" Opacity="0.65" />
                 </Border.Shadow>
-                <Border Stroke="#78796E"
+                <Border Stroke="{DynamicResource CasioHistorySheetInnerStroke}"
                         StrokeThickness="1.5"
                         StrokeShape="RoundRectangle 11"
                         Padding="16,12"
-                        HeightRequest="600">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#D4D2C5" Offset="0.0" />
-                            <GradientStop Color="#B5B3A8" Offset="0.58" />
-                            <GradientStop Color="#E0DED2" Offset="1.0" />
-                        </LinearGradientBrush>
-                    </Border.Background>
+                        HeightRequest="600"
+                        Background="{DynamicResource CasioHistorySheetBrush}">
                     <Grid RowDefinitions="Auto,*" RowSpacing="10">
                         <Grid ColumnDefinitions="*,Auto" Padding="0,0,0,4">
                             <VerticalStackLayout Spacing="1">
                                 <Label Text="{loc:Translate History_Title}"
-                                       TextColor="#33352F"
+                                       TextColor="{DynamicResource PrimaryText}"
                                        FontSize="18"
                                        FontFamily="OpenSansSemibold" />
                                 <Label Text="{loc:Translate History_Subtitle}"
-                                       TextColor="#6D6C62"
+                                       TextColor="{DynamicResource SecondaryText}"
                                        FontSize="10"
                                        FontFamily="OpenSansRegular" />
                             </VerticalStackLayout>
@@ -310,7 +285,7 @@
                                     Grid.Column="1"
                                     Command="{Binding ClearHistoryCommand}"
                                     BackgroundColor="Transparent"
-                                    TextColor="#A33D25"
+                                    TextColor="{DynamicResource DangerText}"
                                     FontSize="14"
                                     MinimumHeightRequest="48"
                                     MinimumWidthRequest="64"
@@ -326,32 +301,32 @@
                             </CollectionView.Footer>
                             <CollectionView.ItemTemplate>
                                 <DataTemplate x:DataType="vm:HistoryEntryView">
-                                    <Border Stroke="#8E8D84"
+                                    <Border Stroke="{DynamicResource HistoryDivider}"
                                             StrokeThickness="0.8"
                                             StrokeShape="RoundRectangle 8"
-                                            Background="#C8C6BA"
+                                            BackgroundColor="{DynamicResource HistoryRowBackground}"
                                             Padding="12,8"
                                             Margin="0,0,0,8"
                                             SemanticProperties.Description="{Binding Entry.Display}">
                                         <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding BindingContext.UseHistoryEntryCommand, Source={x:Reference RootPage}}"
+                                            <TapGestureRecognizer Command="{Binding UseHistoryEntryCommand, Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, x:DataType=vm:MainViewModel}"
                                                                   CommandParameter="{Binding Entry}" />
                                         </Border.GestureRecognizers>
                                         <Grid RowDefinitions="Auto,Auto" RowSpacing="4">
                                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
                                                 <VerticalStackLayout Spacing="2">
                                                     <Label Text="{Binding CreatedAtDisplay}"
-                                                           TextColor="#6D6C62"
+                                                           TextColor="{DynamicResource SecondaryText}"
                                                            FontSize="12"
                                                            FontFamily="monospace" />
                                                     <Label Text="{Binding Expression}"
-                                                           TextColor="#343631"
+                                                           TextColor="{DynamicResource PrimaryText}"
                                                            FontSize="18"
                                                            FontFamily="monospace"
                                                            LineBreakMode="WordWrap"
                                                            VerticalTextAlignment="Center" />
                                                     <Label Text="{Binding Note}"
-                                                           TextColor="#5D5B52"
+                                                           TextColor="{DynamicResource MutedText}"
                                                            FontSize="13"
                                                            FontFamily="OpenSansRegular"
                                                            LineBreakMode="TailTruncation"
@@ -360,20 +335,20 @@
                                                 </VerticalStackLayout>
                                                 <Button Text="✎"
                                                         Grid.Column="1"
-                                                        Command="{Binding BindingContext.EditHistoryNoteCommand, Source={x:Reference RootPage}}"
+                                                        Command="{Binding EditHistoryNoteCommand, Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, x:DataType=vm:MainViewModel}"
                                                         CommandParameter="{Binding Entry}"
                                                         BackgroundColor="Transparent"
-                                                        TextColor="#343631"
+                                                        TextColor="{DynamicResource PrimaryText}"
                                                         FontSize="22"
                                                         MinimumWidthRequest="48"
                                                         MinimumHeightRequest="48"
                                                         Padding="0" />
                                                 <Button Text="×"
                                                         Grid.Column="2"
-                                                        Command="{Binding BindingContext.DeleteHistoryEntryCommand, Source={x:Reference RootPage}}"
+                                                        Command="{Binding DeleteHistoryEntryCommand, Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, x:DataType=vm:MainViewModel}"
                                                         CommandParameter="{Binding Entry}"
                                                         BackgroundColor="Transparent"
-                                                        TextColor="#A33D25"
+                                                        TextColor="{DynamicResource DangerText}"
                                                         FontSize="24"
                                                         MinimumWidthRequest="48"
                                                         MinimumHeightRequest="48"
@@ -381,7 +356,7 @@
                                             </Grid>
                                             <Label Grid.Row="1"
                                                    Text="{Binding ResultDisplay, StringFormat='= {0}'}"
-                                                   TextColor="#343631"
+                                                   TextColor="{DynamicResource PrimaryText}"
                                                    FontSize="18"
                                                    FontFamily="monospace"
                                                    HorizontalTextAlignment="End"

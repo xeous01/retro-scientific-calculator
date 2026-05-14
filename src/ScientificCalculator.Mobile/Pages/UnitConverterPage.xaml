@@ -13,11 +13,11 @@
     <ScrollView>
         <VerticalStackLayout Padding="22" Spacing="14">
             <Label FontFamily="OpenSansSemibold" FontSize="26" Text="{loc:Translate Units_Title}" TextColor="{DynamicResource PrimaryText}" />
-            <Picker AutomationId="Units_CategoryPicker" ItemDisplayBinding="{Binding Label}" ItemsSource="{Binding CategoryOptions}" SelectedItem="{Binding SelectedCategoryOption, Mode=TwoWay}" Title="{loc:Translate Units_Category}" SemanticProperties.Description="{loc:Translate A11y_Units_Category}" />
+            <Picker AutomationId="Units_CategoryPicker" ItemDisplayBinding="{Binding Label, x:DataType=vm:UnitCategoryOption}" ItemsSource="{Binding CategoryOptions}" SelectedItem="{Binding SelectedCategoryOption, Mode=TwoWay}" Title="{loc:Translate Units_Category}" SemanticProperties.Description="{loc:Translate A11y_Units_Category}" />
             <Entry AutomationId="Units_ValueEntry" Keyboard="Numeric" Placeholder="{loc:Translate Units_Value}" Text="{Binding ValueText, Mode=TwoWay}" SemanticProperties.Description="{loc:Translate A11y_Units_Value}" />
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                <Picker AutomationId="Units_FromPicker" ItemDisplayBinding="{Binding Label}" ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding FromUnitOption, Mode=TwoWay}" Title="{loc:Translate Units_From}" SemanticProperties.Description="{loc:Translate A11y_Units_From}" />
-                <Picker AutomationId="Units_ToPicker" Grid.Column="1" ItemDisplayBinding="{Binding Label}" ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding ToUnitOption, Mode=TwoWay}" Title="{loc:Translate Units_To}" SemanticProperties.Description="{loc:Translate A11y_Units_To}" />
+                <Picker AutomationId="Units_FromPicker" ItemDisplayBinding="{Binding Label, x:DataType=vm:UnitOption}" ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding FromUnitOption, Mode=TwoWay}" Title="{loc:Translate Units_From}" SemanticProperties.Description="{loc:Translate A11y_Units_From}" />
+                <Picker AutomationId="Units_ToPicker" Grid.Column="1" ItemDisplayBinding="{Binding Label, x:DataType=vm:UnitOption}" ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding ToUnitOption, Mode=TwoWay}" Title="{loc:Translate Units_To}" SemanticProperties.Description="{loc:Translate A11y_Units_To}" />
             </Grid>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                 <Button AutomationId="Units_ConvertButton" BackgroundColor="{DynamicResource AccentKey}" Command="{Binding ConvertCommand}" CornerRadius="8" Text="{loc:Translate Units_Convert}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Units_Convert}" />
@@ -32,7 +32,7 @@
             <CollectionView AutomationId="Units_FavoritesList" ItemsSource="{Binding FavoritePairs}" SelectionMode="None" SemanticProperties.Description="{loc:Translate A11y_Units_Favorites}">
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="vm:UnitPairItem">
-                        <Button Margin="0,4" Command="{Binding Source={x:Reference RootPage}, Path=BindingContext.UsePairCommand}" CommandParameter="{Binding .}" CornerRadius="8" Text="{Binding Label}" SemanticProperties.Description="{Binding Label}" />
+                        <Button Margin="0,4" Command="{Binding UsePairCommand, Source={RelativeSource AncestorType={x:Type vm:UnitConverterViewModel}}, x:DataType=vm:UnitConverterViewModel}" CommandParameter="{Binding .}" CornerRadius="8" Text="{Binding Label}" SemanticProperties.Description="{Binding Label}" />
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
@@ -40,7 +40,7 @@
             <CollectionView AutomationId="Units_RecentList" ItemsSource="{Binding RecentConversions}" SelectionMode="None" SemanticProperties.Description="{loc:Translate A11y_Units_Recent}">
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="vm:UnitPairItem">
-                        <Button Margin="0,4" Command="{Binding Source={x:Reference RootPage}, Path=BindingContext.UsePairCommand}" CommandParameter="{Binding .}" CornerRadius="8" Text="{Binding Label}" SemanticProperties.Description="{Binding Label}" />
+                        <Button Margin="0,4" Command="{Binding UsePairCommand, Source={RelativeSource AncestorType={x:Type vm:UnitConverterViewModel}}, x:DataType=vm:UnitConverterViewModel}" CommandParameter="{Binding .}" CornerRadius="8" Text="{Binding Label}" SemanticProperties.Description="{Binding Label}" />
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>

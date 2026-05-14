@@ -24,11 +24,15 @@ public class MainActivity : MauiAppCompatActivity
 
         ApplyAndroidCulture();
 
-        Window?.SetStatusBarColor(Android.Graphics.Color.ParseColor("#D9D7BF"));
-        Window?.SetNavigationBarColor(Android.Graphics.Color.Black);
-        if (Build.VERSION.SdkInt >= BuildVersionCodes.M)
+        if (!OperatingSystem.IsAndroidVersionAtLeast(35))
         {
-            Window!.DecorView.SystemUiVisibility = (StatusBarVisibility)SystemUiFlags.LightStatusBar;
+            Window?.SetStatusBarColor(Android.Graphics.Color.ParseColor("#D9D7BF"));
+            Window?.SetNavigationBarColor(Android.Graphics.Color.Black);
+        }
+
+        if (OperatingSystem.IsAndroidVersionAtLeast(23) && !OperatingSystem.IsAndroidVersionAtLeast(30))
+        {
+            Window!.DecorView.SystemUiFlags = SystemUiFlags.LightStatusBar;
         }
     }
 
@@ -56,7 +60,7 @@ public class MainActivity : MauiAppCompatActivity
 
     private string? GetApplicationLanguageTag()
     {
-        if (Build.VERSION.SdkInt < BuildVersionCodes.Tiramisu)
+        if (!OperatingSystem.IsAndroidVersionAtLeast(33))
         {
             return null;
         }
@@ -71,7 +75,7 @@ public class MainActivity : MauiAppCompatActivity
     private string? GetConfigurationLanguageTag()
     {
         var configuration = Resources?.Configuration;
-        return Build.VERSION.SdkInt >= BuildVersionCodes.N
+        return OperatingSystem.IsAndroidVersionAtLeast(24)
             ? configuration?.Locales.Get(0)?.ToLanguageTag()
             : configuration?.Locale?.ToLanguageTag();
     }
