@@ -1,16 +1,23 @@
 namespace ScientificCalculator.Mobile.Services;
 
-public static class HapticService
+public interface IHapticService
+{
+    bool IsEnabled { get; set; }
+
+    void Light();
+}
+
+public sealed class HapticService : IHapticService
 {
     private const string HapticsEnabledKey = "settings.haptics.enabled";
 
-    public static bool IsEnabled
+    public bool IsEnabled
     {
         get => Preferences.Default.Get(HapticsEnabledKey, true);
         set => Preferences.Default.Set(HapticsEnabledKey, value);
     }
 
-    public static void Light()
+    public void Light()
     {
         if (!IsEnabled)
         {

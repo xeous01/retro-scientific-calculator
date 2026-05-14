@@ -1,7 +1,6 @@
 using Calculator.Core;
+using Microsoft.Extensions.DependencyInjection;
 using ScientificCalculator.Mobile.Services;
-using System.Globalization;
-using System.Text.Json;
 
 namespace ScientificCalculator.Mobile;
 
@@ -9,10 +8,15 @@ public partial class MainPage : ContentPage
 {
     private const int MiniHistoryLineLimit = 3;
     private const int MiniHistoryCharactersPerLine = 35;
-    private const int ResultDisplayLimit = 24;
-    private static readonly JsonSerializerOptions HistoryJsonOptions = new(JsonSerializerDefaults.Web);
-    private readonly StandardCalculatorEngine calculator = new();
+    private readonly StandardCalculatorEngine calculator;
     private readonly HistoryPanelState historyPanelState = new();
+    private readonly IHapticService hapticService;
+    private readonly IHistoryRepository historyRepository;
+    private readonly IDisplayFormatter displayFormatter;
+    private readonly IResponsiveLayoutService responsiveLayoutService;
+    private readonly INavigationService navigationService;
+    private readonly IDialogService dialogService;
+    private readonly ILocalizationService localizationService;
     private bool syncingExpression;
     private bool startNewExpressionOnNextInput;
     private bool isScientificMode;
@@ -23,8 +27,17 @@ public partial class MainPage : ContentPage
     public MainPage()
     {
         InitializeComponent();
-        LoadHistory();
-        SaveHistory();
+        var services = Application.Current?.Handler?.MauiContext?.Services;
+        var calculatorEngineFactory = services?.GetService<ICalculatorEngineFactory>() ?? new CalculatorEngineFactory();
+        calculator = calculatorEngineFactory.CreateStandardEngine();
+        hapticService = services?.GetService<IHapticService>() ?? new HapticService();
+        historyRepository = services?.GetService<IHistoryRepository>() ?? new JsonHistoryRepository();
+        displayFormatter = services?.GetService<IDisplayFormatter>() ?? new DisplayFormatter();
+        responsiveLayoutService = services?.GetService<IResponsiveLayoutService>() ?? new ResponsiveLayoutService();
+        navigationService = services?.GetService<INavigationService>() ?? new ShellNavigationService();
+        localizationService = services?.GetService<ILocalizationService>() ?? new LocalizationService();
+        dialogService = services?.GetService<IDialogService>() ?? new DialogService(localizationService);
+        _ = LoadHistoryAsync();
         UpdateDisplay();
     }
 
@@ -37,7 +50,7 @@ public partial class MainPage : ContentPage
 
         await button.TranslateTo(0, 3, 35, Easing.CubicOut);
         await button.TranslateTo(0, 0, 70, Easing.CubicOut);
-        HapticService.Light();
+        hapticService.Light();
 
         HandleCalculatorKey(key);
         UpdateDisplay();
@@ -113,11 +126,11 @@ public partial class MainPage : ContentPage
             return;
         }
 
-        var shouldClear = await DisplayAlert(
-            "Clear history",
-            "Delete all calculation history?",
-            "Clear",
-            "Cancel");
+        var shouldClear = await dialogService.ConfirmAsync(
+            "Confirm_ClearHistory_Title",
+            "Confirm_ClearHistory_Body",
+            "Action_Clear",
+            "Action_Cancel");
         if (!shouldClear)
         {
             return;
@@ -125,7 +138,7 @@ public partial class MainPage : ContentPage
 
         calculator.ClearHistory();
         historyPanelState.ClearSelection();
-        SaveHistory();
+        await historyRepository.ClearAsync();
         RefreshHistory();
     }
 
@@ -171,12 +184,12 @@ public partial class MainPage : ContentPage
             return;
         }
 
-        var note = await DisplayPromptAsync(
-            "History memo",
+        var note = await dialogService.PromptAsync(
+            "Memo_Title",
             entry.Display,
-            accept: "Save",
-            cancel: "Cancel",
-            placeholder: "Memo",
+            acceptKey: "Action_Save",
+            cancelKey: "Action_Cancel",
+            placeholderKey: "Memo_Placeholder",
             initialValue: entry.Note,
             maxLength: 200,
             keyboard: Keyboard.Text);
@@ -222,7 +235,7 @@ public partial class MainPage : ContentPage
     {
         var displayText = GetDisplayText();
         ResultDisplay.Text = displayText;
-        ResultDisplay.FontSize = GetResultFontSize(displayText);
+        ResultDisplay.FontSize = displayFormatter.GetResultFontSize(displayText);
         RefreshHistory();
     }
 
@@ -237,45 +250,17 @@ public partial class MainPage : ContentPage
             .ToList();
     }
 
-    private void LoadHistory()
+    private async Task LoadHistoryAsync()
     {
-        var path = HistoryFilePath;
-        if (!File.Exists(path))
-        {
-            return;
-        }
-
-        try
-        {
-            var json = File.ReadAllText(path);
-            var entries = JsonSerializer.Deserialize<List<StandardHistoryEntry>>(json, HistoryJsonOptions);
-            if (entries is not null)
-            {
-                calculator.LoadHistory(entries);
-            }
-        }
-        catch (JsonException)
-        {
-            File.Delete(path);
-        }
-        catch (IOException)
-        {
-        }
+        var entries = await historyRepository.LoadAsync();
+        calculator.LoadHistory(entries);
+        RefreshHistory();
     }
 
     private void SaveHistory()
     {
-        try
-        {
-            var json = JsonSerializer.Serialize(calculator.History, HistoryJsonOptions);
-            File.WriteAllText(HistoryFilePath, json);
-        }
-        catch (IOException)
-        {
-        }
+        _ = historyRepository.SaveAsync(calculator.History);
     }
-
-    private static string HistoryFilePath => Path.Combine(FileSystem.AppDataDirectory, "history.json");
 
     private async void HistoryPanel_Tapped(object? sender, TappedEventArgs e)
     {
@@ -293,14 +278,14 @@ public partial class MainPage : ContentPage
     {
         var expression = ExpressionEntry.Text;
         var prompt = string.IsNullOrWhiteSpace(expression)
-            ? "Current calculation"
+            ? localizationService["Memo_CurrentDefaultMessage"]
             : expression;
-        var note = await DisplayPromptAsync(
-            "Current memo",
+        var note = await dialogService.PromptAsync(
+            "Memo_CurrentTitle",
             prompt,
-            accept: "Save",
-            cancel: "Cancel",
-            placeholder: "Memo for this calculation",
+            acceptKey: "Action_Save",
+            cancelKey: "Action_Cancel",
+            placeholderKey: "Memo_CurrentPlaceholder",
             initialValue: currentCalculationNote,
             maxLength: 200,
             keyboard: Keyboard.Text);
@@ -335,7 +320,7 @@ public partial class MainPage : ContentPage
 
     private async void Settings_Clicked(object? sender, EventArgs e)
     {
-        await Shell.Current.GoToAsync("settings");
+        await navigationService.GoToAsync("settings");
     }
 
     private async void HistoryBackdrop_Tapped(object? sender, TappedEventArgs e)
@@ -391,7 +376,7 @@ public partial class MainPage : ContentPage
             return;
         }
 
-        var useLandscape = width > height;
+        var useLandscape = responsiveLayoutService.UseLandscapeLayout(width, height);
         if (useLandscape == isLandscapeLayout)
         {
             UpdateHistoryPanelSize(width, height, useLandscape);
@@ -450,47 +435,15 @@ public partial class MainPage : ContentPage
 
     private void UpdateHistoryPanelSize(double width, double height, bool useLandscape)
     {
-        ExpandedHistoryPanel.HeightRequest = Math.Min(useLandscape ? height * 0.78 : 600, height * 0.86);
-        ExpandedHistorySheet.WidthRequest = useLandscape ? Math.Min(width * 0.72, 620) : -1;
-        ExpandedHistorySheet.HorizontalOptions = useLandscape ? LayoutOptions.Center : LayoutOptions.Fill;
+        var metrics = responsiveLayoutService.GetHistoryPanelMetrics(width, height, useLandscape);
+        ExpandedHistoryPanel.HeightRequest = metrics.HeightRequest;
+        ExpandedHistorySheet.WidthRequest = metrics.WidthRequest;
+        ExpandedHistorySheet.HorizontalOptions = metrics.HorizontalOptions;
     }
 
-    private static string FormatForDisplay(string value)
+    private string FormatForDisplay(string value)
     {
-        if (value == "Error")
-        {
-            return "Error";
-        }
-
-        if (decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
-        {
-            return FormatDecimalForDisplay(number);
-        }
-
-        return value.Length > ResultDisplayLimit ? value[..ResultDisplayLimit] : value;
-    }
-
-    private static string FormatDecimalForDisplay(decimal number)
-    {
-        var formatted = number.ToString("#,0.############################", CultureInfo.InvariantCulture);
-        if (formatted.Length <= ResultDisplayLimit)
-        {
-            return formatted;
-        }
-
-        var decimalIndex = formatted.IndexOf('.');
-        if (decimalIndex >= 0)
-        {
-            var availableFractionDigits = ResultDisplayLimit - decimalIndex - 1;
-            if (availableFractionDigits <= 0)
-            {
-                return formatted[..Math.Min(decimalIndex, ResultDisplayLimit)];
-            }
-
-            return formatted[..(decimalIndex + 1 + availableFractionDigits)];
-        }
-
-        return formatted[..ResultDisplayLimit];
+        return displayFormatter.FormatForDisplay(value);
     }
 
     private string GetDisplayText()
@@ -513,24 +466,12 @@ public partial class MainPage : ContentPage
         return lastValidDisplayText;
     }
 
-    private static IReadOnlyList<string> BuildFormattedMiniPreview(IEnumerable<StandardHistoryEntry> history)
+    private IReadOnlyList<string> BuildFormattedMiniPreview(IEnumerable<StandardHistoryEntry> history)
     {
         return HistoryPreviewFormatter.BuildMiniPreview(
             history.Select(entry => entry with { Result = FormatForDisplay(entry.Result) }),
             MiniHistoryLineLimit,
             MiniHistoryCharactersPerLine);
-    }
-
-    private static double GetResultFontSize(string value)
-    {
-        return value.Length switch
-        {
-            <= 8 => 38,
-            <= 12 => 34,
-            <= 16 => 30,
-            <= 20 => 26,
-            _ => 22
-        };
     }
 
     private void InsertAtCursor(string token)
