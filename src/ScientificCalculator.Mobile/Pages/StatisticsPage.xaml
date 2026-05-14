@@ -3,37 +3,28 @@
     x:Class="ScientificCalculator.Mobile.Pages.StatisticsPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    BackgroundColor="#D9D7BF"
-    Title="Statistics">
+    xmlns:loc="clr-namespace:ScientificCalculator.Mobile.Markup"
+    xmlns:vm="clr-namespace:ScientificCalculator.Mobile.ViewModels"
+    x:DataType="vm:StatisticsViewModel"
+    BackgroundColor="{DynamicResource PageBackground}"
+    Title="{loc:Translate Stats_Title}">
 
     <ScrollView>
         <VerticalStackLayout Padding="22" Spacing="14">
-            <Label
-                FontFamily="OpenSansSemibold"
-                FontSize="26"
-                Text="Statistics"
-                TextColor="#2E332C" />
-
-            <Editor
-                x:Name="ValuesEditor"
-                AutoSize="TextChanges"
-                BackgroundColor="#EEE7CC"
-                HeightRequest="130"
-                Placeholder="Enter values separated by comma, space, or line break"
-                Text="1, 2, 3, 4, 5" />
-
-            <Button
-                BackgroundColor="#285982"
-                Clicked="Calculate_Clicked"
-                CornerRadius="8"
-                Text="Calculate"
-                TextColor="#EEF6FF" />
-
-            <Grid
-                x:Name="ResultGrid"
-                ColumnDefinitions="*,Auto"
-                RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
-                RowSpacing="8" />
+            <Label FontFamily="OpenSansSemibold" FontSize="26" Text="{loc:Translate Stats_Title}" TextColor="{DynamicResource PrimaryText}" />
+            <Editor AutomationId="Stats_ValuesEditor" AutoSize="TextChanges" BackgroundColor="{DynamicResource PanelBackground}" HeightRequest="130" Placeholder="{loc:Translate Stats_InputPlaceholder}" Text="{Binding ValuesText, Mode=TwoWay}" SemanticProperties.Description="{loc:Translate A11y_Stats_Values}" />
+            <Button AutomationId="Stats_CalculateButton" BackgroundColor="{DynamicResource AccentKey}" Command="{Binding CalculateCommand}" CornerRadius="8" Text="{loc:Translate Stats_Calculate}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Stats_Calculate}" />
+            <Label Text="{Binding ErrorText}" TextColor="#A33D25" IsVisible="{Binding ErrorText, Converter={StaticResource StringNotEmptyConverter}}" />
+            <CollectionView AutomationId="Stats_ResultList" ItemsSource="{Binding Results}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:StatisticRow">
+                        <Grid ColumnDefinitions="*,Auto" Padding="0,4">
+                            <Label Text="{Binding Label}" TextColor="{DynamicResource PrimaryText}" FontFamily="OpenSansSemibold" />
+                            <Label Grid.Column="1" Text="{Binding Value}" TextColor="{DynamicResource PrimaryText}" FontFamily="monospace" HorizontalTextAlignment="End" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

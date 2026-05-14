@@ -46,6 +46,31 @@ public static class MauiProgram
         builder.Services.AddSingleton<IHistoryExportService, HistoryExportService>();
         builder.Services.AddTransient<IMainPageDialogs, MainPageDialogs>();
         builder.Services.AddTransient<MainViewModel>();
+        builder.Services.AddSingleton<IHapticSettings, HapticSettingsAdapter>();
+        builder.Services.AddSingleton<ISoundSettings, SoundSettings>();
+        builder.Services.AddSingleton<ISettingsDialog, SettingsDialog>();
+        builder.Services.AddSingleton<IExternalLauncher, ExternalLauncher>();
+        builder.Services.AddSingleton<IAppInfoService, AppInfoService>();
+        builder.Services.AddTransient<SettingsViewModel>(services =>
+        {
+            var localization = services.GetRequiredService<ILocalizationService>();
+            return new SettingsViewModel(
+                services.GetRequiredService<IThemeService>(),
+                services.GetRequiredService<IHapticSettings>(),
+                services.GetRequiredService<ISoundSettings>(),
+                services.GetRequiredService<INavigationService>(),
+                services.GetRequiredService<ISettingsDialog>(),
+                services.GetRequiredService<IExternalLauncher>(),
+                services.GetRequiredService<IAppInfoService>(),
+                key => localization[key]);
+        });
+        builder.Services.AddTransient<UnitConverterViewModel>();
+        builder.Services.AddTransient<StatisticsViewModel>(services =>
+        {
+            var localization = services.GetRequiredService<ILocalizationService>();
+            return new StatisticsViewModel(key => localization[key]);
+        });
+        builder.Services.AddTransient<GraphViewModel>();
 
         return builder.Build();
     }

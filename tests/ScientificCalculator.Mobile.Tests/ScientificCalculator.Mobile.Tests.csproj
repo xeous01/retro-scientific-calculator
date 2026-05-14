@@ -12,7 +12,12 @@
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\ICalculatorEngineFactory.cs" Link="Services\ICalculatorEngineFactory.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\IHistoryRepository.cs" Link="Services\IHistoryRepository.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\INavigationService.cs" Link="Services\INavigationService.cs" />
+    <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\IThemeService.cs" Link="Services\IThemeService.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\ViewModels\MainViewModel.cs" Link="ViewModels\MainViewModel.cs" />
+    <Compile Include="..\..\src\ScientificCalculator.Mobile\ViewModels\SettingsViewModel.cs" Link="ViewModels\SettingsViewModel.cs" />
+    <Compile Include="..\..\src\ScientificCalculator.Mobile\ViewModels\UnitConverterViewModel.cs" Link="ViewModels\UnitConverterViewModel.cs" />
+    <Compile Include="..\..\src\ScientificCalculator.Mobile\ViewModels\StatisticsViewModel.cs" Link="ViewModels\StatisticsViewModel.cs" />
+    <Compile Include="..\..\src\ScientificCalculator.Mobile\ViewModels\GraphViewModel.cs" Link="ViewModels\GraphViewModel.cs" />
   </ItemGroup>
 
   <ItemGroup>

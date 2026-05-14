@@ -174,6 +174,9 @@
   <data name="Settings_Stats" xml:space="preserve">
     <value>Stats</value>
   </data>
+  <data name="Settings_Graph" xml:space="preserve">
+    <value>Graph</value>
+  </data>
   <data name="Settings_About" xml:space="preserve">
     <value>App</value>
   </data>
@@ -201,7 +204,45 @@
   <data name="A11y_Settings_Stats" xml:space="preserve">
     <value>Open statistics tool</value>
   </data>
+  <data name="A11y_Settings_Graph" xml:space="preserve">
+    <value>Open graph tool</value>
+  </data>
   <data name="A11y_Settings_PrivacyPolicy" xml:space="preserve">
     <value>Open privacy policy</value>
   </data>
+  <data name="Units_Title" xml:space="preserve"><value>Unit Converter</value></data>
+  <data name="Units_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Units_Value" xml:space="preserve"><value>Value</value></data>
+  <data name="Units_From" xml:space="preserve"><value>From</value></data>
+  <data name="Units_To" xml:space="preserve"><value>To</value></data>
+  <data name="Units_Convert" xml:space="preserve"><value>Convert</value></data>
+  <data name="A11y_Units_Category" xml:space="preserve"><value>Unit category</value></data>
+  <data name="A11y_Units_Value" xml:space="preserve"><value>Value to convert</value></data>
+  <data name="A11y_Units_From" xml:space="preserve"><value>Source unit</value></data>
+  <data name="A11y_Units_To" xml:space="preserve"><value>Target unit</value></data>
+  <data name="A11y_Units_Convert" xml:space="preserve"><value>Convert units</value></data>
+  <data name="Stats_Title" xml:space="preserve"><value>Statistics</value></data>
+  <data name="Stats_InputPlaceholder" xml:space="preserve"><value>Enter values separated by comma, space, or line break</value></data>
+  <data name="Stats_Calculate" xml:space="preserve"><value>Calculate</value></data>
+  <data name="Stats_Count" xml:space="preserve"><value>Count</value></data>
+  <data name="Stats_Sum" xml:space="preserve"><value>Sum</value></data>
+  <data name="Stats_Mean" xml:space="preserve"><value>Mean</value></data>
+  <data name="Stats_Median" xml:space="preserve"><value>Median</value></data>
+  <data name="Stats_Min" xml:space="preserve"><value>Min</value></data>
+  <data name="Stats_Max" xml:space="preserve"><value>Max</value></data>
+  <data name="Stats_Variance" xml:space="preserve"><value>Variance</value></data>
+  <data name="Stats_StdDev" xml:space="preserve"><value>Std dev</value></data>
+  <data name="A11y_Stats_Values" xml:space="preserve"><value>Statistics values</value></data>
+  <data name="A11y_Stats_Calculate" xml:space="preserve"><value>Calculate statistics</value></data>
+  <data name="Graph_Title" xml:space="preserve"><value>Graph</value></data>
+  <data name="Graph_Expression" xml:space="preserve"><value>Expression</value></data>
+  <data name="Graph_XMin" xml:space="preserve"><value>X min</value></data>
+  <data name="Graph_XMax" xml:space="preserve"><value>X max</value></data>
+  <data name="Graph_Step" xml:space="preserve"><value>Step</value></data>
+  <data name="Graph_Plot" xml:space="preserve"><value>Plot</value></data>
+  <data name="A11y_Graph_Expression" xml:space="preserve"><value>Graph expression</value></data>
+  <data name="A11y_Graph_XMin" xml:space="preserve"><value>Minimum x value</value></data>
+  <data name="A11y_Graph_XMax" xml:space="preserve"><value>Maximum x value</value></data>
+  <data name="A11y_Graph_Step" xml:space="preserve"><value>Graph step</value></data>
+  <data name="A11y_Graph_Plot" xml:space="preserve"><value>Plot graph</value></data>
 </root>

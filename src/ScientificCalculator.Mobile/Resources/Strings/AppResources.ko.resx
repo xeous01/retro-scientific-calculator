@@ -174,6 +174,9 @@
   <data name="Settings_Stats" xml:space="preserve">
     <value>통계</value>
   </data>
+  <data name="Settings_Graph" xml:space="preserve">
+    <value>그래프</value>
+  </data>
   <data name="Settings_About" xml:space="preserve">
     <value>앱</value>
   </data>
@@ -201,7 +204,45 @@
   <data name="A11y_Settings_Stats" xml:space="preserve">
     <value>통계 도구 열기</value>
   </data>
+  <data name="A11y_Settings_Graph" xml:space="preserve">
+    <value>그래프 도구 열기</value>
+  </data>
   <data name="A11y_Settings_PrivacyPolicy" xml:space="preserve">
     <value>개인정보처리방침 열기</value>
   </data>
+  <data name="Units_Title" xml:space="preserve"><value>단위 변환</value></data>
+  <data name="Units_Category" xml:space="preserve"><value>분류</value></data>
+  <data name="Units_Value" xml:space="preserve"><value>값</value></data>
+  <data name="Units_From" xml:space="preserve"><value>변환 전</value></data>
+  <data name="Units_To" xml:space="preserve"><value>변환 후</value></data>
+  <data name="Units_Convert" xml:space="preserve"><value>변환</value></data>
+  <data name="A11y_Units_Category" xml:space="preserve"><value>단위 분류</value></data>
+  <data name="A11y_Units_Value" xml:space="preserve"><value>변환할 값</value></data>
+  <data name="A11y_Units_From" xml:space="preserve"><value>변환 전 단위</value></data>
+  <data name="A11y_Units_To" xml:space="preserve"><value>변환 후 단위</value></data>
+  <data name="A11y_Units_Convert" xml:space="preserve"><value>단위 변환 실행</value></data>
+  <data name="Stats_Title" xml:space="preserve"><value>통계</value></data>
+  <data name="Stats_InputPlaceholder" xml:space="preserve"><value>쉼표, 공백, 줄바꿈으로 값을 입력하세요</value></data>
+  <data name="Stats_Calculate" xml:space="preserve"><value>계산</value></data>
+  <data name="Stats_Count" xml:space="preserve"><value>개수</value></data>
+  <data name="Stats_Sum" xml:space="preserve"><value>합계</value></data>
+  <data name="Stats_Mean" xml:space="preserve"><value>평균</value></data>
+  <data name="Stats_Median" xml:space="preserve"><value>중앙값</value></data>
+  <data name="Stats_Min" xml:space="preserve"><value>최소</value></data>
+  <data name="Stats_Max" xml:space="preserve"><value>최대</value></data>
+  <data name="Stats_Variance" xml:space="preserve"><value>분산</value></data>
+  <data name="Stats_StdDev" xml:space="preserve"><value>표준편차</value></data>
+  <data name="A11y_Stats_Values" xml:space="preserve"><value>통계 값 입력</value></data>
+  <data name="A11y_Stats_Calculate" xml:space="preserve"><value>통계 계산</value></data>
+  <data name="Graph_Title" xml:space="preserve"><value>그래프</value></data>
+  <data name="Graph_Expression" xml:space="preserve"><value>식</value></data>
+  <data name="Graph_XMin" xml:space="preserve"><value>X 최소</value></data>
+  <data name="Graph_XMax" xml:space="preserve"><value>X 최대</value></data>
+  <data name="Graph_Step" xml:space="preserve"><value>간격</value></data>
+  <data name="Graph_Plot" xml:space="preserve"><value>그리기</value></data>
+  <data name="A11y_Graph_Expression" xml:space="preserve"><value>그래프 식</value></data>
+  <data name="A11y_Graph_XMin" xml:space="preserve"><value>X 최소값</value></data>
+  <data name="A11y_Graph_XMax" xml:space="preserve"><value>X 최대값</value></data>
+  <data name="A11y_Graph_Step" xml:space="preserve"><value>그래프 간격</value></data>
+  <data name="A11y_Graph_Plot" xml:space="preserve"><value>그래프 그리기</value></data>
 </root>

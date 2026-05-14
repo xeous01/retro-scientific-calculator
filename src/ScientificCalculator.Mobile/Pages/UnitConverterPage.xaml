@@ -3,59 +3,26 @@
     x:Class="ScientificCalculator.Mobile.Pages.UnitConverterPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    BackgroundColor="#D9D7BF"
-    Title="Unit Converter">
+    xmlns:loc="clr-namespace:ScientificCalculator.Mobile.Markup"
+    xmlns:vm="clr-namespace:ScientificCalculator.Mobile.ViewModels"
+    x:DataType="vm:UnitConverterViewModel"
+    BackgroundColor="{DynamicResource PageBackground}"
+    Title="{loc:Translate Units_Title}">
 
     <ScrollView>
         <VerticalStackLayout Padding="22" Spacing="14">
-            <Label
-                FontFamily="OpenSansSemibold"
-                FontSize="26"
-                Text="Unit Converter"
-                TextColor="#2E332C" />
-
-            <Picker
-                x:Name="CategoryPicker"
-                SelectedIndexChanged="CategoryPicker_SelectedIndexChanged"
-                Title="Category" />
-
-            <Entry
-                x:Name="ValueEntry"
-                Keyboard="Numeric"
-                Placeholder="Value" />
-
+            <Label FontFamily="OpenSansSemibold" FontSize="26" Text="{loc:Translate Units_Title}" TextColor="{DynamicResource PrimaryText}" />
+            <Picker AutomationId="Units_CategoryPicker" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory, Mode=TwoWay}" Title="{loc:Translate Units_Category}" SemanticProperties.Description="{loc:Translate A11y_Units_Category}" />
+            <Entry AutomationId="Units_ValueEntry" Keyboard="Numeric" Placeholder="{loc:Translate Units_Value}" Text="{Binding ValueText, Mode=TwoWay}" SemanticProperties.Description="{loc:Translate A11y_Units_Value}" />
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                <Picker
-                    x:Name="FromUnitPicker"
-                    Title="From" />
-                <Picker
-                    x:Name="ToUnitPicker"
-                    Grid.Column="1"
-                    Title="To" />
+                <Picker AutomationId="Units_FromPicker" ItemsSource="{Binding Units}" SelectedItem="{Binding FromUnit, Mode=TwoWay}" Title="{loc:Translate Units_From}" SemanticProperties.Description="{loc:Translate A11y_Units_From}" />
+                <Picker AutomationId="Units_ToPicker" Grid.Column="1" ItemsSource="{Binding Units}" SelectedItem="{Binding ToUnit, Mode=TwoWay}" Title="{loc:Translate Units_To}" SemanticProperties.Description="{loc:Translate A11y_Units_To}" />
             </Grid>
-
-            <Button
-                BackgroundColor="#285982"
-                Clicked="Convert_Clicked"
-                CornerRadius="8"
-                Text="Convert"
-                TextColor="#EEF6FF" />
-
-            <Border
-                Padding="18"
-                BackgroundColor="#C8CAB9"
-                Stroke="#77796B"
-                StrokeThickness="1.5">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="8" />
-                </Border.StrokeShape>
-                <Label
-                    x:Name="ResultLabel"
-                    FontFamily="monospace"
-                    FontSize="28"
-                    HorizontalTextAlignment="End"
-                    Text="0"
-                    TextColor="#343633" />
+            <Button AutomationId="Units_ConvertButton" BackgroundColor="{DynamicResource AccentKey}" Command="{Binding ConvertCommand}" CornerRadius="8" Text="{loc:Translate Units_Convert}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Units_Convert}" />
+            <Label Text="{Binding ErrorText}" TextColor="#A33D25" IsVisible="{Binding ErrorText, Converter={StaticResource StringNotEmptyConverter}}" />
+            <Border Padding="18" BackgroundColor="{DynamicResource DisplayBackground}" Stroke="{DynamicResource PanelStroke}" StrokeThickness="1.5">
+                <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                <Label AutomationId="Units_Result" FontFamily="monospace" FontSize="28" HorizontalTextAlignment="End" Text="{Binding ResultText}" TextColor="{DynamicResource PrimaryText}" />
             </Border>
         </VerticalStackLayout>
     </ScrollView>

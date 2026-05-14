@@ -4,6 +4,8 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:loc="clr-namespace:ScientificCalculator.Mobile.Markup"
+    xmlns:vm="clr-namespace:ScientificCalculator.Mobile.ViewModels"
+    x:DataType="vm:SettingsViewModel"
     BackgroundColor="{DynamicResource PageBackground}"
     Title="{loc:Translate Settings_Title}">
 
@@ -42,11 +44,10 @@
                                 TextColor="{DynamicResource SecondaryText}" />
                         </VerticalStackLayout>
                         <Switch
-                            x:Name="HapticSwitch"
                             AutomationId="Settings_HapticSwitch"
                             Grid.Column="1"
                             SemanticProperties.Description="{loc:Translate A11y_Settings_HapticSwitch}"
-                            Toggled="HapticSwitch_Toggled" />
+                            IsToggled="{Binding HapticsEnabled, Mode=TwoWay}" />
                     </Grid>
 
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="18">
@@ -61,11 +62,10 @@
                                 TextColor="{DynamicResource SecondaryText}" />
                         </VerticalStackLayout>
                         <Switch
-                            x:Name="SoundSwitch"
                             AutomationId="Settings_SoundSwitch"
                             Grid.Column="1"
                             SemanticProperties.Description="{loc:Translate A11y_Settings_SoundSwitch}"
-                            Toggled="SoundSwitch_Toggled" />
+                            IsToggled="{Binding SoundEnabled, Mode=TwoWay}" />
                     </Grid>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="18">
                         <VerticalStackLayout>
@@ -79,11 +79,12 @@
                                 TextColor="{DynamicResource SecondaryText}" />
                         </VerticalStackLayout>
                         <Picker
-                            x:Name="ThemePicker"
                             AutomationId="Settings_ThemePicker"
                             Grid.Column="1"
+                            ItemsSource="{Binding ThemeOptions}"
+                            ItemDisplayBinding="{Binding Name}"
+                            SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
                             SemanticProperties.Description="{loc:Translate A11y_Settings_ThemePicker}"
-                            SelectedIndexChanged="ThemePicker_SelectedIndexChanged"
                             WidthRequest="150" />
                     </Grid>
                 </VerticalStackLayout>
@@ -109,7 +110,7 @@
                     <Button
                         AutomationId="Settings_ProRoadmapButton"
                         BackgroundColor="{DynamicResource ToolbarKey}"
-                        Clicked="ProPreview_Clicked"
+                        Command="{Binding ShowProRoadmapCommand}"
                         CornerRadius="8"
                         SemanticProperties.Description="{loc:Translate A11y_Settings_ProRoadmap}"
                         Text="{loc:Translate Settings_Pro_Roadmap}"
@@ -118,7 +119,7 @@
                         <Button
                             AutomationId="Settings_UnitsButton"
                             BackgroundColor="{DynamicResource ScientificKey}"
-                            Clicked="UnitConverter_Clicked"
+                            Command="{Binding OpenUnitsCommand}"
                             CornerRadius="8"
                             SemanticProperties.Description="{loc:Translate A11y_Settings_Units}"
                             Text="{loc:Translate Settings_Units}"
@@ -127,12 +128,20 @@
                             Grid.Column="1"
                             AutomationId="Settings_StatsButton"
                             BackgroundColor="{DynamicResource ScientificKey}"
-                            Clicked="Statistics_Clicked"
+                            Command="{Binding OpenStatisticsCommand}"
                             CornerRadius="8"
                             SemanticProperties.Description="{loc:Translate A11y_Settings_Stats}"
                             Text="{loc:Translate Settings_Stats}"
                             TextColor="{DynamicResource ButtonTextLight}" />
                     </Grid>
+                    <Button
+                        AutomationId="Settings_GraphButton"
+                        BackgroundColor="{DynamicResource ScientificKey}"
+                        Command="{Binding OpenGraphCommand}"
+                        CornerRadius="8"
+                        SemanticProperties.Description="{loc:Translate A11y_Settings_Graph}"
+                        Text="{loc:Translate Settings_Graph}"
+                        TextColor="{DynamicResource ButtonTextLight}" />
                 </VerticalStackLayout>
             </Border>
 
@@ -151,12 +160,12 @@
                         Text="{loc:Translate Settings_About}"
                         TextColor="{DynamicResource PrimaryText}" />
                     <Label
-                        x:Name="VersionLabel"
+                        Text="{Binding VersionText}"
                         TextColor="{DynamicResource MutedText}" />
                     <Button
                         AutomationId="Settings_PrivacyPolicyButton"
                         BackgroundColor="{DynamicResource ScientificKey}"
-                        Clicked="PrivacyPolicy_Clicked"
+                        Command="{Binding OpenPrivacyPolicyCommand}"
                         CornerRadius="8"
                         SemanticProperties.Description="{loc:Translate A11y_Settings_PrivacyPolicy}"
                         Text="{loc:Translate Settings_PrivacyPolicy}"
