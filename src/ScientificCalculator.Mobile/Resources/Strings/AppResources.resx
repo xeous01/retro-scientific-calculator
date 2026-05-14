@@ -374,11 +374,21 @@
   <data name="Graph_Expression" xml:space="preserve"><value>Expression</value></data>
   <data name="Graph_XMin" xml:space="preserve"><value>X min</value></data>
   <data name="Graph_XMax" xml:space="preserve"><value>X max</value></data>
+  <data name="Graph_YMin" xml:space="preserve"><value>Y min</value></data>
+  <data name="Graph_YMax" xml:space="preserve"><value>Y max</value></data>
   <data name="Graph_Step" xml:space="preserve"><value>Step</value></data>
   <data name="Graph_Plot" xml:space="preserve"><value>Plot</value></data>
+  <data name="Graph_SharePng" xml:space="preserve"><value>Share PNG</value></data>
   <data name="A11y_Graph_Expression" xml:space="preserve"><value>Graph expression</value></data>
+  <data name="A11y_Graph_FunctionToggle" xml:space="preserve"><value>Show or hide this graph function</value></data>
   <data name="A11y_Graph_XMin" xml:space="preserve"><value>Minimum x value</value></data>
   <data name="A11y_Graph_XMax" xml:space="preserve"><value>Maximum x value</value></data>
+  <data name="A11y_Graph_YMin" xml:space="preserve"><value>Minimum y value</value></data>
+  <data name="A11y_Graph_YMax" xml:space="preserve"><value>Maximum y value</value></data>
   <data name="A11y_Graph_Step" xml:space="preserve"><value>Graph step</value></data>
   <data name="A11y_Graph_Plot" xml:space="preserve"><value>Plot graph</value></data>
+  <data name="A11y_Graph_SharePng" xml:space="preserve"><value>Share graph as PNG</value></data>
+  <data name="A11y_Graph_Canvas" xml:space="preserve"><value>Graph canvas with {0} functions. X range {1} to {2}, Y range {3} to {4}</value></data>
+  <data name="Error_Graph_Range" xml:space="preserve"><value>Check the graph range and step.</value></data>
+  <data name="Error_Graph_Expression" xml:space="preserve"><value>Check the graph expression.</value></data>
 </root>

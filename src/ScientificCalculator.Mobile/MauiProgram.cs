@@ -46,6 +46,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IHistoryExportService, HistoryExportService>();
         builder.Services.AddSingleton<IUnitConversionStore, UnitConversionStore>();
         builder.Services.AddSingleton<IClipboardService, ClipboardService>();
+        builder.Services.AddSingleton<IGraphExportService, GraphExportService>();
         builder.Services.AddTransient<IMainPageDialogs, MainPageDialogs>();
         builder.Services.AddTransient<MainViewModel>();
         builder.Services.AddSingleton<IHapticSettings, HapticSettingsAdapter>();
@@ -78,7 +79,14 @@ public static class MauiProgram
             var localization = services.GetRequiredService<ILocalizationService>();
             return new StatisticsViewModel(key => localization[key], services.GetRequiredService<IClipboardService>());
         });
-        builder.Services.AddTransient<GraphViewModel>();
+        builder.Services.AddTransient<GraphViewModel>(services =>
+        {
+            var localization = services.GetRequiredService<ILocalizationService>();
+            return new GraphViewModel(
+                new Calculator.Core.GraphSeriesGenerator(),
+                services.GetRequiredService<IGraphExportService>(),
+                key => localization[key]);
+        });
 
         return builder.Build();
     }

@@ -11,26 +11,16 @@ public sealed class CalculatorEngine
 
         try
         {
-            var normalized = expression
-                .Replace("×", "*", StringComparison.Ordinal)
-                .Replace("÷", "/", StringComparison.Ordinal)
-                .Replace("−", "-", StringComparison.Ordinal)
-                .Replace("π", "pi", StringComparison.OrdinalIgnoreCase)
-                .Replace("√", "sqrt", StringComparison.OrdinalIgnoreCase);
-
-            var parser = new ExpressionParser(normalized, angleMode);
-            var value = parser.Parse();
-
-            if (double.IsNaN(value) || double.IsInfinity(value))
-            {
-                return CalculatorResult.Error("Invalid calculation");
-            }
-
-            return CalculatorResult.Success(value);
+            var value = new ExpressionEvaluator().Evaluate(expression, angleMode: angleMode);
+            return CalculatorResult.Success((double)value);
         }
-        catch (CalculatorParseException ex)
+        catch (InvalidOperationException ex)
         {
             return CalculatorResult.Error(ex.Message);
+        }
+        catch (DivideByZeroException)
+        {
+            return CalculatorResult.Error("Cannot divide by zero");
         }
         catch (OverflowException)
         {

@@ -374,11 +374,21 @@
   <data name="Graph_Expression" xml:space="preserve"><value>식</value></data>
   <data name="Graph_XMin" xml:space="preserve"><value>X 최소</value></data>
   <data name="Graph_XMax" xml:space="preserve"><value>X 최대</value></data>
+  <data name="Graph_YMin" xml:space="preserve"><value>Y 최소</value></data>
+  <data name="Graph_YMax" xml:space="preserve"><value>Y 최대</value></data>
   <data name="Graph_Step" xml:space="preserve"><value>간격</value></data>
   <data name="Graph_Plot" xml:space="preserve"><value>그리기</value></data>
+  <data name="Graph_SharePng" xml:space="preserve"><value>PNG 공유</value></data>
   <data name="A11y_Graph_Expression" xml:space="preserve"><value>그래프 식</value></data>
+  <data name="A11y_Graph_FunctionToggle" xml:space="preserve"><value>이 그래프 함수를 표시하거나 숨기기</value></data>
   <data name="A11y_Graph_XMin" xml:space="preserve"><value>X 최소값</value></data>
   <data name="A11y_Graph_XMax" xml:space="preserve"><value>X 최대값</value></data>
+  <data name="A11y_Graph_YMin" xml:space="preserve"><value>Y 최소값</value></data>
+  <data name="A11y_Graph_YMax" xml:space="preserve"><value>Y 최대값</value></data>
   <data name="A11y_Graph_Step" xml:space="preserve"><value>그래프 간격</value></data>
   <data name="A11y_Graph_Plot" xml:space="preserve"><value>그래프 그리기</value></data>
+  <data name="A11y_Graph_SharePng" xml:space="preserve"><value>그래프를 PNG로 공유하기</value></data>
+  <data name="A11y_Graph_Canvas" xml:space="preserve"><value>{0}개 함수 그래프. X 범위 {1}부터 {2}, Y 범위 {3}부터 {4}</value></data>
+  <data name="Error_Graph_Range" xml:space="preserve"><value>그래프 범위와 간격을 확인하세요.</value></data>
+  <data name="Error_Graph_Expression" xml:space="preserve"><value>그래프 식을 확인하세요.</value></data>
 </root>

@@ -275,6 +275,7 @@ public sealed class ToolViewModelTests
         vm.PlotCommand.Execute(null);
 
         Assert.NotEmpty(vm.Points);
+        Assert.NotEmpty(vm.Series);
         Assert.Equal(string.Empty, vm.ErrorText);
     }
 
@@ -301,7 +302,8 @@ public sealed class ToolViewModelTests
     [Fact]
     public void Graph_ParsesLinearExpression()
     {
-        var vm = new GraphViewModel { ExpressionText = "2*x+1", XMinText = "0", XMaxText = "1", StepText = "1" };
+        var vm = new GraphViewModel { XMinText = "0", XMaxText = "1", StepText = "1" };
+        vm.Functions[0].Expression = "2*x+1";
 
         vm.PlotCommand.Execute(null);
 
@@ -309,13 +311,35 @@ public sealed class ToolViewModelTests
     }
 
     [Fact]
-    public void Graph_UnknownExpressionSetsError()
+    public void Graph_SinExpressionGeneratesSeries()
     {
-        var vm = new GraphViewModel { ExpressionText = "sin(x)" };
+        var vm = new GraphViewModel();
 
         vm.PlotCommand.Execute(null);
 
-        Assert.NotEmpty(vm.ErrorText);
+        Assert.Empty(vm.ErrorText);
+        Assert.NotEmpty(vm.Series[0].Samples);
+    }
+
+    [Fact]
+    public void Graph_TraceSetsNearestPointLabel()
+    {
+        var vm = new GraphViewModel();
+
+        vm.Trace(500, 300);
+
+        Assert.Contains("x=", vm.TraceText);
+    }
+
+    [Fact]
+    public async Task Graph_SharePngUsesExportService()
+    {
+        var export = new FakeGraphExportService();
+        var vm = new GraphViewModel(new Calculator.Core.GraphSeriesGenerator(), export, key => key);
+
+        await vm.SharePngCommand.ExecuteAsync(null);
+
+        Assert.True(export.WasCalled);
     }
 
     private static SettingsViewModel CreateSettingsViewModel(
@@ -449,6 +473,17 @@ public sealed class ToolViewModelTests
         public Task SetTextAsync(string text)
         {
             Text = text;
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakeGraphExportService : IGraphExportService
+    {
+        public bool WasCalled { get; private set; }
+
+        public Task SharePngAsync(IReadOnlyList<Calculator.Core.GraphSeries> series, Calculator.Core.GraphViewport viewport)
+        {
+            WasCalled = true;
             return Task.CompletedTask;
         }
     }

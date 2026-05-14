@@ -10,23 +10,46 @@
     Title="{loc:Translate Graph_Title}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="22" Spacing="14">
+        <VerticalStackLayout Padding="22" Spacing="12">
             <Label FontFamily="OpenSansSemibold" FontSize="26" Text="{loc:Translate Graph_Title}" TextColor="{DynamicResource PrimaryText}" />
-            <Entry AutomationId="Graph_ExpressionEntry" Text="{Binding ExpressionText, Mode=TwoWay}" Placeholder="{loc:Translate Graph_Expression}" SemanticProperties.Description="{loc:Translate A11y_Graph_Expression}" />
-            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
-                <Entry AutomationId="Graph_XMinEntry" Text="{Binding XMinText, Mode=TwoWay}" Keyboard="Numeric" Placeholder="{loc:Translate Graph_XMin}" SemanticProperties.Description="{loc:Translate A11y_Graph_XMin}" />
-                <Entry AutomationId="Graph_XMaxEntry" Grid.Column="1" Text="{Binding XMaxText, Mode=TwoWay}" Keyboard="Numeric" Placeholder="{loc:Translate Graph_XMax}" SemanticProperties.Description="{loc:Translate A11y_Graph_XMax}" />
-                <Entry AutomationId="Graph_StepEntry" Grid.Column="2" Text="{Binding StepText, Mode=TwoWay}" Keyboard="Numeric" Placeholder="{loc:Translate Graph_Step}" SemanticProperties.Description="{loc:Translate A11y_Graph_Step}" />
-            </Grid>
-            <Button AutomationId="Graph_PlotButton" BackgroundColor="{DynamicResource AccentKey}" Command="{Binding PlotCommand}" CornerRadius="8" Text="{loc:Translate Graph_Plot}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Graph_Plot}" />
-            <Label Text="{Binding ErrorText}" TextColor="#A33D25" IsVisible="{Binding ErrorText, Converter={StaticResource StringNotEmptyConverter}}" />
-            <CollectionView AutomationId="Graph_PointList" ItemsSource="{Binding Points}" HeightRequest="360">
+            <CollectionView AutomationId="Graph_FunctionList" ItemsSource="{Binding Functions}" HeightRequest="250">
                 <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="vm:GraphPoint">
-                        <Label Text="{Binding ., StringFormat='({0})'}" FontFamily="monospace" TextColor="{DynamicResource PrimaryText}" />
+                    <DataTemplate x:DataType="vm:GraphFunctionInput">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Padding="0,4">
+                            <Switch AutomationId="Graph_FunctionToggle" IsToggled="{Binding IsEnabled}" SemanticProperties.Description="{loc:Translate A11y_Graph_FunctionToggle}" />
+                            <Entry AutomationId="Graph_FunctionEntry" Grid.Column="1" Text="{Binding Expression, Mode=TwoWay}" Placeholder="{loc:Translate Graph_Expression}" SemanticProperties.Description="{loc:Translate A11y_Graph_Expression}" />
+                        </Grid>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
+            <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8">
+                <Entry AutomationId="Graph_XMinEntry" Text="{Binding XMinText, Mode=TwoWay}" Keyboard="Numeric" Placeholder="{loc:Translate Graph_XMin}" SemanticProperties.Description="{loc:Translate A11y_Graph_XMin}" />
+                <Entry AutomationId="Graph_XMaxEntry" Grid.Column="1" Text="{Binding XMaxText, Mode=TwoWay}" Keyboard="Numeric" Placeholder="{loc:Translate Graph_XMax}" SemanticProperties.Description="{loc:Translate A11y_Graph_XMax}" />
+                <Entry AutomationId="Graph_YMinEntry" Grid.Column="2" Text="{Binding YMinText, Mode=TwoWay}" Keyboard="Numeric" Placeholder="{loc:Translate Graph_YMin}" SemanticProperties.Description="{loc:Translate A11y_Graph_YMin}" />
+                <Entry AutomationId="Graph_YMaxEntry" Grid.Column="3" Text="{Binding YMaxText, Mode=TwoWay}" Keyboard="Numeric" Placeholder="{loc:Translate Graph_YMax}" SemanticProperties.Description="{loc:Translate A11y_Graph_YMax}" />
+                <Entry AutomationId="Graph_StepEntry" Grid.Column="4" Text="{Binding StepText, Mode=TwoWay}" Keyboard="Numeric" Placeholder="{loc:Translate Graph_Step}" SemanticProperties.Description="{loc:Translate A11y_Graph_Step}" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <Button AutomationId="Graph_PlotButton" BackgroundColor="{DynamicResource AccentKey}" Command="{Binding PlotCommand}" CornerRadius="8" Text="{loc:Translate Graph_Plot}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Graph_Plot}" />
+                <Button AutomationId="Graph_ShareButton" Grid.Column="1" BackgroundColor="{DynamicResource ToolbarKey}" Command="{Binding SharePngCommand}" CornerRadius="8" Text="{loc:Translate Graph_SharePng}" TextColor="{DynamicResource PrimaryText}" SemanticProperties.Description="{loc:Translate A11y_Graph_SharePng}" />
+            </Grid>
+            <Label Text="{Binding ErrorText}" TextColor="#A33D25" IsVisible="{Binding ErrorText, Converter={StaticResource StringNotEmptyConverter}}" />
+            <Border HeightRequest="420" BackgroundColor="{DynamicResource PanelBackground}" Stroke="{DynamicResource HistoryDivider}">
+                <GraphicsView
+                    x:Name="GraphCanvas"
+                    AutomationId="Graph_Canvas"
+                    HeightRequest="420"
+                    StartInteraction="OnCanvasStartInteraction"
+                    DragInteraction="OnCanvasDragInteraction"
+                    EndInteraction="OnCanvasEndInteraction"
+                    SemanticProperties.Description="{Binding GraphDescription}">
+                    <GraphicsView.GestureRecognizers>
+                        <PanGestureRecognizer PanUpdated="OnPanUpdated" />
+                        <PinchGestureRecognizer PinchUpdated="OnPinchUpdated" />
+                    </GraphicsView.GestureRecognizers>
+                </GraphicsView>
+            </Border>
+            <Label AutomationId="Graph_TraceLabel" Text="{Binding TraceText}" TextColor="{DynamicResource PrimaryText}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>
