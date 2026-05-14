@@ -5,13 +5,13 @@
     x:Class="ScientificCalculator.Mobile.Resources.Styles.Typography">
 
     <!--
-        LCD font family. Today this resolves to the Android system "monospace"
-        alias (Roboto Mono on most devices). To switch to a true 7-segment look
-        drop a DSEG7Classic-Bold.ttf into Resources/Fonts/, register it in
-        MauiProgram (fonts.AddFont(...)), and change the value below to that
-        registered alias. One-line swap, no other XAML touched.
+        LCD font family. The result digit uses DSEG7Classic-Bold (true
+        7-segment) registered in MauiProgram; the expression and mini-history
+        keep system monospace so they can render arbitrary Latin/Hangul text
+        and operators that DSEG does not glyph-map (DSEG covers 0-9, a-f,
+        operators, and a small punctuation set).
     -->
-    <x:String x:Key="LcdResultFont">monospace</x:String>
+    <x:String x:Key="LcdResultFont">Dseg7ClassicBold</x:String>
     <x:String x:Key="LcdExpressionFont">monospace</x:String>
     <x:String x:Key="LcdMiniHistoryFont">monospace</x:String>
 
