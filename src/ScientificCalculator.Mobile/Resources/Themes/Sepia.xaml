@@ -17,7 +17,6 @@
     <Color x:Key="KeyBackground">#EFDDBE</Color>
     <Color x:Key="OperatorKey">#8A6D49</Color>
     <Color x:Key="AccentKey">#B95439</Color>
-    <Color x:Key="EqualKey">#B77A2C</Color>
     <Color x:Key="ToolbarKey">#5E6F72</Color>
     <Color x:Key="ScientificKey">#6E6656</Color>
     <Color x:Key="HistoryRowBackground">#D8C4A5</Color>
@@ -48,16 +47,13 @@
     </LinearGradientBrush>
     <Color x:Key="CasioOuterShellStroke">#9E7D55</Color>
     <Color x:Key="CasioInnerShellStroke">#6E5236</Color>
-    <Color x:Key="CasioOuterShadow">#6E5439</Color>
     <Color x:Key="CasioDisplayFrame">#21180F</Color>
     <Color x:Key="CasioDisplayFrameStroke">#15100A</Color>
     <Color x:Key="CasioDisplayInnerStroke">#8A7152</Color>
-    <Color x:Key="CasioDisplayShadow">#20160E</Color>
     <Color x:Key="CasioHistoryScrim">#55000000</Color>
     <Color x:Key="CasioHistorySheetFrame">#23170E</Color>
     <Color x:Key="CasioHistorySheetStroke">#18100A</Color>
     <Color x:Key="CasioHistorySheetInnerStroke">#8D704C</Color>
-    <Color x:Key="CasioHistorySheetShadow">#170F09</Color>
     <Color x:Key="DangerText">#B95439</Color>
     <Color x:Key="GraphGridLine">#B69B6E</Color>
     <Color x:Key="GraphAxisLine">#6E5436</Color>

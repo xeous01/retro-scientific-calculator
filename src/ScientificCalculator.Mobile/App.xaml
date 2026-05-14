@@ -34,17 +34,17 @@
 
             <Style x:Key="CasioKeyBaseStyle" TargetType="Button">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextDark}" />
-                <Setter Property="CornerRadius" Value="8" />
-                <Setter Property="BorderWidth" Value="1.4" />
+                <Setter Property="CornerRadius" Value="{StaticResource KeyCornerRadius}" />
+                <Setter Property="BorderWidth" Value="1.2" />
                 <Setter Property="BorderColor" Value="{DynamicResource HistoryDivider}" />
-                <Setter Property="FontFamily" Value="OpenSansSemibold" />
+                <Setter Property="FontFamily" Value="{StaticResource KeyLabelFont}" />
                 <Setter Property="FontAutoScalingEnabled" Value="True" />
-                <Setter Property="FontSize" Value="28" />
+                <Setter Property="FontSize" Value="{StaticResource KeyNumberFontSize}" />
                 <Setter Property="Padding" Value="0" />
-                <Setter Property="MinimumHeightRequest" Value="54" />
+                <Setter Property="MinimumHeightRequest" Value="{StaticResource KeyHeight}" />
                 <Setter Property="Shadow">
                     <Setter.Value>
-                        <Shadow Brush="{DynamicResource CasioKeyShadowBrush}" Offset="0,2" Radius="2" Opacity="0.28" />
+                        <Shadow Brush="{DynamicResource CasioKeyShadowBrush}" Offset="0,3" Radius="3" Opacity="0.32" />
                     </Setter.Value>
                 </Setter>
                 <Setter Property="VisualStateManager.VisualStateGroups">
@@ -53,8 +53,8 @@
                             <VisualState Name="Normal" />
                             <VisualState Name="Pressed">
                                 <VisualState.Setters>
-                                    <Setter Property="Scale" Value="0.985" />
-                                    <Setter Property="Opacity" Value="0.96" />
+                                    <Setter Property="Scale" Value="0.97" />
+                                    <Setter Property="Opacity" Value="0.92" />
                                     <Setter Property="TranslationY" Value="1" />
                                 </VisualState.Setters>
                             </VisualState>
@@ -65,20 +65,20 @@
 
             <Style x:Key="CasioNumberKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
                 <Setter Property="Background" Value="{DynamicResource CasioNumberKeyBrush}" />
-                <Setter Property="FontSize" Value="31" />
+                <Setter Property="FontSize" Value="{StaticResource KeyNumberFontSize}" />
             </Style>
 
             <Style x:Key="CasioFunctionKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
                 <Setter Property="Background" Value="{DynamicResource CasioFunctionKeyBrush}" />
                 <Setter Property="BorderColor" Value="{DynamicResource ScientificKey}" />
-                <Setter Property="FontSize" Value="25" />
+                <Setter Property="FontSize" Value="{StaticResource KeyActionFontSize}" />
             </Style>
 
             <Style x:Key="CasioToolbarKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
                 <Setter Property="BorderColor" Value="{DynamicResource ToolbarKey}" />
                 <Setter Property="Background" Value="{DynamicResource CasioToolbarKeyBrush}" />
-                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontSize" Value="{StaticResource KeyToolbarFontSize}" />
             </Style>
 
             <Style x:Key="CasioScientificKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
@@ -91,19 +91,20 @@
             <Style x:Key="CasioOperatorKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
                 <Setter Property="Background" Value="{DynamicResource CasioOperatorKeyBrush}" />
-                <Setter Property="FontSize" Value="31" />
+                <Setter Property="FontSize" Value="{StaticResource KeyOperatorFontSize}" />
             </Style>
 
             <Style x:Key="CasioAccentKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
                 <Setter Property="Background" Value="{DynamicResource CasioAccentKeyBrush}" />
-                <Setter Property="FontSize" Value="25" />
+                <Setter Property="FontSize" Value="{StaticResource KeyActionFontSize}" />
             </Style>
 
             <Style x:Key="CasioEqualKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
                 <Setter Property="Background" Value="{DynamicResource CasioEqualKeyBrush}" />
-                <Setter Property="FontSize" Value="32" />
+                <Setter Property="FontSize" Value="38" />
+                <Setter Property="MinimumHeightRequest" Value="{StaticResource KeyHeightTall}" />
             </Style>
 
             <Style x:Key="CalculatorKeyStyle" TargetType="Button">
