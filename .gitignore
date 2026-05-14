@@ -17,3 +17,7 @@ obj/
 # Local verification captures
 *.png
 tombstone_*.txt
+
+# Coverage outputs
+TestResults/
+coverage-report/

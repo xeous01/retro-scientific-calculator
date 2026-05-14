@@ -1,31 +1,79 @@
 # Coverage 2026
 
-Date: 2026-05-14
-Command: `dotnet test ScientificCalculator.sln --no-restore --collect:"XPlat Code Coverage" --results-directory TestResults\coverage-branch-hardening-final`
+Date: 2026-05-14 (re-measured during M6.4)
+Command: `dotnet test ScientificCalculator.sln --collect:"XPlat Code Coverage" --results-directory TestResults`
+Reporter: `dotnet-reportgenerator-globaltool` v5.5.10
 
 ## Summary
 
 | Area | Result |
 |---|---:|
-| Total executed tests | 415 |
+| Total executed tests | **420** |
 | Calculator.Core tests | 353 passing |
-| ScientificCalculator.Mobile.Tests | 62 passing |
-| Calculator.Core line coverage | 95.17% |
-| Calculator.Core branch coverage | 89.63% |
+| ScientificCalculator.Mobile.Tests | 67 passing |
+| Calculator.Core line coverage | **95.5%** (1207 / 1263) |
+| Calculator.Core branch coverage | **89.6%** (545 / 608) |
+| Calculator.Core method coverage | **98.7%** (162 / 164) |
 | MainViewModel scenario tests | 12 |
 
-## Notes
+## Per-class breakdown (Calculator.Core)
 
-- `Calculator.Core` line coverage meets the M5 target of 90% or higher.
-- `Calculator.Core` branch coverage now exceeds the aspirational 85% branch target after parser, function, token, and engine edge-case hardening.
-- The current mobile test project links ViewModel source into the test assembly, so coverlet reports the referenced `Calculator.Core` package but does not produce a separate `ScientificCalculator.Mobile` package line-rate. MainViewModel behavior is covered by 12 scenario tests plus the existing command tests.
-- Generated `TestResults` folders are not committed.
+| Class | Line coverage |
+|---|---:|
+| CalculatorResult, GraphFunction/Sample/Series, HistoryEntry, HistoryStore, LinearRegression(+Result), MemoryStore, ResultLockedInputPolicy, ScreenPoint, SmartParenthesisPolicy, StandardHistoryEntry, StatisticsEngine(+Result), UnitDefinition | 100% |
+| UnitConverter | 99.3% |
+| ExpressionEvaluator | 98.9% |
+| HighPrecisionTrig | 98.9% |
+| GraphViewport | 94.4% |
+| GraphSeriesGenerator | 93.5% |
+| StandardCalculatorEngine | 90.7% |
+| BaseConverter | 86.9% |
+| ExpandedScientificFunctions | 86.6% |
+| HistoryPreviewFormatter | 83.7% |
+| CalculatorEngine | 82.3% |
+| HistoryPanelState | 74.2% |
+| CalculatorParseException | 0% (thin record, no branches) |
 
-## Added In M5
+## Targets vs result
 
-- Property-style arithmetic round trips.
-- 1000-expression parser fuzz test.
-- Unit conversion round trips across at least 50 catalog pairs.
-- History store, base converter, and calculator engine error-path tests.
-- 12 MainViewModel user-flow scenarios.
-- Branch hardening for supported function dispatch, parser token/error paths, engine key handling, and overflow recovery.
+| Target | Status |
+|---|---|
+| `Calculator.Core` line coverage ≥ 90% | ✅ 95.5% |
+| `Calculator.Core` branch coverage ≥ 85% | ✅ 89.6% |
+| Scenario tests ≥ 12 | ✅ 12 |
+| 100+ tests total | ✅ 420 |
+
+## Mobile-side coverage (proxy signal)
+
+The Mobile test project links production ViewModel/Service source files via
+`<Compile Include>` rather than referencing the MAUI assembly, so coverlet
+reports them inside the test DLL and not under a separate
+`ScientificCalculator.Mobile` package line-rate. Test counts are the proxy
+measure of breadth:
+
+| Test class | Tests |
+|---|---:|
+| `MainViewModelTests` | 15 |
+| `MainViewModelScenarioTests` | 12 |
+| `ToolViewModelTests` (Settings / Units / Stats / Graph) | 33 |
+| `GraphViewModelThemeTests` (added in M6.1) | 3 |
+| `JsonHistoryRepositoryRaceTests` (added in M6.2) | 2 |
+| `DisplayFormatterSanityTests` | 1 |
+| `CalculatorEngineFactorySanityTests` | 1 |
+| **Total** | **67** |
+
+## Changes since the M5 baseline
+
+- M6.1: `GraphViewModelThemeTests` (3) — theme color propagation, fallback, dispose.
+- M6.2: `JsonHistoryRepositoryRaceTests` (2) — 50-task concurrent save and ClearAsync cancellation.
+- Re-run on the M6 branch (`feat/m6.4-verification-reports`) lifted Core line coverage from 95.17% → 95.5%.
+
+## Repro
+
+```powershell
+Remove-Item -Recurse -Force TestResults, coverage-report 2>$null
+dotnet test --collect:"XPlat Code Coverage" --results-directory TestResults
+reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" `
+  -targetdir:coverage-report -reporttypes:"TextSummary;Html"
+type coverage-report\Summary.txt
+```
