@@ -51,6 +51,24 @@ Automation of theme switches, language toggles, and key smashing via
 layout, which is fragile. These items are scheduled for the user-driven
 `galaxy-30min-scenario.md` walkthrough.
 
+## 5. M7 closure smoke — ✅ PASS
+
+After M7 changes, the refreshed signed ARM64 APK installed on `emulator-5554`
+and launched cleanly:
+
+```
+adb install -r ...\android-arm64\com.seongji.retroscicalc-Signed.apk
+Success
+am start -W -n com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity
+Status: ok
+LaunchState: COLD
+TotalTime: 6506
+```
+
+Logcat scan after launch found no `FATAL EXCEPTION`, `XamlParseException`,
+`InvalidOperationException`, `ObjectDisposedException`, or `GraphViewModel`
+errors.
+
 ## Repro
 
 ```powershell

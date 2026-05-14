@@ -15,6 +15,7 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
     private readonly Func<string, string> localize;
     private readonly IThemeService? themeService;
     private readonly Func<string, Color?>? colorLookup;
+    private bool disposed;
 
     public GraphViewModel()
         : this(new GraphSeriesGenerator(), null, key => key, null, null)
@@ -40,10 +41,10 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
         this.colorLookup = colorLookup;
         Functions =
         [
-            new GraphFunctionInput("sin(x)", "#2F80ED", true),
-            new GraphFunctionInput("cos(x)", "#27AE60", false),
-            new GraphFunctionInput("tan(x)", "#EB5757", false),
-            new GraphFunctionInput("x^2", "#9B51E0", false)
+            new GraphFunctionInput("sin(x)", string.Empty, true),
+            new GraphFunctionInput("cos(x)", string.Empty, false),
+            new GraphFunctionInput("tan(x)", string.Empty, false),
+            new GraphFunctionInput("x^2", string.Empty, false)
         ];
         RefreshThemeColors();
         if (this.themeService is not null)
@@ -54,6 +55,8 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
     }
 
     public event EventHandler? RedrawRequested;
+
+    private static readonly Color[] DefaultSeriesColors = [Colors.DodgerBlue, Colors.ForestGreen, Colors.IndianRed, Colors.MediumPurple];
 
     public Color GridColor { get; private set; } = Color.FromArgb("#334D5C");
 
@@ -67,10 +70,18 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        if (disposed)
+        {
+            return;
+        }
+
+        disposed = true;
         if (themeService is not null)
         {
             themeService.ThemeChanged -= OnThemeChanged;
         }
+
+        RedrawRequested = null;
     }
 
     private void OnThemeChanged(object? sender, ThemeChangedEventArgs e)
@@ -86,6 +97,10 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
         AxisLabelColor = ResolveColor("GraphAxisLabel", AxisLabelColor);
         LegendBackgroundColor = ResolveColor("GraphLegendBackground", LegendBackgroundColor);
         LegendTextColor = ResolveColor("GraphLegendText", LegendTextColor);
+        for (var i = 0; i < Functions.Count; i++)
+        {
+            Functions[i].Color = ResolveColor($"GraphSeries{i + 1}", DefaultSeriesColors[i]).ToArgbHex(includeAlpha: false);
+        }
     }
 
     private Color ResolveColor(string key, Color fallback)

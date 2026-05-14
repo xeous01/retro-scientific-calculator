@@ -62,6 +62,10 @@
     <Color x:Key="GraphAxisLabel">#3A2D1B</Color>
     <Color x:Key="GraphLegendBackground">#F3E5C5</Color>
     <Color x:Key="GraphLegendText">#2C2113</Color>
+    <Color x:Key="GraphSeries1">#2E6FA3</Color>
+    <Color x:Key="GraphSeries2">#557F45</Color>
+    <Color x:Key="GraphSeries3">#A84D37</Color>
+    <Color x:Key="GraphSeries4">#7B5AA6</Color>
     <SolidColorBrush x:Key="CasioOuterShadowBrush" Color="#6E5439" />
     <SolidColorBrush x:Key="CasioDisplayShadowBrush" Color="#20160E" />
     <SolidColorBrush x:Key="CasioHistorySheetShadowBrush" Color="#170F09" />

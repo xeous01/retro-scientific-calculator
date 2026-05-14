@@ -14,7 +14,7 @@ dotnet publish src\ScientificCalculator.Mobile\ScientificCalculator.Mobile.cspro
 | Field | Value |
 |---|---|
 | Path | `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/com.seongji.retroscicalc-Signed.aab` |
-| Size | **27.31 MiB** (28,638,961 bytes) |
+| Size | **27.32 MiB** (28,646,189 bytes) |
 | Package name | `com.seongji.retroscicalc` |
 | versionCode | `1` |
 | versionName | `1.0.0` |
@@ -28,14 +28,14 @@ dotnet publish src\ScientificCalculator.Mobile\ScientificCalculator.Mobile.cspro
 | Field | Value |
 |---|---|
 | Path | `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/android-arm64/com.seongji.retroscicalc-Signed.apk` |
-| Size | **17.80 MiB** (18,661,836 bytes) |
+| Size | **17.81 MiB** (18,670,028 bytes) |
 | Package name | `com.seongji.retroscicalc` |
 | versionCode | `1` |
 | versionName | `1.0.0` |
 | min SDK | `21` |
 | target SDK | `35` |
 | native ABI | **arm64-v8a** only |
-| Locales | 86 packaged locales including `ko` |
+| Locales | 86 packaged locales including `ko`; Android app label uses `@string/app_name` with English and Korean resources |
 | Signed | yes |
 
 ## Universal APK (multi-ABI, dev test)
@@ -70,6 +70,5 @@ native-code: 'arm64-v8a'
 ## Outstanding store-readiness items (out of scope for the engineering A+ plan)
 
 - Replace Xamarin debug keystore with the long-lived Play Console upload keystore.
-- Localize `application-label` per language (currently English in every locale).
 - Verify AAB through `bundletool build-apks` before Play Console submission.
 - Privacy policy URL, Data Safety form, content rating, store listing assets.

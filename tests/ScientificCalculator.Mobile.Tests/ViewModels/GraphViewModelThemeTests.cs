@@ -17,7 +17,11 @@ public sealed class GraphViewModelThemeTests
             ["GraphAxisLine"] = Color.FromArgb("#222222"),
             ["GraphAxisLabel"] = Color.FromArgb("#333333"),
             ["GraphLegendBackground"] = Color.FromArgb("#444444"),
-            ["GraphLegendText"] = Color.FromArgb("#555555")
+            ["GraphLegendText"] = Color.FromArgb("#555555"),
+            ["GraphSeries1"] = Color.FromArgb("#666666"),
+            ["GraphSeries2"] = Color.FromArgb("#777777"),
+            ["GraphSeries3"] = Color.FromArgb("#888888"),
+            ["GraphSeries4"] = Color.FromArgb("#999999")
         };
         var vm = new GraphViewModel(
             new GraphSeriesGenerator(),
@@ -30,10 +34,12 @@ public sealed class GraphViewModelThemeTests
         vm.RedrawRequested += (_, _) => redrawCount++;
 
         palette["GraphGridLine"] = Color.FromArgb("#ABCDEF");
+        palette["GraphSeries1"] = Color.FromArgb("#123456");
         themeService.RaiseThemeChanged(CalculatorTheme.PureDark);
 
         Assert.Equal(1, redrawCount);
         Assert.Equal("#FFABCDEF", vm.GridColor.ToArgbHex(includeAlpha: true));
+        Assert.Equal("#123456", vm.Functions[0].Color);
     }
 
     [Fact]
@@ -51,6 +57,8 @@ public sealed class GraphViewModelThemeTests
         Assert.NotNull(vm.AxisLabelColor);
         Assert.NotNull(vm.LegendBackgroundColor);
         Assert.NotNull(vm.LegendTextColor);
+        Assert.False(string.IsNullOrWhiteSpace(vm.Functions[0].Color));
+        Assert.False(string.IsNullOrWhiteSpace(vm.Functions[1].Color));
     }
 
     [Fact]
@@ -71,6 +79,24 @@ public sealed class GraphViewModelThemeTests
         themeService.RaiseThemeChanged(CalculatorTheme.Sepia);
 
         Assert.Equal(0, redrawCount);
+    }
+
+    [Fact]
+    public void Dispose_IsIdempotent()
+    {
+        var themeService = new FakeThemeService();
+        var vm = new GraphViewModel(
+            new GraphSeriesGenerator(),
+            exportService: null,
+            localize: key => key,
+            themeService: themeService,
+            colorLookup: _ => Color.FromArgb("#000000"));
+
+        vm.Dispose();
+        vm.Dispose();
+
+        themeService.RaiseThemeChanged(CalculatorTheme.Sepia);
+        Assert.Equal("#000000", vm.Functions[0].Color);
     }
 
     private sealed class FakeThemeService : IThemeService

@@ -8,9 +8,9 @@ Reporter: `dotnet-reportgenerator-globaltool` v5.5.10
 
 | Area | Result |
 |---|---:|
-| Total executed tests | **420** |
+| Total executed tests | **421** after M7 lifecycle/color hardening |
 | Calculator.Core tests | 353 passing |
-| ScientificCalculator.Mobile.Tests | 67 passing |
+| ScientificCalculator.Mobile.Tests | 68 passing |
 | Calculator.Core line coverage | **95.5%** (1207 / 1263) |
 | Calculator.Core branch coverage | **89.6%** (545 / 608) |
 | Calculator.Core method coverage | **98.7%** (162 / 164) |
@@ -41,7 +41,7 @@ Reporter: `dotnet-reportgenerator-globaltool` v5.5.10
 | `Calculator.Core` line coverage ≥ 90% | ✅ 95.5% |
 | `Calculator.Core` branch coverage ≥ 85% | ✅ 89.6% |
 | Scenario tests ≥ 12 | ✅ 12 |
-| 100+ tests total | ✅ 420 |
+| 100+ tests total | ✅ 421 |
 
 ## Mobile-side coverage (proxy signal)
 
@@ -56,16 +56,17 @@ measure of breadth:
 | `MainViewModelTests` | 15 |
 | `MainViewModelScenarioTests` | 12 |
 | `ToolViewModelTests` (Settings / Units / Stats / Graph) | 33 |
-| `GraphViewModelThemeTests` (added in M6.1) | 3 |
+| `GraphViewModelThemeTests` (added in M6.1, extended in M7) | 4 |
 | `JsonHistoryRepositoryRaceTests` (added in M6.2) | 2 |
 | `DisplayFormatterSanityTests` | 1 |
 | `CalculatorEngineFactorySanityTests` | 1 |
-| **Total** | **67** |
+| **Total** | **68** |
 
 ## Changes since the M5 baseline
 
 - M6.1: `GraphViewModelThemeTests` (3) — theme color propagation, fallback, dispose.
 - M6.2: `JsonHistoryRepositoryRaceTests` (2) — 50-task concurrent save and ClearAsync cancellation.
+- M7: one additional `GraphViewModelThemeTests` case verifies idempotent dispose.
 - Re-run on the M6 branch (`feat/m6.4-verification-reports`) lifted Core line coverage from 95.17% → 95.5%.
 
 ## Repro

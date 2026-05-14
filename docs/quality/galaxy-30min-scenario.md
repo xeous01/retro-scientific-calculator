@@ -4,6 +4,15 @@ Use this sheet on a physical Samsung Galaxy device (preferred: arm64-v8a, Androi
 Install the signed ARM64 APK at
 `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/android-arm64/com.seongji.retroscicalc-Signed.apk`.
 
+M7 closure notes:
+
+- The graph page now disposes its ViewModel when leaving the page, including
+  theme-event and redraw-event unsubscription.
+- Graph series colors are theme resources (`GraphSeries1`..`GraphSeries4`);
+  verify each theme changes grid, legend, and curve colors together.
+- Android launcher label is localized through `@string/app_name`:
+  English `Retro Scientific Calculator`, Korean `레트로 공학용 계산기`.
+
 ## Test session info
 
 - Device model: ________________
@@ -63,9 +72,12 @@ Install the signed ARM64 APK at
 
 - [ ] Settings → switch theme Casio Green → Pure Dark → Solar Light → Sepia.
    For each: main page, history sheet, unit page, stats page, graph page all
-   change color. Capture one screenshot per theme.
+   change color, including graph curve colors and legend. Capture one screenshot
+   per theme.
 - [ ] Switch system language Korean ↔ English. All labels (toolbar buttons,
    settings, units, errors) follow.
+- [ ] Confirm the launcher/app switcher label is `레트로 공학용 계산기` when
+   Android is set to Korean and `Retro Scientific Calculator` when set to English.
 
 ## 8. Rotation + accessibility
 
