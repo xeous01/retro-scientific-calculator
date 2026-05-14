@@ -40,14 +40,20 @@
                 <Setter Property="FontSize" Value="28" />
                 <Setter Property="Padding" Value="0" />
                 <Setter Property="MinimumHeightRequest" Value="54" />
+                <Setter Property="Shadow">
+                    <Setter.Value>
+                        <Shadow Brush="{DynamicResource CasioKeyShadowBrush}" Offset="0,2" Radius="2" Opacity="0.28" />
+                    </Setter.Value>
+                </Setter>
                 <Setter Property="VisualStateManager.VisualStateGroups">
                     <VisualStateGroupList>
                         <VisualStateGroup Name="CommonStates">
                             <VisualState Name="Normal" />
                             <VisualState Name="Pressed">
                                 <VisualState.Setters>
-                                    <Setter Property="Scale" Value="0.95" />
-                                    <Setter Property="Opacity" Value="0.9" />
+                                    <Setter Property="Scale" Value="0.985" />
+                                    <Setter Property="Opacity" Value="0.96" />
+                                    <Setter Property="TranslationY" Value="1" />
                                 </VisualState.Setters>
                             </VisualState>
                         </VisualStateGroup>

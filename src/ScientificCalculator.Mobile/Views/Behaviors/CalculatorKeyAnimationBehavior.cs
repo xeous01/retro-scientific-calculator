@@ -29,7 +29,7 @@ public sealed class CalculatorKeyAnimationBehavior : Behavior<Button>
         }
 
         hapticService?.Light();
-        await button.TranslateTo(0, 3, 35, Easing.CubicOut);
-        await button.TranslateTo(0, 0, 70, Easing.CubicOut);
+        await button.TranslateTo(0, 1, 28, Easing.CubicOut);
+        await button.TranslateTo(0, 0, 82, Easing.CubicOut);
     }
 }

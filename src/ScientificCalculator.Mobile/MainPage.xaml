@@ -98,12 +98,12 @@
                         <Border Stroke="{DynamicResource CasioDisplayInnerStroke}"
                                 StrokeThickness="1.5"
                                 StrokeShape="RoundRectangle 8"
-                                Padding="8"
+                                Padding="10,8"
                                 Background="{DynamicResource CasioDisplayGlassBrush}">
-                            <Grid RowDefinitions="*,Auto,56" RowSpacing="2">
+                            <Grid RowDefinitions="60,Auto,*" RowSpacing="4">
                                 <Label Text="{Binding MiniHistoryPreview}"
-                                       TextColor="{DynamicResource DisplayText}"
-                                       FontSize="13.2"
+                                       TextColor="{DynamicResource DisplayMutedText}"
+                                       FontSize="13"
                                        FontFamily="monospace"
                                        LineBreakMode="WordWrap"
                                        MaxLines="3"
@@ -114,16 +114,18 @@
                                        Grid.Row="1"
                                        Text="{Binding Expression, Mode=TwoWay}"
                                        TextColor="{DynamicResource DisplayText}"
-                                       FontSize="19.8"
+                                       FontSize="18"
                                        FontFamily="monospace"
                                        BackgroundColor="Transparent"
+                                       MinimumHeightRequest="32"
+                                       HeightRequest="34"
                                        ClearButtonVisibility="Never"
                                        IsSpellCheckEnabled="False"
                                        IsTextPredictionEnabled="False"
                                        Keyboard="Plain"
                                        HorizontalTextAlignment="Start"
-                                       VerticalOptions="End"
-                                       Margin="0,0,0,-22" />
+                                       VerticalOptions="Center"
+                                       Margin="0,-4,0,0" />
 
                                 <Label Grid.Row="2"
                                        Text="{Binding Display}"
@@ -137,7 +139,7 @@
                                        VerticalOptions="End"
                                        HorizontalTextAlignment="End"
                                        VerticalTextAlignment="End"
-                                       Padding="0,0,6,-8" />
+                                       Padding="0,0,8,0" />
                             </Grid>
                         </Border>
                     </Border>

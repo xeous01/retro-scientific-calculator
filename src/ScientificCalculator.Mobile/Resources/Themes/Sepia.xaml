@@ -12,6 +12,8 @@
     <Color x:Key="MutedText">#4E3F2D</Color>
     <Color x:Key="DisplayBackground">#D3C1A0</Color>
     <Color x:Key="DisplayText">#30271C</Color>
+    <Color x:Key="DisplayDivider">#705C40</Color>
+    <Color x:Key="DisplayMutedText">#5A4932</Color>
     <Color x:Key="KeyBackground">#EFDDBE</Color>
     <Color x:Key="OperatorKey">#8A6D49</Color>
     <Color x:Key="AccentKey">#B95439</Color>
@@ -69,6 +71,8 @@
     <SolidColorBrush x:Key="CasioOuterShadowBrush" Color="#6E5439" />
     <SolidColorBrush x:Key="CasioDisplayShadowBrush" Color="#20160E" />
     <SolidColorBrush x:Key="CasioHistorySheetShadowBrush" Color="#170F09" />
+    <SolidColorBrush x:Key="CasioKeyShadowBrush" Color="#5B432B" />
+    <SolidColorBrush x:Key="CasioKeyHighlightBrush" Color="#FFF0DA" />
     <SolidColorBrush x:Key="CasioFunctionKeyBrush" Color="#D7C3A5" />
     <SolidColorBrush x:Key="CasioToolbarKeyBrush" Color="#5E6F72" />
     <SolidColorBrush x:Key="CasioScientificKeyBrush" Color="#6E6656" />
