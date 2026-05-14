@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg width="456" height="456" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg">
-    <g fill="#1B241B" font-family="monospace" font-weight="700" text-anchor="middle">
-        <text x="228" y="171" font-size="72">SCI</text>
-        <text x="228" y="198" font-size="24">PRO</text>
+    <g fill="#1B241B" font-family="monospace" font-weight="700" text-anchor="end">
+        <text x="346" y="190" font-size="92">0</text>
     </g>
-    <g stroke="#D9C08A" stroke-width="10" stroke-linecap="round">
-        <line x1="126" y1="288" x2="138" y2="288" />
-        <line x1="204" y1="288" x2="216" y2="288" />
-        <line x1="282" y1="288" x2="294" y2="288" />
-        <line x1="132" y1="282" x2="132" y2="294" />
-        <line x1="210" y1="282" x2="210" y2="294" />
-        <line x1="288" y1="282" x2="288" y2="294" />
+    <g fill="#2A3429" font-family="monospace" font-weight="700">
+        <text x="116" y="138" font-size="16">DEG</text>
+        <text x="116" y="158" font-size="16">M</text>
+    </g>
+    <g stroke="#E4D29A" stroke-width="6" stroke-linecap="round" opacity="0.85">
+        <line x1="280" y1="288" x2="296" y2="288" />
+        <line x1="288" y1="280" x2="288" y2="296" />
     </g>
 </svg>
