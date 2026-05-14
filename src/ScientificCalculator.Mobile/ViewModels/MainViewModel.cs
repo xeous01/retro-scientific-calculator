@@ -51,9 +51,11 @@ public sealed partial class MainViewModel : ObservableObject
     private string currentMemo = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ResultAnnouncement))]
     private string expression = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ResultAnnouncement))]
     private string display;
 
     [ObservableProperty]
@@ -81,6 +83,11 @@ public sealed partial class MainViewModel : ObservableObject
     private string angleModeText;
 
     public bool HasMemo => !string.IsNullOrWhiteSpace(CurrentMemo);
+
+    public string ResultAnnouncement =>
+        string.IsNullOrWhiteSpace(Expression)
+            ? $"결과 {Display}"
+            : $"식 {Expression} 결과 {Display}";
 
     public ObservableCollection<HistoryEntryView> ExpandedHistory { get; } = [];
 

@@ -98,24 +98,75 @@
                         <Border Stroke="{DynamicResource CasioDisplayInnerStroke}"
                                 StrokeThickness="1.5"
                                 StrokeShape="RoundRectangle 8"
-                                Padding="10,8"
+                                Padding="{StaticResource DisplayInnerPadding}"
                                 Background="{DynamicResource CasioDisplayGlassBrush}">
-                            <Grid RowDefinitions="*,48,56" RowSpacing="2">
-                                <Label Text="{Binding MiniHistoryPreview}"
+                            <Grid RowDefinitions="20,*,48,56" RowSpacing="2">
+
+                                <!-- LCD status strip (DEG/RAD, M, open-history icon) -->
+                                <Grid Grid.Row="0"
+                                      x:Name="LcdStatusStrip"
+                                      AutomationId="Lcd_StatusStrip"
+                                      ColumnDefinitions="Auto,Auto,*,Auto"
+                                      ColumnSpacing="8"
+                                      VerticalOptions="Center">
+                                    <Label Grid.Column="0"
+                                           AutomationId="Lcd_AngleIndicator"
+                                           Text="{Binding AngleModeText}"
+                                           TextColor="{DynamicResource DisplayMutedText}"
+                                           FontFamily="{StaticResource LcdMiniHistoryFont}"
+                                           FontSize="10"
+                                           FontAttributes="Bold"
+                                           VerticalTextAlignment="Center" />
+                                    <Label Grid.Column="1"
+                                           x:Name="LcdMemoIndicator"
+                                           AutomationId="Lcd_MemoIndicator"
+                                           Text="M"
+                                           TextColor="{DynamicResource DisplayText}"
+                                           FontFamily="{StaticResource LcdMiniHistoryFont}"
+                                           FontSize="10"
+                                           FontAttributes="Bold"
+                                           IsVisible="{Binding HasMemo}"
+                                           VerticalTextAlignment="Center">
+                                        <Label.Behaviors>
+                                            <behaviors:IndicatorGlowBehavior
+                                                IsActive="{Binding HasMemo}" />
+                                        </Label.Behaviors>
+                                    </Label>
+                                    <ImageButton Grid.Column="3"
+                                                 AutomationId="Lcd_OpenHistory"
+                                                 Command="{Binding OpenHistoryCommand}"
+                                                 BackgroundColor="Transparent"
+                                                 HeightRequest="20"
+                                                 WidthRequest="20"
+                                                 Padding="0"
+                                                 SemanticProperties.Description="기록 펼치기">
+                                        <ImageButton.Source>
+                                            <FontImageSource Glyph="&#x2630;"
+                                                             Color="{DynamicResource DisplayMutedText}"
+                                                             Size="14" />
+                                        </ImageButton.Source>
+                                    </ImageButton>
+                                </Grid>
+
+                                <!-- Mini history (3 lines) -->
+                                <Label Grid.Row="1"
+                                       Text="{Binding MiniHistoryPreview}"
                                        TextColor="{DynamicResource DisplayMutedText}"
-                                       FontSize="13"
-                                       FontFamily="monospace"
+                                       FontSize="{StaticResource LcdMiniHistoryFontSize}"
+                                       FontFamily="{StaticResource LcdMiniHistoryFont}"
+                                       LineHeight="{StaticResource MiniHistoryLineHeight}"
                                        LineBreakMode="WordWrap"
-                                       MaxLines="3"
+                                       MaxLines="{StaticResource MiniHistoryMaxLines}"
                                        HorizontalOptions="Fill"
                                        VerticalOptions="Start" />
 
+                                <!-- Expression entry -->
                                 <Entry AutomationId="ExpressionEntry"
-                                       Grid.Row="1"
+                                       Grid.Row="2"
                                        Text="{Binding Expression, Mode=TwoWay}"
                                        TextColor="{DynamicResource DisplayText}"
-                                       FontSize="18"
-                                       FontFamily="monospace"
+                                       FontSize="{StaticResource LcdExpressionFontSize}"
+                                       FontFamily="{StaticResource LcdExpressionFont}"
                                        BackgroundColor="Transparent"
                                        MinimumHeightRequest="48"
                                        HeightRequest="48"
@@ -127,19 +178,29 @@
                                        VerticalOptions="Fill"
                                        Margin="0" />
 
-                                <Label Grid.Row="2"
+                                <!-- Result label with outer glow -->
+                                <Label Grid.Row="3"
+                                       AutomationId="Lcd_Result"
+                                       SemanticProperties.Description="{Binding ResultAnnouncement}"
                                        Text="{Binding Display}"
                                        TextColor="{DynamicResource DisplayText}"
                                        FontSize="{Binding DisplayFontSize}"
                                        FontAttributes="Bold"
-                                       FontFamily="monospace"
+                                       FontFamily="{StaticResource LcdResultFont}"
                                        LineBreakMode="TailTruncation"
                                        MaxLines="1"
                                        HorizontalOptions="Fill"
                                        VerticalOptions="End"
                                        HorizontalTextAlignment="End"
                                        VerticalTextAlignment="End"
-                                       Padding="0,0,8,0" />
+                                       Padding="0,0,8,0">
+                                    <Label.Shadow>
+                                        <Shadow Brush="{DynamicResource DisplayText}"
+                                                Offset="0,0"
+                                                Radius="6"
+                                                Opacity="0.18" />
+                                    </Label.Shadow>
+                                </Label>
                             </Grid>
                         </Border>
                     </Border>
