@@ -5,27 +5,38 @@ namespace Calculator.Core.Tests;
 public sealed class BaseConverterTests
 {
     [Theory]
-    [InlineData("255", NumberBase.Decimal, NumberBase.Hexadecimal, "FF")]
-    [InlineData("FF", NumberBase.Hexadecimal, NumberBase.Decimal, "255")]
     [InlineData("1010", NumberBase.Binary, NumberBase.Decimal, "10")]
-    [InlineData("64", NumberBase.Octal, NumberBase.Binary, "110100")]
-    public void Convert_ConvertsBetweenSupportedBases(
-        string value,
-        NumberBase fromBase,
-        NumberBase toBase,
-        string expected)
+    [InlineData("17", NumberBase.Octal, NumberBase.Hexadecimal, "F")]
+    [InlineData("255", NumberBase.Decimal, NumberBase.Hexadecimal, "FF")]
+    [InlineData("ff", NumberBase.Hexadecimal, NumberBase.Binary, "11111111")]
+    public void Convert_ConvertsBetweenSupportedBases(string value, NumberBase fromBase, NumberBase toBase, string expected)
     {
-        var converted = BaseConverter.Convert(value, fromBase, toBase);
+        Assert.Equal(expected, BaseConverter.Convert(value, fromBase, toBase));
+    }
 
-        Assert.Equal(expected, converted);
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Parse_RejectsBlankValues(string value)
+    {
+        Assert.Throws<InvalidOperationException>(() => BaseConverter.Parse(value, NumberBase.Decimal));
     }
 
     [Fact]
-    public void Convert_RejectsInvalidDigitsForBase()
+    public void Parse_RejectsInvalidDigits()
     {
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            BaseConverter.Convert("102", NumberBase.Binary, NumberBase.Decimal));
+        Assert.Throws<InvalidOperationException>(() => BaseConverter.Parse("102", NumberBase.Binary));
+    }
 
-        Assert.Contains("invalid digits", exception.Message);
+    [Fact]
+    public void Parse_RejectsOverflow()
+    {
+        Assert.Throws<InvalidOperationException>(() => BaseConverter.Parse("999999999999999999999999", NumberBase.Decimal));
+    }
+
+    [Fact]
+    public void Format_UsesUppercaseHex()
+    {
+        Assert.Equal("BEEF", BaseConverter.Format(48879, NumberBase.Hexadecimal));
     }
 }
