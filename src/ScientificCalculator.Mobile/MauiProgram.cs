@@ -51,7 +51,17 @@ public static class MauiProgram
         builder.Services.AddSingleton<IClipboardService, ClipboardService>();
         builder.Services.AddSingleton<IGraphExportService, GraphExportService>();
         builder.Services.AddTransient<IMainPageDialogs, MainPageDialogs>();
-        builder.Services.AddTransient<MainViewModel>();
+        builder.Services.AddTransient<MainViewModel>(services =>
+        {
+            var localization = services.GetRequiredService<ILocalizationService>();
+            return new MainViewModel(
+                services.GetRequiredService<ICalculatorEngineFactory>(),
+                services.GetRequiredService<IHistoryRepository>(),
+                services.GetRequiredService<IDisplayFormatter>(),
+                services.GetRequiredService<INavigationService>(),
+                services.GetRequiredService<IMainPageDialogs>(),
+                key => localization[key]);
+        });
         builder.Services.AddSingleton<IHapticSettings, HapticSettingsAdapter>();
         builder.Services.AddSingleton<ISoundSettings, SoundSettings>();
         builder.Services.AddSingleton<ISettingsDialog, SettingsDialog>();

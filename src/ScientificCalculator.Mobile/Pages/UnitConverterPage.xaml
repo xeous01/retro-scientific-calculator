@@ -13,6 +13,7 @@
     <ScrollView>
         <VerticalStackLayout Padding="22" Spacing="14">
             <Label FontFamily="OpenSansSemibold" FontSize="26" Text="{loc:Translate Units_Title}" TextColor="{DynamicResource PrimaryText}" />
+            <Label AutomationId="Units_Hint" Text="{loc:Translate Empty_UnitsHint}" TextColor="{DynamicResource SecondaryText}" FontSize="13" Opacity="0.85" />
             <Picker AutomationId="Units_CategoryPicker" ItemDisplayBinding="{Binding Label, x:DataType=vm:UnitCategoryOption}" ItemsSource="{Binding CategoryOptions}" SelectedItem="{Binding SelectedCategoryOption, Mode=TwoWay}" Title="{loc:Translate Units_Category}" SemanticProperties.Description="{loc:Translate A11y_Units_Category}" />
             <Entry AutomationId="Units_ValueEntry" Keyboard="Numeric" Placeholder="{loc:Translate Units_Value}" Text="{Binding ValueText, Mode=TwoWay}" SemanticProperties.Description="{loc:Translate A11y_Units_Value}" />
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10">

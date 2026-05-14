@@ -5,6 +5,10 @@ public interface IHapticService
     bool IsEnabled { get; set; }
 
     void Light();
+
+    void Medium();
+
+    void Heavy();
 }
 
 public sealed class HapticService : IHapticService
@@ -17,7 +21,13 @@ public sealed class HapticService : IHapticService
         set => Preferences.Default.Set(HapticsEnabledKey, value);
     }
 
-    public void Light()
+    public void Light() => Perform(HapticFeedbackType.Click);
+
+    public void Medium() => Perform(HapticFeedbackType.Click);
+
+    public void Heavy() => Perform(HapticFeedbackType.LongPress);
+
+    private void Perform(HapticFeedbackType type)
     {
         if (!IsEnabled)
         {
@@ -26,7 +36,7 @@ public sealed class HapticService : IHapticService
 
         try
         {
-            HapticFeedback.Default.Perform(HapticFeedbackType.Click);
+            HapticFeedback.Default.Perform(type);
         }
         catch (FeatureNotSupportedException)
         {

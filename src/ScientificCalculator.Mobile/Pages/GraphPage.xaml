@@ -12,6 +12,7 @@
     <ScrollView>
         <VerticalStackLayout Padding="22" Spacing="12">
             <Label FontFamily="OpenSansSemibold" FontSize="26" Text="{loc:Translate Graph_Title}" TextColor="{DynamicResource PrimaryText}" />
+            <Label AutomationId="Graph_Hint" Text="{loc:Translate Empty_GraphHint}" TextColor="{DynamicResource SecondaryText}" FontSize="13" Opacity="0.85" />
             <CollectionView AutomationId="Graph_FunctionList" ItemsSource="{Binding Functions}" HeightRequest="250">
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="vm:GraphFunctionInput">

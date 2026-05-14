@@ -2,6 +2,14 @@ using System.Globalization;
 
 namespace Calculator.Core;
 
+public enum CalculatorErrorKind
+{
+    None,
+    DivideByZero,
+    Overflow,
+    DomainError
+}
+
 public sealed class StandardCalculatorEngine
 {
     private const int HistoryLimit = 20;
@@ -13,6 +21,8 @@ public sealed class StandardCalculatorEngine
     private bool hasError;
 
     public string Display => hasError ? "Error" : currentEntry;
+
+    public CalculatorErrorKind LastError { get; private set; } = CalculatorErrorKind.None;
 
     public string Expression => currentExpression;
 
@@ -198,6 +208,7 @@ public sealed class StandardCalculatorEngine
             currentEntry = Format(result);
             lastAnswer = currentEntry;
             hasError = false;
+            LastError = CalculatorErrorKind.None;
             history.Insert(0, new StandardHistoryEntry(currentExpression, currentEntry, DateTimeOffset.Now, nextHistoryNote));
             nextHistoryNote = string.Empty;
             if (history.Count > HistoryLimit)
@@ -209,16 +220,19 @@ public sealed class StandardCalculatorEngine
         {
             hasError = true;
             currentEntry = "Error";
+            LastError = CalculatorErrorKind.DomainError;
         }
         catch (DivideByZeroException)
         {
             hasError = true;
             currentEntry = "Error";
+            LastError = CalculatorErrorKind.DivideByZero;
         }
         catch (OverflowException)
         {
             hasError = true;
             currentEntry = "Error";
+            LastError = CalculatorErrorKind.Overflow;
         }
     }
 

@@ -25,6 +25,7 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly IDisplayFormatter displayFormatter;
     private readonly INavigationService navigationService;
     private readonly IMainPageDialogs dialogs;
+    private readonly Func<string, string> localize;
     private bool startNewExpressionOnNextInput;
     private DateTimeOffset lastHistoryRefresh = DateTimeOffset.MinValue;
     private string lastValidDisplayText = "0";
@@ -34,13 +35,15 @@ public sealed partial class MainViewModel : ObservableObject
         IHistoryRepository historyRepository,
         IDisplayFormatter displayFormatter,
         INavigationService navigationService,
-        IMainPageDialogs dialogs)
+        IMainPageDialogs dialogs,
+        Func<string, string>? localize = null)
     {
         calculator = calculatorEngineFactory.CreateStandardEngine();
         this.historyRepository = historyRepository;
         this.displayFormatter = displayFormatter;
         this.navigationService = navigationService;
         this.dialogs = dialogs;
+        this.localize = localize ?? (key => key);
         Display = "0";
         ScientificModeText = "SCI";
         AngleModeText = "DEG";
@@ -81,6 +84,15 @@ public sealed partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private string angleModeText;
+
+    [ObservableProperty]
+    private bool isError;
+
+    [ObservableProperty]
+    private string errorMessageKey = string.Empty;
+
+    [ObservableProperty]
+    private int errorPulseTick;
 
     public bool HasMemo => !string.IsNullOrWhiteSpace(CurrentMemo);
 
@@ -336,7 +348,30 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void UpdateDisplay()
     {
-        Display = GetDisplayText();
+        var rawText = GetDisplayText();
+        var wasError = IsError;
+        if (calculator.Display == "Error")
+        {
+            ErrorMessageKey = calculator.LastError switch
+            {
+                CalculatorErrorKind.DivideByZero => "Errors_DivideByZero",
+                CalculatorErrorKind.Overflow => "Errors_Overflow",
+                CalculatorErrorKind.DomainError => "Errors_DomainError",
+                _ => "Errors_Generic"
+            };
+            Display = localize(ErrorMessageKey);
+            IsError = true;
+            if (!wasError)
+            {
+                ErrorPulseTick++;
+            }
+        }
+        else
+        {
+            Display = rawText;
+            IsError = false;
+            ErrorMessageKey = string.Empty;
+        }
         DisplayFontSize = displayFormatter.GetResultFontSize(Display);
         RefreshHistory();
     }
@@ -370,12 +405,17 @@ public sealed partial class MainViewModel : ObservableObject
 
         lastHistoryRefresh = now;
         var history = calculator.History.ToList();
-        MiniHistoryPreview = string.Join(
+        var preview = string.Join(
             Environment.NewLine,
             HistoryPreviewFormatter.BuildMiniPreview(
                 history.Select(entry => entry with { Result = displayFormatter.FormatForDisplay(entry.Result) }),
                 MiniHistoryLineLimit,
                 MiniHistoryCharactersPerLine));
+        if (string.IsNullOrWhiteSpace(preview) && string.IsNullOrWhiteSpace(Expression))
+        {
+            preview = $"{localize("Empty_MainHint1")}{Environment.NewLine}{localize("Empty_MainHint2")}";
+        }
+        MiniHistoryPreview = preview;
 
         ExpandedHistory.Clear();
         foreach (var entry in history)

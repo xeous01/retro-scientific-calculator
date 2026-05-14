@@ -12,6 +12,7 @@
             </ResourceDictionary.MergedDictionaries>
             <markup:StringNotEmptyConverter x:Key="StringNotEmptyConverter" />
             <markup:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+            <markup:ErrorTextColorConverter x:Key="ErrorTextColorConverter" />
 
             <Style TargetType="Label">
                 <Setter Property="FontAutoScalingEnabled" Value="True" />

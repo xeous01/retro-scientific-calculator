@@ -160,6 +160,8 @@
                                        HorizontalOptions="Fill"
                                        VerticalOptions="Start" />
 
+
+
                                 <!-- Expression entry -->
                                 <Entry AutomationId="ExpressionEntry"
                                        Grid.Row="2"
@@ -178,12 +180,12 @@
                                        VerticalOptions="Fill"
                                        Margin="0" />
 
-                                <!-- Result label with outer glow -->
+                                <!-- Result label with outer glow + error color/shake -->
                                 <Label Grid.Row="3"
+                                       x:Name="LcdResultLabel"
                                        AutomationId="Lcd_Result"
                                        SemanticProperties.Description="{Binding ResultAnnouncement}"
                                        Text="{Binding Display}"
-                                       TextColor="{DynamicResource DisplayText}"
                                        FontSize="{Binding DisplayFontSize}"
                                        FontAttributes="Bold"
                                        FontFamily="{StaticResource LcdResultFont}"
@@ -193,13 +195,17 @@
                                        VerticalOptions="End"
                                        HorizontalTextAlignment="End"
                                        VerticalTextAlignment="End"
-                                       Padding="0,0,8,0">
+                                       Padding="0,0,8,0"
+                                       TextColor="{Binding IsError, Converter={StaticResource ErrorTextColorConverter}}">
                                     <Label.Shadow>
                                         <Shadow Brush="{DynamicResource DisplayText}"
                                                 Offset="0,0"
                                                 Radius="6"
                                                 Opacity="0.18" />
                                     </Label.Shadow>
+                                    <Label.Behaviors>
+                                        <behaviors:ShakeBehavior TriggerTick="{Binding ErrorPulseTick}" />
+                                    </Label.Behaviors>
                                 </Label>
                             </Grid>
                         </Border>

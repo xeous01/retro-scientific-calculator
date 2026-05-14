@@ -396,4 +396,10 @@
   <data name="Errors_Overflow" xml:space="preserve"><value>The result is too large.</value></data>
   <data name="Errors_Generic" xml:space="preserve"><value>Something went wrong. Please try again.</value></data>
   <data name="Errors_Export_Failed" xml:space="preserve"><value>Could not export this result.</value></data>
+  <data name="Empty_MainHint1" xml:space="preserve"><value>Try: sin(30)</value></data>
+  <data name="Empty_MainHint2" xml:space="preserve"><value>Try: 1024 × 768</value></data>
+  <data name="Empty_HistoryHint" xml:space="preserve"><value>Calculations you make appear here.</value></data>
+  <data name="Empty_UnitsHint" xml:space="preserve"><value>Pin your favorite unit pairs for one-tap access.</value></data>
+  <data name="Empty_StatsHint" xml:space="preserve"><value>Paste numbers separated by space, comma, or line break.</value></data>
+  <data name="Empty_GraphHint" xml:space="preserve"><value>Try a preset to get started.</value></data>
 </root>
