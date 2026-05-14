@@ -7,13 +7,16 @@ public sealed class JsonHistoryRepository : IHistoryRepository
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly SemaphoreSlim saveLock = new(1, 1);
+    private readonly object ctsLock = new();
     private readonly string historyFilePath;
     private CancellationTokenSource? pendingSave;
 
+#if ANDROID || IOS || MACCATALYST || WINDOWS || TIZEN
     public JsonHistoryRepository()
         : this(Path.Combine(FileSystem.AppDataDirectory, "history.json"))
     {
     }
+#endif
 
     public JsonHistoryRepository(string historyFilePath)
     {
@@ -46,11 +49,32 @@ public sealed class JsonHistoryRepository : IHistoryRepository
 
     public async Task SaveAsync(IEnumerable<StandardHistoryEntry> entries, CancellationToken cancellationToken = default)
     {
-        pendingSave?.Cancel();
-        pendingSave?.Dispose();
-        pendingSave = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        var token = pendingSave.Token;
         var snapshot = entries.ToList();
+        CancellationTokenSource nextCts;
+        CancellationToken token;
+        CancellationTokenSource? previous;
+        lock (ctsLock)
+        {
+            previous = pendingSave;
+            nextCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            pendingSave = nextCts;
+            token = nextCts.Token;
+        }
+
+        if (previous is not null)
+        {
+            try
+            {
+                previous.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+            finally
+            {
+                previous.Dispose();
+            }
+        }
 
         try
         {
@@ -77,7 +101,28 @@ public sealed class JsonHistoryRepository : IHistoryRepository
 
     public Task ClearAsync(CancellationToken cancellationToken = default)
     {
-        pendingSave?.Cancel();
+        CancellationTokenSource? previous;
+        lock (ctsLock)
+        {
+            previous = pendingSave;
+            pendingSave = null;
+        }
+
+        if (previous is not null)
+        {
+            try
+            {
+                previous.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+            finally
+            {
+                previous.Dispose();
+            }
+        }
+
         if (File.Exists(historyFilePath))
         {
             File.Delete(historyFilePath);

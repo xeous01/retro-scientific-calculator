@@ -28,7 +28,7 @@ public partial class App : Application
         {
             if (args.ExceptionObject is Exception exception)
             {
-                crashLogService.WriteAsync(exception, "AppDomain.UnhandledException").GetAwaiter().GetResult();
+                WriteCrashLogWithTimeout(exception, "AppDomain.UnhandledException");
             }
         };
 
@@ -41,8 +41,20 @@ public partial class App : Application
 #if ANDROID
         Android.Runtime.AndroidEnvironment.UnhandledExceptionRaiser += (_, args) =>
         {
-            crashLogService.WriteAsync(args.Exception, "AndroidEnvironment.UnhandledExceptionRaiser").GetAwaiter().GetResult();
+            WriteCrashLogWithTimeout(args.Exception, "AndroidEnvironment.UnhandledExceptionRaiser");
         };
 #endif
+    }
+
+    private void WriteCrashLogWithTimeout(Exception exception, string source)
+    {
+        try
+        {
+            Task.Run(() => crashLogService.WriteAsync(exception, source)).Wait(TimeSpan.FromSeconds(2));
+        }
+        catch (Exception)
+        {
+            // Crash logging must never escalate into a second fault — drop the log if it times out or throws.
+        }
     }
 }
