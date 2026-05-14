@@ -86,9 +86,23 @@ public static class MauiProgram
             return new GraphViewModel(
                 new Calculator.Core.GraphSeriesGenerator(),
                 services.GetRequiredService<IGraphExportService>(),
-                key => localization[key]);
+                key => localization[key],
+                services.GetRequiredService<IThemeService>(),
+                LookupResourceColor);
         });
 
         return builder.Build();
+    }
+
+    private static Color? LookupResourceColor(string key)
+    {
+        if (Application.Current?.Resources is { } resources
+            && resources.TryGetValue(key, out var value)
+            && value is Color color)
+        {
+            return color;
+        }
+
+        return null;
     }
 }

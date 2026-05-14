@@ -14,6 +14,7 @@ public partial class GraphPage : ContentPage
             ?? new GraphViewModel();
         GraphCanvas.Drawable = new GraphDrawable(ViewModel);
         ViewModel.PropertyChanged += (_, args) => { if (args.PropertyName is nameof(GraphViewModel.Series) or nameof(GraphViewModel.Viewport)) GraphCanvas.Invalidate(); };
+        ViewModel.RedrawRequested += (_, _) => GraphCanvas.Invalidate();
     }
 
     private void OnPanUpdated(object? sender, PanUpdatedEventArgs e) { if (e.StatusType == GestureStatus.Completed) ViewModel.Pan(e.TotalX, e.TotalY); }

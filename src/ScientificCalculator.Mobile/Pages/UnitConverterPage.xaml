@@ -23,7 +23,7 @@
                 <Button AutomationId="Units_ConvertButton" BackgroundColor="{DynamicResource AccentKey}" Command="{Binding ConvertCommand}" CornerRadius="8" Text="{loc:Translate Units_Convert}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Units_Convert}" />
                 <Button AutomationId="Units_PinFavoriteButton" Grid.Column="1" BackgroundColor="{DynamicResource ToolbarKey}" Command="{Binding PinCurrentPairCommand}" CornerRadius="8" Text="{loc:Translate Units_Pin}" TextColor="{DynamicResource PrimaryText}" SemanticProperties.Description="{loc:Translate A11y_Units_Pin}" />
             </Grid>
-            <Label Text="{Binding ErrorText}" TextColor="#A33D25" IsVisible="{Binding ErrorText, Converter={StaticResource StringNotEmptyConverter}}" />
+            <Label Text="{Binding ErrorText}" TextColor="{DynamicResource DangerText}" IsVisible="{Binding ErrorText, Converter={StaticResource StringNotEmptyConverter}}" />
             <Border Padding="18" BackgroundColor="{DynamicResource DisplayBackground}" Stroke="{DynamicResource PanelStroke}" StrokeThickness="1.5">
                 <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
                 <Label AutomationId="Units_Result" FontFamily="monospace" FontSize="28" HorizontalTextAlignment="End" Text="{Binding ResultText}" TextColor="{DynamicResource PrimaryText}" />

@@ -57,6 +57,11 @@
     <Color x:Key="CasioHistorySheetInnerStroke">#A99E7B</Color>
     <Color x:Key="CasioHistorySheetShadow">#1A1812</Color>
     <Color x:Key="DangerText">#B74F2E</Color>
+    <Color x:Key="GraphGridLine">#C9BC93</Color>
+    <Color x:Key="GraphAxisLine">#7A6E48</Color>
+    <Color x:Key="GraphAxisLabel">#3E3422</Color>
+    <Color x:Key="GraphLegendBackground">#FFFCEC</Color>
+    <Color x:Key="GraphLegendText">#2C2618</Color>
     <SolidColorBrush x:Key="CasioOuterShadowBrush" Color="#9B8D68" />
     <SolidColorBrush x:Key="CasioDisplayShadowBrush" Color="#2D2B22" />
     <SolidColorBrush x:Key="CasioHistorySheetShadowBrush" Color="#1A1812" />

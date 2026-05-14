@@ -22,7 +22,7 @@
                 <Button AutomationId="Stats_CalculateButton" BackgroundColor="{DynamicResource AccentKey}" Command="{Binding CalculateCommand}" CornerRadius="8" Text="{loc:Translate Stats_Calculate}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Stats_Calculate}" />
                 <Button AutomationId="Stats_CopyButton" Grid.Column="1" BackgroundColor="{DynamicResource ToolbarKey}" Command="{Binding CopyResultsCommand}" CornerRadius="8" Text="{loc:Translate Stats_Copy}" TextColor="{DynamicResource PrimaryText}" SemanticProperties.Description="{loc:Translate A11y_Stats_Copy}" />
             </Grid>
-            <Label Text="{Binding ErrorText}" TextColor="#A33D25" IsVisible="{Binding ErrorText, Converter={StaticResource StringNotEmptyConverter}}" />
+            <Label Text="{Binding ErrorText}" TextColor="{DynamicResource DangerText}" IsVisible="{Binding ErrorText, Converter={StaticResource StringNotEmptyConverter}}" />
             <CollectionView AutomationId="Stats_ResultList" ItemsSource="{Binding Results}">
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="vm:StatisticRow">

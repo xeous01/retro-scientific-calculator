@@ -3,26 +3,41 @@ using System.Globalization;
 using Calculator.Core;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Maui.Graphics;
 using ScientificCalculator.Mobile.Services;
 
 namespace ScientificCalculator.Mobile.ViewModels;
 
-public sealed partial class GraphViewModel : ObservableObject
+public sealed partial class GraphViewModel : ObservableObject, IDisposable
 {
     private readonly GraphSeriesGenerator generator;
     private readonly IGraphExportService? exportService;
     private readonly Func<string, string> localize;
+    private readonly IThemeService? themeService;
+    private readonly Func<string, Color?>? colorLookup;
 
     public GraphViewModel()
-        : this(new GraphSeriesGenerator(), null, key => key)
+        : this(new GraphSeriesGenerator(), null, key => key, null, null)
     {
     }
 
     public GraphViewModel(GraphSeriesGenerator generator, IGraphExportService? exportService, Func<string, string> localize)
+        : this(generator, exportService, localize, null, null)
+    {
+    }
+
+    public GraphViewModel(GraphSeriesGenerator generator, IGraphExportService? exportService, Func<string, string> localize, IThemeService? themeService)
+        : this(generator, exportService, localize, themeService, null)
+    {
+    }
+
+    public GraphViewModel(GraphSeriesGenerator generator, IGraphExportService? exportService, Func<string, string> localize, IThemeService? themeService, Func<string, Color?>? colorLookup)
     {
         this.generator = generator;
         this.exportService = exportService;
         this.localize = localize;
+        this.themeService = themeService;
+        this.colorLookup = colorLookup;
         Functions =
         [
             new GraphFunctionInput("sin(x)", "#2F80ED", true),
@@ -30,7 +45,52 @@ public sealed partial class GraphViewModel : ObservableObject
             new GraphFunctionInput("tan(x)", "#EB5757", false),
             new GraphFunctionInput("x^2", "#9B51E0", false)
         ];
+        RefreshThemeColors();
+        if (this.themeService is not null)
+        {
+            this.themeService.ThemeChanged += OnThemeChanged;
+        }
         Plot();
+    }
+
+    public event EventHandler? RedrawRequested;
+
+    public Color GridColor { get; private set; } = Color.FromArgb("#334D5C");
+
+    public Color AxisColor { get; private set; } = Color.FromArgb("#93A1A1");
+
+    public Color AxisLabelColor { get; private set; } = Color.FromArgb("#DCE6D3");
+
+    public Color LegendBackgroundColor { get; private set; } = Color.FromArgb("#F5F0DC");
+
+    public Color LegendTextColor { get; private set; } = Color.FromArgb("#2E332C");
+
+    public void Dispose()
+    {
+        if (themeService is not null)
+        {
+            themeService.ThemeChanged -= OnThemeChanged;
+        }
+    }
+
+    private void OnThemeChanged(object? sender, ThemeChangedEventArgs e)
+    {
+        RefreshThemeColors();
+        RedrawRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void RefreshThemeColors()
+    {
+        GridColor = ResolveColor("GraphGridLine", GridColor);
+        AxisColor = ResolveColor("GraphAxisLine", AxisColor);
+        AxisLabelColor = ResolveColor("GraphAxisLabel", AxisLabelColor);
+        LegendBackgroundColor = ResolveColor("GraphLegendBackground", LegendBackgroundColor);
+        LegendTextColor = ResolveColor("GraphLegendText", LegendTextColor);
+    }
+
+    private Color ResolveColor(string key, Color fallback)
+    {
+        return colorLookup?.Invoke(key) ?? fallback;
     }
 
     [ObservableProperty]
