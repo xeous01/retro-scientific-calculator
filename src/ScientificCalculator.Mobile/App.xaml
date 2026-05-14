@@ -11,12 +11,32 @@
             <markup:StringNotEmptyConverter x:Key="StringNotEmptyConverter" />
             <markup:InvertedBoolConverter x:Key="InvertedBoolConverter" />
 
+            <Style TargetType="Label">
+                <Setter Property="FontAutoScalingEnabled" Value="True" />
+            </Style>
+
+            <Style TargetType="Entry">
+                <Setter Property="FontAutoScalingEnabled" Value="True" />
+                <Setter Property="MinimumHeightRequest" Value="48" />
+            </Style>
+
+            <Style TargetType="Editor">
+                <Setter Property="FontAutoScalingEnabled" Value="True" />
+                <Setter Property="MinimumHeightRequest" Value="48" />
+            </Style>
+
+            <Style TargetType="Picker">
+                <Setter Property="FontAutoScalingEnabled" Value="True" />
+                <Setter Property="MinimumHeightRequest" Value="48" />
+            </Style>
+
             <Style x:Key="CasioKeyBaseStyle" TargetType="Button">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextDark}" />
                 <Setter Property="CornerRadius" Value="8" />
                 <Setter Property="BorderWidth" Value="1.4" />
                 <Setter Property="BorderColor" Value="{DynamicResource HistoryDivider}" />
                 <Setter Property="FontFamily" Value="OpenSansSemibold" />
+                <Setter Property="FontAutoScalingEnabled" Value="True" />
                 <Setter Property="FontSize" Value="28" />
                 <Setter Property="Padding" Value="0" />
                 <Setter Property="MinimumHeightRequest" Value="54" />
@@ -84,6 +104,7 @@
                 <Setter Property="BorderWidth" Value="1.5" />
                 <Setter Property="BorderColor" Value="{DynamicResource HistoryDivider}" />
                 <Setter Property="FontFamily" Value="OpenSansSemibold" />
+                <Setter Property="FontAutoScalingEnabled" Value="True" />
                 <Setter Property="FontSize" Value="26" />
                 <Setter Property="Padding" Value="0" />
                 <Setter Property="MinimumHeightRequest" Value="68" />

@@ -11,7 +11,17 @@ public class MainActivity : MauiAppCompatActivity
 {
     protected override void OnCreate(Bundle? savedInstanceState)
     {
+#if DEBUG
+        var forceCrashLog = Intent?.GetBooleanExtra("forceCrashLog", false) == true;
+#endif
         base.OnCreate(savedInstanceState);
+#if DEBUG
+        if (forceCrashLog)
+        {
+            throw new InvalidOperationException("Intentional crash log verification.");
+        }
+#endif
+
         ApplyAndroidCulture();
 
         Window?.SetStatusBarColor(Android.Graphics.Color.ParseColor("#D9D7BF"));

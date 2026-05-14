@@ -391,4 +391,9 @@
   <data name="A11y_Graph_Canvas" xml:space="preserve"><value>Graph canvas with {0} functions. X range {1} to {2}, Y range {3} to {4}</value></data>
   <data name="Error_Graph_Range" xml:space="preserve"><value>Check the graph range and step.</value></data>
   <data name="Error_Graph_Expression" xml:space="preserve"><value>Check the graph expression.</value></data>
+  <data name="Errors_DivideByZero" xml:space="preserve"><value>Cannot divide by zero.</value></data>
+  <data name="Errors_DomainError" xml:space="preserve"><value>Check the valid input range.</value></data>
+  <data name="Errors_Overflow" xml:space="preserve"><value>The result is too large.</value></data>
+  <data name="Errors_Generic" xml:space="preserve"><value>Something went wrong. Please try again.</value></data>
+  <data name="Errors_Export_Failed" xml:space="preserve"><value>Could not export this result.</value></data>
 </root>

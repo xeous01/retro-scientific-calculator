@@ -19,12 +19,14 @@ public sealed partial class MainViewModel : ObservableObject
 {
     private const int MiniHistoryLineLimit = 3;
     private const int MiniHistoryCharactersPerLine = 35;
+    private static readonly TimeSpan HistoryRefreshInterval = TimeSpan.FromMilliseconds(16);
     private readonly StandardCalculatorEngine calculator;
     private readonly IHistoryRepository historyRepository;
     private readonly IDisplayFormatter displayFormatter;
     private readonly INavigationService navigationService;
     private readonly IMainPageDialogs dialogs;
     private bool startNewExpressionOnNextInput;
+    private DateTimeOffset lastHistoryRefresh = DateTimeOffset.MinValue;
     private string lastValidDisplayText = "0";
 
     public MainViewModel(
@@ -86,7 +88,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         var entries = await historyRepository.LoadAsync();
         calculator.LoadHistory(entries);
-        RefreshHistory();
+        RefreshHistory(force: true);
     }
 
     public void SetIsLandscape(bool value)
@@ -148,6 +150,7 @@ public sealed partial class MainViewModel : ObservableObject
         Expression = calculator.Expression;
         startNewExpressionOnNextInput = true;
         SaveHistory();
+        RefreshHistory(force: true);
         UpdateDisplay();
     }
 
@@ -245,7 +248,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         SaveHistory();
-        RefreshHistory();
+        RefreshHistory(force: true);
     }
 
     [RelayCommand]
@@ -264,7 +267,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         calculator.UpdateHistoryNote(entry, note);
         SaveHistory();
-        RefreshHistory();
+        RefreshHistory(force: true);
     }
 
     [RelayCommand]
@@ -282,7 +285,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         calculator.ClearHistory();
         await historyRepository.ClearAsync();
-        RefreshHistory();
+        RefreshHistory(force: true);
     }
 
     private string ResolveKey(string key)
@@ -350,8 +353,15 @@ public sealed partial class MainViewModel : ObservableObject
         return lastValidDisplayText;
     }
 
-    private void RefreshHistory()
+    private void RefreshHistory(bool force = false)
     {
+        var now = DateTimeOffset.UtcNow;
+        if (!force && now - lastHistoryRefresh < HistoryRefreshInterval)
+        {
+            return;
+        }
+
+        lastHistoryRefresh = now;
         var history = calculator.History.ToList();
         MiniHistoryPreview = string.Join(
             Environment.NewLine,

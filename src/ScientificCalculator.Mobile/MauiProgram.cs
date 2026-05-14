@@ -39,6 +39,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<INavigationService, ShellNavigationService>();
         builder.Services.AddSingleton<IDialogService, DialogService>();
         builder.Services.AddSingleton<IHistoryRepository, JsonHistoryRepository>();
+        builder.Services.AddSingleton<ICrashLogService, CrashLogService>();
         builder.Services.AddSingleton<IDisplayFormatter, DisplayFormatter>();
         builder.Services.AddSingleton<IResponsiveLayoutService, ResponsiveLayoutService>();
         builder.Services.AddSingleton<ICalculatorEngineFactory, CalculatorEngineFactory>();
