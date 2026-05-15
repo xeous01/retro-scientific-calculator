@@ -1,6 +1,10 @@
 using Microsoft.Extensions.Logging;
 using ScientificCalculator.Mobile.Services;
 using ScientificCalculator.Mobile.ViewModels;
+#if ANDROID
+using Microsoft.Maui.Handlers;
+#endif
+
 namespace ScientificCalculator.Mobile;
 
 public static class MauiProgram
@@ -16,6 +20,18 @@ public static class MauiProgram
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 fonts.AddFont("DSEG7Classic-Bold.ttf", "Dseg7ClassicBold");
             });
+
+#if ANDROID
+        EntryHandler.Mapper.AppendToMapping("CalculatorExpressionInput", (handler, view) =>
+        {
+            if (view.AutomationId == "ExpressionEntry")
+            {
+                handler.PlatformView.ShowSoftInputOnFocus = false;
+                handler.PlatformView.Background = null;
+                handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
+            }
+        });
+#endif
 
 #if DEBUG
         builder.Logging.AddDebug();

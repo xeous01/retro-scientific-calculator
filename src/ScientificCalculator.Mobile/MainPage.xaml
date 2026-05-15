@@ -262,20 +262,22 @@
 
 
 
-                                <!-- Expression display -->
-                                <Label AutomationId="ExpressionEntry"
+                                <!-- Expression entry (editable; tap to position cursor, OS copy/paste menu available) -->
+                                <Entry AutomationId="ExpressionEntry"
                                        Grid.Row="1"
-                                       Text="{Binding Expression}"
+                                       Text="{Binding Expression, Mode=TwoWay}"
                                        TextColor="{DynamicResource DisplayText}"
                                        FontSize="{StaticResource LcdExpressionFontSize}"
                                        FontFamily="{StaticResource LcdExpressionFont}"
+                                       BackgroundColor="Transparent"
                                        MinimumHeightRequest="42"
                                        HeightRequest="42"
+                                       ClearButtonVisibility="Never"
+                                       IsSpellCheckEnabled="False"
+                                       IsTextPredictionEnabled="False"
+                                       Keyboard="Plain"
                                        HorizontalTextAlignment="Start"
                                        VerticalTextAlignment="Center"
-                                       LineBreakMode="HeadTruncation"
-                                       MaxLines="1"
-                                       Padding="0"
                                        VerticalOptions="End"
                                        Margin="0,0,0,-1" />
 
