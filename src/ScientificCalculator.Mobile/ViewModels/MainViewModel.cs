@@ -408,9 +408,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             if (calculator.TryPreviewExpression(Expression, out var preview))
             {
-                lastValidDisplayText = preview == calculator.Display
-                    ? displayFormatter.FormatForDisplay(preview)
-                    : $"= {displayFormatter.FormatForDisplay(preview)}";
+                lastValidDisplayText = displayFormatter.FormatForDisplay(preview);
                 return lastValidDisplayText;
             }
 

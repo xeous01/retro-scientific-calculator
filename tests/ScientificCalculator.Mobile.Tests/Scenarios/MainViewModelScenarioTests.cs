@@ -25,7 +25,7 @@ public sealed class MainViewModelScenarioTests
 
         Press(viewModel, "1", "0", "0", "0", "+", "2", "+", "(");
 
-        Assert.Equal("= 1,002", viewModel.Display);
+        Assert.Equal("1,002", viewModel.Display);
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public sealed class MainViewModelScenarioTests
         var degreePreview = viewModel.Display;
         viewModel.ToggleAngleCommand.Execute(null);
 
-        Assert.Equal("= 1", degreePreview);
+        Assert.Equal("1", degreePreview);
         Assert.NotEqual(degreePreview, viewModel.Display);
         Assert.Equal(AngleMode.Radians, viewModel.AngleMode);
     }

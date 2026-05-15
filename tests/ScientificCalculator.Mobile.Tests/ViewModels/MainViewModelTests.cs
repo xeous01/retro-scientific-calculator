@@ -16,7 +16,7 @@ public sealed class MainViewModelTests
         viewModel.PressKeyCommand.Execute("2");
 
         Assert.Equal("1+2", viewModel.Expression);
-        Assert.Equal("= 3", viewModel.Display);
+        Assert.Equal("3", viewModel.Display);
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class MainViewModelTests
         viewModel.BackspaceCommand.Execute(null);
 
         Assert.Equal("1+", viewModel.Expression);
-        Assert.Equal("= 3", viewModel.Display);
+        Assert.Equal("3", viewModel.Display);
     }
 
     [Fact]
