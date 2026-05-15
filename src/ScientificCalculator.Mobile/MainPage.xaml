@@ -100,7 +100,7 @@
                                 StrokeShape="RoundRectangle 8"
                                 Padding="{StaticResource DisplayInnerPadding}"
                                 Background="{DynamicResource CasioDisplayGlassBrush}">
-                            <Grid RowDefinitions="20,*,48,56" RowSpacing="2">
+                            <Grid RowDefinitions="20,*,48,1,56" RowSpacing="2">
 
                                 <!-- LCD status strip (DEG/RAD, M, open-history icon) -->
                                 <Grid Grid.Row="0"
@@ -151,8 +151,9 @@
                                 <!-- Mini history (3 lines) -->
                                 <Label Grid.Row="1"
                                        Text="{Binding MiniHistoryPreview}"
-                                       TextColor="{DynamicResource DisplayMutedText}"
-                                       FontSize="{StaticResource LcdMiniHistoryFontSize}"
+                                       TextColor="{DynamicResource DisplayText}"
+                                       Opacity="0.65"
+                                       FontSize="16"
                                        FontFamily="{StaticResource LcdMiniHistoryFont}"
                                        LineHeight="{StaticResource MiniHistoryLineHeight}"
                                        LineBreakMode="WordWrap"
@@ -180,8 +181,16 @@
                                        VerticalOptions="Fill"
                                        Margin="0" />
 
+                                <!-- LCD divider between expression and result -->
+                                <BoxView Grid.Row="3"
+                                         HeightRequest="1"
+                                         Color="{DynamicResource DisplayDivider}"
+                                         Opacity="0.55"
+                                         HorizontalOptions="Fill"
+                                         VerticalOptions="Center" />
+
                                 <!-- Result label with outer glow + error color/shake -->
-                                <Label Grid.Row="3"
+                                <Label Grid.Row="4"
                                        x:Name="LcdResultLabel"
                                        AutomationId="Lcd_Result"
                                        SemanticProperties.Description="{Binding ResultAnnouncement}"
