@@ -15,22 +15,39 @@
             <markup:ErrorTextColorConverter x:Key="ErrorTextColorConverter" />
 
             <Style TargetType="Label">
+                <Setter Property="TextColor" Value="{DynamicResource PrimaryText}" />
                 <Setter Property="FontAutoScalingEnabled" Value="True" />
             </Style>
 
             <Style TargetType="Entry">
+                <Setter Property="TextColor" Value="{DynamicResource PrimaryText}" />
+                <Setter Property="PlaceholderColor" Value="{DynamicResource SecondaryText}" />
                 <Setter Property="FontAutoScalingEnabled" Value="True" />
                 <Setter Property="MinimumHeightRequest" Value="48" />
             </Style>
 
             <Style TargetType="Editor">
+                <Setter Property="TextColor" Value="{DynamicResource PrimaryText}" />
+                <Setter Property="PlaceholderColor" Value="{DynamicResource SecondaryText}" />
                 <Setter Property="FontAutoScalingEnabled" Value="True" />
                 <Setter Property="MinimumHeightRequest" Value="48" />
             </Style>
 
             <Style TargetType="Picker">
+                <Setter Property="TextColor" Value="{DynamicResource PrimaryText}" />
+                <Setter Property="TitleColor" Value="{DynamicResource SecondaryText}" />
+                <Setter Property="BackgroundColor" Value="Transparent" />
                 <Setter Property="FontAutoScalingEnabled" Value="True" />
                 <Setter Property="MinimumHeightRequest" Value="48" />
+            </Style>
+
+            <Style x:Key="ToolPageButtonStyle" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="{DynamicResource ToolbarKey}" />
+                <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="MinimumHeightRequest" Value="44" />
+                <Setter Property="FontFamily" Value="OpenSansRegular" />
+                <Setter Property="FontAutoScalingEnabled" Value="True" />
             </Style>
 
             <Style x:Key="CasioKeyBaseStyle" TargetType="Button">

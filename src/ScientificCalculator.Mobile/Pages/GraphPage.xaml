@@ -32,7 +32,7 @@
             </Grid>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                 <Button AutomationId="Graph_PlotButton" BackgroundColor="{DynamicResource AccentKey}" Command="{Binding PlotCommand}" CornerRadius="8" Text="{loc:Translate Graph_Plot}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Graph_Plot}" />
-                <Button AutomationId="Graph_ShareButton" Grid.Column="1" BackgroundColor="{DynamicResource ToolbarKey}" Command="{Binding SharePngCommand}" CornerRadius="8" Text="{loc:Translate Graph_SharePng}" TextColor="{DynamicResource PrimaryText}" SemanticProperties.Description="{loc:Translate A11y_Graph_SharePng}" />
+                <Button AutomationId="Graph_ShareButton" Grid.Column="1" BackgroundColor="{DynamicResource ToolbarKey}" Command="{Binding SharePngCommand}" CornerRadius="8" Text="{loc:Translate Graph_SharePng}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Graph_SharePng}" />
             </Grid>
             <Label Text="{Binding ErrorText}" TextColor="{DynamicResource DangerText}" IsVisible="{Binding ErrorText, Converter={StaticResource StringNotEmptyConverter}}" />
             <Border HeightRequest="420" BackgroundColor="{DynamicResource PanelBackground}" Stroke="{DynamicResource HistoryDivider}">
