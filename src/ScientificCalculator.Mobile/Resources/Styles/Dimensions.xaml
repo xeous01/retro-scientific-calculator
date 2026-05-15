@@ -25,6 +25,6 @@
 
     <!-- Mini history -->
     <x:Double x:Key="MiniHistoryLineHeight">1.4</x:Double>
-    <x:Int32 x:Key="MiniHistoryMaxLines">2</x:Int32>
+    <x:Int32 x:Key="MiniHistoryMaxLines">3</x:Int32>
 
 </ResourceDictionary>

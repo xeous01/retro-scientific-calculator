@@ -17,7 +17,7 @@ public interface IMainPageDialogs
 
 public sealed partial class MainViewModel : ObservableObject
 {
-    private const int MiniHistoryLineLimit = 2;
+    private const int MiniHistoryLineLimit = 3;
     private const int MiniHistoryCharactersPerLine = 35;
     private static readonly TimeSpan HistoryRefreshInterval = TimeSpan.FromMilliseconds(16);
     private readonly StandardCalculatorEngine calculator;
@@ -67,6 +67,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(MiniHistoryLine1))]
     [NotifyPropertyChangedFor(nameof(MiniHistoryLine2))]
+    [NotifyPropertyChangedFor(nameof(MiniHistoryLine3))]
     private string miniHistoryPreview = string.Empty;
 
     public string MiniHistoryLine1
@@ -87,13 +88,26 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    public string MiniHistoryLine3
+    {
+        get
+        {
+            var lines = MiniHistoryPreview.Split('\n', StringSplitOptions.None);
+            return lines.Length > 2 ? lines[2] : string.Empty;
+        }
+    }
+
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPortraitScientificMode))]
+    [NotifyPropertyChangedFor(nameof(IsLandscapeScientificMode))]
     private bool isScientificMode;
 
     [ObservableProperty]
     private AngleMode angleMode = AngleMode.Degrees;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPortraitScientificMode))]
+    [NotifyPropertyChangedFor(nameof(IsLandscapeScientificMode))]
     private bool isLandscape;
 
     [ObservableProperty]
@@ -141,6 +155,10 @@ public sealed partial class MainViewModel : ObservableObject
         string.IsNullOrWhiteSpace(Expression)
             ? $"결과 {Display}"
             : $"식 {Expression} 결과 {Display}";
+
+    public bool IsPortraitScientificMode => IsScientificMode && !IsLandscape;
+
+    public bool IsLandscapeScientificMode => IsScientificMode && IsLandscape;
 
     public ObservableCollection<HistoryEntryView> ExpandedHistory { get; } = [];
 
