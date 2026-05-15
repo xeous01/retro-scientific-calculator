@@ -13,6 +13,8 @@ public interface IMainPageDialogs
     Task<string?> EditCurrentMemoAsync(string message, string initialValue);
 
     Task<string?> EditHistoryNoteAsync(StandardHistoryEntry entry);
+
+    Task<string?> PickToolAsync();
 }
 
 public sealed partial class MainViewModel : ObservableObject
@@ -25,10 +27,12 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly IDisplayFormatter displayFormatter;
     private readonly INavigationService navigationService;
     private readonly IMainPageDialogs dialogs;
+    private readonly IClipboardService? clipboard;
     private readonly Func<string, string> localize;
     private bool startNewExpressionOnNextInput;
     private DateTimeOffset lastHistoryRefresh = DateTimeOffset.MinValue;
     private string lastValidDisplayText = "0";
+    private int toastDismissToken;
 
     public MainViewModel(
         ICalculatorEngineFactory calculatorEngineFactory,
@@ -36,13 +40,15 @@ public sealed partial class MainViewModel : ObservableObject
         IDisplayFormatter displayFormatter,
         INavigationService navigationService,
         IMainPageDialogs dialogs,
-        Func<string, string>? localize = null)
+        Func<string, string>? localize = null,
+        IClipboardService? clipboard = null)
     {
         calculator = calculatorEngineFactory.CreateStandardEngine();
         this.historyRepository = historyRepository;
         this.displayFormatter = displayFormatter;
         this.navigationService = navigationService;
         this.dialogs = dialogs;
+        this.clipboard = clipboard;
         this.localize = localize ?? (key => key);
         Display = "0";
         ScientificModeText = "SCI";
@@ -133,6 +139,12 @@ public sealed partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private bool isCoachmarkVisible;
+
+    [ObservableProperty]
+    private bool isToastVisible;
+
+    [ObservableProperty]
+    private string toastMessage = string.Empty;
 
     private Action? onCoachmarkDismissed;
 
@@ -280,6 +292,48 @@ public sealed partial class MainViewModel : ObservableObject
     private Task OpenSettings()
     {
         return navigationService.GoToAsync("settings");
+    }
+
+    [RelayCommand]
+    private async Task OpenTools()
+    {
+        var selectedKey = await dialogs.PickToolAsync();
+        switch (selectedKey)
+        {
+            case "Tools_UnitConverter":
+                await navigationService.GoToAsync("units");
+                break;
+            case "Tools_Statistics":
+                await navigationService.GoToAsync("statistics");
+                break;
+            case "Tools_Graph":
+                await navigationService.GoToAsync("graph");
+                break;
+        }
+    }
+
+    [RelayCommand]
+    private async Task CopyResult()
+    {
+        if (clipboard is null || IsError || string.IsNullOrEmpty(Display))
+        {
+            return;
+        }
+
+        await clipboard.SetTextAsync(Display);
+        await ShowToastAsync(localize("Toast_Copied"));
+    }
+
+    private async Task ShowToastAsync(string message)
+    {
+        ToastMessage = message;
+        IsToastVisible = true;
+        var token = ++toastDismissToken;
+        await Task.Delay(1500);
+        if (token == toastDismissToken)
+        {
+            IsToastVisible = false;
+        }
     }
 
     [RelayCommand]

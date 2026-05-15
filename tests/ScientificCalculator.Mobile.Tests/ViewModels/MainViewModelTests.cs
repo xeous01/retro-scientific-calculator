@@ -279,5 +279,12 @@ public sealed class MainViewModelTests
         {
             return Task.FromResult(HistoryNoteResult);
         }
+
+        public string? PickToolResult { get; init; }
+
+        public Task<string?> PickToolAsync()
+        {
+            return Task.FromResult(PickToolResult);
+        }
     }
 }

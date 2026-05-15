@@ -160,12 +160,12 @@
                                     </VisualStateGroup>
                                 </VisualStateManager.VisualStateGroups>
 
-                                <!-- LCD status strip (right-aligned: DEG/RAD, M, open-history icon) -->
+                                <!-- LCD status strip (right-aligned: DEG/RAD, M, tools, open-history icon) -->
                                 <Grid Grid.Row="0"
                                       Grid.RowSpan="4"
                                       x:Name="LcdStatusStrip"
                                       AutomationId="Lcd_StatusStrip"
-                                      ColumnDefinitions="*,Auto,Auto,Auto"
+                                      ColumnDefinitions="*,Auto,Auto,Auto,Auto"
                                       ColumnSpacing="8"
                                       VerticalOptions="Start">
                                     <Label Grid.Column="1"
@@ -192,13 +192,27 @@
                                         </Label.Behaviors>
                                     </Label>
                                     <ImageButton Grid.Column="3"
+                                                 AutomationId="Lcd_OpenTools"
+                                                 Command="{Binding OpenToolsCommand}"
+                                                 BackgroundColor="Transparent"
+                                                 HeightRequest="20"
+                                                 WidthRequest="20"
+                                                 Padding="0"
+                                                 SemanticProperties.Description="{loc:Translate A11y_Lcd_OpenTools}">
+                                        <ImageButton.Source>
+                                            <FontImageSource Glyph="&#x229E;"
+                                                             Color="{DynamicResource DisplayMutedText}"
+                                                             Size="14" />
+                                        </ImageButton.Source>
+                                    </ImageButton>
+                                    <ImageButton Grid.Column="4"
                                                  AutomationId="Lcd_OpenHistory"
                                                  Command="{Binding OpenHistoryCommand}"
                                                  BackgroundColor="Transparent"
                                                  HeightRequest="20"
                                                  WidthRequest="20"
                                                  Padding="0"
-                                                 SemanticProperties.Description="기록 펼치기">
+                                                 SemanticProperties.Description="{loc:Translate A11y_Lcd_OpenHistory}">
                                         <ImageButton.Source>
                                             <FontImageSource Glyph="&#x2630;"
                                                              Color="{DynamicResource DisplayMutedText}"
@@ -273,11 +287,12 @@
                                          HorizontalOptions="Fill"
                                          VerticalOptions="Center" />
 
-                                <!-- Result label with outer glow + error color/shake -->
+                                <!-- Result label with outer glow + error color/shake; double-tap copies result -->
                                 <Label Grid.Row="3"
                                        x:Name="LcdResultLabel"
                                        AutomationId="Lcd_Result"
                                        SemanticProperties.Description="{Binding ResultAnnouncement}"
+                                       SemanticProperties.Hint="{loc:Translate A11y_Lcd_Result}"
                                        Text="{Binding Display}"
                                        FontSize="{Binding DisplayFontSize}"
                                        FontAttributes="Bold"
@@ -297,11 +312,36 @@
                                                 Radius="6"
                                                 Opacity="0.18" />
                                     </Label.Shadow>
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer NumberOfTapsRequired="2"
+                                                              Command="{Binding CopyResultCommand}" />
+                                    </Label.GestureRecognizers>
                                     <Label.Behaviors>
                                         <behaviors:ShakeBehavior TriggerTick="{Binding ErrorPulseTick}" />
                                         <behaviors:ResultEntryAnimationBehavior TriggerTick="{Binding ResultLandedTick}" />
                                     </Label.Behaviors>
                                 </Label>
+
+                                <!-- Toast overlay (shown briefly after copy) -->
+                                <Border Grid.Row="3"
+                                        AutomationId="Lcd_Toast"
+                                        IsVisible="{Binding IsToastVisible}"
+                                        BackgroundColor="{DynamicResource CasioDisplayFrame}"
+                                        Stroke="{DynamicResource DisplayDivider}"
+                                        StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 8"
+                                        Padding="14,6"
+                                        HorizontalOptions="Center"
+                                        VerticalOptions="End"
+                                        Margin="0,0,0,8"
+                                        Opacity="0.92">
+                                    <Label Text="{Binding ToastMessage}"
+                                           TextColor="{DynamicResource DisplayText}"
+                                           FontFamily="{StaticResource LcdMiniHistoryFont}"
+                                           FontSize="12"
+                                           FontAttributes="Bold"
+                                           SemanticProperties.Description="{Binding ToastMessage}" />
+                                </Border>
                             </Grid>
                         </Border>
                     </Border>
@@ -312,6 +352,7 @@
                           ColumnDefinitions="*,*,*,*,*"
                           ColumnSpacing="6">
                         <Button AutomationId="Toolbar_Sci"
+                                SemanticProperties.Description="{loc:Translate A11y_Toolbar_Sci}"
                                 Text="{Binding ScientificModeText}"
                                 Grid.Column="0"
                                 Command="{Binding ToggleScientificCommand}"
@@ -319,6 +360,7 @@
                                 FontSize="13"
                                 MinimumHeightRequest="48" />
                         <Button AutomationId="Toolbar_Angle"
+                                SemanticProperties.Description="{loc:Translate A11y_Toolbar_Angle}"
                                 Text="{Binding AngleModeText}"
                                 Grid.Column="1"
                                 Command="{Binding ToggleAngleCommand}"
@@ -326,6 +368,7 @@
                                 FontSize="13"
                                 MinimumHeightRequest="48" />
                         <Button AutomationId="Toolbar_Hist"
+                                SemanticProperties.Description="{loc:Translate A11y_Toolbar_Hist}"
                                 Text="{loc:Translate Toolbar_Hist}"
                                 Grid.Column="2"
                                 Command="{Binding OpenHistoryCommand}"
@@ -333,6 +376,7 @@
                                 FontSize="13"
                                 MinimumHeightRequest="48" />
                         <Button AutomationId="Toolbar_Memo"
+                                SemanticProperties.Description="{loc:Translate A11y_Toolbar_Memo}"
                                 Text="{loc:Translate Toolbar_Memo}"
                                 Grid.Column="3"
                                 Command="{Binding EditMemoCommand}"
@@ -340,6 +384,7 @@
                                 FontSize="12"
                                 MinimumHeightRequest="48" />
                         <Button AutomationId="Toolbar_Set"
+                                SemanticProperties.Description="{loc:Translate A11y_Toolbar_Set}"
                                 Text="{loc:Translate Toolbar_Set}"
                                 Grid.Column="4"
                                 Command="{Binding OpenSettingsCommand}"
@@ -356,6 +401,7 @@
                           ColumnSpacing="6"
                           RowSpacing="8">
                         <Button AutomationId="Toolbar_Sci_Landscape"
+                                SemanticProperties.Description="{loc:Translate A11y_Toolbar_Sci}"
                                 Text="{Binding ScientificModeText}"
                                 Grid.Row="0"
                                 Grid.Column="0"
@@ -364,6 +410,7 @@
                                 FontSize="13"
                                 MinimumHeightRequest="48" />
                         <Button AutomationId="Toolbar_Deg_Landscape"
+                                SemanticProperties.Description="{loc:Translate A11y_Toolbar_Angle}"
                                 Text="{Binding AngleModeText}"
                                 Grid.Row="0"
                                 Grid.Column="1"
@@ -372,6 +419,7 @@
                                 FontSize="13"
                                 MinimumHeightRequest="48" />
                         <Button AutomationId="Toolbar_Hist_Landscape"
+                                SemanticProperties.Description="{loc:Translate A11y_Toolbar_Hist}"
                                 Text="{loc:Translate Toolbar_Hist}"
                                 Grid.Row="0"
                                 Grid.Column="2"
@@ -380,6 +428,7 @@
                                 FontSize="13"
                                 MinimumHeightRequest="48" />
                         <Button AutomationId="Toolbar_Memo_Landscape"
+                                SemanticProperties.Description="{loc:Translate A11y_Toolbar_Memo}"
                                 Text="{loc:Translate Toolbar_Memo}"
                                 Grid.Row="0"
                                 Grid.Column="3"
@@ -388,6 +437,7 @@
                                 FontSize="12"
                                 MinimumHeightRequest="48" />
                         <Button AutomationId="Toolbar_Set_Landscape"
+                                SemanticProperties.Description="{loc:Translate A11y_Toolbar_Set}"
                                 Text="{loc:Translate Toolbar_Set}"
                                 Grid.Row="0"
                                 Grid.Column="4"

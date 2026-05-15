@@ -409,4 +409,17 @@
   <data name="Coach_Hint2" xml:space="preserve"><value>2. Use 기록 / Hist or the ☰ icon to revisit past calculations and attach memos.</value></data>
   <data name="Coach_Hint3" xml:space="preserve"><value>3. Tap SCI to reveal scientific functions, or open 설정 / Settings for themes and accessibility.</value></data>
   <data name="Coach_GotIt" xml:space="preserve"><value>Got it</value></data>
+  <data name="A11y_Toolbar_Sci" xml:space="preserve"><value>Toggle scientific functions</value></data>
+  <data name="A11y_Toolbar_Angle" xml:space="preserve"><value>Toggle angle unit, degrees or radians</value></data>
+  <data name="A11y_Toolbar_Hist" xml:space="preserve"><value>Open history</value></data>
+  <data name="A11y_Toolbar_Memo" xml:space="preserve"><value>Edit memo for the current result</value></data>
+  <data name="A11y_Toolbar_Set" xml:space="preserve"><value>Open settings</value></data>
+  <data name="A11y_Lcd_OpenHistory" xml:space="preserve"><value>Open history</value></data>
+  <data name="A11y_Lcd_OpenTools" xml:space="preserve"><value>Open tools: unit converter, statistics, graph</value></data>
+  <data name="A11y_Lcd_Result" xml:space="preserve"><value>Result. Double tap to copy.</value></data>
+  <data name="Tools_MenuTitle" xml:space="preserve"><value>Tools</value></data>
+  <data name="Tools_UnitConverter" xml:space="preserve"><value>Unit converter</value></data>
+  <data name="Tools_Statistics" xml:space="preserve"><value>Statistics</value></data>
+  <data name="Tools_Graph" xml:space="preserve"><value>Graph</value></data>
+  <data name="Toast_Copied" xml:space="preserve"><value>Result copied</value></data>
 </root>

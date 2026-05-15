@@ -46,7 +46,8 @@ public static class MauiProgram
                 services.GetRequiredService<IDisplayFormatter>(),
                 services.GetRequiredService<INavigationService>(),
                 services.GetRequiredService<IMainPageDialogs>(),
-                key => localization[key]);
+                key => localization[key],
+                services.GetRequiredService<IClipboardService>());
         });
         builder.Services.AddSingleton<IHapticSettings, HapticSettingsAdapter>();
         builder.Services.AddSingleton<ISoundSettings, SoundSettings>();

@@ -15,6 +15,8 @@ public interface IDialogService
         string? initialValue,
         int maxLength,
         Keyboard keyboard);
+
+    Task<string?> ActionSheetAsync(string titleKey, string cancelKey, params string[] optionKeys);
 }
 
 public sealed class DialogService(ILocalizationService localizationService) : IDialogService
@@ -55,6 +57,31 @@ public sealed class DialogService(ILocalizationService localizationService) : ID
             initialValue: initialValue,
             maxLength: maxLength,
             keyboard: keyboard);
+    }
+
+    public async Task<string?> ActionSheetAsync(string titleKey, string cancelKey, params string[] optionKeys)
+    {
+        var localizedOptions = optionKeys.Select(key => localizationService[key]).ToArray();
+        var selection = await GetMainPage().DisplayActionSheet(
+            localizationService[titleKey],
+            localizationService[cancelKey],
+            destruction: null,
+            buttons: localizedOptions);
+
+        if (string.IsNullOrEmpty(selection))
+        {
+            return null;
+        }
+
+        for (var i = 0; i < localizedOptions.Length; i++)
+        {
+            if (string.Equals(localizedOptions[i], selection, StringComparison.Ordinal))
+            {
+                return optionKeys[i];
+            }
+        }
+
+        return null;
     }
 
     private static Page GetMainPage()

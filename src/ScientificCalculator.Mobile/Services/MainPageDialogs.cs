@@ -39,4 +39,14 @@ public sealed class MainPageDialogs(IDialogService dialogService, ILocalizationS
             maxLength: 200,
             keyboard: Keyboard.Text);
     }
+
+    public Task<string?> PickToolAsync()
+    {
+        return dialogService.ActionSheetAsync(
+            "Tools_MenuTitle",
+            "Action_Cancel",
+            "Tools_UnitConverter",
+            "Tools_Statistics",
+            "Tools_Graph");
+    }
 }

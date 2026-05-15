@@ -231,5 +231,10 @@ public sealed class MainViewModelScenarioTests
         {
             return Task.FromResult<string?>(null);
         }
+
+        public Task<string?> PickToolAsync()
+        {
+            return Task.FromResult<string?>(null);
+        }
     }
 }
