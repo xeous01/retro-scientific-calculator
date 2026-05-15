@@ -379,6 +379,10 @@
   <data name="Graph_Step" xml:space="preserve"><value>Step</value></data>
   <data name="Graph_Plot" xml:space="preserve"><value>Plot</value></data>
   <data name="Graph_SharePng" xml:space="preserve"><value>Share PNG</value></data>
+  <data name="Graph_Auto" xml:space="preserve"><value>Auto</value></data>
+  <data name="Graph_Trace" xml:space="preserve"><value>Trace</value></data>
+  <data name="Graph_Move" xml:space="preserve"><value>Move</value></data>
+  <data name="Graph_Reset" xml:space="preserve"><value>Reset</value></data>
   <data name="A11y_Graph_Expression" xml:space="preserve"><value>Graph expression</value></data>
   <data name="A11y_Graph_FunctionToggle" xml:space="preserve"><value>Show or hide this graph function</value></data>
   <data name="A11y_Graph_XMin" xml:space="preserve"><value>Minimum x value</value></data>

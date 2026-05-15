@@ -11,6 +11,10 @@ public sealed class GraphDrawable(GraphViewModel viewModel) : IDrawable
     private const float LegendRowHeight = 18f;
     private const float LegendPadding = 8f;
     private const float LegendCornerRadius = 6f;
+    private const float TraceMarkerRadius = 5f;
+    private const float TraceBubblePadding = 8f;
+    private const float TraceBubbleHeight = 42f;
+    private const float TraceBubbleCornerRadius = 8f;
 
     public void Draw(ICanvas canvas, RectF dirtyRect)
     {
@@ -19,6 +23,7 @@ public sealed class GraphDrawable(GraphViewModel viewModel) : IDrawable
         canvas.FillRectangle(dirtyRect);
         DrawGrid(canvas, dirtyRect);
         DrawSeries(canvas);
+        DrawTrace(canvas, dirtyRect);
         DrawLegend(canvas, dirtyRect);
     }
 
@@ -164,6 +169,77 @@ public sealed class GraphDrawable(GraphViewModel viewModel) : IDrawable
                 HorizontalAlignment.Left,
                 VerticalAlignment.Center);
         }
+    }
+
+    private void DrawTrace(ICanvas canvas, RectF rect)
+    {
+        if (!viewModel.IsTraceVisible || string.IsNullOrWhiteSpace(viewModel.TraceText))
+        {
+            return;
+        }
+
+        var x = (float)viewModel.TraceScreenX;
+        var y = (float)viewModel.TraceScreenY;
+        if (x < rect.Left || x > rect.Right || y < rect.Top || y > rect.Bottom)
+        {
+            return;
+        }
+
+        var traceColor = Color.FromArgb(viewModel.TraceColor);
+        canvas.StrokeColor = traceColor;
+        canvas.StrokeSize = 1.2f;
+        canvas.Alpha = 0.55f;
+        canvas.DrawLine(x, rect.Top, x, rect.Bottom);
+        canvas.Alpha = 1f;
+
+        canvas.FillColor = traceColor;
+        canvas.FillCircle(x, y, TraceMarkerRadius);
+        canvas.StrokeColor = Colors.White.WithAlpha(0.92f);
+        canvas.StrokeSize = 1.5f;
+        canvas.DrawCircle(x, y, TraceMarkerRadius + 1.5f);
+
+        canvas.FontSize = 11;
+        var label = viewModel.TraceText;
+        var size = canvas.GetStringSize(label, Microsoft.Maui.Graphics.Font.Default, 11);
+        var bubbleWidth = Math.Min(Math.Max(size.Width + TraceBubblePadding * 2, 116), rect.Width - 12);
+        var bubbleX = x + 10;
+        var bubbleY = y - TraceBubbleHeight - 12;
+        if (bubbleX + bubbleWidth > rect.Right - 6)
+        {
+            bubbleX = x - bubbleWidth - 10;
+        }
+
+        if (bubbleX < rect.Left + 6)
+        {
+            bubbleX = rect.Left + 6;
+        }
+
+        if (bubbleY < rect.Top + 6)
+        {
+            bubbleY = y + 12;
+        }
+
+        if (bubbleY + TraceBubbleHeight > rect.Bottom - 6)
+        {
+            bubbleY = rect.Bottom - TraceBubbleHeight - 6;
+        }
+
+        canvas.FillColor = viewModel.LegendBackgroundColor;
+        canvas.Alpha = 0.96f;
+        canvas.FillRoundedRectangle(bubbleX, bubbleY, bubbleWidth, TraceBubbleHeight, TraceBubbleCornerRadius);
+        canvas.Alpha = 1f;
+        canvas.StrokeColor = traceColor;
+        canvas.StrokeSize = 1.5f;
+        canvas.DrawRoundedRectangle(bubbleX, bubbleY, bubbleWidth, TraceBubbleHeight, TraceBubbleCornerRadius);
+        canvas.FontColor = viewModel.LegendTextColor;
+        canvas.DrawString(
+            label,
+            bubbleX + TraceBubblePadding,
+            bubbleY + 3,
+            bubbleWidth - TraceBubblePadding * 2,
+            TraceBubbleHeight - 6,
+            HorizontalAlignment.Left,
+            VerticalAlignment.Center);
     }
 
     private static string FormatTick(decimal value)

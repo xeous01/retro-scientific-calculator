@@ -332,6 +332,71 @@ public sealed class ToolViewModelTests
     }
 
     [Fact]
+    public void Graph_TraceAutoSelectsNearestEnabledSeries()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "x";
+        vm.Functions[1].Expression = "x+2";
+        vm.Functions[1].IsEnabled = true;
+        vm.PlotCommand.Execute(null);
+
+        vm.StartTrace(500, 180);
+
+        Assert.True(vm.IsTraceVisible);
+        Assert.Equal(1, vm.ActiveTraceSeriesIndex);
+        Assert.Equal("x+2", vm.TraceExpression);
+        Assert.Contains("y=2", vm.TraceText);
+    }
+
+    [Fact]
+    public void Graph_TraceRespectsPinnedSeries()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "x";
+        vm.Functions[1].Expression = "x+2";
+        vm.Functions[1].IsEnabled = true;
+        vm.PlotCommand.Execute(null);
+        vm.SelectTraceSeriesCommand.Execute(0);
+
+        vm.StartTrace(500, 180);
+
+        Assert.Equal(0, vm.ActiveTraceSeriesIndex);
+        Assert.Equal("x", vm.TraceExpression);
+        Assert.Contains("y=0", vm.TraceText);
+    }
+
+    [Fact]
+    public void Graph_ZoomAtUsesTouchedWorldPointAndUpdatesRangeText()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+
+        vm.ZoomAt(750, 300, 2);
+
+        Assert.Equal("0", vm.XMinText);
+        Assert.Equal("10", vm.XMaxText);
+        Assert.Equal("-2.5", vm.YMinText);
+        Assert.Equal("2.5", vm.YMaxText);
+    }
+
+    [Fact]
+    public void Graph_ResetViewportRestoresDefaultRange()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.ZoomAt(750, 300, 2);
+
+        vm.ResetViewportCommand.Execute(null);
+
+        Assert.Equal("-10", vm.XMinText);
+        Assert.Equal("10", vm.XMaxText);
+        Assert.Equal("-5", vm.YMinText);
+        Assert.Equal("5", vm.YMaxText);
+    }
+
+    [Fact]
     public async Task Graph_SharePngUsesExportService()
     {
         var export = new FakeGraphExportService();

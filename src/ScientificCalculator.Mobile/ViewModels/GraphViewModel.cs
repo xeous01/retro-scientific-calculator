@@ -130,6 +130,31 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
     private string traceText = string.Empty;
 
     [ObservableProperty]
+    private bool isTraceVisible;
+
+    [ObservableProperty]
+    private string traceExpression = string.Empty;
+
+    [ObservableProperty]
+    private string traceColor = "#2F80ED";
+
+    [ObservableProperty]
+    private double traceScreenX;
+
+    [ObservableProperty]
+    private double traceScreenY;
+
+    [ObservableProperty]
+    private int activeTraceSeriesIndex = -1;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(InteractionModeText))]
+    private bool isMoveMode;
+
+    [ObservableProperty]
+    private int pinnedTraceSeriesIndex = -1;
+
+    [ObservableProperty]
     private string graphDescription = string.Empty;
 
     [ObservableProperty]
@@ -141,6 +166,8 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
     public ObservableCollection<GraphFunctionInput> Functions { get; }
 
     public ObservableCollection<GraphPoint> Points { get; } = [];
+
+    public string InteractionModeText => IsMoveMode ? localize("Graph_Move") : localize("Graph_Trace");
 
     [RelayCommand]
     private void Plot()
@@ -163,11 +190,13 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
             }
 
             GraphDescription = string.Format(CultureInfo.InvariantCulture, localize("A11y_Graph_Canvas"), Series.Count, xMin, xMax, yMin, yMax);
+            RefreshTraceAfterReplot();
         }
         catch (InvalidOperationException)
         {
             Series = [];
             ErrorText = localize("Error_Graph_Expression");
+            ClearTrace();
         }
     }
 
@@ -204,21 +233,160 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
 
         var centerX = (Viewport.XMin + Viewport.XMax) / 2m;
         var centerY = (Viewport.YMin + Viewport.YMax) / 2m;
+        ZoomAround(centerX, centerY, scale);
+    }
+
+    public void ZoomAt(double screenX, double screenY, double scale)
+    {
+        if (scale <= 0)
+        {
+            return;
+        }
+
+        var center = Viewport.ScreenToWorld(screenX, screenY);
+        ZoomAround(center.X, center.Y ?? 0m, scale);
+    }
+
+    public void Trace(double screenX, double screenY)
+    {
+        StartTrace(screenX, screenY);
+    }
+
+    public void StartTrace(double screenX, double screenY)
+    {
+        int? lockedIndex = PinnedTraceSeriesIndex >= 0 ? PinnedTraceSeriesIndex : null;
+        UpdateTrace(screenX, screenY, lockedIndex);
+    }
+
+    public void DragTrace(double screenX, double screenY)
+    {
+        int? lockedIndex = ActiveTraceSeriesIndex >= 0 ? ActiveTraceSeriesIndex : PinnedTraceSeriesIndex >= 0 ? PinnedTraceSeriesIndex : null;
+        UpdateTrace(screenX, screenY, lockedIndex);
+    }
+
+    [RelayCommand]
+    private void SelectTraceSeries(object? parameter)
+    {
+        PinnedTraceSeriesIndex = ParseTraceSeriesParameter(parameter);
+        if (PinnedTraceSeriesIndex < 0)
+        {
+            return;
+        }
+
+        if (IsTraceVisible)
+        {
+            UpdateTrace(TraceScreenX, TraceScreenY, PinnedTraceSeriesIndex);
+        }
+    }
+
+    [RelayCommand]
+    private void SelectAutoTrace()
+    {
+        PinnedTraceSeriesIndex = -1;
+    }
+
+    [RelayCommand]
+    private void ToggleInteractionMode()
+    {
+        IsMoveMode = !IsMoveMode;
+    }
+
+    [RelayCommand]
+    private void ZoomIn()
+    {
+        Zoom(1.25);
+    }
+
+    [RelayCommand]
+    private void ZoomOut()
+    {
+        Zoom(0.8);
+    }
+
+    [RelayCommand]
+    private void ResetViewport()
+    {
+        Viewport = new GraphViewport(-10m, 10m, -5m, 5m, Viewport.Width, Viewport.Height);
+        ApplyViewportText();
+        Plot();
+    }
+
+    private void ZoomAround(decimal centerX, decimal centerY, double scale)
+    {
         Viewport = Viewport.Zoom((decimal)scale, centerX, centerY);
         ApplyViewportText();
         Plot();
     }
 
-    public void Trace(double screenX, double screenY)
+    private void UpdateTrace(double screenX, double screenY, int? lockedSeriesIndex)
     {
         var world = Viewport.ScreenToWorld(screenX, screenY);
-        var nearest = Series.SelectMany(item => item.Samples)
-            .Where(sample => sample.Y is not null)
-            .OrderBy(sample => Math.Abs(sample.X - world.X))
-            .FirstOrDefault();
-        TraceText = nearest is null
-            ? string.Empty
-            : string.Format(CultureInfo.InvariantCulture, "x={0:G6}, y={1:G6}", nearest.X, nearest.Y);
+        var candidates = Series.Select((series, index) => new { series, index })
+            .Where(item => lockedSeriesIndex is null || item.index == lockedSeriesIndex.Value)
+            .SelectMany(item => item.series.Samples
+                .Where(sample => sample.Y is not null)
+                .Select(sample =>
+                {
+                    var point = Viewport.WorldToScreen(sample.X, sample.Y!.Value);
+                    var dx = point.X - screenX;
+                    var dy = point.Y - screenY;
+                    return new
+                    {
+                        item.series,
+                        item.index,
+                        sample,
+                        point,
+                        distance = Math.Sqrt(dx * dx + dy * dy)
+                    };
+                }))
+            .OrderBy(candidate => lockedSeriesIndex is null ? candidate.distance : Math.Abs(candidate.point.X - screenX))
+            .ToList();
+
+        var nearest = candidates.FirstOrDefault();
+        if (nearest is null)
+        {
+            ClearTrace();
+            return;
+        }
+
+        ActiveTraceSeriesIndex = nearest.index;
+        TraceExpression = nearest.series.Expression;
+        TraceColor = nearest.series.Color;
+        TraceScreenX = nearest.point.X;
+        TraceScreenY = nearest.point.Y;
+        IsTraceVisible = true;
+        TraceText = string.Format(CultureInfo.InvariantCulture, "{0}  x={1:G6}, y={2:G6}", TraceExpression, nearest.sample.X, nearest.sample.Y);
+    }
+
+    private void RefreshTraceAfterReplot()
+    {
+        if (!IsTraceVisible)
+        {
+            return;
+        }
+
+        int? lockedIndex = ActiveTraceSeriesIndex >= 0 ? ActiveTraceSeriesIndex : PinnedTraceSeriesIndex >= 0 ? PinnedTraceSeriesIndex : null;
+        UpdateTrace(TraceScreenX, TraceScreenY, lockedIndex);
+    }
+
+    private void ClearTrace()
+    {
+        IsTraceVisible = false;
+        ActiveTraceSeriesIndex = -1;
+        TraceText = string.Empty;
+        TraceExpression = string.Empty;
+    }
+
+    private static int ParseTraceSeriesParameter(object? parameter)
+    {
+        if (parameter is int intValue)
+        {
+            return intValue;
+        }
+
+        return int.TryParse(parameter?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed)
+            ? parsed
+            : -1;
     }
 
     private bool TryReadViewport(out decimal xMin, out decimal xMax, out decimal yMin, out decimal yMax, out decimal step)
