@@ -102,14 +102,14 @@
                                 Background="{DynamicResource CasioDisplayGlassBrush}">
                             <Grid RowDefinitions="20,*,48,1,56" RowSpacing="2">
 
-                                <!-- LCD status strip (DEG/RAD, M, open-history icon) -->
+                                <!-- LCD status strip (right-aligned: DEG/RAD, M, open-history icon) -->
                                 <Grid Grid.Row="0"
                                       x:Name="LcdStatusStrip"
                                       AutomationId="Lcd_StatusStrip"
-                                      ColumnDefinitions="Auto,Auto,*,Auto"
+                                      ColumnDefinitions="*,Auto,Auto,Auto"
                                       ColumnSpacing="8"
                                       VerticalOptions="Center">
-                                    <Label Grid.Column="0"
+                                    <Label Grid.Column="1"
                                            AutomationId="Lcd_AngleIndicator"
                                            Text="{Binding AngleModeText}"
                                            TextColor="{DynamicResource DisplayMutedText}"
@@ -117,7 +117,7 @@
                                            FontSize="10"
                                            FontAttributes="Bold"
                                            VerticalTextAlignment="Center" />
-                                    <Label Grid.Column="1"
+                                    <Label Grid.Column="2"
                                            x:Name="LcdMemoIndicator"
                                            AutomationId="Lcd_MemoIndicator"
                                            Text="M"
@@ -148,18 +148,28 @@
                                     </ImageButton>
                                 </Grid>
 
-                                <!-- Mini history (3 lines) -->
-                                <Label Grid.Row="1"
-                                       Text="{Binding MiniHistoryPreview}"
-                                       TextColor="{DynamicResource DisplayText}"
-                                       Opacity="0.65"
-                                       FontSize="16"
-                                       FontFamily="{StaticResource LcdMiniHistoryFont}"
-                                       LineHeight="{StaticResource MiniHistoryLineHeight}"
-                                       LineBreakMode="WordWrap"
-                                       MaxLines="{StaticResource MiniHistoryMaxLines}"
-                                       HorizontalOptions="Fill"
-                                       VerticalOptions="Start" />
+                                <!-- Mini history (2 lines as 2 separate labels for reliable wrap) -->
+                                <VerticalStackLayout Grid.Row="1"
+                                                     AutomationId="Lcd_MiniHistory"
+                                                     Spacing="0"
+                                                     VerticalOptions="Start">
+                                    <Label Text="{Binding MiniHistoryLine1}"
+                                           TextColor="{DynamicResource DisplayText}"
+                                           Opacity="0.85"
+                                           FontSize="18"
+                                           HeightRequest="26"
+                                           FontFamily="{StaticResource LcdMiniHistoryFont}"
+                                           LineBreakMode="TailTruncation"
+                                           MaxLines="1" />
+                                    <Label Text="{Binding MiniHistoryLine2}"
+                                           TextColor="{DynamicResource DisplayText}"
+                                           Opacity="0.85"
+                                           FontSize="18"
+                                           HeightRequest="26"
+                                           FontFamily="{StaticResource LcdMiniHistoryFont}"
+                                           LineBreakMode="TailTruncation"
+                                           MaxLines="1" />
+                                </VerticalStackLayout>
 
 
 

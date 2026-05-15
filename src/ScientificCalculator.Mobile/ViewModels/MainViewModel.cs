@@ -17,7 +17,7 @@ public interface IMainPageDialogs
 
 public sealed partial class MainViewModel : ObservableObject
 {
-    private const int MiniHistoryLineLimit = 3;
+    private const int MiniHistoryLineLimit = 2;
     private const int MiniHistoryCharactersPerLine = 35;
     private static readonly TimeSpan HistoryRefreshInterval = TimeSpan.FromMilliseconds(16);
     private readonly StandardCalculatorEngine calculator;
@@ -65,7 +65,27 @@ public sealed partial class MainViewModel : ObservableObject
     private double displayFontSize = 38;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MiniHistoryLine1))]
+    [NotifyPropertyChangedFor(nameof(MiniHistoryLine2))]
     private string miniHistoryPreview = string.Empty;
+
+    public string MiniHistoryLine1
+    {
+        get
+        {
+            var lines = MiniHistoryPreview.Split('\n', StringSplitOptions.None);
+            return lines.Length > 0 ? lines[0] : string.Empty;
+        }
+    }
+
+    public string MiniHistoryLine2
+    {
+        get
+        {
+            var lines = MiniHistoryPreview.Split('\n', StringSplitOptions.None);
+            return lines.Length > 1 ? lines[1] : string.Empty;
+        }
+    }
 
     [ObservableProperty]
     private bool isScientificMode;
