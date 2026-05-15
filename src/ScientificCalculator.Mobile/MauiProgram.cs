@@ -29,6 +29,9 @@ public static class MauiProgram
                 handler.PlatformView.ShowSoftInputOnFocus = false;
                 handler.PlatformView.Background = null;
                 handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
+                handler.PlatformView.SetPadding(0, 0, 0, 0);
+                handler.PlatformView.SetIncludeFontPadding(false);
+                handler.PlatformView.Gravity = Android.Views.GravityFlags.CenterVertical | Android.Views.GravityFlags.Start;
             }
         });
 #endif

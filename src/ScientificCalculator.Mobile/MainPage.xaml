@@ -262,7 +262,9 @@
 
 
 
-                                <!-- Expression entry (editable; tap to position cursor, OS copy/paste menu available) -->
+                                <!-- Expression entry (editable; tap to position cursor, OS copy/paste menu available).
+                                     Height intentionally unconstrained: the EntryHandler mapper clears the Android
+                                     EditText default padding and font padding so the Entry fits the 38dp grid row. -->
                                 <Entry AutomationId="ExpressionEntry"
                                        Grid.Row="1"
                                        Text="{Binding Expression, Mode=TwoWay}"
@@ -270,16 +272,14 @@
                                        FontSize="{StaticResource LcdExpressionFontSize}"
                                        FontFamily="{StaticResource LcdExpressionFont}"
                                        BackgroundColor="Transparent"
-                                       MinimumHeightRequest="42"
-                                       HeightRequest="42"
                                        ClearButtonVisibility="Never"
                                        IsSpellCheckEnabled="False"
                                        IsTextPredictionEnabled="False"
                                        Keyboard="Plain"
                                        HorizontalTextAlignment="Start"
                                        VerticalTextAlignment="Center"
-                                       VerticalOptions="End"
-                                       Margin="0,0,0,-1" />
+                                       VerticalOptions="Fill"
+                                       Margin="0" />
 
                                 <!-- LCD divider between expression and result -->
                                 <BoxView Grid.Row="2"
