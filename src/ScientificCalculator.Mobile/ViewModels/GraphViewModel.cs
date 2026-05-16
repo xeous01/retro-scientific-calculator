@@ -10,12 +10,17 @@ namespace ScientificCalculator.Mobile.ViewModels;
 
 public sealed partial class GraphViewModel : ObservableObject, IDisposable
 {
+    private const double ActiveTraceButtonOpacity = 1d;
+    private const double DisabledTraceButtonOpacity = 0.28d;
+    private const string TransparentButtonBackground = "Transparent";
+    private const string SelectedTraceTextColor = "#FFFFFF";
     private readonly GraphSeriesGenerator generator;
     private readonly IGraphExportService? exportService;
     private readonly Func<string, string> localize;
     private readonly IThemeService? themeService;
     private readonly Func<string, Color?>? colorLookup;
     private bool disposed;
+    private decimal? traceWorldX;
 
     public GraphViewModel()
         : this(new GraphSeriesGenerator(), null, key => key, null, null)
@@ -46,6 +51,11 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
             new GraphFunctionInput("tan(x)", string.Empty, false),
             new GraphFunctionInput("x^2", string.Empty, false)
         ];
+        foreach (var function in Functions)
+        {
+            function.PropertyChanged += OnFunctionPropertyChanged;
+        }
+
         RefreshThemeColors();
         if (this.themeService is not null)
         {
@@ -81,7 +91,20 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
             themeService.ThemeChanged -= OnThemeChanged;
         }
 
+        foreach (var function in Functions)
+        {
+            function.PropertyChanged -= OnFunctionPropertyChanged;
+        }
+
         RedrawRequested = null;
+    }
+
+    private void OnFunctionPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(GraphFunctionInput.IsEnabled) or nameof(GraphFunctionInput.Expression))
+        {
+            UpdateTraceButtonState();
+        }
     }
 
     private void OnThemeChanged(object? sender, ThemeChangedEventArgs e)
@@ -101,6 +124,8 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
         {
             Functions[i].Color = ResolveColor($"GraphSeries{i + 1}", DefaultSeriesColors[i]).ToArgbHex(includeAlpha: false);
         }
+
+        UpdateTraceButtonState();
     }
 
     private Color ResolveColor(string key, Color fallback)
@@ -130,7 +155,13 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
     private string traceText = string.Empty;
 
     [ObservableProperty]
+    private string traceXText = "0";
+
+    [ObservableProperty]
     private bool isTraceVisible;
+
+    [ObservableProperty]
+    private bool isTraceOverlayEnabled = true;
 
     [ObservableProperty]
     private string traceExpression = string.Empty;
@@ -148,11 +179,43 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
     private int activeTraceSeriesIndex = -1;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(InteractionModeText))]
-    private bool isMoveMode;
+    private int pinnedTraceSeriesIndex = -1;
 
     [ObservableProperty]
-    private int pinnedTraceSeriesIndex = -1;
+    private double trace1ButtonOpacity = ActiveTraceButtonOpacity;
+
+    [ObservableProperty]
+    private double trace2ButtonOpacity = DisabledTraceButtonOpacity;
+
+    [ObservableProperty]
+    private double trace3ButtonOpacity = DisabledTraceButtonOpacity;
+
+    [ObservableProperty]
+    private double trace4ButtonOpacity = DisabledTraceButtonOpacity;
+
+    [ObservableProperty]
+    private string trace1ButtonBackgroundColor = TransparentButtonBackground;
+
+    [ObservableProperty]
+    private string trace2ButtonBackgroundColor = TransparentButtonBackground;
+
+    [ObservableProperty]
+    private string trace3ButtonBackgroundColor = TransparentButtonBackground;
+
+    [ObservableProperty]
+    private string trace4ButtonBackgroundColor = TransparentButtonBackground;
+
+    [ObservableProperty]
+    private string trace1ButtonTextColor = "#2F80ED";
+
+    [ObservableProperty]
+    private string trace2ButtonTextColor = "#27AE60";
+
+    [ObservableProperty]
+    private string trace3ButtonTextColor = "#EB5757";
+
+    [ObservableProperty]
+    private string trace4ButtonTextColor = "#9B51E0";
 
     [ObservableProperty]
     private string graphDescription = string.Empty;
@@ -167,10 +230,13 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<GraphPoint> Points { get; } = [];
 
-    public string InteractionModeText => IsMoveMode ? localize("Graph_Move") : localize("Graph_Trace");
-
     [RelayCommand]
     private void Plot()
+    {
+        PlotCore(resetTraceToCenter: true);
+    }
+
+    private void PlotCore(bool resetTraceToCenter)
     {
         Points.Clear();
         ErrorText = string.Empty;
@@ -190,7 +256,14 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
             }
 
             GraphDescription = string.Format(CultureInfo.InvariantCulture, localize("A11y_Graph_Canvas"), Series.Count, xMin, xMax, yMin, yMax);
-            RefreshTraceAfterReplot();
+            if (resetTraceToCenter || traceWorldX is null)
+            {
+                SetTraceX((Viewport.XMin + Viewport.XMax) / 2m);
+            }
+            else
+            {
+                RefreshTraceAfterReplot();
+            }
         }
         catch (InvalidOperationException)
         {
@@ -214,6 +287,7 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
         if (width > 0 && height > 0)
         {
             Viewport = Viewport with { Width = width, Height = height };
+            RefreshTraceAfterResize();
         }
     }
 
@@ -221,7 +295,7 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
     {
         Viewport = Viewport.Pan(totalX, totalY);
         ApplyViewportText();
-        Plot();
+        PlotCore(resetTraceToCenter: false);
     }
 
     public void Zoom(double scale)
@@ -247,48 +321,65 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
         ZoomAround(center.X, center.Y ?? 0m, scale);
     }
 
-    public void Trace(double screenX, double screenY)
+    public void ZoomAtFromViewport(GraphViewport sourceViewport, double screenX, double screenY, double scale)
     {
-        StartTrace(screenX, screenY);
-    }
+        if (scale <= 0)
+        {
+            return;
+        }
 
-    public void StartTrace(double screenX, double screenY)
-    {
-        int? lockedIndex = PinnedTraceSeriesIndex >= 0 ? PinnedTraceSeriesIndex : null;
-        UpdateTrace(screenX, screenY, lockedIndex);
-    }
-
-    public void DragTrace(double screenX, double screenY)
-    {
-        int? lockedIndex = ActiveTraceSeriesIndex >= 0 ? ActiveTraceSeriesIndex : PinnedTraceSeriesIndex >= 0 ? PinnedTraceSeriesIndex : null;
-        UpdateTrace(screenX, screenY, lockedIndex);
+        var center = sourceViewport.ScreenToWorld(screenX, screenY);
+        Viewport = sourceViewport.Zoom((decimal)scale, center.X, center.Y ?? 0m);
+        ApplyViewportText();
+        PlotCore(resetTraceToCenter: false);
     }
 
     [RelayCommand]
     private void SelectTraceSeries(object? parameter)
     {
-        PinnedTraceSeriesIndex = ParseTraceSeriesParameter(parameter);
-        if (PinnedTraceSeriesIndex < 0)
+        var selectedIndex = ParseTraceSeriesParameter(parameter);
+        if (!IsTraceFunctionAvailable(selectedIndex))
         {
             return;
         }
 
-        if (IsTraceVisible)
+        if (PinnedTraceSeriesIndex == selectedIndex && ActiveTraceSeriesIndex == selectedIndex)
         {
-            UpdateTrace(TraceScreenX, TraceScreenY, PinnedTraceSeriesIndex);
+            IsTraceOverlayEnabled = !IsTraceOverlayEnabled;
+            UpdateTraceButtonState();
+            RedrawRequested?.Invoke(this, EventArgs.Empty);
+            return;
         }
+
+        IsTraceOverlayEnabled = true;
+        PinnedTraceSeriesIndex = selectedIndex;
+        ActiveTraceSeriesIndex = selectedIndex;
+        SetTraceX(traceWorldX ?? ((Viewport.XMin + Viewport.XMax) / 2m));
     }
 
     [RelayCommand]
-    private void SelectAutoTrace()
+    private void StepTraceLeft()
     {
-        PinnedTraceSeriesIndex = -1;
+        StepTrace(-1m);
     }
 
     [RelayCommand]
-    private void ToggleInteractionMode()
+    private void StepTraceRight()
     {
-        IsMoveMode = !IsMoveMode;
+        StepTrace(1m);
+    }
+
+    [RelayCommand]
+    private void ApplyTraceX()
+    {
+        if (!decimal.TryParse(TraceXText, NumberStyles.Float, CultureInfo.InvariantCulture, out var x))
+        {
+            ErrorText = localize("Error_Graph_Range");
+            return;
+        }
+
+        ErrorText = string.Empty;
+        SetTraceX(x);
     }
 
     [RelayCommand]
@@ -308,73 +399,233 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
     {
         Viewport = new GraphViewport(-10m, 10m, -5m, 5m, Viewport.Width, Viewport.Height);
         ApplyViewportText();
-        Plot();
+        PlotCore(resetTraceToCenter: false);
     }
 
     private void ZoomAround(decimal centerX, decimal centerY, double scale)
     {
         Viewport = Viewport.Zoom((decimal)scale, centerX, centerY);
         ApplyViewportText();
-        Plot();
+        PlotCore(resetTraceToCenter: false);
     }
 
-    private void UpdateTrace(double screenX, double screenY, int? lockedSeriesIndex)
+    private void ApplyTraceCandidate(TraceCandidate nearest)
     {
-        var world = Viewport.ScreenToWorld(screenX, screenY);
-        var candidates = Series.Select((series, index) => new { series, index })
-            .Where(item => lockedSeriesIndex is null || item.index == lockedSeriesIndex.Value)
-            .SelectMany(item => item.series.Samples
-                .Where(sample => sample.Y is not null)
-                .Select(sample =>
-                {
-                    var point = Viewport.WorldToScreen(sample.X, sample.Y!.Value);
-                    var dx = point.X - screenX;
-                    var dy = point.Y - screenY;
-                    return new
-                    {
-                        item.series,
-                        item.index,
-                        sample,
-                        point,
-                        distance = Math.Sqrt(dx * dx + dy * dy)
-                    };
-                }))
-            .OrderBy(candidate => lockedSeriesIndex is null ? candidate.distance : Math.Abs(candidate.point.X - screenX))
-            .ToList();
-
-        var nearest = candidates.FirstOrDefault();
-        if (nearest is null)
-        {
-            ClearTrace();
-            return;
-        }
-
-        ActiveTraceSeriesIndex = nearest.index;
-        TraceExpression = nearest.series.Expression;
-        TraceColor = nearest.series.Color;
-        TraceScreenX = nearest.point.X;
-        TraceScreenY = nearest.point.Y;
-        IsTraceVisible = true;
-        TraceText = string.Format(CultureInfo.InvariantCulture, "{0}  x={1:G6}, y={2:G6}", TraceExpression, nearest.sample.X, nearest.sample.Y);
+        ActiveTraceSeriesIndex = nearest.Index;
+        TraceExpression = nearest.Series.Expression;
+        TraceColor = nearest.Series.Color;
+        TraceScreenX = nearest.Point.X;
+        TraceScreenY = nearest.Point.Y;
+        traceWorldX = nearest.Sample.X;
+        TraceXText = nearest.Sample.X.ToString("G6", CultureInfo.InvariantCulture);
+        IsTraceVisible = nearest.IsVisible;
+        TraceText = string.Format(CultureInfo.InvariantCulture, "{0}  x={1:G6}, y={2:G6}", TraceExpression, nearest.Sample.X, nearest.Sample.Y);
+        UpdateTraceButtonState();
     }
 
     private void RefreshTraceAfterReplot()
     {
-        if (!IsTraceVisible)
+        if (traceWorldX is null)
         {
             return;
         }
 
         int? lockedIndex = ActiveTraceSeriesIndex >= 0 ? ActiveTraceSeriesIndex : PinnedTraceSeriesIndex >= 0 ? PinnedTraceSeriesIndex : null;
-        UpdateTrace(TraceScreenX, TraceScreenY, lockedIndex);
+        var candidate = CreateTraceCandidateAtWorldX(traceWorldX.Value, lockedIndex);
+        if (candidate is not null && candidate.IsVisible)
+        {
+            ApplyTraceCandidate(candidate);
+            return;
+        }
+
+        SetTraceX((Viewport.XMin + Viewport.XMax) / 2m, lockedIndex);
+    }
+
+    private void RefreshTraceAfterResize()
+    {
+        if (traceWorldX is null)
+        {
+            return;
+        }
+
+        var candidate = CreateTraceCandidateAtWorldX(traceWorldX.Value, GetLockedTraceSeriesIndex());
+        if (candidate is null)
+        {
+            ClearTrace();
+            return;
+        }
+
+        ApplyTraceCandidate(candidate);
+    }
+
+    private void StepTrace(decimal direction)
+    {
+        if (!decimal.TryParse(TraceXText, NumberStyles.Float, CultureInfo.InvariantCulture, out var current))
+        {
+            current = traceWorldX ?? ((Viewport.XMin + Viewport.XMax) / 2m);
+        }
+
+        if (!decimal.TryParse(StepText, NumberStyles.Float, CultureInfo.InvariantCulture, out var step) || step <= 0m)
+        {
+            step = (Viewport.XMax - Viewport.XMin) / 100m;
+        }
+
+        SetTraceX(current + (direction * step));
+    }
+
+    private void SetTraceX(decimal x, int? forcedSeriesIndex = null)
+    {
+        traceWorldX = x;
+        TraceXText = x.ToString("G6", CultureInfo.InvariantCulture);
+        var candidate = CreateTraceCandidateAtWorldX(x, forcedSeriesIndex ?? GetLockedTraceSeriesIndex());
+        if (candidate is null)
+        {
+            ClearTrace();
+            return;
+        }
+
+        ApplyTraceCandidate(candidate);
+    }
+
+    private int? GetLockedTraceSeriesIndex()
+    {
+        if (PinnedTraceSeriesIndex >= 0)
+        {
+            return PinnedTraceSeriesIndex;
+        }
+
+        if (ActiveTraceSeriesIndex >= 0)
+        {
+            return ActiveTraceSeriesIndex;
+        }
+
+        return null;
+    }
+
+    private TraceCandidate? CreateTraceCandidateAtWorldX(decimal x, int? lockedSeriesIndex)
+    {
+        var seriesWithIndex = EnumerateTraceSeries()
+            .Where(item => lockedSeriesIndex is null || item.OriginalIndex == lockedSeriesIndex.Value)
+            .FirstOrDefault();
+        if (seriesWithIndex is null)
+        {
+            return null;
+        }
+
+        var y = new ExpressionEvaluator().TryEvaluate(
+            seriesWithIndex.Series.Expression,
+            new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase) { ["x"] = x },
+            AngleMode.Radians);
+        if (y is null || Math.Abs(y.Value) >= 1_000_000_000m)
+        {
+            return null;
+        }
+
+        var point = Viewport.WorldToScreen(x, y.Value);
+        var isOnScreen = x >= Viewport.XMin
+            && x <= Viewport.XMax
+            && y.Value >= Viewport.YMin
+            && y.Value <= Viewport.YMax;
+
+        return new TraceCandidate(
+            seriesWithIndex.OriginalIndex,
+            seriesWithIndex.Series,
+            new GraphSample(x, y),
+            point,
+            0,
+            isOnScreen);
+    }
+
+    private IEnumerable<TraceSeriesReference> EnumerateTraceSeries()
+    {
+        var seriesIndex = 0;
+        for (var functionIndex = 0; functionIndex < Functions.Count && seriesIndex < Series.Count; functionIndex++)
+        {
+            var function = Functions[functionIndex];
+            if (!function.IsEnabled || string.IsNullOrWhiteSpace(function.Expression))
+            {
+                continue;
+            }
+
+            yield return new TraceSeriesReference(functionIndex, Series[seriesIndex]);
+            seriesIndex++;
+        }
     }
 
     private void ClearTrace()
     {
         IsTraceVisible = false;
         ActiveTraceSeriesIndex = -1;
-        TraceText = string.Empty;
         TraceExpression = string.Empty;
+        UpdateTraceButtonState();
+    }
+
+    private void UpdateTraceButtonState()
+    {
+        Trace1ButtonOpacity = GetTraceButtonOpacity(0);
+        Trace2ButtonOpacity = GetTraceButtonOpacity(1);
+        Trace3ButtonOpacity = GetTraceButtonOpacity(2);
+        Trace4ButtonOpacity = GetTraceButtonOpacity(3);
+        Trace1ButtonBackgroundColor = GetTraceButtonBackgroundColor(0);
+        Trace2ButtonBackgroundColor = GetTraceButtonBackgroundColor(1);
+        Trace3ButtonBackgroundColor = GetTraceButtonBackgroundColor(2);
+        Trace4ButtonBackgroundColor = GetTraceButtonBackgroundColor(3);
+        Trace1ButtonTextColor = GetTraceButtonTextColor(0);
+        Trace2ButtonTextColor = GetTraceButtonTextColor(1);
+        Trace3ButtonTextColor = GetTraceButtonTextColor(2);
+        Trace4ButtonTextColor = GetTraceButtonTextColor(3);
+    }
+
+    private double GetTraceButtonOpacity(int index)
+    {
+        if (!IsTraceFunctionAvailable(index))
+        {
+            return DisabledTraceButtonOpacity;
+        }
+
+        if (ActiveTraceSeriesIndex == index)
+        {
+            return ActiveTraceButtonOpacity;
+        }
+
+        return ActiveTraceButtonOpacity;
+    }
+
+    private string GetTraceButtonBackgroundColor(int index)
+    {
+        return IsTraceFilled(index) ? Functions[index].Color : TransparentButtonBackground;
+    }
+
+    private string GetTraceButtonTextColor(int index)
+    {
+        return IsTraceFilled(index) ? SelectedTraceTextColor : GetTraceSeriesColor(index);
+    }
+
+    private bool IsTraceFilled(int index)
+    {
+        return IsTraceFunctionAvailable(index)
+            && ActiveTraceSeriesIndex == index
+            && IsTraceOverlayEnabled;
+    }
+
+    private string GetTraceSeriesColor(int index)
+    {
+        return index >= 0 && index < Functions.Count && !string.IsNullOrWhiteSpace(Functions[index].Color)
+            ? Functions[index].Color
+            : DefaultSeriesColors[Math.Clamp(index, 0, DefaultSeriesColors.Length - 1)].ToArgbHex(includeAlpha: false);
+    }
+
+    private bool IsTraceFunctionAvailable(int index)
+    {
+        return index >= 0
+            && index < Functions.Count
+            && Functions[index].IsEnabled
+            && !string.IsNullOrWhiteSpace(Functions[index].Expression);
+    }
+
+    partial void OnIsTraceOverlayEnabledChanged(bool value)
+    {
+        UpdateTraceButtonState();
     }
 
     private static int ParseTraceSeriesParameter(object? parameter)
@@ -424,3 +675,7 @@ public sealed partial class GraphFunctionInput(string expression, string color, 
 }
 
 public sealed record GraphPoint(double X, double Y);
+
+internal sealed record TraceCandidate(int Index, GraphSeries Series, GraphSample Sample, ScreenPoint Point, double Distance, bool IsVisible);
+
+internal sealed record TraceSeriesReference(int OriginalIndex, GraphSeries Series);

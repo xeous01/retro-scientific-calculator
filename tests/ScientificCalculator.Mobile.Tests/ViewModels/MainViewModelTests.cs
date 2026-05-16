@@ -50,6 +50,55 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
+    public void EditingAfterApply_InsertsKeyAtCursorInsteadOfStartingFresh()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.PressKeyCommand.Execute("1");
+        viewModel.PressKeyCommand.Execute("2");
+        viewModel.PressKeyCommand.Execute("+");
+        viewModel.PressKeyCommand.Execute("3");
+        viewModel.PressKeyCommand.Execute("4");
+        viewModel.ApplyCommand.Execute(null);
+
+        viewModel.BeginExpressionEditing();
+        viewModel.ExpressionCursorPosition = 2;
+        viewModel.PressKeyCommand.Execute("9");
+
+        Assert.Equal("129+34", viewModel.Expression);
+        Assert.Equal(3, viewModel.ExpressionCursorPosition);
+    }
+
+    [Fact]
+    public void EditingBackspace_RemovesCharacterBeforeCursor()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.Expression = "12+34";
+        viewModel.BeginExpressionEditing();
+        viewModel.ExpressionCursorPosition = 3;
+
+        viewModel.BackspaceCommand.Execute(null);
+
+        Assert.Equal("1234", viewModel.Expression);
+        Assert.Equal(2, viewModel.ExpressionCursorPosition);
+    }
+
+    [Fact]
+    public void EditingKey_ReplacesSelectionAtCursor()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.Expression = "12+34";
+        viewModel.BeginExpressionEditing();
+        viewModel.ExpressionCursorPosition = 2;
+        viewModel.ExpressionSelectionLength = 3;
+
+        viewModel.PressKeyCommand.Execute("9");
+
+        Assert.Equal("129", viewModel.Expression);
+        Assert.Equal(3, viewModel.ExpressionCursorPosition);
+        Assert.Equal(0, viewModel.ExpressionSelectionLength);
+    }
+
+    [Fact]
     public void ClearCommand_ResetsExpressionDisplayAndMemo()
     {
         var viewModel = CreateViewModel();

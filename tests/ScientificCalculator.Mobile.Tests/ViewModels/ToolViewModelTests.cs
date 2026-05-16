@@ -280,6 +280,22 @@ public sealed class ToolViewModelTests
     }
 
     [Fact]
+    public void Graph_PlotCreatesTraceAtViewportCenter()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "x";
+
+        vm.PlotCommand.Execute(null);
+
+        Assert.True(vm.IsTraceVisible);
+        Assert.Equal("x", vm.TraceExpression);
+        Assert.Equal("0", vm.TraceXText);
+        Assert.Contains("x=0", vm.TraceText);
+        Assert.Contains("y=0", vm.TraceText);
+    }
+
+    [Fact]
     public void Graph_InvalidRangeSetsError()
     {
         var vm = new GraphViewModel { XMinText = "5", XMaxText = "1" };
@@ -322,17 +338,7 @@ public sealed class ToolViewModelTests
     }
 
     [Fact]
-    public void Graph_TraceSetsNearestPointLabel()
-    {
-        var vm = new GraphViewModel();
-
-        vm.Trace(500, 300);
-
-        Assert.Contains("x=", vm.TraceText);
-    }
-
-    [Fact]
-    public void Graph_TraceAutoSelectsNearestEnabledSeries()
+    public void Graph_SelectTraceSeriesUsesCurrentTraceX()
     {
         var vm = new GraphViewModel();
         vm.Resize(1000, 600);
@@ -340,17 +346,47 @@ public sealed class ToolViewModelTests
         vm.Functions[1].Expression = "x+2";
         vm.Functions[1].IsEnabled = true;
         vm.PlotCommand.Execute(null);
+        vm.TraceXText = "5";
+        vm.ApplyTraceXCommand.Execute(null);
 
-        vm.StartTrace(500, 180);
+        vm.SelectTraceSeriesCommand.Execute(1);
 
-        Assert.True(vm.IsTraceVisible);
         Assert.Equal(1, vm.ActiveTraceSeriesIndex);
         Assert.Equal("x+2", vm.TraceExpression);
-        Assert.Contains("y=2", vm.TraceText);
+        Assert.Equal("5", vm.TraceXText);
+        Assert.Contains("x=5", vm.TraceText);
+        Assert.Contains("y=7", vm.TraceText);
     }
 
     [Fact]
-    public void Graph_TraceRespectsPinnedSeries()
+    public void Graph_SelectingSameTraceSeriesTogglesBubbleOffAndOn()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "x";
+        vm.PlotCommand.Execute(null);
+
+        vm.SelectTraceSeriesCommand.Execute(0);
+        vm.SelectTraceSeriesCommand.Execute(0);
+
+        Assert.False(vm.IsTraceOverlayEnabled);
+        Assert.True(vm.IsTraceVisible);
+        Assert.Contains("x=0", vm.TraceText);
+        Assert.Equal(1, vm.Trace1ButtonOpacity, precision: 2);
+        Assert.Equal("Transparent", vm.Trace1ButtonBackgroundColor);
+        Assert.Equal(vm.Functions[0].Color, vm.Trace1ButtonTextColor);
+
+        vm.SelectTraceSeriesCommand.Execute(0);
+
+        Assert.True(vm.IsTraceOverlayEnabled);
+        Assert.True(vm.IsTraceVisible);
+        Assert.Equal(1, vm.Trace1ButtonOpacity, precision: 2);
+        Assert.Equal(vm.Functions[0].Color, vm.Trace1ButtonBackgroundColor);
+        Assert.Equal("#FFFFFF", vm.Trace1ButtonTextColor);
+    }
+
+    [Fact]
+    public void Graph_SelectingDifferentTraceSeriesShowsBubble()
     {
         var vm = new GraphViewModel();
         vm.Resize(1000, 600);
@@ -359,12 +395,186 @@ public sealed class ToolViewModelTests
         vm.Functions[1].IsEnabled = true;
         vm.PlotCommand.Execute(null);
         vm.SelectTraceSeriesCommand.Execute(0);
+        vm.SelectTraceSeriesCommand.Execute(0);
 
-        vm.StartTrace(500, 180);
+        vm.SelectTraceSeriesCommand.Execute(1);
 
-        Assert.Equal(0, vm.ActiveTraceSeriesIndex);
-        Assert.Equal("x", vm.TraceExpression);
+        Assert.True(vm.IsTraceOverlayEnabled);
+        Assert.Equal(1, vm.ActiveTraceSeriesIndex);
+        Assert.Equal(1, vm.Trace2ButtonOpacity, precision: 2);
+        Assert.Equal(vm.Functions[1].Color, vm.Trace2ButtonBackgroundColor);
+        Assert.Equal("#FFFFFF", vm.Trace2ButtonTextColor);
+        Assert.Contains("x+2", vm.TraceText);
+    }
+
+    [Fact]
+    public void Graph_DisabledTraceSeriesButtonIsVeryDim()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "x";
+        vm.PlotCommand.Execute(null);
+
+        Assert.Equal(0.28, vm.Trace2ButtonOpacity, precision: 2);
+        Assert.Equal(0.28, vm.Trace3ButtonOpacity, precision: 2);
+        Assert.Equal(0.28, vm.Trace4ButtonOpacity, precision: 2);
+    }
+
+    [Fact]
+    public void Graph_EnabledUnselectedTraceSeriesIsClearButNotFilled()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "x";
+        vm.Functions[1].Expression = "x+2";
+        vm.Functions[1].IsEnabled = true;
+        vm.PlotCommand.Execute(null);
+
+        Assert.Equal(1, vm.Trace2ButtonOpacity, precision: 2);
+        Assert.Equal("Transparent", vm.Trace2ButtonBackgroundColor);
+        Assert.Equal(vm.Functions[1].Color, vm.Trace2ButtonTextColor);
+    }
+
+    [Fact]
+    public void Graph_SelectTraceSeriesUsesFunctionSlotWhenEarlierFunctionDisabled()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].IsEnabled = false;
+        vm.Functions[1].Expression = "x+2";
+        vm.Functions[1].IsEnabled = true;
+        vm.PlotCommand.Execute(null);
+
+        vm.SelectTraceSeriesCommand.Execute(1);
+
+        Assert.Equal(1, vm.ActiveTraceSeriesIndex);
+        Assert.Equal("x+2", vm.TraceExpression);
+        Assert.Contains("x=0", vm.TraceText);
+        Assert.Contains("y=2", vm.TraceText);
+    }
+
+    [Fact]
+    public void Graph_TraceStepCommandsMoveByCurrentStep()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "x";
+        vm.StepText = "0.5";
+        vm.PlotCommand.Execute(null);
+
+        vm.StepTraceRightCommand.Execute(null);
+        vm.StepTraceRightCommand.Execute(null);
+        vm.StepTraceLeftCommand.Execute(null);
+
+        Assert.Equal("0.5", vm.TraceXText);
+        Assert.Contains("x=0.5", vm.TraceText);
+        Assert.Contains("y=0.5", vm.TraceText);
+    }
+
+    [Fact]
+    public void Graph_ApplyTraceXOutsideViewportKeepsLabelAndHidesCanvasBubble()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "x";
+        vm.PlotCommand.Execute(null);
+
+        vm.TraceXText = "20";
+        vm.ApplyTraceXCommand.Execute(null);
+
+        Assert.False(vm.IsTraceVisible);
+        Assert.Equal("20", vm.TraceXText);
+        Assert.Contains("x=20", vm.TraceText);
+        Assert.Contains("y=20", vm.TraceText);
+    }
+
+    [Fact]
+    public void Graph_TraceStaysOnSameWorldPointAfterPan()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "x";
+        vm.PlotCommand.Execute(null);
+        vm.TraceXText = "0";
+        vm.ApplyTraceXCommand.Execute(null);
+        var originalScreenX = vm.TraceScreenX;
+
+        vm.Pan(100, 0);
+
+        Assert.True(vm.IsTraceVisible);
+        Assert.Contains("x=0", vm.TraceText);
+        Assert.NotEqual(originalScreenX, vm.TraceScreenX);
+    }
+
+    [Fact]
+    public void Graph_PanReanchorsTraceToViewportCenterWhenTraceLeavesScreen()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "0*x";
+        vm.PlotCommand.Execute(null);
+        vm.TraceXText = "9";
+        vm.ApplyTraceXCommand.Execute(null);
+
+        vm.Pan(900, 0);
+
+        Assert.True(vm.IsTraceVisible);
+        Assert.Equal("-18", vm.TraceXText);
+        Assert.Contains("x=-18", vm.TraceText);
         Assert.Contains("y=0", vm.TraceText);
+    }
+
+    [Fact]
+    public void Graph_ZoomReanchorsTraceToViewportCenterWhenTraceLeavesScreen()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "0*x";
+        vm.PlotCommand.Execute(null);
+        vm.TraceXText = "9";
+        vm.ApplyTraceXCommand.Execute(null);
+
+        vm.ZoomAtFromViewport(vm.Viewport, 500, 300, 4);
+
+        Assert.True(vm.IsTraceVisible);
+        Assert.Equal("0", vm.TraceXText);
+        Assert.Contains("x=0", vm.TraceText);
+        Assert.Contains("y=0", vm.TraceText);
+    }
+
+    [Fact]
+    public void Graph_TraceXStaysFixedAndBubbleRepositionsAfterZoom()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "x";
+        vm.PlotCommand.Execute(null);
+        vm.TraceXText = "1";
+        vm.ApplyTraceXCommand.Execute(null);
+        var originalScreenX = vm.TraceScreenX;
+
+        vm.ZoomAtFromViewport(vm.Viewport, 500, 300, 2);
+
+        Assert.True(vm.IsTraceVisible);
+        Assert.Equal("1", vm.TraceXText);
+        Assert.Contains("x=1", vm.TraceText);
+        Assert.NotEqual(originalScreenX, vm.TraceScreenX);
+    }
+
+    [Fact]
+    public void Graph_ResizeRecomputesTraceScreenPosition()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "0*x";
+        vm.PlotCommand.Execute(null);
+
+        vm.Resize(320, 180);
+
+        Assert.True(vm.IsTraceVisible);
+        Assert.Equal("0", vm.TraceXText);
+        Assert.Equal(160, vm.TraceScreenX, precision: 6);
+        Assert.Equal(90, vm.TraceScreenY, precision: 6);
     }
 
     [Fact]
@@ -379,6 +589,22 @@ public sealed class ToolViewModelTests
         Assert.Equal("10", vm.XMaxText);
         Assert.Equal("-2.5", vm.YMinText);
         Assert.Equal("2.5", vm.YMaxText);
+    }
+
+    [Fact]
+    public void Graph_ZoomFromViewportUsesStablePinchStart()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        var sourceViewport = vm.Viewport;
+
+        vm.ZoomAtFromViewport(sourceViewport, 500, 300, 2);
+        vm.ZoomAtFromViewport(sourceViewport, 500, 300, 4);
+
+        Assert.Equal("-2.5", vm.XMinText);
+        Assert.Equal("2.5", vm.XMaxText);
+        Assert.Equal("-1.25", vm.YMinText);
+        Assert.Equal("1.25", vm.YMaxText);
     }
 
     [Fact]

@@ -18,7 +18,6 @@ public sealed class GraphDrawable(GraphViewModel viewModel) : IDrawable
 
     public void Draw(ICanvas canvas, RectF dirtyRect)
     {
-        viewModel.Resize(dirtyRect.Width, dirtyRect.Height);
         canvas.FillColor = Colors.Transparent;
         canvas.FillRectangle(dirtyRect);
         DrawGrid(canvas, dirtyRect);
@@ -173,7 +172,7 @@ public sealed class GraphDrawable(GraphViewModel viewModel) : IDrawable
 
     private void DrawTrace(ICanvas canvas, RectF rect)
     {
-        if (!viewModel.IsTraceVisible || string.IsNullOrWhiteSpace(viewModel.TraceText))
+        if (!viewModel.IsTraceOverlayEnabled || !viewModel.IsTraceVisible || string.IsNullOrWhiteSpace(viewModel.TraceText))
         {
             return;
         }

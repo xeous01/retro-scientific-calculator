@@ -64,6 +64,15 @@ public sealed partial class MainViewModel : ObservableObject
     private string expression = string.Empty;
 
     [ObservableProperty]
+    private int expressionCursorPosition;
+
+    [ObservableProperty]
+    private int expressionSelectionLength;
+
+    [ObservableProperty]
+    private bool isExpressionEditing;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ResultAnnouncement))]
     private string display;
 
@@ -208,6 +217,12 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         key = ResolveKey(key);
+        if (IsExpressionEditing)
+        {
+            InsertTokenAtCursor(DisplayToken(key));
+            return;
+        }
+
         PrepareExpressionForNextInput(key);
 
         if (key is "1/x")
@@ -228,6 +243,8 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void Apply()
     {
+        IsExpressionEditing = false;
+        ExpressionSelectionLength = 0;
         calculator.SetExpression(Expression);
         calculator.SetNextHistoryNote(CurrentMemo);
         var historyCount = calculator.History.Count;
@@ -239,6 +256,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         Expression = calculator.Expression;
+        ExpressionCursorPosition = Expression.Length;
         startNewExpressionOnNextInput = true;
         SaveHistory();
         RefreshHistory(force: true);
@@ -252,6 +270,9 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void Clear()
     {
+        IsExpressionEditing = false;
+        ExpressionCursorPosition = 0;
+        ExpressionSelectionLength = 0;
         startNewExpressionOnNextInput = false;
         CurrentMemo = string.Empty;
         calculator.Press("AC");
@@ -262,6 +283,12 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void Backspace()
     {
+        if (IsExpressionEditing)
+        {
+            BackspaceAtCursor();
+            return;
+        }
+
         startNewExpressionOnNextInput = false;
         if (Expression.Length > 0)
         {
@@ -270,6 +297,20 @@ public sealed partial class MainViewModel : ObservableObject
 
         calculator.SetExpression(Expression);
         UpdateDisplay();
+    }
+
+    public void BeginExpressionEditing()
+    {
+        IsExpressionEditing = true;
+        startNewExpressionOnNextInput = false;
+        ExpressionCursorPosition = Math.Clamp(ExpressionCursorPosition, 0, Expression.Length);
+        ExpressionSelectionLength = Math.Clamp(ExpressionSelectionLength, 0, Expression.Length - ExpressionCursorPosition);
+    }
+
+    public void EndExpressionEditing()
+    {
+        IsExpressionEditing = false;
+        ExpressionSelectionLength = 0;
     }
 
     [RelayCommand]
@@ -428,8 +469,59 @@ public sealed partial class MainViewModel : ObservableObject
     private string ResolveKey(string key)
     {
         return key is "()"
-            ? SmartParenthesisPolicy.GetNextToken(Expression)
+            ? SmartParenthesisPolicy.GetNextToken(GetExpressionBeforeCursor())
             : key;
+    }
+
+    private string GetExpressionBeforeCursor()
+    {
+        if (!IsExpressionEditing)
+        {
+            return Expression;
+        }
+
+        var cursor = Math.Clamp(ExpressionCursorPosition, 0, Expression.Length);
+        return Expression[..cursor];
+    }
+
+    private void InsertTokenAtCursor(string token)
+    {
+        var cursor = Math.Clamp(ExpressionCursorPosition, 0, Expression.Length);
+        var selectionLength = Math.Clamp(ExpressionSelectionLength, 0, Expression.Length - cursor);
+        Expression = string.Concat(
+            Expression.AsSpan(0, cursor),
+            token,
+            Expression.AsSpan(cursor + selectionLength));
+        ExpressionCursorPosition = cursor + token.Length;
+        ExpressionSelectionLength = 0;
+        startNewExpressionOnNextInput = false;
+        calculator.SetExpression(Expression);
+        UpdateDisplay();
+    }
+
+    private void BackspaceAtCursor()
+    {
+        var cursor = Math.Clamp(ExpressionCursorPosition, 0, Expression.Length);
+        var selectionLength = Math.Clamp(ExpressionSelectionLength, 0, Expression.Length - cursor);
+        if (selectionLength > 0)
+        {
+            Expression = string.Concat(
+                Expression.AsSpan(0, cursor),
+                Expression.AsSpan(cursor + selectionLength));
+            ExpressionCursorPosition = cursor;
+        }
+        else if (cursor > 0)
+        {
+            Expression = string.Concat(
+                Expression.AsSpan(0, cursor - 1),
+                Expression.AsSpan(cursor));
+            ExpressionCursorPosition = cursor - 1;
+        }
+
+        ExpressionSelectionLength = 0;
+        startNewExpressionOnNextInput = false;
+        calculator.SetExpression(Expression);
+        UpdateDisplay();
     }
 
     private void PrepareExpressionForNextInput(string key)

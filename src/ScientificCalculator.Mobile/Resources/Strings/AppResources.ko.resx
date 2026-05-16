@@ -383,6 +383,8 @@
   <data name="Graph_Trace" xml:space="preserve"><value>추적</value></data>
   <data name="Graph_Move" xml:space="preserve"><value>이동</value></data>
   <data name="Graph_Reset" xml:space="preserve"><value>초기화</value></data>
+  <data name="Graph_TraceX" xml:space="preserve"><value>X =</value></data>
+  <data name="Graph_Apply" xml:space="preserve"><value>적용</value></data>
   <data name="A11y_Graph_Expression" xml:space="preserve"><value>그래프 식</value></data>
   <data name="A11y_Graph_FunctionToggle" xml:space="preserve"><value>이 그래프 함수를 표시하거나 숨기기</value></data>
   <data name="A11y_Graph_XMin" xml:space="preserve"><value>X 최소값</value></data>
@@ -390,6 +392,9 @@
   <data name="A11y_Graph_YMin" xml:space="preserve"><value>Y 최소값</value></data>
   <data name="A11y_Graph_YMax" xml:space="preserve"><value>Y 최대값</value></data>
   <data name="A11y_Graph_Step" xml:space="preserve"><value>그래프 간격</value></data>
+  <data name="A11y_Graph_TraceX" xml:space="preserve"><value>추적 X값</value></data>
+  <data name="A11y_Graph_TraceLeft" xml:space="preserve"><value>추적점을 왼쪽으로 이동</value></data>
+  <data name="A11y_Graph_TraceRight" xml:space="preserve"><value>추적점을 오른쪽으로 이동</value></data>
   <data name="A11y_Graph_Plot" xml:space="preserve"><value>그래프 그리기</value></data>
   <data name="A11y_Graph_SharePng" xml:space="preserve"><value>그래프를 PNG로 공유하기</value></data>
   <data name="A11y_Graph_Canvas" xml:space="preserve"><value>{0}개 함수 그래프. X 범위 {1}부터 {2}, Y 범위 {3}부터 {4}</value></data>

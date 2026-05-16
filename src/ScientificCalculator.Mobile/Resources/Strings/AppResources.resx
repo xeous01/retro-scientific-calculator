@@ -383,6 +383,8 @@
   <data name="Graph_Trace" xml:space="preserve"><value>Trace</value></data>
   <data name="Graph_Move" xml:space="preserve"><value>Move</value></data>
   <data name="Graph_Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="Graph_TraceX" xml:space="preserve"><value>X =</value></data>
+  <data name="Graph_Apply" xml:space="preserve"><value>Apply</value></data>
   <data name="A11y_Graph_Expression" xml:space="preserve"><value>Graph expression</value></data>
   <data name="A11y_Graph_FunctionToggle" xml:space="preserve"><value>Show or hide this graph function</value></data>
   <data name="A11y_Graph_XMin" xml:space="preserve"><value>Minimum x value</value></data>
@@ -390,6 +392,9 @@
   <data name="A11y_Graph_YMin" xml:space="preserve"><value>Minimum y value</value></data>
   <data name="A11y_Graph_YMax" xml:space="preserve"><value>Maximum y value</value></data>
   <data name="A11y_Graph_Step" xml:space="preserve"><value>Graph step</value></data>
+  <data name="A11y_Graph_TraceX" xml:space="preserve"><value>Trace x value</value></data>
+  <data name="A11y_Graph_TraceLeft" xml:space="preserve"><value>Move trace left</value></data>
+  <data name="A11y_Graph_TraceRight" xml:space="preserve"><value>Move trace right</value></data>
   <data name="A11y_Graph_Plot" xml:space="preserve"><value>Plot graph</value></data>
   <data name="A11y_Graph_SharePng" xml:space="preserve"><value>Share graph as PNG</value></data>
   <data name="A11y_Graph_Canvas" xml:space="preserve"><value>Graph canvas with {0} functions. X range {1} to {2}, Y range {3} to {4}</value></data>

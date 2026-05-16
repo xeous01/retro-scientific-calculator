@@ -26,4 +26,9 @@ public partial class MainPage : ContentPage
         base.OnSizeAllocated(width, height);
         ViewModel.SetIsLandscape(width > height);
     }
+
+    private void OnExpressionEntryFocused(object sender, FocusEventArgs e)
+    {
+        ViewModel.BeginExpressionEditing();
+    }
 }

@@ -1,3 +1,4 @@
+using Calculator.Core;
 using Microsoft.Extensions.DependencyInjection;
 using ScientificCalculator.Mobile.ViewModels;
 
@@ -7,7 +8,10 @@ public partial class GraphPage : ContentPage
 {
     private GraphViewModel ViewModel => (GraphViewModel)BindingContext;
     private bool disposed;
-    private Point? lastMultiTouchCenter;
+    private Point? lastSingleTouch;
+    private Point? pinchStartCenter;
+    private double? pinchStartDistance;
+    private GraphViewport? pinchStartViewport;
 
     public GraphPage()
     {
@@ -15,6 +19,10 @@ public partial class GraphPage : ContentPage
         BindingContext = Application.Current?.Handler?.MauiContext?.Services.GetService<GraphViewModel>()
             ?? throw new InvalidOperationException("GraphViewModel is not registered in the MAUI service provider.");
         GraphCanvas.Drawable = new GraphDrawable(ViewModel);
+        GraphCanvas.SizeChanged += OnGraphCanvasSizeChanged;
+#if ANDROID
+        GraphCanvas.HandlerChanged += OnGraphCanvasHandlerChanged;
+#endif
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         ViewModel.RedrawRequested += OnViewModelRedrawRequested;
     }
@@ -25,80 +33,63 @@ public partial class GraphPage : ContentPage
         DisposeViewModel();
     }
 
-    private void OnPanUpdated(object? sender, PanUpdatedEventArgs e)
-    {
-        if (ViewModel.IsMoveMode && e.StatusType == GestureStatus.Completed)
-        {
-            ViewModel.Pan(e.TotalX, e.TotalY);
-        }
-    }
-
-    private void OnPinchUpdated(object? sender, PinchGestureUpdatedEventArgs e)
-    {
-        if (e.Status == GestureStatus.Completed)
-        {
-            ViewModel.ZoomAt(e.ScaleOrigin.X * GraphCanvas.Width, e.ScaleOrigin.Y * GraphCanvas.Height, e.Scale);
-        }
-    }
-
     private void OnCanvasStartInteraction(object? sender, TouchEventArgs e)
     {
-        lastMultiTouchCenter = GetTouchCenter(e);
-        Trace(e, isStart: true);
-    }
+        SetGraphTouchActive(true);
+        ViewModel.Resize(GraphCanvas.Width, GraphCanvas.Height);
 
-    private void OnCanvasTapped(object? sender, TappedEventArgs e)
-    {
-        if (ViewModel.IsMoveMode)
+        if (e.Touches.Length >= 2)
+        {
+            StartPinch(GetTouchCenter(e), GetTouchDistance(e));
+            return;
+        }
+
+        if (e.Touches.Length != 1)
         {
             return;
         }
 
-        var position = e.GetPosition(GraphCanvas);
-        if (position is not null)
-        {
-            ViewModel.StartTrace(position.Value.X, position.Value.Y);
-        }
+        lastSingleTouch = e.Touches[0];
     }
 
     private void OnCanvasDragInteraction(object? sender, TouchEventArgs e)
     {
+        ViewModel.Resize(GraphCanvas.Width, GraphCanvas.Height);
         if (e.Touches.Length >= 2)
         {
             var center = GetTouchCenter(e);
-            if (center is not null && lastMultiTouchCenter is not null)
+            var distance = GetTouchDistance(e);
+            if (pinchStartCenter is null || pinchStartDistance is null || pinchStartViewport is null)
             {
-                ViewModel.Pan(center.Value.X - lastMultiTouchCenter.Value.X, center.Value.Y - lastMultiTouchCenter.Value.Y);
+                StartPinch(center, distance);
+                return;
             }
 
-            lastMultiTouchCenter = center;
+            ApplyPinchZoom(distance);
             return;
         }
 
-        Trace(e, isStart: false);
+        ResetPinch();
+
+        if (e.Touches.Length != 1)
+        {
+            return;
+        }
+
+        var touch = e.Touches[0];
+        if (lastSingleTouch is not null)
+        {
+            ViewModel.Pan(touch.X - lastSingleTouch.Value.X, touch.Y - lastSingleTouch.Value.Y);
+        }
+
+        lastSingleTouch = touch;
     }
 
     private void OnCanvasEndInteraction(object? sender, TouchEventArgs e)
     {
-        lastMultiTouchCenter = null;
-        Trace(e, isStart: false);
-    }
-
-    private void Trace(TouchEventArgs e, bool isStart)
-    {
-        if (ViewModel.IsMoveMode || e.Touches.Length != 1)
-        {
-            return;
-        }
-
-        if (isStart)
-        {
-            ViewModel.StartTrace(e.Touches[0].X, e.Touches[0].Y);
-        }
-        else
-        {
-            ViewModel.DragTrace(e.Touches[0].X, e.Touches[0].Y);
-        }
+        SetGraphTouchActive(false);
+        lastSingleTouch = null;
+        ResetPinch();
     }
 
     private static Point? GetTouchCenter(TouchEventArgs e)
@@ -111,11 +102,73 @@ public partial class GraphPage : ContentPage
         return new Point(e.Touches.Average(point => point.X), e.Touches.Average(point => point.Y));
     }
 
+    private static double? GetTouchDistance(TouchEventArgs e)
+    {
+        if (e.Touches.Length < 2)
+        {
+            return null;
+        }
+
+        var dx = e.Touches[0].X - e.Touches[1].X;
+        var dy = e.Touches[0].Y - e.Touches[1].Y;
+        return Math.Sqrt(dx * dx + dy * dy);
+    }
+
+    private void StartPinch(Point? center, double? distance)
+    {
+        if (center is null || distance is null || distance <= 0)
+        {
+            return;
+        }
+
+        lastSingleTouch = null;
+        pinchStartCenter = center;
+        pinchStartDistance = distance;
+        pinchStartViewport = ViewModel.Viewport;
+    }
+
+    private void ApplyPinchZoom(double? distance)
+    {
+        if (distance is null || distance <= 0 || pinchStartCenter is null || pinchStartDistance is null || pinchStartViewport is null)
+        {
+            return;
+        }
+
+        ViewModel.ZoomAtFromViewport(
+            pinchStartViewport,
+            pinchStartCenter.Value.X,
+            pinchStartCenter.Value.Y,
+            distance.Value / pinchStartDistance.Value);
+    }
+
+    private void ResetPinch()
+    {
+        pinchStartCenter = null;
+        pinchStartDistance = null;
+        pinchStartViewport = null;
+    }
+
+    private void SetGraphTouchActive(bool isActive)
+    {
+#if ANDROID
+        if (GraphCanvas.Handler?.PlatformView is Android.Views.View canvasView)
+        {
+            canvasView.Parent?.RequestDisallowInterceptTouchEvent(isActive);
+        }
+
+        if (GraphScrollView.Handler?.PlatformView is Android.Views.View scrollView)
+        {
+            scrollView.Parent?.RequestDisallowInterceptTouchEvent(isActive);
+        }
+#endif
+    }
+
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
     {
         if (args.PropertyName is nameof(GraphViewModel.Series)
             or nameof(GraphViewModel.Viewport)
             or nameof(GraphViewModel.IsTraceVisible)
+            or nameof(GraphViewModel.IsTraceOverlayEnabled)
             or nameof(GraphViewModel.TraceText)
             or nameof(GraphViewModel.TraceScreenX)
             or nameof(GraphViewModel.TraceScreenY))
@@ -129,6 +182,12 @@ public partial class GraphPage : ContentPage
         GraphCanvas.Invalidate();
     }
 
+    private void OnGraphCanvasSizeChanged(object? sender, EventArgs args)
+    {
+        ViewModel.Resize(GraphCanvas.Width, GraphCanvas.Height);
+        GraphCanvas.Invalidate();
+    }
+
     private void DisposeViewModel()
     {
         if (disposed)
@@ -137,8 +196,149 @@ public partial class GraphPage : ContentPage
         }
 
         disposed = true;
+#if ANDROID
+        GraphCanvas.HandlerChanged -= OnGraphCanvasHandlerChanged;
+        if (GraphCanvas.Handler?.PlatformView is Android.Views.View canvasView)
+        {
+            canvasView.SetOnTouchListener(null);
+        }
+#endif
+        GraphCanvas.SizeChanged -= OnGraphCanvasSizeChanged;
         ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
         ViewModel.RedrawRequested -= OnViewModelRedrawRequested;
         ViewModel.Dispose();
     }
+
+#if ANDROID
+    private void OnGraphCanvasHandlerChanged(object? sender, EventArgs e)
+    {
+        if (GraphCanvas.Handler?.PlatformView is Android.Views.View canvasView)
+        {
+            canvasView.SetOnTouchListener(new GraphCanvasTouchListener(this));
+        }
+    }
+
+    private sealed class GraphCanvasTouchListener(GraphPage page) : Java.Lang.Object, Android.Views.View.IOnTouchListener
+    {
+        public bool OnTouch(Android.Views.View? view, Android.Views.MotionEvent? e)
+        {
+            if (view is null || e is null)
+            {
+                return false;
+            }
+
+            page.ResizeToCanvas();
+            switch (e.ActionMasked)
+            {
+                case Android.Views.MotionEventActions.Down:
+                case Android.Views.MotionEventActions.PointerDown:
+                    view.Parent?.RequestDisallowInterceptTouchEvent(true);
+                    page.StartAndroidTouch(e);
+                    return true;
+                case Android.Views.MotionEventActions.Move:
+                    page.DragAndroidTouch(e);
+                    return true;
+                case Android.Views.MotionEventActions.Up:
+                case Android.Views.MotionEventActions.PointerUp:
+                case Android.Views.MotionEventActions.Cancel:
+                    view.Parent?.RequestDisallowInterceptTouchEvent(false);
+                    page.EndAndroidTouch();
+                    return true;
+                default:
+                    return true;
+            }
+        }
+    }
+
+    private void StartAndroidTouch(Android.Views.MotionEvent e)
+    {
+        if (e.PointerCount >= 2)
+        {
+            StartPinch(GetAndroidTouchCenter(e), GetAndroidTouchDistance(e));
+            return;
+        }
+
+        var touch = GetAndroidTouchPoint(e, 0);
+        lastSingleTouch = touch;
+    }
+
+    private void DragAndroidTouch(Android.Views.MotionEvent e)
+    {
+        if (e.PointerCount >= 2)
+        {
+            var center = GetAndroidTouchCenter(e);
+            var distance = GetAndroidTouchDistance(e);
+            if (pinchStartCenter is null || pinchStartDistance is null || pinchStartViewport is null)
+            {
+                StartPinch(center, distance);
+                return;
+            }
+
+            ApplyPinchZoom(distance);
+            return;
+        }
+
+        var touch = GetAndroidTouchPoint(e, 0);
+        if (lastSingleTouch is not null)
+        {
+            ViewModel.Pan(touch.X - lastSingleTouch.Value.X, touch.Y - lastSingleTouch.Value.Y);
+        }
+
+        lastSingleTouch = touch;
+    }
+
+    private void EndAndroidTouch()
+    {
+        lastSingleTouch = null;
+        ResetPinch();
+    }
+
+    private void ResizeToCanvas()
+    {
+        ViewModel.Resize(GraphCanvas.Width, GraphCanvas.Height);
+    }
+
+    private Point? GetAndroidTouchCenter(Android.Views.MotionEvent e)
+    {
+        if (e.PointerCount < 2)
+        {
+            return null;
+        }
+
+        var first = GetAndroidTouchPoint(e, 0);
+        var second = GetAndroidTouchPoint(e, 1);
+        return new Point((first.X + second.X) / 2d, (first.Y + second.Y) / 2d);
+    }
+
+    private double? GetAndroidTouchDistance(Android.Views.MotionEvent e)
+    {
+        if (e.PointerCount < 2)
+        {
+            return null;
+        }
+
+        var first = GetAndroidTouchPoint(e, 0);
+        var second = GetAndroidTouchPoint(e, 1);
+        var dx = first.X - second.X;
+        var dy = first.Y - second.Y;
+        return Math.Sqrt(dx * dx + dy * dy);
+    }
+
+    private Point GetAndroidTouchPoint(Android.Views.MotionEvent e, int pointerIndex)
+    {
+        var x = e.GetX(pointerIndex);
+        var y = e.GetY(pointerIndex);
+        if (GraphCanvas.Handler?.PlatformView is Android.Views.View canvasView
+            && canvasView.Width > 0
+            && canvasView.Height > 0
+            && GraphCanvas.Width > 0
+            && GraphCanvas.Height > 0)
+        {
+            x *= (float)(GraphCanvas.Width / canvasView.Width);
+            y *= (float)(GraphCanvas.Height / canvasView.Height);
+        }
+
+        return new Point(x, y);
+    }
+#endif
 }
