@@ -385,6 +385,7 @@
   <data name="Graph_Reset" xml:space="preserve"><value>초기화</value></data>
   <data name="Graph_TraceX" xml:space="preserve"><value>X =</value></data>
   <data name="Graph_Apply" xml:space="preserve"><value>적용</value></data>
+  <data name="Graph_Done" xml:space="preserve"><value>확인</value></data>
   <data name="A11y_Graph_Expression" xml:space="preserve"><value>그래프 식</value></data>
   <data name="A11y_Graph_FunctionToggle" xml:space="preserve"><value>이 그래프 함수를 표시하거나 숨기기</value></data>
   <data name="A11y_Graph_XMin" xml:space="preserve"><value>X 최소값</value></data>

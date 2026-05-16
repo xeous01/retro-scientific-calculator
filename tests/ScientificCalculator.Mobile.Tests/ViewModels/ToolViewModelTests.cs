@@ -338,6 +338,72 @@ public sealed class ToolViewModelTests
     }
 
     [Fact]
+    public void Graph_ExpressionPadInsertsTokenAtActiveCursor()
+    {
+        var vm = new GraphViewModel();
+        vm.Functions[0].Expression = "sinx";
+        vm.FocusGraphExpression(vm.Functions[0]);
+        vm.Functions[0].CursorPosition = 3;
+
+        vm.InsertGraphExpressionTokenCommand.Execute("(");
+        vm.InsertGraphExpressionTokenCommand.Execute(")");
+
+        Assert.Equal("sin()x", vm.Functions[0].Expression);
+        Assert.Equal(5, vm.Functions[0].CursorPosition);
+        Assert.True(vm.IsGraphExpressionPadVisible);
+    }
+
+    [Fact]
+    public void Graph_ExpressionPadBackspaceDeletesSelectionOrPreviousCharacter()
+    {
+        var vm = new GraphViewModel();
+        vm.Functions[0].Expression = "sin(x)";
+        vm.FocusGraphExpression(vm.Functions[0]);
+        vm.Functions[0].CursorPosition = 3;
+        vm.Functions[0].SelectionLength = 3;
+
+        vm.GraphExpressionBackspaceCommand.Execute(null);
+
+        Assert.Equal("sin", vm.Functions[0].Expression);
+        Assert.Equal(3, vm.Functions[0].CursorPosition);
+
+        vm.GraphExpressionBackspaceCommand.Execute(null);
+
+        Assert.Equal("si", vm.Functions[0].Expression);
+        Assert.Equal(2, vm.Functions[0].CursorPosition);
+    }
+
+    [Fact]
+    public void Graph_ExpressionPadClearEmptiesActiveExpression()
+    {
+        var vm = new GraphViewModel();
+        vm.Functions[0].Expression = "x^2";
+        vm.FocusGraphExpression(vm.Functions[0]);
+
+        vm.ClearGraphExpressionCommand.Execute(null);
+
+        Assert.Equal(string.Empty, vm.Functions[0].Expression);
+        Assert.Equal(0, vm.Functions[0].CursorPosition);
+        Assert.Equal(0, vm.Functions[0].SelectionLength);
+    }
+
+    [Fact]
+    public void Graph_ExpressionPadDoneHidesPadAndPlotsCurrentExpression()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "x";
+        vm.FocusGraphExpression(vm.Functions[0]);
+
+        vm.DoneGraphExpressionCommand.Execute(null);
+
+        Assert.False(vm.IsGraphExpressionPadVisible);
+        Assert.Equal("x", vm.TraceExpression);
+        Assert.Contains("y=0", vm.TraceText);
+        Assert.NotEmpty(vm.Series);
+    }
+
+    [Fact]
     public void Graph_SelectTraceSeriesUsesCurrentTraceX()
     {
         var vm = new GraphViewModel();
@@ -367,7 +433,6 @@ public sealed class ToolViewModelTests
         vm.PlotCommand.Execute(null);
 
         vm.SelectTraceSeriesCommand.Execute(0);
-        vm.SelectTraceSeriesCommand.Execute(0);
 
         Assert.False(vm.IsTraceOverlayEnabled);
         Assert.True(vm.IsTraceVisible);
@@ -383,6 +448,22 @@ public sealed class ToolViewModelTests
         Assert.Equal(1, vm.Trace1ButtonOpacity, precision: 2);
         Assert.Equal(vm.Functions[0].Color, vm.Trace1ButtonBackgroundColor);
         Assert.Equal("#FFFFFF", vm.Trace1ButtonTextColor);
+    }
+
+    [Fact]
+    public void Graph_SelectingVisibleTraceSeriesTogglesBubbleOnFirstTapAfterPlot()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "x";
+        vm.PlotCommand.Execute(null);
+
+        vm.SelectTraceSeriesCommand.Execute(0);
+
+        Assert.False(vm.IsTraceOverlayEnabled);
+        Assert.True(vm.IsTraceVisible);
+        Assert.Equal(0, vm.ActiveTraceSeriesIndex);
+        Assert.Equal("Transparent", vm.Trace1ButtonBackgroundColor);
     }
 
     [Fact]

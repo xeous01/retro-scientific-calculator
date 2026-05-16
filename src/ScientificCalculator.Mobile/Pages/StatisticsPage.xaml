@@ -7,12 +7,17 @@
     xmlns:vm="clr-namespace:ScientificCalculator.Mobile.ViewModels"
     x:DataType="vm:StatisticsViewModel"
     BackgroundColor="{DynamicResource PageBackground}"
+    Shell.NavBarIsVisible="False"
     Title="{loc:Translate Stats_Title}">
 
     <ScrollView>
-        <VerticalStackLayout Padding="22" Spacing="14">
-            <Label FontFamily="OpenSansSemibold" FontSize="26" Text="{loc:Translate Stats_Title}" TextColor="{DynamicResource PrimaryText}" />
-            <Label AutomationId="Stats_Hint" Text="{loc:Translate Empty_StatsHint}" TextColor="{DynamicResource SecondaryText}" FontSize="13" Opacity="0.85" />
+        <Grid x:Name="StatsLayout" Padding="18" RowSpacing="12" ColumnSpacing="14">
+            <VerticalStackLayout x:Name="StatsHeader" IsVisible="False" Spacing="1">
+                <Label FontFamily="OpenSansSemibold" FontSize="22" Text="{loc:Translate Stats_Title}" TextColor="{DynamicResource PrimaryText}" />
+                <Label AutomationId="Stats_Hint" Text="{loc:Translate Empty_StatsHint}" TextColor="{DynamicResource SecondaryText}" FontSize="12" Opacity="0.85" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="StatsInputPanel" Spacing="10">
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                 <Button AutomationId="Stats_OneVariableButton" BackgroundColor="{DynamicResource ToolbarKey}" Command="{Binding ShowOneVariableCommand}" CornerRadius="8" Text="{loc:Translate Stats_OneVariable}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Stats_OneVariable}" />
                 <Button AutomationId="Stats_TwoVariableButton" Grid.Column="1" BackgroundColor="{DynamicResource ToolbarKey}" Command="{Binding ShowTwoVariableCommand}" CornerRadius="8" Text="{loc:Translate Stats_TwoVariable}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Stats_TwoVariable}" />
@@ -24,16 +29,23 @@
                 <Button AutomationId="Stats_CopyButton" Grid.Column="1" BackgroundColor="{DynamicResource ToolbarKey}" Command="{Binding CopyResultsCommand}" CornerRadius="8" Text="{loc:Translate Stats_Copy}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Stats_Copy}" />
             </Grid>
             <Label Text="{Binding ErrorText}" TextColor="{DynamicResource DangerText}" IsVisible="{Binding ErrorText, Converter={StaticResource StringNotEmptyConverter}}" />
-            <CollectionView AutomationId="Stats_ResultList" ItemsSource="{Binding Results}">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="vm:StatisticRow">
-                        <Grid ColumnDefinitions="*,Auto" Padding="0,4" SemanticProperties.Description="{Binding Description}">
-                            <Label Text="{Binding Label}" TextColor="{DynamicResource PrimaryText}" FontFamily="OpenSansSemibold" />
-                            <Label Grid.Column="1" Text="{Binding Value}" TextColor="{DynamicResource PrimaryText}" FontFamily="monospace" HorizontalTextAlignment="End" />
-                        </Grid>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-        </VerticalStackLayout>
+            </VerticalStackLayout>
+
+            <Border x:Name="StatsResultPanel" Padding="12" BackgroundColor="{DynamicResource PanelBackground}" Stroke="{DynamicResource PanelStroke}" StrokeThickness="1.2">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="8" />
+                </Border.StrokeShape>
+                <CollectionView AutomationId="Stats_ResultList" ItemsSource="{Binding Results}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:StatisticRow">
+                            <Grid ColumnDefinitions="*,Auto" Padding="0,4" SemanticProperties.Description="{Binding Description}">
+                                <Label Text="{Binding Label}" TextColor="{DynamicResource PrimaryText}" FontFamily="OpenSansSemibold" />
+                                <Label Grid.Column="1" Text="{Binding Value}" TextColor="{DynamicResource PrimaryText}" FontFamily="monospace" HorizontalTextAlignment="End" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Border>
+        </Grid>
     </ScrollView>
 </ContentPage>

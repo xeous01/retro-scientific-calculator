@@ -385,6 +385,7 @@
   <data name="Graph_Reset" xml:space="preserve"><value>Reset</value></data>
   <data name="Graph_TraceX" xml:space="preserve"><value>X =</value></data>
   <data name="Graph_Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Graph_Done" xml:space="preserve"><value>Done</value></data>
   <data name="A11y_Graph_Expression" xml:space="preserve"><value>Graph expression</value></data>
   <data name="A11y_Graph_FunctionToggle" xml:space="preserve"><value>Show or hide this graph function</value></data>
   <data name="A11y_Graph_XMin" xml:space="preserve"><value>Minimum x value</value></data>

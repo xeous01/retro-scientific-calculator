@@ -12,6 +12,7 @@ public partial class GraphPage : ContentPage
     private Point? pinchStartCenter;
     private double? pinchStartDistance;
     private GraphViewport? pinchStartViewport;
+    private readonly HashSet<Entry> graphFunctionEntries = [];
 
     public GraphPage()
     {
@@ -27,10 +28,178 @@ public partial class GraphPage : ContentPage
         ViewModel.RedrawRequested += OnViewModelRedrawRequested;
     }
 
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+        if (width <= 0 || height <= 0)
+        {
+            return;
+        }
+
+        ApplyResponsiveLayout(width, height, width > height);
+    }
+
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
         DisposeViewModel();
+    }
+
+    private void ApplyResponsiveLayout(double width, double height, bool isLandscape)
+    {
+        GraphLayout.RowDefinitions.Clear();
+        GraphLayout.ColumnDefinitions.Clear();
+
+        if (isLandscape)
+        {
+            SetLandscapeDensity(true);
+            ArrangeExpressionPad(columns: 5);
+            GraphLayout.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            GraphLayout.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            GraphLayout.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            GraphLayout.RowDefinitions.Add(new RowDefinition(GridLength.Star));
+            GraphLayout.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+
+            GraphLayout.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(0.45, GridUnitType.Star)));
+            GraphLayout.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(0.55, GridUnitType.Star)));
+
+            Place(GraphHeaderPanel, 0, 0, 1, 2);
+            Place(GraphFunctionList, 0, 0);
+            Place(GraphActionPanel, 1, 0);
+            Place(GraphTracePanel, 2, 0);
+            Place(GraphTraceLabel, 4, 0);
+            if (ViewModel.IsGraphExpressionPadVisible)
+            {
+                Place(GraphExpressionPad, 0, 1);
+                Place(GraphCanvasBorder, 1, 1, 4);
+                Place(GraphErrorLabel, 4, 0);
+                Place(GraphRangePanel, 4, 0);
+            }
+            else
+            {
+                Place(GraphCanvasBorder, 0, 1, 5);
+                Place(GraphExpressionPad, 0, 1);
+                Place(GraphErrorLabel, 3, 0);
+                Place(GraphRangePanel, 4, 0);
+            }
+
+            GraphFunctionList.HeightRequest = 150;
+            var graphHeight = ViewModel.IsGraphExpressionPadVisible
+                ? Math.Clamp(height - 340, 260, 420)
+                : Math.Clamp(height - 160, 360, 640);
+            GraphCanvasBorder.HeightRequest = graphHeight;
+            GraphCanvas.HeightRequest = graphHeight;
+            AttachGraphFunctionEntries();
+            return;
+        }
+
+        SetLandscapeDensity(false);
+        ArrangeExpressionPad(columns: 5);
+        for (var i = 0; i < 9; i++)
+        {
+            GraphLayout.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        }
+
+        GraphLayout.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        Place(GraphHeaderPanel, 0, 0);
+        Place(GraphFunctionList, 1, 0);
+        Place(GraphExpressionPad, 2, 0);
+        Place(GraphActionPanel, 3, 0);
+        Place(GraphErrorLabel, 4, 0);
+        Place(GraphCanvasBorder, 5, 0);
+        Place(GraphTraceLabel, 6, 0);
+        Place(GraphTracePanel, 7, 0);
+        Place(GraphRangePanel, 8, 0);
+
+        GraphFunctionList.HeightRequest = 160;
+        GraphCanvasBorder.HeightRequest = 420;
+        GraphCanvas.HeightRequest = 420;
+        AttachGraphFunctionEntries();
+    }
+
+    private void SetLandscapeDensity(bool isLandscape)
+    {
+        GraphLayout.Padding = isLandscape ? new Thickness(12, 8) : new Thickness(18);
+        GraphLayout.RowSpacing = isLandscape ? 6 : 10;
+        GraphLayout.ColumnSpacing = isLandscape ? 12 : 14;
+        GraphFunctionList.Spacing = isLandscape ? 2 : 4;
+        GraphTracePanel.RowSpacing = isLandscape ? 4 : 8;
+        GraphExpressionPad.RowSpacing = isLandscape ? 3 : 4;
+        GraphExpressionPad.ColumnSpacing = isLandscape ? 3 : 4;
+        SetButtonDensity(GraphActionPanel, isLandscape ? 42 : -1, isLandscape ? 12 : 14);
+        SetButtonDensity(GraphTracePanel, isLandscape ? 38 : -1, isLandscape ? 11 : 12);
+        SetButtonDensity(GraphExpressionPad, isLandscape ? 34 : 38, isLandscape ? 13 : 14);
+        GraphTracePanel.HeightRequest = isLandscape ? 84 : -1;
+        GraphActionPanel.HeightRequest = isLandscape ? 42 : -1;
+        GraphTraceXEntry.HeightRequest = isLandscape ? 36 : -1;
+        GraphTraceXEntry.WidthRequest = isLandscape ? 104 : 120;
+        GraphTraceXEntry.FontSize = isLandscape ? 12 : 14;
+        GraphCanvasBorder.VerticalOptions = isLandscape ? LayoutOptions.Start : LayoutOptions.Fill;
+        GraphExpressionPad.ZIndex = isLandscape ? 10 : 0;
+        GraphExpressionPad.VerticalOptions = isLandscape ? LayoutOptions.Start : LayoutOptions.Fill;
+        GraphExpressionPad.Margin = isLandscape ? new Thickness(14, 0) : Thickness.Zero;
+    }
+
+    private void ArrangeExpressionPad(int columns)
+    {
+        GraphExpressionPad.ColumnDefinitions.Clear();
+        GraphExpressionPad.RowDefinitions.Clear();
+        for (var i = 0; i < columns; i++)
+        {
+            GraphExpressionPad.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        }
+
+        var rows = (int)Math.Ceiling(GraphExpressionPad.Children.Count / (double)columns);
+        for (var i = 0; i < rows; i++)
+        {
+            GraphExpressionPad.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        }
+
+        for (var i = 0; i < GraphExpressionPad.Children.Count; i++)
+        {
+            if (GraphExpressionPad.Children[i] is not View child)
+            {
+                continue;
+            }
+
+            Place(child, i / columns, i % columns);
+        }
+    }
+
+    private static void SetButtonDensity(IElement root, double height, double fontSize)
+    {
+        foreach (var button in EnumerateVisualTree(root).OfType<Button>())
+        {
+            button.HeightRequest = height;
+            button.MinimumHeightRequest = height > 0 ? height : 0;
+            button.FontSize = fontSize;
+            button.Padding = height > 0 ? new Thickness(6, 0) : new Thickness(8, 4);
+        }
+    }
+
+    private static IEnumerable<IElement> EnumerateVisualTree(IElement root)
+    {
+        yield return root;
+        if (root is not Layout layout)
+        {
+            yield break;
+        }
+
+        foreach (var child in layout.Children)
+        {
+            foreach (var descendant in EnumerateVisualTree(child))
+            {
+                yield return descendant;
+            }
+        }
+    }
+
+    private static void Place(View view, int row, int column, int rowSpan = 1, int columnSpan = 1)
+    {
+        Grid.SetRow(view, row);
+        Grid.SetColumn(view, column);
+        Grid.SetRowSpan(view, rowSpan);
+        Grid.SetColumnSpan(view, columnSpan);
     }
 
     private void OnCanvasStartInteraction(object? sender, TouchEventArgs e)
@@ -175,6 +344,19 @@ public partial class GraphPage : ContentPage
         {
             GraphCanvas.Invalidate();
         }
+
+        if (args.PropertyName == nameof(GraphViewModel.IsGraphExpressionPadVisible)
+            && !ViewModel.IsGraphExpressionPadVisible)
+        {
+            UnfocusGraphExpressionEntries();
+        }
+
+        if (args.PropertyName == nameof(GraphViewModel.IsGraphExpressionPadVisible)
+            && Width > 0
+            && Height > 0)
+        {
+            ApplyResponsiveLayout(Width, Height, Width > Height);
+        }
     }
 
     private void OnViewModelRedrawRequested(object? sender, EventArgs args)
@@ -188,6 +370,146 @@ public partial class GraphPage : ContentPage
         GraphCanvas.Invalidate();
     }
 
+    private void OnGraphFunctionEntryFocused(object? sender, FocusEventArgs e)
+    {
+        if (sender is Entry entry)
+        {
+            ActivateGraphExpressionEntry(entry);
+        }
+    }
+
+    private void OnGraphFunctionEntryLoaded(object? sender, EventArgs e)
+    {
+        if (sender is Entry entry)
+        {
+            TrackGraphFunctionEntry(entry);
+        }
+    }
+
+    private void AttachGraphFunctionEntries()
+    {
+        foreach (var entry in EnumerateVisualTree(GraphFunctionList)
+                     .OfType<Entry>()
+                     .Where(entry => entry.AutomationId == "Graph_FunctionEntry"))
+        {
+            TrackGraphFunctionEntry(entry);
+        }
+    }
+
+    private void TrackGraphFunctionEntry(Entry entry)
+    {
+        graphFunctionEntries.Add(entry);
+        entry.Focused -= OnGraphFunctionEntryFocused;
+        entry.Focused += OnGraphFunctionEntryFocused;
+#if ANDROID
+        entry.HandlerChanged -= OnGraphFunctionEntryHandlerChanged;
+        entry.HandlerChanged += OnGraphFunctionEntryHandlerChanged;
+        ConfigureAndroidGraphFunctionEntry(entry);
+#endif
+    }
+
+    private void ActivateGraphExpressionEntry(Entry entry)
+    {
+        if (entry.BindingContext is not GraphFunctionInput function)
+        {
+            return;
+        }
+
+        function.CursorPosition = entry.CursorPosition;
+        function.SelectionLength = entry.SelectionLength;
+        ViewModel.FocusGraphExpression(function);
+        GraphExpressionPad.IsVisible = true;
+        if (Width > 0 && Height > 0)
+        {
+            ApplyResponsiveLayout(Width, Height, Width > Height);
+        }
+#if ANDROID
+        HideAndroidSoftKeyboard(entry);
+#endif
+    }
+
+    private void UnfocusGraphExpressionEntries()
+    {
+        GraphExpressionPad.IsVisible = false;
+        UnfocusEntries(GraphFunctionList);
+#if ANDROID
+        if (Handler?.MauiContext?.Context is Android.Content.Context context)
+        {
+            var inputMethodManager = context.GetSystemService(Android.Content.Context.InputMethodService) as Android.Views.InputMethods.InputMethodManager;
+            if (GraphCanvas.Handler?.PlatformView is Android.Views.View canvasView)
+            {
+                inputMethodManager?.HideSoftInputFromWindow(canvasView.WindowToken, Android.Views.InputMethods.HideSoftInputFlags.None);
+            }
+        }
+#endif
+    }
+
+    private static void UnfocusEntries(IView view)
+    {
+        if (view is Entry entry)
+        {
+            entry.Unfocus();
+        }
+
+        if (view is not IVisualTreeElement visualTreeElement)
+        {
+            return;
+        }
+
+        foreach (var child in visualTreeElement.GetVisualChildren().OfType<IView>())
+        {
+            UnfocusEntries(child);
+        }
+    }
+
+#if ANDROID
+    private void OnGraphFunctionEntryHandlerChanged(object? sender, EventArgs e)
+    {
+        if (sender is Entry entry)
+        {
+            ConfigureAndroidGraphFunctionEntry(entry);
+        }
+    }
+
+    private void ConfigureAndroidGraphFunctionEntry(Entry entry)
+    {
+        if (entry.Handler?.PlatformView is not Android.Widget.EditText editText)
+        {
+            return;
+        }
+
+        editText.ShowSoftInputOnFocus = false;
+        editText.FocusChange -= OnAndroidGraphFunctionEntryFocusChanged;
+        editText.FocusChange += OnAndroidGraphFunctionEntryFocusChanged;
+    }
+
+    private void OnAndroidGraphFunctionEntryFocusChanged(object? sender, Android.Views.View.FocusChangeEventArgs e)
+    {
+        if (!e.HasFocus || sender is not Android.Widget.EditText editText)
+        {
+            return;
+        }
+
+        var entry = graphFunctionEntries.FirstOrDefault(candidate => candidate.Handler?.PlatformView == editText);
+        if (entry is not null)
+        {
+            MainThread.BeginInvokeOnMainThread(() => ActivateGraphExpressionEntry(entry));
+        }
+    }
+
+    private static void HideAndroidSoftKeyboard(Entry entry)
+    {
+        if (entry.Handler?.PlatformView is not Android.Widget.EditText editText)
+        {
+            return;
+        }
+
+        editText.ShowSoftInputOnFocus = false;
+        var inputMethodManager = editText.Context?.GetSystemService(Android.Content.Context.InputMethodService) as Android.Views.InputMethods.InputMethodManager;
+        inputMethodManager?.HideSoftInputFromWindow(editText.WindowToken, Android.Views.InputMethods.HideSoftInputFlags.None);
+    }
+#endif
+
     private void DisposeViewModel()
     {
         if (disposed)
@@ -198,6 +520,16 @@ public partial class GraphPage : ContentPage
         disposed = true;
 #if ANDROID
         GraphCanvas.HandlerChanged -= OnGraphCanvasHandlerChanged;
+        foreach (var entry in graphFunctionEntries)
+        {
+            entry.HandlerChanged -= OnGraphFunctionEntryHandlerChanged;
+            if (entry.Handler?.PlatformView is Android.Widget.EditText editText)
+            {
+                editText.FocusChange -= OnAndroidGraphFunctionEntryFocusChanged;
+            }
+        }
+
+        graphFunctionEntries.Clear();
         if (GraphCanvas.Handler?.PlatformView is Android.Views.View canvasView)
         {
             canvasView.SetOnTouchListener(null);

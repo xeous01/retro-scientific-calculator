@@ -21,6 +21,7 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
     private readonly Func<string, Color?>? colorLookup;
     private bool disposed;
     private decimal? traceWorldX;
+    private GraphFunctionInput? activeGraphExpression;
 
     public GraphViewModel()
         : this(new GraphSeriesGenerator(), null, key => key, null, null)
@@ -221,6 +222,9 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
     private string graphDescription = string.Empty;
 
     [ObservableProperty]
+    private bool isGraphExpressionPadVisible;
+
+    [ObservableProperty]
     private IReadOnlyList<GraphSeries> series = [];
 
     [ObservableProperty]
@@ -343,8 +347,9 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
             return;
         }
 
-        if (PinnedTraceSeriesIndex == selectedIndex && ActiveTraceSeriesIndex == selectedIndex)
+        if (ActiveTraceSeriesIndex == selectedIndex && IsTraceVisible)
         {
+            PinnedTraceSeriesIndex = selectedIndex;
             IsTraceOverlayEnabled = !IsTraceOverlayEnabled;
             UpdateTraceButtonState();
             RedrawRequested?.Invoke(this, EventArgs.Empty);
@@ -382,6 +387,112 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
         SetTraceX(x);
     }
 
+    public void FocusGraphExpression(GraphFunctionInput? function)
+    {
+        if (function is null || !Functions.Contains(function))
+        {
+            return;
+        }
+
+        activeGraphExpression = function;
+        function.CursorPosition = Math.Clamp(function.CursorPosition, 0, function.Expression.Length);
+        function.SelectionLength = Math.Clamp(function.SelectionLength, 0, function.Expression.Length - function.CursorPosition);
+        IsGraphExpressionPadVisible = true;
+    }
+
+    [RelayCommand]
+    private void InsertGraphExpressionToken(string? token)
+    {
+        if (string.IsNullOrEmpty(token))
+        {
+            return;
+        }
+
+        var function = GetActiveGraphExpression();
+        if (function is null)
+        {
+            return;
+        }
+
+        InsertTokenAtActiveGraphExpression(function, token);
+    }
+
+    [RelayCommand]
+    private void GraphExpressionBackspace()
+    {
+        var function = GetActiveGraphExpression();
+        if (function is null)
+        {
+            return;
+        }
+
+        var cursor = Math.Clamp(function.CursorPosition, 0, function.Expression.Length);
+        var selectionLength = Math.Clamp(function.SelectionLength, 0, function.Expression.Length - cursor);
+        if (selectionLength > 0)
+        {
+            function.Expression = string.Concat(
+                function.Expression.AsSpan(0, cursor),
+                function.Expression.AsSpan(cursor + selectionLength));
+            function.CursorPosition = cursor;
+        }
+        else if (cursor > 0)
+        {
+            function.Expression = string.Concat(
+                function.Expression.AsSpan(0, cursor - 1),
+                function.Expression.AsSpan(cursor));
+            function.CursorPosition = cursor - 1;
+        }
+
+        function.SelectionLength = 0;
+    }
+
+    [RelayCommand]
+    private void ClearGraphExpression()
+    {
+        var function = GetActiveGraphExpression();
+        if (function is null)
+        {
+            return;
+        }
+
+        function.Expression = string.Empty;
+        function.CursorPosition = 0;
+        function.SelectionLength = 0;
+    }
+
+    [RelayCommand]
+    private void DoneGraphExpression()
+    {
+        IsGraphExpressionPadVisible = false;
+        PlotCore(resetTraceToCenter: true);
+    }
+
+    [RelayCommand]
+    private void MoveGraphExpressionCursorLeft()
+    {
+        var function = GetActiveGraphExpression();
+        if (function is null)
+        {
+            return;
+        }
+
+        function.CursorPosition = Math.Max(0, function.CursorPosition - 1);
+        function.SelectionLength = 0;
+    }
+
+    [RelayCommand]
+    private void MoveGraphExpressionCursorRight()
+    {
+        var function = GetActiveGraphExpression();
+        if (function is null)
+        {
+            return;
+        }
+
+        function.CursorPosition = Math.Min(function.Expression.Length, function.CursorPosition + 1);
+        function.SelectionLength = 0;
+    }
+
     [RelayCommand]
     private void ZoomIn()
     {
@@ -407,6 +518,31 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
         Viewport = Viewport.Zoom((decimal)scale, centerX, centerY);
         ApplyViewportText();
         PlotCore(resetTraceToCenter: false);
+    }
+
+    private GraphFunctionInput? GetActiveGraphExpression()
+    {
+        if (activeGraphExpression is not null && Functions.Contains(activeGraphExpression))
+        {
+            FocusGraphExpression(activeGraphExpression);
+            return activeGraphExpression;
+        }
+
+        var fallback = Functions.FirstOrDefault(function => function.IsEnabled) ?? Functions.FirstOrDefault();
+        FocusGraphExpression(fallback);
+        return fallback;
+    }
+
+    private static void InsertTokenAtActiveGraphExpression(GraphFunctionInput function, string token)
+    {
+        var cursor = Math.Clamp(function.CursorPosition, 0, function.Expression.Length);
+        var selectionLength = Math.Clamp(function.SelectionLength, 0, function.Expression.Length - cursor);
+        function.Expression = string.Concat(
+            function.Expression.AsSpan(0, cursor),
+            token,
+            function.Expression.AsSpan(cursor + selectionLength));
+        function.CursorPosition = cursor + token.Length;
+        function.SelectionLength = 0;
     }
 
     private void ApplyTraceCandidate(TraceCandidate nearest)
@@ -672,6 +808,12 @@ public sealed partial class GraphFunctionInput(string expression, string color, 
 
     [ObservableProperty]
     private bool isEnabled = isEnabled;
+
+    [ObservableProperty]
+    private int cursorPosition = expression.Length;
+
+    [ObservableProperty]
+    private int selectionLength;
 }
 
 public sealed record GraphPoint(double X, double Y);
