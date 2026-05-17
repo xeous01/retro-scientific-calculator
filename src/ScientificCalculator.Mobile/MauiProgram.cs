@@ -14,6 +14,18 @@ public static class MauiProgram
         var builder = MauiApp.CreateBuilder();
         builder
             .UseMauiApp<App>()
+            .UseSentry(options =>
+            {
+                // DSN must be configured before public release. Placeholder keeps
+                // the SDK in self-disabled mode (no events sent) until set.
+                options.Dsn = Environment.GetEnvironmentVariable("RETROSCICALC_SENTRY_DSN") ?? string.Empty;
+                options.TracesSampleRate = 0.1;
+                options.SendDefaultPii = false;
+                options.IncludeTitleInBreadcrumbs = true;
+#if DEBUG
+                options.Debug = true;
+#endif
+            })
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
