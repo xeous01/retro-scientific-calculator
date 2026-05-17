@@ -100,7 +100,7 @@ public sealed class ToolViewModelTests
 
         vm.ConvertCommand.Execute(null);
 
-        Assert.Equal("1", vm.ResultText);
+        Assert.Equal("1 km", vm.ResultText);
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public sealed class ToolViewModelTests
 
         vm.ConvertCommand.Execute(null);
 
-        Assert.Equal("42", vm.ResultText);
+        Assert.Equal("42 m", vm.ResultText);
     }
 
     [Fact]
@@ -229,7 +229,7 @@ public sealed class ToolViewModelTests
         vm.ValueText = "2";
         await Task.Delay(150);
 
-        Assert.Equal("200", vm.ResultText);
+        Assert.Equal("200 cm", vm.ResultText);
     }
 
     [Fact]

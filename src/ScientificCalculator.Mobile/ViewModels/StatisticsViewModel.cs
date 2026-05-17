@@ -282,7 +282,7 @@ public sealed partial class StatisticsViewModel : ObservableObject
 
     private static string Format(decimal value)
     {
-        return value.ToString("G12", CultureInfo.InvariantCulture);
+        return NumericFormatter.Format(value);
     }
 
     private string Format(decimal? value)

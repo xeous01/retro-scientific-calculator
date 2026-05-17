@@ -132,8 +132,9 @@ public sealed partial class UnitConverterViewModel : ObservableObject
         try
         {
             var converted = UnitConverter.Convert(value, SelectedCategory, FromUnitOption.Code, ToUnitOption.Code);
-            ResultText = converted.ToString("G12", CultureInfo.InvariantCulture);
-            AddRecent(new UnitConversionRecord(SelectedCategory, FromUnitOption.Code, ToUnitOption.Code, ValueText, ResultText));
+            var formattedValue = NumericFormatter.Format(converted);
+            ResultText = $"{formattedValue} {ToUnitOption.Code}";
+            AddRecent(new UnitConversionRecord(SelectedCategory, FromUnitOption.Code, ToUnitOption.Code, ValueText, formattedValue));
         }
         catch (InvalidOperationException)
         {
