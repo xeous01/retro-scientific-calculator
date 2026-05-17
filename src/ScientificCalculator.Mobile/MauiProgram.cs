@@ -58,6 +58,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IUnitConversionStore, UnitConversionStore>();
         builder.Services.AddSingleton<IClipboardService, ClipboardService>();
         builder.Services.AddSingleton<IGraphExportService, GraphExportService>();
+        builder.Services.AddSingleton<IShareService, ShareService>();
         builder.Services.AddTransient<IMainPageDialogs, MainPageDialogs>();
         builder.Services.AddTransient<MainViewModel>(services =>
         {
@@ -69,7 +70,9 @@ public static class MauiProgram
                 services.GetRequiredService<INavigationService>(),
                 services.GetRequiredService<IMainPageDialogs>(),
                 key => localization[key],
-                services.GetRequiredService<IClipboardService>());
+                services.GetRequiredService<IClipboardService>(),
+                services.GetRequiredService<IHistoryExportService>(),
+                services.GetRequiredService<IShareService>());
         });
         builder.Services.AddSingleton<IHapticSettings, HapticSettingsAdapter>();
         builder.Services.AddSingleton<ISettingsDialog, SettingsDialog>();
@@ -100,6 +103,11 @@ public static class MauiProgram
         {
             var localization = services.GetRequiredService<ILocalizationService>();
             return new StatisticsViewModel(key => localization[key], services.GetRequiredService<IClipboardService>());
+        });
+        builder.Services.AddTransient<ProgrammerViewModel>(services =>
+        {
+            var localization = services.GetRequiredService<ILocalizationService>();
+            return new ProgrammerViewModel(key => localization[key]);
         });
         builder.Services.AddTransient<GraphViewModel>(services =>
         {

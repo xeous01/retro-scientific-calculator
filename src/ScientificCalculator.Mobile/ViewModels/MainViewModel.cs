@@ -28,6 +28,8 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly INavigationService navigationService;
     private readonly IMainPageDialogs dialogs;
     private readonly IClipboardService? clipboard;
+    private readonly IHistoryExportService? historyExportService;
+    private readonly IShareService? shareService;
     private readonly Func<string, string> localize;
     private bool startNewExpressionOnNextInput;
     private DateTimeOffset lastHistoryRefresh = DateTimeOffset.MinValue;
@@ -41,7 +43,9 @@ public sealed partial class MainViewModel : ObservableObject
         INavigationService navigationService,
         IMainPageDialogs dialogs,
         Func<string, string>? localize = null,
-        IClipboardService? clipboard = null)
+        IClipboardService? clipboard = null,
+        IHistoryExportService? historyExportService = null,
+        IShareService? shareService = null)
     {
         calculator = calculatorEngineFactory.CreateStandardEngine();
         this.historyRepository = historyRepository;
@@ -49,6 +53,8 @@ public sealed partial class MainViewModel : ObservableObject
         this.navigationService = navigationService;
         this.dialogs = dialogs;
         this.clipboard = clipboard;
+        this.historyExportService = historyExportService;
+        this.shareService = shareService;
         this.localize = localize ?? (key => key);
         Display = "0";
         ScientificModeText = "SCI";
@@ -520,6 +526,21 @@ public sealed partial class MainViewModel : ObservableObject
         calculator.UpdateHistoryNote(entry, note);
         SaveHistory();
         RefreshHistory(force: true);
+    }
+
+    [RelayCommand]
+    private async Task ExportHistoryCsvAsync()
+    {
+        if (historyExportService is null || calculator.History.Count == 0)
+        {
+            return;
+        }
+
+        var path = await historyExportService.ExportCsvAsync(calculator.History);
+        if (shareService is not null)
+        {
+            await shareService.ShareFileAsync(path, localize("History_ExportCsv"));
+        }
     }
 
     [RelayCommand]

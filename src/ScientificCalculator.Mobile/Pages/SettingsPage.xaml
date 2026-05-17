@@ -133,13 +133,13 @@
                         TextColor="{DynamicResource ButtonTextLight}" />
                 </Grid>
 
-                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
                     <Button
                         AutomationId="Settings_UnitsButton"
                         BackgroundColor="{DynamicResource ScientificKey}"
                         Command="{Binding OpenUnitsCommand}"
                         CornerRadius="8"
-                        FontSize="13"
+                        FontSize="12"
                         SemanticProperties.Description="{loc:Translate A11y_Settings_Units}"
                         Text="{loc:Translate Settings_Units}"
                         TextColor="{DynamicResource ButtonTextLight}" />
@@ -149,7 +149,7 @@
                         BackgroundColor="{DynamicResource ScientificKey}"
                         Command="{Binding OpenStatisticsCommand}"
                         CornerRadius="8"
-                        FontSize="13"
+                        FontSize="12"
                         SemanticProperties.Description="{loc:Translate A11y_Settings_Stats}"
                         Text="{loc:Translate Settings_Stats}"
                         TextColor="{DynamicResource ButtonTextLight}" />
@@ -159,9 +159,19 @@
                         BackgroundColor="{DynamicResource ScientificKey}"
                         Command="{Binding OpenGraphCommand}"
                         CornerRadius="8"
-                        FontSize="13"
+                        FontSize="12"
                         SemanticProperties.Description="{loc:Translate A11y_Settings_Graph}"
                         Text="{loc:Translate Settings_Graph}"
+                        TextColor="{DynamicResource ButtonTextLight}" />
+                    <Button
+                        AutomationId="Settings_ProgrammerButton"
+                        Grid.Column="3"
+                        BackgroundColor="{DynamicResource ScientificKey}"
+                        Command="{Binding OpenProgrammerCommand}"
+                        CornerRadius="8"
+                        FontSize="12"
+                        SemanticProperties.Description="{loc:Translate A11y_Settings_Programmer}"
+                        Text="{loc:Translate Settings_Programmer}"
                         TextColor="{DynamicResource ButtonTextLight}" />
                 </Grid>
             </VerticalStackLayout>

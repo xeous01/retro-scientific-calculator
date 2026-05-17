@@ -9,5 +9,6 @@ public partial class AppShell : Shell
 		Routing.RegisterRoute("units", typeof(Pages.UnitConverterPage));
 		Routing.RegisterRoute("statistics", typeof(Pages.StatisticsPage));
 		Routing.RegisterRoute("graph", typeof(Pages.GraphPage));
+		Routing.RegisterRoute("programmer", typeof(Pages.ProgrammerPage));
 	}
 }

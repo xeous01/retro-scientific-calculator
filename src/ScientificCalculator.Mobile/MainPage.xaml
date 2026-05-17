@@ -792,7 +792,7 @@
                                  VerticalOptions="Center"
                                  Color="{DynamicResource SecondaryText}"
                                  Opacity="0.45" />
-                        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Padding="0,0,0,4">
+                        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" Padding="0,0,0,4">
                             <VerticalStackLayout Spacing="1">
                                 <Label Text="{loc:Translate History_Title}"
                                        TextColor="{DynamicResource PrimaryText}"
@@ -803,8 +803,19 @@
                                        FontSize="10"
                                        FontFamily="OpenSansRegular" />
                             </VerticalStackLayout>
-                            <Button Text="{loc:Translate Action_Clear}"
+                            <Button AutomationId="History_ExportCsv"
+                                    Text="{loc:Translate History_ExportCsv}"
                                     Grid.Column="1"
+                                    SemanticProperties.Description="{loc:Translate A11y_History_ExportCsv}"
+                                    Command="{Binding ExportHistoryCsvCommand}"
+                                    BackgroundColor="Transparent"
+                                    TextColor="{DynamicResource PrimaryText}"
+                                    FontSize="13"
+                                    MinimumHeightRequest="48"
+                                    MinimumWidthRequest="64"
+                                    Padding="6,0" />
+                            <Button Text="{loc:Translate Action_Clear}"
+                                    Grid.Column="2"
                                     Command="{Binding ClearHistoryCommand}"
                                     BackgroundColor="Transparent"
                                     TextColor="{DynamicResource DangerText}"

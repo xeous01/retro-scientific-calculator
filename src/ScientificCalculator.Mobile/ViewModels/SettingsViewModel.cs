@@ -209,6 +209,12 @@ public sealed partial class SettingsViewModel : ObservableObject
         return navigationService.GoToAsync("graph");
     }
 
+    [RelayCommand]
+    private Task OpenProgrammer()
+    {
+        return navigationService.GoToAsync("programmer");
+    }
+
     private static int NormalizeLevel(double value)
     {
         return Math.Clamp((int)Math.Round(value), 0, 10);

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="ScientificCalculator.Mobile.Pages.ProgrammerPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:ScientificCalculator.Mobile.Markup"
+    xmlns:vm="clr-namespace:ScientificCalculator.Mobile.ViewModels"
+    x:DataType="vm:ProgrammerViewModel"
+    BackgroundColor="{DynamicResource PageBackground}"
+    Shell.NavBarIsVisible="False"
+    Title="{loc:Translate Programmer_Title}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="18" Spacing="12">
+
+            <Label
+                FontFamily="OpenSansSemibold"
+                FontSize="22"
+                Text="{loc:Translate Programmer_Title}"
+                TextColor="{DynamicResource PrimaryText}" />
+
+            <Border
+                Padding="12"
+                BackgroundColor="{DynamicResource PanelBackground}"
+                Stroke="{DynamicResource PanelStroke}"
+                StrokeThickness="1.2">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="8" />
+                </Border.StrokeShape>
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="60,*" RowSpacing="6" ColumnSpacing="10">
+                    <Label Grid.Row="0" Grid.Column="0" Text="{loc:Translate Programmer_Hex}" FontFamily="OpenSansSemibold" TextColor="{DynamicResource SecondaryText}" VerticalTextAlignment="Center" />
+                    <Label Grid.Row="0" Grid.Column="1" AutomationId="Programmer_HexValue" Text="{Binding HexDisplay}" FontFamily="Dseg7ClassicBold" FontSize="20" TextColor="{DynamicResource PrimaryText}" HorizontalTextAlignment="End" />
+
+                    <Label Grid.Row="1" Grid.Column="0" Text="{loc:Translate Programmer_Dec}" FontFamily="OpenSansSemibold" TextColor="{DynamicResource SecondaryText}" VerticalTextAlignment="Center" />
+                    <Label Grid.Row="1" Grid.Column="1" AutomationId="Programmer_DecValue" Text="{Binding DecDisplay}" FontFamily="Dseg7ClassicBold" FontSize="20" TextColor="{DynamicResource PrimaryText}" HorizontalTextAlignment="End" />
+
+                    <Label Grid.Row="2" Grid.Column="0" Text="{loc:Translate Programmer_Oct}" FontFamily="OpenSansSemibold" TextColor="{DynamicResource SecondaryText}" VerticalTextAlignment="Center" />
+                    <Label Grid.Row="2" Grid.Column="1" AutomationId="Programmer_OctValue" Text="{Binding OctDisplay}" FontFamily="Dseg7ClassicBold" FontSize="20" TextColor="{DynamicResource PrimaryText}" HorizontalTextAlignment="End" />
+
+                    <Label Grid.Row="3" Grid.Column="0" Text="{loc:Translate Programmer_Bin}" FontFamily="OpenSansSemibold" TextColor="{DynamicResource SecondaryText}" VerticalTextAlignment="Center" />
+                    <Label Grid.Row="3" Grid.Column="1" AutomationId="Programmer_BinValue" Text="{Binding BinDisplay}" FontFamily="Dseg7ClassicBold" FontSize="16" TextColor="{DynamicResource PrimaryText}" HorizontalTextAlignment="End" LineBreakMode="TailTruncation" />
+                </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
+                <Button AutomationId="Programmer_BaseBin" Grid.Column="0" Text="{loc:Translate Programmer_Bin}" Command="{Binding SetActiveBaseCommand}" CommandParameter="BIN" FontSize="13" />
+                <Button AutomationId="Programmer_BaseOct" Grid.Column="1" Text="{loc:Translate Programmer_Oct}" Command="{Binding SetActiveBaseCommand}" CommandParameter="OCT" FontSize="13" />
+                <Button AutomationId="Programmer_BaseDec" Grid.Column="2" Text="{loc:Translate Programmer_Dec}" Command="{Binding SetActiveBaseCommand}" CommandParameter="DEC" FontSize="13" />
+                <Button AutomationId="Programmer_BaseHex" Grid.Column="3" Text="{loc:Translate Programmer_Hex}" Command="{Binding SetActiveBaseCommand}" CommandParameter="HEX" FontSize="13" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
+                <Button AutomationId="Programmer_And" Grid.Column="0" Text="{loc:Translate Programmer_And}" Command="{Binding PressKeyCommand}" CommandParameter="AND" FontSize="13" />
+                <Button AutomationId="Programmer_Or" Grid.Column="1" Text="{loc:Translate Programmer_Or}" Command="{Binding PressKeyCommand}" CommandParameter="OR" FontSize="13" />
+                <Button AutomationId="Programmer_Xor" Grid.Column="2" Text="{loc:Translate Programmer_Xor}" Command="{Binding PressKeyCommand}" CommandParameter="XOR" FontSize="13" />
+                <Button AutomationId="Programmer_Not" Grid.Column="3" Text="{loc:Translate Programmer_Not}" Command="{Binding PressKeyCommand}" CommandParameter="NOT" FontSize="13" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*,*,*,*,*,*,*" ColumnSpacing="4">
+                <Button AutomationId="Programmer_Shl" Grid.Column="0" Text="{loc:Translate Programmer_Shl}" Command="{Binding PressKeyCommand}" CommandParameter="&lt;&lt;" FontSize="13" />
+                <Button AutomationId="Programmer_Shr" Grid.Column="1" Text="{loc:Translate Programmer_Shr}" Command="{Binding PressKeyCommand}" CommandParameter="&gt;&gt;" FontSize="13" />
+                <Button AutomationId="Programmer_A" Grid.Column="2" Text="A" Command="{Binding PressKeyCommand}" CommandParameter="A" FontSize="13" />
+                <Button AutomationId="Programmer_B" Grid.Column="3" Text="B" Command="{Binding PressKeyCommand}" CommandParameter="B" FontSize="13" />
+                <Button AutomationId="Programmer_C" Grid.Column="4" Text="C" Command="{Binding PressKeyCommand}" CommandParameter="C" FontSize="13" />
+                <Button AutomationId="Programmer_D" Grid.Column="5" Text="D" Command="{Binding PressKeyCommand}" CommandParameter="D" FontSize="13" />
+                <Button AutomationId="Programmer_E" Grid.Column="6" Text="E" Command="{Binding PressKeyCommand}" CommandParameter="E" FontSize="13" />
+                <Button AutomationId="Programmer_F" Grid.Column="7" Text="F" Command="{Binding PressKeyCommand}" CommandParameter="F" FontSize="13" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="48,48,48,48" ColumnSpacing="6" RowSpacing="6">
+                <Button AutomationId="Programmer_7" Grid.Row="0" Grid.Column="0" Text="7" Command="{Binding PressKeyCommand}" CommandParameter="7" FontSize="16" />
+                <Button AutomationId="Programmer_8" Grid.Row="0" Grid.Column="1" Text="8" Command="{Binding PressKeyCommand}" CommandParameter="8" FontSize="16" />
+                <Button AutomationId="Programmer_9" Grid.Row="0" Grid.Column="2" Text="9" Command="{Binding PressKeyCommand}" CommandParameter="9" FontSize="16" />
+                <Button AutomationId="Programmer_Backspace" Grid.Row="0" Grid.Column="3" Text="{loc:Translate Programmer_Backspace}" Command="{Binding PressKeyCommand}" CommandParameter="⌫" FontSize="16" />
+
+                <Button AutomationId="Programmer_4" Grid.Row="1" Grid.Column="0" Text="4" Command="{Binding PressKeyCommand}" CommandParameter="4" FontSize="16" />
+                <Button AutomationId="Programmer_5" Grid.Row="1" Grid.Column="1" Text="5" Command="{Binding PressKeyCommand}" CommandParameter="5" FontSize="16" />
+                <Button AutomationId="Programmer_6" Grid.Row="1" Grid.Column="2" Text="6" Command="{Binding PressKeyCommand}" CommandParameter="6" FontSize="16" />
+                <Button AutomationId="Programmer_Clear" Grid.Row="1" Grid.Column="3" Text="{loc:Translate Programmer_Clear}" Command="{Binding PressKeyCommand}" CommandParameter="AC" FontSize="14" />
+
+                <Button AutomationId="Programmer_1" Grid.Row="2" Grid.Column="0" Text="1" Command="{Binding PressKeyCommand}" CommandParameter="1" FontSize="16" />
+                <Button AutomationId="Programmer_2" Grid.Row="2" Grid.Column="1" Text="2" Command="{Binding PressKeyCommand}" CommandParameter="2" FontSize="16" />
+                <Button AutomationId="Programmer_3" Grid.Row="2" Grid.Column="2" Text="3" Command="{Binding PressKeyCommand}" CommandParameter="3" FontSize="16" />
+                <Button AutomationId="Programmer_Equals" Grid.Row="2" Grid.Column="3" Grid.RowSpan="2" Text="{loc:Translate Programmer_Equals}" Command="{Binding PressKeyCommand}" CommandParameter="=" FontSize="18" />
+
+                <Button AutomationId="Programmer_0" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Text="0" Command="{Binding PressKeyCommand}" CommandParameter="0" FontSize="16" />
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
