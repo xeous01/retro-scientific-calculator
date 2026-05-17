@@ -40,25 +40,32 @@ public static class MauiProgram
         builder.Logging.AddDebug();
 #endif
 
-        builder.Services.AddSingleton<IThemeService, ThemeService>();
+        // First-screen critical services: eager Singleton (used by MainPage on cold launch)
         builder.Services.AddSingleton<ILocalizationService, LocalizationService>();
+        builder.Services.AddSingleton<IThemeService, ThemeService>();
         builder.Services.AddSingleton<INavigationService, ShellNavigationService>();
         builder.Services.AddSingleton<IDialogService, DialogService>();
+        builder.Services.AddSingleton<IDisplayFormatter, DisplayFormatter>();
+        builder.Services.AddSingleton<ICalculatorEngineFactory, CalculatorEngineFactory>();
+        builder.Services.AddSingleton<IResponsiveLayoutService, ResponsiveLayoutService>();
+        builder.Services.AddSingleton<IHapticService, HapticService>();
         builder.Services.AddSingleton<IHistoryRepository, JsonHistoryRepository>();
         builder.Services.AddSingleton<ICrashLogService, CrashLogService>();
-        builder.Services.AddSingleton<IDisplayFormatter, DisplayFormatter>();
-        builder.Services.AddSingleton<IResponsiveLayoutService, ResponsiveLayoutService>();
-        builder.Services.AddSingleton<ICalculatorEngineFactory, CalculatorEngineFactory>();
-        builder.Services.AddSingleton<IHapticService, HapticService>();
+
+        // Secondary services: keep Singleton but lifecycle remains lazy via .NET DI
+        // (instances created on first GetService call, not at app boot)
         builder.Services.AddSingleton<SoundSettings>();
         builder.Services.AddSingleton<ISoundSettings>(services => services.GetRequiredService<SoundSettings>());
         builder.Services.AddSingleton<ISoundService>(services => services.GetRequiredService<SoundSettings>());
         builder.Services.AddSingleton<IMotionSettings, MotionSettings>();
-        builder.Services.AddSingleton<IHistoryExportService, HistoryExportService>();
-        builder.Services.AddSingleton<IUnitConversionStore, UnitConversionStore>();
         builder.Services.AddSingleton<IClipboardService, ClipboardService>();
-        builder.Services.AddSingleton<IGraphExportService, GraphExportService>();
         builder.Services.AddSingleton<IShareService, ShareService>();
+
+        // Tool-page-only services: switch to Transient so they are not held in memory after
+        // a tool page closes, and the cold-launch path never touches them.
+        builder.Services.AddTransient<IHistoryExportService, HistoryExportService>();
+        builder.Services.AddTransient<IUnitConversionStore, UnitConversionStore>();
+        builder.Services.AddTransient<IGraphExportService, GraphExportService>();
         builder.Services.AddTransient<IMainPageDialogs, MainPageDialogs>();
         builder.Services.AddTransient<MainViewModel>(services =>
         {

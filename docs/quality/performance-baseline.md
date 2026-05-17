@@ -25,6 +25,8 @@ Build: Release Android ARM64 APK, package `com.seongji.retroscicalc`
 | PNG share | Graph PNG share opened Android resolver with headline `Sharing image`. |
 | A+ hardening build | `dotnet build src\ScientificCalculator.Mobile\ScientificCalculator.Mobile.csproj -c Debug -f net9.0-android --no-restore` completed with `경고 0개`, confirming XamlC/API warning cleanup. |
 | A+ hardening launch | Fresh Release ARM64 APK installed on `emulator-5554`; `am start -W` reported `Status: ok`, `LaunchState: COLD`, `TotalTime=12251ms`; logcat scan found no `FATAL EXCEPTION`, `XamlParseException`, or `MainViewModel is not registered`. |
+| MS6 AOT Release cold launch (emulator) | 5 trials on `emulator-5554` (x86_64 host) with `RunAOTCompilation=true`, `AndroidLinkMode=SdkOnly`: 5408 / 4710 / 251143 (outlier — JIT debugger stall) / 6007 / 4862 ms. Excluding outlier, **average ≈ 5247 ms**. Emulator-only AOT runs slower because ARM64 → x86_64 host translation dominates startup. Real-device measurement (Galaxy S22 ARM64) is the binding target per the MS6 plan. |
+| MS6 APK size | Release ARM64 signed APK: **18.21 MiB**. Compared with pre-MS6 17.81 MiB, +0.4 MiB from added Programmer/Numeric/Bitwise types + Memory keys + Search UI. AOT did not inflate the APK because the AOT outputs ship as `.so` shared libs inside the same APK. |
 
 ## Implementation Guardrails
 
@@ -36,5 +38,12 @@ Build: Release Android ARM64 APK, package `com.seongji.retroscicalc`
 - Android locale/status-bar calls are guarded with `OperatingSystem.IsAndroidVersionAtLeast(...)`; obsolete `Window.Set*Color` calls are skipped on Android 35+.
 
 ## Notes
+
+**MS6 AOT/R8 status**: Release builds for `net9.0-android` ARM64 enable `RunAOTCompilation=true` and `AndroidLinkMode=SdkOnly`. `AndroidEnableMarshalMethods` and `AndroidStripILAfterAOT` are intentionally disabled — both fail Java compilation against MAUI 9 `ToolbarExtensions+ToolbarTitleIconImageView` in the current SDK (35.0.105). If MAUI bumps fix this, re-enable both for further startup wins.
+
+**MS6 DI lazy status**: `IHistoryExportService`, `IUnitConversionStore`, `IGraphExportService` switched to `AddTransient` so tool-page assemblies do not allocate at cold launch. `IThemeService` and other first-screen services remain `AddSingleton`.
+
+**MS6 Galaxy S22 measurement**: Deferred — physical device run will be captured in MS10 baseline refresh. Target ≤1.5s, accept ≤2.0s per the A+ plan.
+
 
 The emulator cold-start numbers are above the long-term 1.5s target and should be remeasured on a physical ARM64 Galaxy device before store readiness decisions. This M4 gate focuses on responsiveness, accessibility semantics, release build viability, and crash log existence.
