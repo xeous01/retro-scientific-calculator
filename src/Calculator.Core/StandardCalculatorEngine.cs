@@ -14,6 +14,7 @@ public sealed class StandardCalculatorEngine
 {
     private const int HistoryLimit = 20;
     private readonly List<StandardHistoryEntry> history = [];
+    private readonly MemoryStore memory = new();
     private string currentExpression = string.Empty;
     private string currentEntry = "0";
     private string lastAnswer = "0";
@@ -30,6 +31,10 @@ public sealed class StandardCalculatorEngine
 
     public IReadOnlyList<StandardHistoryEntry> History => history;
 
+    public bool HasMemoryRegister => memory.HasValue;
+
+    public decimal MemoryValue => memory.RecallDecimal();
+
     public void Press(string key)
     {
         if (key is "AC")
@@ -41,6 +46,12 @@ public sealed class StandardCalculatorEngine
         if (key is "=" or "APPLY")
         {
             Apply();
+            return;
+        }
+
+        if (key is "MR" or "MS" or "M+" or "M-" or "MC")
+        {
+            HandleMemory(key);
             return;
         }
 
@@ -241,6 +252,61 @@ public sealed class StandardCalculatorEngine
         currentExpression = string.Empty;
         currentEntry = "0";
         hasError = false;
+    }
+
+    private void HandleMemory(string key)
+    {
+        if (key == "MC")
+        {
+            memory.Clear();
+            return;
+        }
+
+        if (key == "MR")
+        {
+            if (hasError)
+            {
+                hasError = false;
+                currentEntry = "0";
+            }
+
+            currentExpression += memory.RecallDecimal().ToString("G12", CultureInfo.InvariantCulture);
+            return;
+        }
+
+        if (!TryGetOperandValue(out var operand))
+        {
+            return;
+        }
+
+        switch (key)
+        {
+            case "MS":
+                memory.Save(operand);
+                break;
+            case "M+":
+                memory.Add(operand);
+                break;
+            case "M-":
+                memory.Subtract(operand);
+                break;
+        }
+    }
+
+    private bool TryGetOperandValue(out decimal value)
+    {
+        value = 0m;
+        if (!string.IsNullOrWhiteSpace(currentExpression))
+        {
+            var evaluated = new ExpressionEvaluator(ParseLastAnswer()).TryEvaluate(currentExpression, angleMode: AngleMode);
+            if (evaluated.HasValue)
+            {
+                value = evaluated.Value;
+                return true;
+            }
+        }
+
+        return decimal.TryParse(lastAnswer, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
     }
 
     private void AppendOperator(string operation)

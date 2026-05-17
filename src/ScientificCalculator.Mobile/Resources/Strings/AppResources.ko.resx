@@ -474,4 +474,48 @@
   <data name="Tools_Statistics" xml:space="preserve"><value>통계</value></data>
   <data name="Tools_Graph" xml:space="preserve"><value>그래프</value></data>
   <data name="Toast_Copied" xml:space="preserve"><value>결과를 복사했습니다</value></data>
+  <data name="Toast_Pasted" xml:space="preserve"><value>식에 붙여넣었습니다</value></data>
+  <data name="Toast_Undo" xml:space="preserve"><value>되돌리기</value></data>
+  <data name="Toast_Cleared" xml:space="preserve"><value>지움</value></data>
+  <data name="Key_Second" xml:space="preserve"><value>2nd</value></data>
+  <data name="Key_MR" xml:space="preserve"><value>MR</value></data>
+  <data name="Key_MS" xml:space="preserve"><value>MS</value></data>
+  <data name="Key_MAdd" xml:space="preserve"><value>M+</value></data>
+  <data name="Key_MSub" xml:space="preserve"><value>M-</value></data>
+  <data name="Key_MC" xml:space="preserve"><value>MC</value></data>
+  <data name="A11y_Key_Second" xml:space="preserve"><value>역함수 토글</value></data>
+  <data name="A11y_Key_MR" xml:space="preserve"><value>메모리 불러오기</value></data>
+  <data name="A11y_Key_MS" xml:space="preserve"><value>메모리 저장</value></data>
+  <data name="A11y_Key_MAdd" xml:space="preserve"><value>메모리에 더하기</value></data>
+  <data name="A11y_Key_MSub" xml:space="preserve"><value>메모리에서 빼기</value></data>
+  <data name="A11y_Key_MC" xml:space="preserve"><value>메모리 지우기</value></data>
+  <data name="A11y_Key_Asin" xml:space="preserve"><value>역사인</value></data>
+  <data name="A11y_Key_Acos" xml:space="preserve"><value>역코사인</value></data>
+  <data name="A11y_Key_Atan" xml:space="preserve"><value>역탄젠트</value></data>
+  <data name="A11y_Key_Exp" xml:space="preserve"><value>e의 x승</value></data>
+  <data name="A11y_Key_Pow10" xml:space="preserve"><value>10의 x승</value></data>
+  <data name="A11y_Key_Cube" xml:space="preserve"><value>세제곱</value></data>
+  <data name="Settings_Programmer" xml:space="preserve"><value>진수 변환</value></data>
+  <data name="A11y_Settings_Programmer" xml:space="preserve"><value>진수 변환기 열기</value></data>
+  <data name="Programmer_Title" xml:space="preserve"><value>진수 변환</value></data>
+  <data name="Programmer_Hex" xml:space="preserve"><value>HEX</value></data>
+  <data name="Programmer_Dec" xml:space="preserve"><value>DEC</value></data>
+  <data name="Programmer_Oct" xml:space="preserve"><value>OCT</value></data>
+  <data name="Programmer_Bin" xml:space="preserve"><value>BIN</value></data>
+  <data name="Programmer_And" xml:space="preserve"><value>AND</value></data>
+  <data name="Programmer_Or" xml:space="preserve"><value>OR</value></data>
+  <data name="Programmer_Xor" xml:space="preserve"><value>XOR</value></data>
+  <data name="Programmer_Not" xml:space="preserve"><value>NOT</value></data>
+  <data name="Programmer_Shl" xml:space="preserve"><value>&lt;&lt;</value></data>
+  <data name="Programmer_Shr" xml:space="preserve"><value>&gt;&gt;</value></data>
+  <data name="Programmer_Clear" xml:space="preserve"><value>AC</value></data>
+  <data name="Programmer_Backspace" xml:space="preserve"><value>⌫</value></data>
+  <data name="Programmer_Equals" xml:space="preserve"><value>=</value></data>
+  <data name="Programmer_Error" xml:space="preserve"><value>오류</value></data>
+  <data name="History_Search_Placeholder" xml:space="preserve"><value>히스토리 검색</value></data>
+  <data name="History_ExportCsv" xml:space="preserve"><value>CSV 내보내기</value></data>
+  <data name="A11y_History_Search" xml:space="preserve"><value>히스토리 항목 검색</value></data>
+  <data name="A11y_History_ExportCsv" xml:space="preserve"><value>히스토리를 CSV로 내보내기</value></data>
+  <data name="A11y_History_SwipeDelete" xml:space="preserve"><value>삭제</value></data>
+  <data name="A11y_History_SwipeEditNote" xml:space="preserve"><value>메모 편집</value></data>
 </root>

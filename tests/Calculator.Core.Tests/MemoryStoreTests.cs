@@ -9,9 +9,9 @@ public sealed class MemoryStoreTests
     {
         var memory = new MemoryStore();
 
-        memory.Save(10);
-        memory.Add(5);
-        memory.Subtract(3);
+        memory.Save(10d);
+        memory.Add(5d);
+        memory.Subtract(3d);
 
         Assert.True(memory.HasValue);
         Assert.Equal(12, memory.Recall(), 10);

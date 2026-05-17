@@ -187,15 +187,25 @@
                                     </VisualStateGroup>
                                 </VisualStateManager.VisualStateGroups>
 
-                                <!-- LCD status strip (right-aligned: DEG/RAD, M, tools, open-history icon) -->
+                                <!-- LCD status strip (right-aligned: DEG/RAD, MEM, M, tools, open-history icon) -->
                                 <Grid Grid.Row="0"
                                       Grid.RowSpan="4"
                                       x:Name="LcdStatusStrip"
                                       AutomationId="Lcd_StatusStrip"
-                                      ColumnDefinitions="*,Auto,Auto,Auto,Auto"
+                                      ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto"
                                       ColumnSpacing="8"
                                       VerticalOptions="Start">
                                     <Label Grid.Column="1"
+                                           x:Name="LcdMemoryIndicator"
+                                           AutomationId="Lcd_MemoryIndicator"
+                                           Text="{Binding MemoryIndicatorText}"
+                                           TextColor="{DynamicResource DisplayText}"
+                                           FontFamily="{StaticResource LcdMiniHistoryFont}"
+                                           FontSize="10"
+                                           FontAttributes="Bold"
+                                           IsVisible="{Binding HasMemoryRegister}"
+                                           VerticalTextAlignment="Center" />
+                                    <Label Grid.Column="2"
                                            AutomationId="Lcd_AngleIndicator"
                                            Text="{Binding AngleModeText}"
                                            TextColor="{DynamicResource DisplayMutedText}"
@@ -203,7 +213,7 @@
                                            FontSize="10"
                                            FontAttributes="Bold"
                                            VerticalTextAlignment="Center" />
-                                    <Label Grid.Column="2"
+                                    <Label Grid.Column="3"
                                            x:Name="LcdMemoIndicator"
                                            AutomationId="Lcd_MemoIndicator"
                                            Text="M"
@@ -218,7 +228,7 @@
                                                 IsActive="{Binding HasMemo}" />
                                         </Label.Behaviors>
                                     </Label>
-                                    <ImageButton Grid.Column="3"
+                                    <ImageButton Grid.Column="4"
                                                  AutomationId="Lcd_OpenTools"
                                                  Command="{Binding OpenToolsCommand}"
                                                  BackgroundColor="Transparent"
@@ -232,7 +242,7 @@
                                                              Size="14" />
                                         </ImageButton.Source>
                                     </ImageButton>
-                                    <ImageButton Grid.Column="4"
+                                    <ImageButton Grid.Column="5"
                                                  AutomationId="Lcd_OpenHistory"
                                                  Command="{Binding OpenHistoryCommand}"
                                                  BackgroundColor="Transparent"
@@ -550,45 +560,124 @@
                     <Grid x:Name="PortraitScientificPanel"
                           Grid.Row="2"
                           IsVisible="{Binding IsPortraitScientificMode}"
-                          RowDefinitions="48,48"
+                          RowDefinitions="44,44,44"
                           ColumnDefinitions="*,*,*,*,*"
                           ColumnSpacing="6"
                           RowSpacing="6">
-                        <Button AutomationId="Key_Sin" SemanticProperties.Description="{loc:Translate A11y_Key_Sin}" Text="sin" Grid.Row="0" Grid.Column="0" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="sin" FontSize="14" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_Cos" SemanticProperties.Description="{loc:Translate A11y_Key_Cos}" Text="cos" Grid.Row="0" Grid.Column="1" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="cos" FontSize="14" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_Tan" SemanticProperties.Description="{loc:Translate A11y_Key_Tan}" Text="tan" Grid.Row="0" Grid.Column="2" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="tan" FontSize="14" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_Log" SemanticProperties.Description="{loc:Translate A11y_Key_Log}" Text="log" Grid.Row="0" Grid.Column="3" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="log" FontSize="14" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_Ln" SemanticProperties.Description="{loc:Translate A11y_Key_Ln}" Text="ln" Grid.Row="0" Grid.Column="4" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="ln" FontSize="14" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="PortraitSecondModeGroup">
+                                <VisualState x:Name="PortraitSecondOff">
+                                    <VisualState.StateTriggers>
+                                        <StateTrigger IsActive="{Binding IsSecondModeOff}" />
+                                    </VisualState.StateTriggers>
+                                    <VisualState.Setters>
+                                        <Setter TargetName="Key_Sin" Property="Button.Text" Value="sin" />
+                                        <Setter TargetName="Key_Cos" Property="Button.Text" Value="cos" />
+                                        <Setter TargetName="Key_Tan" Property="Button.Text" Value="tan" />
+                                        <Setter TargetName="Key_Log" Property="Button.Text" Value="log" />
+                                        <Setter TargetName="Key_Ln" Property="Button.Text" Value="ln" />
+                                        <Setter TargetName="Key_Square" Property="Button.Text" Value="x²" />
+                                        <Setter TargetName="Key_Second" Property="Button.BackgroundColor" Value="{DynamicResource ScientificKey}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PortraitSecondOn">
+                                    <VisualState.StateTriggers>
+                                        <StateTrigger IsActive="{Binding IsSecondMode}" />
+                                    </VisualState.StateTriggers>
+                                    <VisualState.Setters>
+                                        <Setter TargetName="Key_Sin" Property="Button.Text" Value="asin" />
+                                        <Setter TargetName="Key_Cos" Property="Button.Text" Value="acos" />
+                                        <Setter TargetName="Key_Tan" Property="Button.Text" Value="atan" />
+                                        <Setter TargetName="Key_Log" Property="Button.Text" Value="10ˣ" />
+                                        <Setter TargetName="Key_Ln" Property="Button.Text" Value="eˣ" />
+                                        <Setter TargetName="Key_Square" Property="Button.Text" Value="x³" />
+                                        <Setter TargetName="Key_Second" Property="Button.BackgroundColor" Value="{DynamicResource ToolbarKey}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
 
-                        <Button AutomationId="Key_Square" SemanticProperties.Description="{loc:Translate A11y_Key_Square}" Text="x²" Grid.Row="1" Grid.Column="0" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="x²" FontSize="15" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_Reciprocal" SemanticProperties.Description="{loc:Translate A11y_Key_Reciprocal}" Text="1/x" Grid.Row="1" Grid.Column="1" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="1/x" FontSize="14" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_Factorial" SemanticProperties.Description="{loc:Translate A11y_Key_Factorial}" Text="!" Grid.Row="1" Grid.Column="2" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="!" FontSize="16" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_E" SemanticProperties.Description="{loc:Translate A11y_Key_E}" Text="e" Grid.Row="1" Grid.Column="3" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="e" FontSize="16" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_Ans" SemanticProperties.Description="{loc:Translate A11y_Key_Ans}" Text="ANS" Grid.Row="1" Grid.Column="4" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="ANS" FontSize="13" MinimumHeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Sin" AutomationId="Key_Sin" SemanticProperties.Description="{loc:Translate A11y_Key_Sin}" Text="sin" Grid.Row="0" Grid.Column="0" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="sin" FontSize="14" MinimumHeightRequest="44"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Cos" AutomationId="Key_Cos" SemanticProperties.Description="{loc:Translate A11y_Key_Cos}" Text="cos" Grid.Row="0" Grid.Column="1" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="cos" FontSize="14" MinimumHeightRequest="44"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Tan" AutomationId="Key_Tan" SemanticProperties.Description="{loc:Translate A11y_Key_Tan}" Text="tan" Grid.Row="0" Grid.Column="2" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="tan" FontSize="14" MinimumHeightRequest="44"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Log" AutomationId="Key_Log" SemanticProperties.Description="{loc:Translate A11y_Key_Log}" Text="log" Grid.Row="0" Grid.Column="3" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="log" FontSize="14" MinimumHeightRequest="44"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Ln" AutomationId="Key_Ln" SemanticProperties.Description="{loc:Translate A11y_Key_Ln}" Text="ln" Grid.Row="0" Grid.Column="4" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="ln" FontSize="14" MinimumHeightRequest="44"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+
+                        <Button x:Name="Key_Second" AutomationId="Key_Second" SemanticProperties.Description="{loc:Translate A11y_Key_Second}" Text="2nd" Grid.Row="1" Grid.Column="0" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="2nd" FontSize="14" MinimumHeightRequest="44"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Square" AutomationId="Key_Square" SemanticProperties.Description="{loc:Translate A11y_Key_Square}" Text="x²" Grid.Row="1" Grid.Column="1" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="x²" FontSize="15" MinimumHeightRequest="44"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Reciprocal" SemanticProperties.Description="{loc:Translate A11y_Key_Reciprocal}" Text="1/x" Grid.Row="1" Grid.Column="2" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="1/x" FontSize="14" MinimumHeightRequest="44"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Factorial" SemanticProperties.Description="{loc:Translate A11y_Key_Factorial}" Text="!" Grid.Row="1" Grid.Column="3" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="!" FontSize="16" MinimumHeightRequest="44"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Ans" SemanticProperties.Description="{loc:Translate A11y_Key_Ans}" Text="ANS" Grid.Row="1" Grid.Column="4" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="ANS" FontSize="13" MinimumHeightRequest="44"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+
+                        <Button AutomationId="Key_MR" SemanticProperties.Description="{loc:Translate A11y_Key_MR}" Text="MR" Grid.Row="2" Grid.Column="0" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MR" FontSize="13" MinimumHeightRequest="44"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_MS" SemanticProperties.Description="{loc:Translate A11y_Key_MS}" Text="MS" Grid.Row="2" Grid.Column="1" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MS" FontSize="13" MinimumHeightRequest="44"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_MAdd" SemanticProperties.Description="{loc:Translate A11y_Key_MAdd}" Text="M+" Grid.Row="2" Grid.Column="2" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="M+" FontSize="13" MinimumHeightRequest="44"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_MSub" SemanticProperties.Description="{loc:Translate A11y_Key_MSub}" Text="M-" Grid.Row="2" Grid.Column="3" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="M-" FontSize="13" MinimumHeightRequest="44"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_MC" SemanticProperties.Description="{loc:Translate A11y_Key_MC}" Text="MC" Grid.Row="2" Grid.Column="4" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MC" FontSize="13" MinimumHeightRequest="44"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+
                     </Grid>
 
                     <Grid x:Name="LandscapeScientificPanel"
                           Grid.Row="0"
                           Grid.Column="1"
                           IsVisible="{Binding IsLandscapeScientificMode}"
-                          RowDefinitions="48,48"
+                          RowDefinitions="42,42,42"
                           ColumnDefinitions="*,*,*,*,*"
                           ColumnSpacing="5"
-                          RowSpacing="6"
+                          RowSpacing="5"
                           VerticalOptions="Start"
-                          HeightRequest="102"
+                          HeightRequest="136"
                           ZIndex="1">
-                        <Button AutomationId="Key_Sin_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Sin}" Text="sin" Grid.Row="0" Grid.Column="0" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="sin" FontSize="12" MinimumHeightRequest="48" HeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_Cos_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Cos}" Text="cos" Grid.Row="0" Grid.Column="1" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="cos" FontSize="12" MinimumHeightRequest="48" HeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_Tan_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Tan}" Text="tan" Grid.Row="0" Grid.Column="2" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="tan" FontSize="12" MinimumHeightRequest="48" HeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_Log_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Log}" Text="log" Grid.Row="0" Grid.Column="3" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="log" FontSize="12" MinimumHeightRequest="48" HeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_Ln_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Ln}" Text="ln" Grid.Row="0" Grid.Column="4" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="ln" FontSize="12" MinimumHeightRequest="48" HeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="LandscapeSecondModeGroup">
+                                <VisualState x:Name="LandscapeSecondOff">
+                                    <VisualState.StateTriggers>
+                                        <StateTrigger IsActive="{Binding IsSecondModeOff}" />
+                                    </VisualState.StateTriggers>
+                                    <VisualState.Setters>
+                                        <Setter TargetName="Key_Sin_Landscape" Property="Button.Text" Value="sin" />
+                                        <Setter TargetName="Key_Cos_Landscape" Property="Button.Text" Value="cos" />
+                                        <Setter TargetName="Key_Tan_Landscape" Property="Button.Text" Value="tan" />
+                                        <Setter TargetName="Key_Log_Landscape" Property="Button.Text" Value="log" />
+                                        <Setter TargetName="Key_Ln_Landscape" Property="Button.Text" Value="ln" />
+                                        <Setter TargetName="Key_Square_Landscape" Property="Button.Text" Value="x²" />
+                                        <Setter TargetName="Key_Second_Landscape" Property="Button.BackgroundColor" Value="{DynamicResource ScientificKey}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="LandscapeSecondOn">
+                                    <VisualState.StateTriggers>
+                                        <StateTrigger IsActive="{Binding IsSecondMode}" />
+                                    </VisualState.StateTriggers>
+                                    <VisualState.Setters>
+                                        <Setter TargetName="Key_Sin_Landscape" Property="Button.Text" Value="asin" />
+                                        <Setter TargetName="Key_Cos_Landscape" Property="Button.Text" Value="acos" />
+                                        <Setter TargetName="Key_Tan_Landscape" Property="Button.Text" Value="atan" />
+                                        <Setter TargetName="Key_Log_Landscape" Property="Button.Text" Value="10ˣ" />
+                                        <Setter TargetName="Key_Ln_Landscape" Property="Button.Text" Value="eˣ" />
+                                        <Setter TargetName="Key_Square_Landscape" Property="Button.Text" Value="x³" />
+                                        <Setter TargetName="Key_Second_Landscape" Property="Button.BackgroundColor" Value="{DynamicResource ToolbarKey}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
 
-                        <Button AutomationId="Key_Square_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Square}" Text="x²" Grid.Row="1" Grid.Column="0" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="x²" FontSize="12" MinimumHeightRequest="48" HeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_Reciprocal_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Reciprocal}" Text="1/x" Grid.Row="1" Grid.Column="1" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="1/x" FontSize="11" MinimumHeightRequest="48" HeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_Factorial_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Factorial}" Text="!" Grid.Row="1" Grid.Column="2" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="!" FontSize="13" MinimumHeightRequest="48" HeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_E_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_E}" Text="e" Grid.Row="1" Grid.Column="3" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="e" FontSize="13" MinimumHeightRequest="48" HeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_Ans_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Ans}" Text="ANS" Grid.Row="1" Grid.Column="4" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="ANS" FontSize="10" MinimumHeightRequest="48" HeightRequest="48"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Sin_Landscape" AutomationId="Key_Sin_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Sin}" Text="sin" Grid.Row="0" Grid.Column="0" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="sin" FontSize="11" MinimumHeightRequest="42" HeightRequest="42"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Cos_Landscape" AutomationId="Key_Cos_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Cos}" Text="cos" Grid.Row="0" Grid.Column="1" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="cos" FontSize="11" MinimumHeightRequest="42" HeightRequest="42"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Tan_Landscape" AutomationId="Key_Tan_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Tan}" Text="tan" Grid.Row="0" Grid.Column="2" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="tan" FontSize="11" MinimumHeightRequest="42" HeightRequest="42"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Log_Landscape" AutomationId="Key_Log_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Log}" Text="log" Grid.Row="0" Grid.Column="3" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="log" FontSize="11" MinimumHeightRequest="42" HeightRequest="42"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Ln_Landscape" AutomationId="Key_Ln_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Ln}" Text="ln" Grid.Row="0" Grid.Column="4" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="ln" FontSize="11" MinimumHeightRequest="42" HeightRequest="42"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+
+                        <Button x:Name="Key_Second_Landscape" AutomationId="Key_Second_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Second}" Text="2nd" Grid.Row="1" Grid.Column="0" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="2nd" FontSize="11" MinimumHeightRequest="42" HeightRequest="42"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Square_Landscape" AutomationId="Key_Square_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Square}" Text="x²" Grid.Row="1" Grid.Column="1" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="x²" FontSize="11" MinimumHeightRequest="42" HeightRequest="42"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Reciprocal_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Reciprocal}" Text="1/x" Grid.Row="1" Grid.Column="2" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="1/x" FontSize="11" MinimumHeightRequest="42" HeightRequest="42"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Factorial_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Factorial}" Text="!" Grid.Row="1" Grid.Column="3" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="!" FontSize="12" MinimumHeightRequest="42" HeightRequest="42"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Ans_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Ans}" Text="ANS" Grid.Row="1" Grid.Column="4" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="ANS" FontSize="10" MinimumHeightRequest="42" HeightRequest="42"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+
+                        <Button AutomationId="Key_MR_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_MR}" Text="MR" Grid.Row="2" Grid.Column="0" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MR" FontSize="10" MinimumHeightRequest="42" HeightRequest="42"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_MS_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_MS}" Text="MS" Grid.Row="2" Grid.Column="1" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MS" FontSize="10" MinimumHeightRequest="42" HeightRequest="42"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_MAdd_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_MAdd}" Text="M+" Grid.Row="2" Grid.Column="2" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="M+" FontSize="10" MinimumHeightRequest="42" HeightRequest="42"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_MSub_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_MSub}" Text="M-" Grid.Row="2" Grid.Column="3" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="M-" FontSize="10" MinimumHeightRequest="42" HeightRequest="42"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_MC_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_MC}" Text="MC" Grid.Row="2" Grid.Column="4" Style="{StaticResource CasioScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MC" FontSize="10" MinimumHeightRequest="42" HeightRequest="42"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                     </Grid>
 
                     <Grid Grid.Row="3"

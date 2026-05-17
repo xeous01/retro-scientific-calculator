@@ -155,6 +155,21 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string toastMessage = string.Empty;
 
+    [ObservableProperty]
+    private bool isToastActionVisible;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSecondModeOff))]
+    private bool isSecondMode;
+
+    public bool IsSecondModeOff => !IsSecondMode;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MemoryIndicatorText))]
+    private bool hasMemoryRegister;
+
+    public string MemoryIndicatorText => HasMemoryRegister ? "MEM" : string.Empty;
+
     private Action? onCoachmarkDismissed;
 
     public void ConfigureCoachmark(bool initiallyVisible, Action? onDismissed)
@@ -216,10 +231,24 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
+        if (key is "2nd")
+        {
+            IsSecondMode = !IsSecondMode;
+            return;
+        }
+
+        if (key is "MR" or "MS" or "M+" or "M-" or "MC")
+        {
+            HandleMemoryKey(key);
+            return;
+        }
+
+        key = ApplySecondMode(key);
         key = ResolveKey(key);
         if (IsExpressionEditing)
         {
             InsertTokenAtCursor(DisplayToken(key));
+            AutoExitSecondMode();
             return;
         }
 
@@ -231,12 +260,57 @@ public sealed partial class MainViewModel : ObservableObject
             calculator.SetExpression(Expression);
             startNewExpressionOnNextInput = false;
             UpdateDisplay();
+            AutoExitSecondMode();
             return;
         }
 
         Expression += DisplayToken(key);
         calculator.SetExpression(Expression);
         startNewExpressionOnNextInput = false;
+        UpdateDisplay();
+        AutoExitSecondMode();
+    }
+
+    private string ApplySecondMode(string key)
+    {
+        if (!IsSecondMode)
+        {
+            return key;
+        }
+
+        return key switch
+        {
+            "sin" => "asin",
+            "cos" => "acos",
+            "tan" => "atan",
+            "log" => "10^",
+            "ln" => "exp",
+            "x²" => "x³",
+            _ => key
+        };
+    }
+
+    private void AutoExitSecondMode()
+    {
+        if (IsSecondMode)
+        {
+            IsSecondMode = false;
+        }
+    }
+
+    private void HandleMemoryKey(string key)
+    {
+        if (IsExpressionEditing)
+        {
+            IsExpressionEditing = false;
+        }
+
+        calculator.SetExpression(Expression);
+        calculator.Press(key);
+        Expression = calculator.Expression;
+        ExpressionCursorPosition = Expression.Length;
+        startNewExpressionOnNextInput = key is "MS" or "M+" or "M-";
+        HasMemoryRegister = calculator.HasMemoryRegister;
         UpdateDisplay();
     }
 
@@ -645,9 +719,18 @@ public sealed partial class MainViewModel : ObservableObject
             "sin" => "sin(",
             "cos" => "cos(",
             "tan" => "tan(",
+            "asin" => "asin(",
+            "acos" => "acos(",
+            "atan" => "atan(",
+            "sinh" => "sinh(",
+            "cosh" => "cosh(",
+            "tanh" => "tanh(",
             "log" => "log(",
             "ln" => "ln(",
+            "exp" => "exp(",
+            "10^" => "10^(",
             "x²" => "^2",
+            "x³" => "^3",
             _ => key
         };
     }
