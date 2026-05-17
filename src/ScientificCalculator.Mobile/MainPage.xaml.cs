@@ -25,6 +25,8 @@ public partial class MainPage : ContentPage
     {
         base.OnSizeAllocated(width, height);
         ViewModel.SetIsLandscape(width > height);
+        // sw600dp threshold (~600 device-independent pixels). MAUI uses dp directly here.
+        ViewModel.SetIsLargeScreen(Math.Min(width, height) >= 600);
     }
 
     private void OnExpressionEntryFocused(object sender, FocusEventArgs e)

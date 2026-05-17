@@ -133,6 +133,9 @@ public sealed partial class MainViewModel : ObservableObject
     private bool isLandscape;
 
     [ObservableProperty]
+    private bool isLargeScreen;
+
+    [ObservableProperty]
     private bool isHistoryExpanded;
 
     [ObservableProperty]
@@ -241,6 +244,11 @@ public sealed partial class MainViewModel : ObservableObject
     public void SetIsLandscape(bool value)
     {
         IsLandscape = value;
+    }
+
+    public void SetIsLargeScreen(bool value)
+    {
+        IsLargeScreen = value;
     }
 
     [RelayCommand]

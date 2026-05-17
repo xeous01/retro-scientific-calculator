@@ -19,12 +19,35 @@
     </ContentPage.Resources>
 
     <Grid Padding="6,6,6,8">
-        <Border Stroke="{DynamicResource CasioOuterShellStroke}"
+        <Border x:Name="CalculatorShell"
+                Stroke="{DynamicResource CasioOuterShellStroke}"
                 StrokeThickness="1"
                 Background="{DynamicResource CasioOuterShellBrush}"
                 Padding="8"
                 HorizontalOptions="Fill"
                 VerticalOptions="Fill">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="ScreenSize">
+                    <VisualState x:Name="PhoneScreen">
+                        <VisualState.StateTriggers>
+                            <StateTrigger IsActive="{Binding IsLargeScreen, Converter={StaticResource InvertedBoolConverter}}" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Property="MaximumWidthRequest" Value="10000" />
+                            <Setter Property="HorizontalOptions" Value="Fill" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="LargeScreen">
+                        <VisualState.StateTriggers>
+                            <StateTrigger IsActive="{Binding IsLargeScreen}" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Property="MaximumWidthRequest" Value="720" />
+                            <Setter Property="HorizontalOptions" Value="Center" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
             <Border.StrokeShape>
                 <RoundRectangle CornerRadius="{DynamicResource CalculatorOuterCornerRadius}" />
             </Border.StrokeShape>
