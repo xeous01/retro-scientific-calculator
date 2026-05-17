@@ -12,6 +12,7 @@
     <Color x:Key="MutedText">#4A4E43</Color>
     <Color x:Key="DisplayBackground">#C8CAB9</Color>
     <Color x:Key="DisplayText">#343633</Color>
+    <Color x:Key="DisplayResultGlow">#343633</Color>
     <Color x:Key="DisplayDivider">#5F655C</Color>
     <Color x:Key="DisplayMutedText">#50574D</Color>
     <Color x:Key="KeyBackground">#F5EED7</Color>
@@ -23,6 +24,15 @@
     <Color x:Key="HistoryDivider">#8E8D84</Color>
     <Color x:Key="ButtonTextLight">#F3F1E8</Color>
     <Color x:Key="ButtonTextDark">#2F302D</Color>
+    <x:Int32 x:Key="CalculatorOuterCornerRadius">28</x:Int32>
+    <x:Int32 x:Key="CalculatorInnerCornerRadius">24</x:Int32>
+    <x:Int32 x:Key="CalculatorDisplayFrameCornerRadius">16</x:Int32>
+    <x:Int32 x:Key="CalculatorDisplayGlassCornerRadius">8</x:Int32>
+    <x:Int32 x:Key="CalculatorKeyCornerRadius">12</x:Int32>
+    <x:Double x:Key="CalculatorKeyBorderWidth">1.2</x:Double>
+    <x:Double x:Key="ShellTextureOpacity">0.10</x:Double>
+    <Color x:Key="ShellSpecularLine">#66FFFFFF</Color>
+    <Color x:Key="ShellTextureLine">#44FFFFFF</Color>
 
     <!-- Normalized gradient brushes — all themes share offsets 0.00/0.55/1.00 and direction (0,0)->(1,1). Light/dark stops computed from mid per +18% / -22% per channel. -->
     <LinearGradientBrush x:Key="CasioOuterShellBrush" StartPoint="0,0" EndPoint="1,1">

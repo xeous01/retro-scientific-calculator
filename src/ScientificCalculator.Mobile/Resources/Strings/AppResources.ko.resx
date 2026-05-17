@@ -126,14 +126,20 @@
   <data name="Settings_Haptic" xml:space="preserve">
     <value>햅틱 피드백</value>
   </data>
+  <data name="Settings_HapticIntensity" xml:space="preserve">
+    <value>햅틱 강도</value>
+  </data>
   <data name="Settings_Haptic_Hint" xml:space="preserve">
     <value>계산기 키를 누를 때 가볍게 진동합니다.</value>
   </data>
   <data name="Settings_Sound" xml:space="preserve">
     <value>소리</value>
   </data>
+  <data name="Settings_SoundVolume" xml:space="preserve">
+    <value>소리 볼륨</value>
+  </data>
   <data name="Settings_Sound_Hint" xml:space="preserve">
-    <value>v1.0 Pro 마감을 위해 준비 중입니다.</value>
+    <value>계산기 키를 누를 때 짧은 클릭음을 냅니다.</value>
   </data>
   <data name="Settings_Theme" xml:space="preserve">
     <value>테마</value>
@@ -152,6 +158,12 @@
   </data>
   <data name="Theme_Sepia" xml:space="preserve">
     <value>세피아</value>
+  </data>
+  <data name="Theme_SharpAluminum" xml:space="preserve">
+    <value>샤프 알루미늄</value>
+  </data>
+  <data name="Theme_EngineerWorkstation" xml:space="preserve">
+    <value>엔지니어 워크스테이션</value>
   </data>
   <data name="Settings_Pro" xml:space="preserve">
     <value>Pro 출시</value>
@@ -189,8 +201,14 @@
   <data name="A11y_Settings_HapticSwitch" xml:space="preserve">
     <value>햅틱 피드백 켜기 또는 끄기</value>
   </data>
+  <data name="A11y_Settings_HapticIntensitySlider" xml:space="preserve">
+    <value>햅틱 강도를 0부터 10까지 조절</value>
+  </data>
   <data name="A11y_Settings_SoundSwitch" xml:space="preserve">
     <value>소리 피드백 켜기 또는 끄기</value>
+  </data>
+  <data name="A11y_Settings_SoundVolumeSlider" xml:space="preserve">
+    <value>소리 볼륨을 0부터 10까지 조절</value>
   </data>
   <data name="A11y_Settings_ThemePicker" xml:space="preserve">
     <value>계산기 테마 선택</value>
@@ -338,8 +356,16 @@
   <data name="Stats_PairsPlaceholder" xml:space="preserve"><value>x,y 쌍을 한 줄에 하나씩 입력하세요</value></data>
   <data name="Stats_Calculate" xml:space="preserve"><value>계산</value></data>
   <data name="Stats_Copy" xml:space="preserve"><value>복사</value></data>
-  <data name="Stats_OneVariable" xml:space="preserve"><value>1변수</value></data>
-  <data name="Stats_TwoVariable" xml:space="preserve"><value>2변수</value></data>
+  <data name="Stats_OneVariable" xml:space="preserve"><value>값 통계</value></data>
+  <data name="Stats_TwoVariable" xml:space="preserve"><value>x-y 통계</value></data>
+  <data name="Stats_Regression" xml:space="preserve"><value>회귀식</value></data>
+  <data name="Stats_ValuesLabel" xml:space="preserve"><value>값 목록</value></data>
+  <data name="Stats_PairsLabel" xml:space="preserve"><value>x,y 데이터</value></data>
+  <data name="Stats_ValuesHelp" xml:space="preserve"><value>숫자를 쉼표, 공백, 줄바꿈으로 입력하세요. 천 단위 콤마는 사용하지 마세요.</value></data>
+  <data name="Stats_PairsHelp" xml:space="preserve"><value>x,y 한 쌍을 한 줄에 하나씩 입력하세요.</value></data>
+  <data name="Stats_PrimaryResults" xml:space="preserve"><value>핵심 결과</value></data>
+  <data name="Stats_DetailResults" xml:space="preserve"><value>상세 결과</value></data>
+  <data name="Stats_NotAvailable" xml:space="preserve"><value>N/A</value></data>
   <data name="Stats_Count" xml:space="preserve"><value>개수</value></data>
   <data name="Stats_Sum" xml:space="preserve"><value>합계</value></data>
   <data name="Stats_Mean" xml:space="preserve"><value>평균</value></data>
@@ -356,11 +382,26 @@
   <data name="Stats_Range" xml:space="preserve"><value>범위</value></data>
   <data name="Stats_SampleVariance" xml:space="preserve"><value>표본분산</value></data>
   <data name="Stats_SampleStdDev" xml:space="preserve"><value>표본표준편차</value></data>
+  <data name="Stats_MeanX" xml:space="preserve"><value>x 평균</value></data>
+  <data name="Stats_MeanY" xml:space="preserve"><value>y 평균</value></data>
+  <data name="Stats_SampleStdDevX" xml:space="preserve"><value>x 표본표준편차</value></data>
+  <data name="Stats_SampleStdDevY" xml:space="preserve"><value>y 표본표준편차</value></data>
+  <data name="Stats_Covariance" xml:space="preserve"><value>공분산</value></data>
+  <data name="Stats_SumX" xml:space="preserve"><value>Σx</value></data>
+  <data name="Stats_SumY" xml:space="preserve"><value>Σy</value></data>
+  <data name="Stats_SumX2" xml:space="preserve"><value>Σx²</value></data>
+  <data name="Stats_SumY2" xml:space="preserve"><value>Σy²</value></data>
+  <data name="Stats_SumXY" xml:space="preserve"><value>Σxy</value></data>
   <data name="Stats_StandardError" xml:space="preserve"><value>표준오차</value></data>
   <data name="Stats_Skewness" xml:space="preserve"><value>왜도</value></data>
   <data name="Stats_Kurtosis" xml:space="preserve"><value>첨도</value></data>
   <data name="Stats_Slope" xml:space="preserve"><value>기울기</value></data>
   <data name="Stats_Intercept" xml:space="preserve"><value>절편</value></data>
+  <data name="Stats_RegressionEquation" xml:space="preserve"><value>회귀식</value></data>
+  <data name="Stats_PredictYInput" xml:space="preserve"><value>x로 y 예측</value></data>
+  <data name="Stats_PredictXInput" xml:space="preserve"><value>y로 x 역산</value></data>
+  <data name="Stats_PredictY" xml:space="preserve"><value>예측 y</value></data>
+  <data name="Stats_PredictX" xml:space="preserve"><value>예측 x</value></data>
   <data name="Stats_RSquared" xml:space="preserve"><value>결정계수</value></data>
   <data name="Stats_PearsonR" xml:space="preserve"><value>피어슨 r</value></data>
   <data name="Error_Stats_Input" xml:space="preserve"><value>올바른 통계 값을 입력하세요.</value></data>
@@ -369,7 +410,8 @@
   <data name="A11y_Stats_Calculate" xml:space="preserve"><value>통계 계산</value></data>
   <data name="A11y_Stats_Copy" xml:space="preserve"><value>통계 결과 복사</value></data>
   <data name="A11y_Stats_OneVariable" xml:space="preserve"><value>1변수 통계 보기</value></data>
-  <data name="A11y_Stats_TwoVariable" xml:space="preserve"><value>2변수 회귀 보기</value></data>
+  <data name="A11y_Stats_TwoVariable" xml:space="preserve"><value>x-y 통계 보기</value></data>
+  <data name="A11y_Stats_Regression" xml:space="preserve"><value>회귀식 보기</value></data>
   <data name="Graph_Title" xml:space="preserve"><value>그래프</value></data>
   <data name="Graph_Expression" xml:space="preserve"><value>식</value></data>
   <data name="Graph_XMin" xml:space="preserve"><value>X 최소</value></data>

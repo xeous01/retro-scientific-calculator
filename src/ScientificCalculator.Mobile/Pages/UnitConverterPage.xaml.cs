@@ -26,24 +26,26 @@ public partial class UnitConverterPage : ContentPage
         if (isLandscape)
         {
             UnitsLayout.RowDefinitions.Add(new RowDefinition(GridLength.Star));
-            UnitsLayout.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(0.42, GridUnitType.Star)));
-            UnitsLayout.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(0.58, GridUnitType.Star)));
+            UnitsLayout.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(0.46, GridUnitType.Star)));
+            UnitsLayout.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(0.54, GridUnitType.Star)));
 
             Place(UnitsHeader, 0, 0, 2);
-            Place(UnitsInputPanel, 0, 0);
-            Place(UnitsResultPanel, 0, 1);
+            Place(UnitsControlPanel, 0, 0);
+            Place(UnitsListsPanel, 0, 1);
+            UnitsListsPanel.InvalidateMeasure();
             return;
         }
 
         for (var i = 0; i < 2; i++)
         {
-            UnitsLayout.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            UnitsLayout.RowDefinitions.Add(new RowDefinition(i == 0 ? GridLength.Auto : GridLength.Star));
         }
 
         UnitsLayout.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
         Place(UnitsHeader, 0, 0);
-        Place(UnitsInputPanel, 0, 0);
-        Place(UnitsResultPanel, 1, 0);
+        Place(UnitsControlPanel, 0, 0);
+        Place(UnitsListsPanel, 1, 0);
+        UnitsListsPanel.InvalidateMeasure();
     }
 
     private static void Place(View view, int row, int column, int columnSpan = 1)
@@ -51,5 +53,15 @@ public partial class UnitConverterPage : ContentPage
         Grid.SetRow(view, row);
         Grid.SetColumn(view, column);
         Grid.SetColumnSpan(view, columnSpan);
+    }
+
+    private void OnUnitPairTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is TapGestureRecognizer { BindingContext: UnitPairItem pair }
+            && BindingContext is UnitConverterViewModel viewModel
+            && viewModel.UsePairCommand.CanExecute(pair))
+        {
+            viewModel.UsePairCommand.Execute(pair);
+        }
     }
 }

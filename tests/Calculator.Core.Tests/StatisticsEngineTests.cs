@@ -103,6 +103,30 @@ public sealed class StatisticsEngineTests
         Assert.Equal(0.666542m, decimal.Round(result.RSquared, 6));
     }
 
+    [Fact]
+    public void LinearRegression_AllowsConstantYSeries()
+    {
+        var result = LinearRegression.Calculate([
+            (1m, 5m),
+            (2m, 5m),
+            (3m, 5m)
+        ]);
+
+        Assert.Equal(0m, result.Slope);
+        Assert.Equal(5m, result.Intercept);
+        Assert.False(result.HasCorrelation);
+    }
+
+    [Fact]
+    public void LinearRegression_RejectsConstantXSeries()
+    {
+        Assert.Throws<InvalidOperationException>(() => LinearRegression.Calculate([
+            (2m, 1m),
+            (2m, 3m),
+            (2m, 5m)
+        ]));
+    }
+
     [Theory]
     [MemberData(nameof(BoundarySeries))]
     public void Calculate_DoesNotThrowForBoundarySeries(decimal[] values)

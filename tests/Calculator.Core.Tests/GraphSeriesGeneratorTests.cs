@@ -101,4 +101,17 @@ public sealed class GraphSeriesGeneratorTests
         Assert.Equal(-5m, zoomed.YMin);
         Assert.Equal(5m, zoomed.YMax);
     }
+
+    [Fact]
+    public void GraphViewport_ZoomsSingleAxis()
+    {
+        var viewport = new GraphViewport(-10m, 10m, -5m, 5m, 200, 100);
+
+        var zoomed = viewport.Zoom(2m, 1m, 0m, 0m);
+
+        Assert.Equal(-5m, zoomed.XMin);
+        Assert.Equal(5m, zoomed.XMax);
+        Assert.Equal(-5m, zoomed.YMin);
+        Assert.Equal(5m, zoomed.YMax);
+    }
 }

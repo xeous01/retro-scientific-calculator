@@ -21,3 +21,7 @@ tombstone_*.txt
 # Coverage outputs
 TestResults/
 coverage-report/
+
+# Agent loop runtime state (keep the directory via .gitkeep)
+.agent-loop/*
+!.agent-loop/.gitkeep

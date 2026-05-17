@@ -6,6 +6,7 @@ namespace ScientificCalculator.Mobile.Views.Behaviors;
 public sealed class CalculatorKeyAnimationBehavior : Behavior<Button>
 {
     private IHapticService? hapticService;
+    private ISoundService? soundService;
     private IMotionSettings? motionSettings;
 
     protected override void OnAttachedTo(Button bindable)
@@ -13,6 +14,7 @@ public sealed class CalculatorKeyAnimationBehavior : Behavior<Button>
         base.OnAttachedTo(bindable);
         hapticService = Application.Current?.Handler?.MauiContext?.Services.GetService<IHapticService>()
             ?? new HapticService();
+        soundService = Application.Current?.Handler?.MauiContext?.Services.GetService<ISoundService>();
         motionSettings = Application.Current?.Handler?.MauiContext?.Services.GetService<IMotionSettings>();
         bindable.Clicked += OnClicked;
     }
@@ -31,6 +33,7 @@ public sealed class CalculatorKeyAnimationBehavior : Behavior<Button>
         }
 
         hapticService?.Light();
+        soundService?.Click();
         if (motionSettings?.ReduceMotion == true)
         {
             return;

@@ -11,7 +11,13 @@ public sealed record UnitCategoryOption(UnitCategory Category, string Label);
 
 public sealed record UnitOption(string Code, string LabelKey, string Label);
 
-public sealed record UnitPairItem(UnitCategory Category, string FromUnit, string ToUnit, string Label);
+public sealed record UnitPairItem(
+    UnitCategory Category,
+    string FromUnit,
+    string ToUnit,
+    string Label,
+    string? Value = null,
+    string? Result = null);
 
 public sealed partial class UnitConverterViewModel : ObservableObject
 {
@@ -222,7 +228,7 @@ public sealed partial class UnitConverterViewModel : ObservableObject
         }
 
         store?.SaveRecent(RecentConversions
-            .Select(item => new UnitConversionRecord(item.Category, item.FromUnit, item.ToUnit, ValueText, ResultText))
+            .Select(item => new UnitConversionRecord(item.Category, item.FromUnit, item.ToUnit, item.Value ?? string.Empty, item.Result ?? string.Empty))
             .ToList());
     }
 
@@ -253,13 +259,13 @@ public sealed partial class UnitConverterViewModel : ObservableObject
     {
         var fromLabel = UnitConverter.GetUnitDefinitions(pair.Category).First(unit => unit.Code == pair.FromUnit).LabelKey;
         var toLabel = UnitConverter.GetUnitDefinitions(pair.Category).First(unit => unit.Code == pair.ToUnit).LabelKey;
-        var label = $"{localize(fromLabel)} -> {localize(toLabel)}";
+        var label = $"{localize(fromLabel)} → {localize(toLabel)}";
         if (!string.IsNullOrWhiteSpace(value) && !string.IsNullOrWhiteSpace(result))
         {
             label = $"{value} {pair.FromUnit} = {result} {pair.ToUnit}";
         }
 
-        return new UnitPairItem(pair.Category, pair.FromUnit, pair.ToUnit, label);
+        return new UnitPairItem(pair.Category, pair.FromUnit, pair.ToUnit, label, value, result);
     }
 
     private static bool IsSamePair(UnitPairItem item, UnitPair pair)

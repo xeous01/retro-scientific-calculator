@@ -1,6 +1,7 @@
 using Calculator.Core;
 using ScientificCalculator.Mobile.Services;
 using ScientificCalculator.Mobile.ViewModels;
+using System.Globalization;
 
 namespace ScientificCalculator.Mobile.Tests.ViewModels;
 
@@ -11,8 +12,12 @@ public sealed class ToolViewModelTests
     {
         var vm = CreateSettingsViewModel();
 
-        Assert.Equal(4, vm.ThemeOptions.Count);
+        Assert.Equal(6, vm.ThemeOptions.Count);
         Assert.Equal(CalculatorTheme.PureDark, vm.SelectedTheme!.Theme);
+        Assert.Contains(vm.ThemeOptions, option => option.Theme == CalculatorTheme.SharpAluminum);
+        Assert.Contains(vm.ThemeOptions, option => option.Theme == CalculatorTheme.EngineerWorkstation);
+        Assert.Equal(5, vm.HapticIntensityLevel);
+        Assert.Equal(4, vm.SoundVolumeLevel);
         Assert.Contains("1.2", vm.VersionText);
     }
 
@@ -33,10 +38,24 @@ public sealed class ToolViewModelTests
         var haptics = new FakeHapticSettings();
         var vm = CreateSettingsViewModel(haptics: haptics);
 
-        vm.HapticsEnabled = true;
+        vm.HapticIntensityLevel = 7;
 
         Assert.True(haptics.IsEnabled);
+        Assert.Equal(7, haptics.IntensityLevel);
         Assert.True(haptics.WasTapped);
+    }
+
+    [Fact]
+    public void Settings_TogglingSoundPersistsStateAndPlaysTestClick()
+    {
+        var sound = new FakeSoundSettings();
+        var vm = CreateSettingsViewModel(sound: sound);
+
+        vm.SoundVolumeLevel = 6;
+
+        Assert.True(sound.IsEnabled);
+        Assert.Equal(6, sound.VolumeLevel);
+        Assert.True(sound.WasClicked);
     }
 
     [Fact]
@@ -166,6 +185,41 @@ public sealed class ToolViewModelTests
     }
 
     [Fact]
+    public void UnitConverter_RecentConversionsPersistEachOriginalValueAndResult()
+    {
+        var store = new FakeUnitConversionStore();
+        var vm = new UnitConverterViewModel(store);
+
+        vm.ValueText = "1";
+        vm.FromUnit = "m";
+        vm.ToUnit = "cm";
+        vm.ConvertCommand.Execute(null);
+
+        vm.ValueText = "2";
+        vm.FromUnit = "m";
+        vm.ToUnit = "mm";
+        vm.ConvertCommand.Execute(null);
+
+        var centimeterRecord = store.Recent.Single(record => record.ToUnit == "cm");
+        Assert.Equal("1", centimeterRecord.Value);
+        Assert.Equal("100", centimeterRecord.Result);
+        Assert.Equal("1 m = 100 cm", vm.RecentConversions.Single(item => item.ToUnit == "cm").Label);
+    }
+
+    [Fact]
+    public void UnitConverter_FavoriteLabelUsesReadableArrowAndBothUnits()
+    {
+        var vm = new UnitConverterViewModel();
+
+        vm.FromUnit = "m";
+        vm.ToUnit = "cm";
+        vm.PinCurrentPairCommand.Execute(null);
+
+        var favorite = Assert.Single(vm.FavoritePairs);
+        Assert.Equal("Unit_Length_Meter → Unit_Length_Centimeter", favorite.Label);
+    }
+
+    [Fact]
     public async Task UnitConverter_ConvertsAfterInputDebounce()
     {
         var vm = new UnitConverterViewModel();
@@ -186,6 +240,8 @@ public sealed class ToolViewModelTests
         vm.CalculateCommand.Execute(null);
 
         Assert.Equal(18, vm.Results.Count);
+        Assert.Equal(6, vm.PrimaryResults.Count);
+        Assert.Equal(12, vm.DetailResults.Count);
         Assert.Contains(vm.Results, row => row.LabelKey == "Stats_Mean" && row.Value == "3");
         Assert.Contains(vm.Results, row => row.LabelKey == "Stats_Q1" && row.Value == "2");
         Assert.Contains(vm.Results, row => row.LabelKey == "Stats_StandardError");
@@ -235,14 +291,39 @@ public sealed class ToolViewModelTests
     }
 
     [Fact]
-    public void Statistics_TwoVariableCalculatesRegression()
+    public void Statistics_TwoVariableCalculatesPairedSummary()
     {
-        var vm = new StatisticsViewModel { PairsText = "1,1\n2,2\n3,3" };
+        var vm = new StatisticsViewModel { PairsText = "1,2\n2,4\n3,6" };
 
         vm.ShowTwoVariableCommand.Execute(null);
 
-        Assert.Contains(vm.Results, row => row.LabelKey == "Stats_Slope" && row.Value == "1");
+        Assert.Contains(vm.Results, row => row.LabelKey == "Stats_MeanX" && row.Value == "2");
+        Assert.Contains(vm.Results, row => row.LabelKey == "Stats_MeanY" && row.Value == "4");
+        Assert.Contains(vm.Results, row => row.LabelKey == "Stats_SumXY" && row.Value == "28");
+        Assert.Contains(vm.Results, row => row.LabelKey == "Stats_PearsonR" && row.Value == "1");
+    }
+
+    [Fact]
+    public void Statistics_RegressionCalculatesEquation()
+    {
+        var vm = new StatisticsViewModel { PairsText = "1,2\n2,4\n3,6" };
+
+        vm.ShowRegressionCommand.Execute(null);
+
+        Assert.Contains(vm.Results, row => row.LabelKey == "Stats_RegressionEquation" && row.Value == "y = 2x + 0");
+        Assert.Contains(vm.Results, row => row.LabelKey == "Stats_Slope" && row.Value == "2");
         Assert.Contains(vm.Results, row => row.LabelKey == "Stats_RSquared" && row.Value == "1");
+    }
+
+    [Fact]
+    public void Statistics_RegressionConstantYShowsUnavailableCorrelation()
+    {
+        var vm = new StatisticsViewModel { PairsText = "1,5\n2,5\n3,5" };
+
+        vm.ShowRegressionCommand.Execute(null);
+
+        Assert.Contains(vm.Results, row => row.LabelKey == "Stats_RegressionEquation" && row.Value == "y = 5");
+        Assert.Contains(vm.Results, row => row.LabelKey == "Stats_PearsonR" && row.Value == "Stats_NotAvailable");
     }
 
     [Fact]
@@ -324,6 +405,29 @@ public sealed class ToolViewModelTests
         vm.PlotCommand.Execute(null);
 
         Assert.Contains(vm.Points, point => point.X == 1 && point.Y == 3);
+    }
+
+    [Fact]
+    public void Graph_ExpressionChangeAutomaticallyReplots()
+    {
+        var vm = new GraphViewModel { XMinText = "0", XMaxText = "1", StepText = "1" };
+
+        vm.Functions[0].Expression = "2*x+1";
+
+        Assert.Contains(vm.Points, point => point.X == 1 && point.Y == 3);
+    }
+
+    [Fact]
+    public void Graph_RangeChangeAutomaticallyReplots()
+    {
+        var vm = new GraphViewModel { StepText = "1" };
+
+        vm.XMinText = "0";
+        vm.XMaxText = "1";
+
+        Assert.Equal(0m, vm.Viewport.XMin);
+        Assert.Equal(1m, vm.Viewport.XMax);
+        Assert.NotEmpty(vm.Series);
     }
 
     [Fact]
@@ -409,7 +513,7 @@ public sealed class ToolViewModelTests
         var vm = new GraphViewModel();
         vm.Resize(1000, 600);
         vm.Functions[0].Expression = "x";
-        vm.Functions[1].Expression = "x+2";
+        vm.Functions[1].Expression = "x-2";
         vm.Functions[1].IsEnabled = true;
         vm.PlotCommand.Execute(null);
         vm.TraceXText = "5";
@@ -418,10 +522,10 @@ public sealed class ToolViewModelTests
         vm.SelectTraceSeriesCommand.Execute(1);
 
         Assert.Equal(1, vm.ActiveTraceSeriesIndex);
-        Assert.Equal("x+2", vm.TraceExpression);
+        Assert.Equal("x-2", vm.TraceExpression);
         Assert.Equal("5", vm.TraceXText);
         Assert.Contains("x=5", vm.TraceText);
-        Assert.Contains("y=7", vm.TraceText);
+        Assert.Contains("y=3", vm.TraceText);
     }
 
     [Fact]
@@ -489,6 +593,31 @@ public sealed class ToolViewModelTests
     }
 
     [Fact]
+    public void Graph_SelectingDifferentTraceSeriesRepositionsBubbleInsideViewport()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "0*x";
+        vm.Functions[1].Expression = "x*x";
+        vm.Functions[1].IsEnabled = true;
+        vm.XMinText = "0";
+        vm.XMaxText = "10";
+        vm.YMinText = "0";
+        vm.YMaxText = "10";
+        vm.StepText = "0.1";
+        vm.TraceXText = "9";
+        vm.ApplyTraceXCommand.Execute(null);
+
+        vm.SelectTraceSeriesCommand.Execute(1);
+
+        Assert.True(vm.IsTraceVisible);
+        Assert.Equal(1, vm.ActiveTraceSeriesIndex);
+        Assert.True(decimal.Parse(vm.TraceXText, CultureInfo.InvariantCulture) <= 4m);
+        Assert.InRange(vm.TraceScreenX, 0, 1000);
+        Assert.InRange(vm.TraceScreenY, 0, 600);
+    }
+
+    [Fact]
     public void Graph_DisabledTraceSeriesButtonIsVeryDim()
     {
         var vm = new GraphViewModel();
@@ -550,6 +679,91 @@ public sealed class ToolViewModelTests
         Assert.Equal("0.5", vm.TraceXText);
         Assert.Contains("x=0.5", vm.TraceText);
         Assert.Contains("y=0.5", vm.TraceText);
+    }
+
+    [Fact]
+    public void Graph_AngleModeToggleReplotsTrigFunctions()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "sin(x)";
+
+        vm.ToggleAngleModeCommand.Execute(null);
+        vm.TraceXText = "90";
+        vm.ApplyTraceXCommand.Execute(null);
+
+        Assert.Equal(AngleMode.Degrees, vm.AngleMode);
+        Assert.Equal("TRIG DEG", vm.AngleModeText);
+        Assert.Contains("y=1", vm.TraceText);
+    }
+
+    [Fact]
+    public void Graph_AngleModeToggleKeepsViewportAndSeriesShape()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "sin(x)";
+        var before = vm.Series[0].Samples.Select(sample => sample.Y).ToArray();
+        var beforeViewport = vm.Viewport;
+
+        vm.ToggleAngleModeCommand.Execute(null);
+
+        Assert.Equal(beforeViewport.XMin, vm.Viewport.XMin);
+        Assert.Equal(beforeViewport.XMax, vm.Viewport.XMax);
+        Assert.Equal(before, vm.Series[0].Samples.Select(sample => sample.Y).ToArray());
+    }
+
+    [Fact]
+    public void Graph_SelectZoomAxisUpdatesMode()
+    {
+        var vm = new GraphViewModel();
+
+        vm.SelectZoomAxisCommand.Execute("X");
+
+        Assert.Equal(GraphZoomAxisMode.X, vm.ZoomAxisMode);
+        Assert.Equal("#4F7FD8", vm.ZoomXButtonBackgroundColor);
+        Assert.Equal("Transparent", vm.ZoomYButtonBackgroundColor);
+    }
+
+    [Fact]
+    public void Graph_ZoomFromViewportCanZoomXOnly()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+
+        vm.ZoomAtFromViewport(vm.Viewport, 500, 300, 2, 1);
+
+        Assert.Equal("-5", vm.XMinText);
+        Assert.Equal("5", vm.XMaxText);
+        Assert.Equal("-5", vm.YMinText);
+        Assert.Equal("5", vm.YMaxText);
+    }
+
+    [Fact]
+    public void Graph_ZoomFromViewportCanZoomYOnly()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+
+        vm.ZoomAtFromViewport(vm.Viewport, 500, 300, 1, 2);
+
+        Assert.Equal("-10", vm.XMinText);
+        Assert.Equal("10", vm.XMaxText);
+        Assert.Equal("-2.5", vm.YMinText);
+        Assert.Equal("2.5", vm.YMaxText);
+    }
+
+    [Fact]
+    public void Graph_SetTraceXToPiUpdatesTraceInput()
+    {
+        var vm = new GraphViewModel();
+        vm.Resize(1000, 600);
+        vm.Functions[0].Expression = "sin(x)";
+
+        vm.SetTraceXToPiCommand.Execute(null);
+
+        Assert.Equal(Math.PI.ToString("G6", CultureInfo.InvariantCulture), vm.TraceXText);
+        Assert.Contains("x=3.14159", vm.TraceText);
     }
 
     [Fact]
@@ -717,13 +931,14 @@ public sealed class ToolViewModelTests
     private static SettingsViewModel CreateSettingsViewModel(
         FakeThemeService? themeService = null,
         FakeHapticSettings? haptics = null,
+        FakeSoundSettings? sound = null,
         FakeNavigationService? navigation = null,
         FakeSettingsDialog? dialog = null)
     {
         return new SettingsViewModel(
             themeService ?? new FakeThemeService(),
             haptics ?? new FakeHapticSettings(),
-            new FakeSoundSettings(),
+            sound ?? new FakeSoundSettings(),
             navigation ?? new FakeNavigationService(),
             dialog ?? new FakeSettingsDialog(),
             new FakeExternalLauncher(),
@@ -736,7 +951,14 @@ public sealed class ToolViewModelTests
         public CalculatorTheme CurrentTheme { get; private set; } = CalculatorTheme.PureDark;
 
         public IReadOnlyList<CalculatorTheme> Themes { get; } =
-            [CalculatorTheme.CasioGreen, CalculatorTheme.PureDark, CalculatorTheme.SolarLight, CalculatorTheme.Sepia];
+            [
+                CalculatorTheme.CasioGreen,
+                CalculatorTheme.PureDark,
+                CalculatorTheme.SolarLight,
+                CalculatorTheme.Sepia,
+                CalculatorTheme.SharpAluminum,
+                CalculatorTheme.EngineerWorkstation
+            ];
 
         public event EventHandler<ThemeChangedEventArgs>? ThemeChanged;
 
@@ -749,7 +971,13 @@ public sealed class ToolViewModelTests
 
     private sealed class FakeHapticSettings : IHapticSettings
     {
-        public bool IsEnabled { get; set; }
+        public bool IsEnabled
+        {
+            get => IntensityLevel > 0;
+            set => IntensityLevel = value ? 5 : 0;
+        }
+
+        public int IntensityLevel { get; set; } = 5;
 
         public bool WasTapped { get; private set; }
 
@@ -761,7 +989,20 @@ public sealed class ToolViewModelTests
 
     private sealed class FakeSoundSettings : ISoundSettings
     {
-        public bool IsEnabled { get; set; }
+        public bool IsEnabled
+        {
+            get => VolumeLevel > 0;
+            set => VolumeLevel = value ? 4 : 0;
+        }
+
+        public int VolumeLevel { get; set; } = 4;
+
+        public bool WasClicked { get; private set; }
+
+        public void Click()
+        {
+            WasClicked = true;
+        }
     }
 
     private sealed class FakeNavigationService : INavigationService

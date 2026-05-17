@@ -126,14 +126,20 @@
   <data name="Settings_Haptic" xml:space="preserve">
     <value>Haptic feedback</value>
   </data>
+  <data name="Settings_HapticIntensity" xml:space="preserve">
+    <value>Haptic strength</value>
+  </data>
   <data name="Settings_Haptic_Hint" xml:space="preserve">
     <value>Vibrate lightly when a calculator key is pressed.</value>
   </data>
   <data name="Settings_Sound" xml:space="preserve">
     <value>Sound</value>
   </data>
+  <data name="Settings_SoundVolume" xml:space="preserve">
+    <value>Sound volume</value>
+  </data>
   <data name="Settings_Sound_Hint" xml:space="preserve">
-    <value>Prepared for v1.0 Pro polish.</value>
+    <value>Play a short click when a calculator key is pressed.</value>
   </data>
   <data name="Settings_Theme" xml:space="preserve">
     <value>Theme</value>
@@ -152,6 +158,12 @@
   </data>
   <data name="Theme_Sepia" xml:space="preserve">
     <value>Sepia</value>
+  </data>
+  <data name="Theme_SharpAluminum" xml:space="preserve">
+    <value>Sharp Aluminum</value>
+  </data>
+  <data name="Theme_EngineerWorkstation" xml:space="preserve">
+    <value>Engineer Workstation</value>
   </data>
   <data name="Settings_Pro" xml:space="preserve">
     <value>Pro launch</value>
@@ -189,8 +201,14 @@
   <data name="A11y_Settings_HapticSwitch" xml:space="preserve">
     <value>Toggle haptic feedback</value>
   </data>
+  <data name="A11y_Settings_HapticIntensitySlider" xml:space="preserve">
+    <value>Adjust haptic strength from 0 to 10</value>
+  </data>
   <data name="A11y_Settings_SoundSwitch" xml:space="preserve">
     <value>Toggle sound feedback</value>
+  </data>
+  <data name="A11y_Settings_SoundVolumeSlider" xml:space="preserve">
+    <value>Adjust sound volume from 0 to 10</value>
   </data>
   <data name="A11y_Settings_ThemePicker" xml:space="preserve">
     <value>Choose calculator theme</value>
@@ -338,8 +356,16 @@
   <data name="Stats_PairsPlaceholder" xml:space="preserve"><value>Enter x,y pairs, one pair per line</value></data>
   <data name="Stats_Calculate" xml:space="preserve"><value>Calculate</value></data>
   <data name="Stats_Copy" xml:space="preserve"><value>Copy</value></data>
-  <data name="Stats_OneVariable" xml:space="preserve"><value>1-variable</value></data>
-  <data name="Stats_TwoVariable" xml:space="preserve"><value>2-variable</value></data>
+  <data name="Stats_OneVariable" xml:space="preserve"><value>Values</value></data>
+  <data name="Stats_TwoVariable" xml:space="preserve"><value>x-y stats</value></data>
+  <data name="Stats_Regression" xml:space="preserve"><value>Regression</value></data>
+  <data name="Stats_ValuesLabel" xml:space="preserve"><value>Value list</value></data>
+  <data name="Stats_PairsLabel" xml:space="preserve"><value>x,y data</value></data>
+  <data name="Stats_ValuesHelp" xml:space="preserve"><value>Enter numbers separated by comma, space, or line break. Do not use thousands separators.</value></data>
+  <data name="Stats_PairsHelp" xml:space="preserve"><value>Enter one x,y pair per line.</value></data>
+  <data name="Stats_PrimaryResults" xml:space="preserve"><value>Key results</value></data>
+  <data name="Stats_DetailResults" xml:space="preserve"><value>Details</value></data>
+  <data name="Stats_NotAvailable" xml:space="preserve"><value>N/A</value></data>
   <data name="Stats_Count" xml:space="preserve"><value>Count</value></data>
   <data name="Stats_Sum" xml:space="preserve"><value>Sum</value></data>
   <data name="Stats_Mean" xml:space="preserve"><value>Mean</value></data>
@@ -356,11 +382,26 @@
   <data name="Stats_Range" xml:space="preserve"><value>Range</value></data>
   <data name="Stats_SampleVariance" xml:space="preserve"><value>Sample variance</value></data>
   <data name="Stats_SampleStdDev" xml:space="preserve"><value>Sample std dev</value></data>
+  <data name="Stats_MeanX" xml:space="preserve"><value>x mean</value></data>
+  <data name="Stats_MeanY" xml:space="preserve"><value>y mean</value></data>
+  <data name="Stats_SampleStdDevX" xml:space="preserve"><value>x sample std dev</value></data>
+  <data name="Stats_SampleStdDevY" xml:space="preserve"><value>y sample std dev</value></data>
+  <data name="Stats_Covariance" xml:space="preserve"><value>Covariance</value></data>
+  <data name="Stats_SumX" xml:space="preserve"><value>Σx</value></data>
+  <data name="Stats_SumY" xml:space="preserve"><value>Σy</value></data>
+  <data name="Stats_SumX2" xml:space="preserve"><value>Σx²</value></data>
+  <data name="Stats_SumY2" xml:space="preserve"><value>Σy²</value></data>
+  <data name="Stats_SumXY" xml:space="preserve"><value>Σxy</value></data>
   <data name="Stats_StandardError" xml:space="preserve"><value>Standard error</value></data>
   <data name="Stats_Skewness" xml:space="preserve"><value>Skewness</value></data>
   <data name="Stats_Kurtosis" xml:space="preserve"><value>Kurtosis</value></data>
   <data name="Stats_Slope" xml:space="preserve"><value>Slope</value></data>
   <data name="Stats_Intercept" xml:space="preserve"><value>Intercept</value></data>
+  <data name="Stats_RegressionEquation" xml:space="preserve"><value>Equation</value></data>
+  <data name="Stats_PredictYInput" xml:space="preserve"><value>Predict y from x</value></data>
+  <data name="Stats_PredictXInput" xml:space="preserve"><value>Predict x from y</value></data>
+  <data name="Stats_PredictY" xml:space="preserve"><value>Predicted y</value></data>
+  <data name="Stats_PredictX" xml:space="preserve"><value>Predicted x</value></data>
   <data name="Stats_RSquared" xml:space="preserve"><value>R squared</value></data>
   <data name="Stats_PearsonR" xml:space="preserve"><value>Pearson r</value></data>
   <data name="Error_Stats_Input" xml:space="preserve"><value>Enter valid statistics values.</value></data>
@@ -369,7 +410,8 @@
   <data name="A11y_Stats_Calculate" xml:space="preserve"><value>Calculate statistics</value></data>
   <data name="A11y_Stats_Copy" xml:space="preserve"><value>Copy statistics results</value></data>
   <data name="A11y_Stats_OneVariable" xml:space="preserve"><value>Show one variable statistics</value></data>
-  <data name="A11y_Stats_TwoVariable" xml:space="preserve"><value>Show two variable regression</value></data>
+  <data name="A11y_Stats_TwoVariable" xml:space="preserve"><value>Show x-y statistics</value></data>
+  <data name="A11y_Stats_Regression" xml:space="preserve"><value>Show regression</value></data>
   <data name="Graph_Title" xml:space="preserve"><value>Graph</value></data>
   <data name="Graph_Expression" xml:space="preserve"><value>Expression</value></data>
   <data name="Graph_XMin" xml:space="preserve"><value>X min</value></data>

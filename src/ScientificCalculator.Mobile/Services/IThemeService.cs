@@ -5,7 +5,9 @@ public enum CalculatorTheme
     CasioGreen,
     PureDark,
     SolarLight,
-    Sepia
+    Sepia,
+    SharpAluminum,
+    EngineerWorkstation
 }
 
 public sealed class ThemeChangedEventArgs(CalculatorTheme theme) : EventArgs

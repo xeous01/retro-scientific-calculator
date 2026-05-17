@@ -10,18 +10,24 @@
     Shell.NavBarIsVisible="False"
     Title="{loc:Translate Graph_Title}">
 
-    <ScrollView x:Name="GraphScrollView">
-        <Grid x:Name="GraphLayout" Padding="18" RowSpacing="10" ColumnSpacing="14">
+    <Grid x:Name="GraphLayout" Padding="18" RowSpacing="10" ColumnSpacing="14">
             <VerticalStackLayout x:Name="GraphHeaderPanel" IsVisible="False" Spacing="1">
                 <Label FontFamily="OpenSansSemibold" FontSize="22" Text="{loc:Translate Graph_Title}" TextColor="{DynamicResource PrimaryText}" />
                 <Label AutomationId="Graph_Hint" Text="{loc:Translate Empty_GraphHint}" TextColor="{DynamicResource SecondaryText}" FontSize="12" Opacity="0.85" />
             </VerticalStackLayout>
 
+            <Grid x:Name="GraphModePanel" ColumnDefinitions="Auto,*,52,42,42" ColumnSpacing="6">
+                <Button AutomationId="Graph_AngleModeButton" Text="{Binding AngleModeText}" Command="{Binding ToggleAngleModeCommand}" CornerRadius="8" FontSize="12" HeightRequest="34" MinimumHeightRequest="34" BackgroundColor="{DynamicResource ToolbarKey}" TextColor="{DynamicResource ButtonTextLight}" />
+                <Button AutomationId="Graph_ZoomXYButton" Grid.Column="2" Text="XY" Command="{Binding SelectZoomAxisCommand}" CommandParameter="XY" CornerRadius="8" FontSize="11" Padding="0" HeightRequest="34" MinimumHeightRequest="34" BackgroundColor="{Binding ZoomXyButtonBackgroundColor}" TextColor="{Binding ZoomXyButtonTextColor}" BorderColor="{DynamicResource ToolbarKey}" BorderWidth="1" />
+                <Button AutomationId="Graph_ZoomXButton" Grid.Column="3" Text="X" Command="{Binding SelectZoomAxisCommand}" CommandParameter="X" CornerRadius="8" FontSize="11" Padding="0" HeightRequest="34" MinimumHeightRequest="34" BackgroundColor="{Binding ZoomXButtonBackgroundColor}" TextColor="{Binding ZoomXButtonTextColor}" BorderColor="{DynamicResource ToolbarKey}" BorderWidth="1" />
+                <Button AutomationId="Graph_ZoomYButton" Grid.Column="4" Text="Y" Command="{Binding SelectZoomAxisCommand}" CommandParameter="Y" CornerRadius="8" FontSize="11" Padding="0" HeightRequest="34" MinimumHeightRequest="34" BackgroundColor="{Binding ZoomYButtonBackgroundColor}" TextColor="{Binding ZoomYButtonTextColor}" BorderColor="{DynamicResource ToolbarKey}" BorderWidth="1" />
+            </Grid>
+
             <VerticalStackLayout x:Name="GraphFunctionList" AutomationId="Graph_FunctionList" BindableLayout.ItemsSource="{Binding Functions}" Spacing="4" VerticalOptions="Start">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="vm:GraphFunctionInput">
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Padding="0,0" HeightRequest="36">
-                            <Switch AutomationId="Graph_FunctionToggle" IsToggled="{Binding IsEnabled}" Scale="0.7" WidthRequest="50" HeightRequest="34" VerticalOptions="Center" SemanticProperties.Description="{loc:Translate A11y_Graph_FunctionToggle}" />
+                            <Switch AutomationId="Graph_FunctionToggle" IsToggled="{Binding IsEnabled}" OnColor="{Binding Color}" ThumbColor="{DynamicResource PanelBackground}" Scale="0.7" WidthRequest="50" HeightRequest="34" VerticalOptions="Center" SemanticProperties.Description="{loc:Translate A11y_Graph_FunctionToggle}" />
                             <Entry AutomationId="Graph_FunctionEntry"
                                    Grid.Column="1"
                                    Text="{Binding Expression, Mode=TwoWay}"
@@ -77,10 +83,7 @@
                 <Button Grid.Row="5" Grid.Column="3" Text="0" Command="{Binding InsertGraphExpressionTokenCommand}" CommandParameter="0" CornerRadius="8" FontSize="16" BackgroundColor="{DynamicResource KeyBackground}" TextColor="{DynamicResource PrimaryText}" />
                 <Button Grid.Row="5" Grid.Column="4" Text="+" Command="{Binding InsertGraphExpressionTokenCommand}" CommandParameter="+" CornerRadius="8" FontSize="16" BackgroundColor="{DynamicResource OperatorKey}" TextColor="{DynamicResource ButtonTextLight}" />
             </Grid>
-            <Grid x:Name="GraphActionPanel" ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                <Button AutomationId="Graph_PlotButton" BackgroundColor="{DynamicResource AccentKey}" Command="{Binding PlotCommand}" CornerRadius="8" Text="{loc:Translate Graph_Plot}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Graph_Plot}" />
-                <Button AutomationId="Graph_ShareButton" Grid.Column="1" BackgroundColor="{DynamicResource ToolbarKey}" Command="{Binding SharePngCommand}" CornerRadius="8" Text="{loc:Translate Graph_SharePng}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Graph_SharePng}" />
-            </Grid>
+            <Grid x:Name="GraphActionPanel" IsVisible="False" HeightRequest="0" />
             <Label x:Name="GraphErrorLabel" Text="{Binding ErrorText}" TextColor="{DynamicResource DangerText}" IsVisible="{Binding ErrorText, Converter={StaticResource StringNotEmptyConverter}}" />
             <Border x:Name="GraphCanvasBorder" HeightRequest="320" BackgroundColor="{DynamicResource PanelBackground}" Stroke="{DynamicResource HistoryDivider}">
                 <GraphicsView
@@ -101,12 +104,14 @@
                     <Button AutomationId="Graph_Trace4Button" Grid.Column="3" Text="4" Command="{Binding SelectTraceSeriesCommand}" CommandParameter="3" IsEnabled="{Binding Functions[3].IsEnabled}" Opacity="{Binding Trace4ButtonOpacity}" CornerRadius="8" FontSize="12" BackgroundColor="{Binding Trace4ButtonBackgroundColor}" TextColor="{Binding Trace4ButtonTextColor}" BorderColor="{Binding Functions[3].Color}" BorderWidth="2" />
                     <Button AutomationId="Graph_ResetButton" Grid.Column="4" Text="{loc:Translate Graph_Reset}" Command="{Binding ResetViewportCommand}" CornerRadius="8" FontSize="12" BackgroundColor="{DynamicResource PanelBackground}" TextColor="{DynamicResource PrimaryText}" />
                 </Grid>
-                <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,120,Auto,Auto" ColumnSpacing="6">
-                    <Button AutomationId="Graph_TraceLeftButton" Text="◀" Command="{Binding StepTraceLeftCommand}" CornerRadius="8" FontSize="14" BackgroundColor="{DynamicResource PanelBackground}" TextColor="{DynamicResource PrimaryText}" SemanticProperties.Description="{loc:Translate A11y_Graph_TraceLeft}" />
-                    <Label Grid.Column="1" Text="{loc:Translate Graph_TraceX}" VerticalTextAlignment="Center" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
-                    <Entry x:Name="GraphTraceXEntry" AutomationId="Graph_TraceXEntry" Grid.Column="2" WidthRequest="120" Text="{Binding TraceXText, Mode=TwoWay}" ReturnCommand="{Binding ApplyTraceXCommand}" Keyboard="Numeric" SemanticProperties.Description="{loc:Translate A11y_Graph_TraceX}" />
-                    <Button AutomationId="Graph_TraceApplyButton" Grid.Column="3" Text="{loc:Translate Graph_Apply}" Command="{Binding ApplyTraceXCommand}" CornerRadius="8" FontSize="12" BackgroundColor="{DynamicResource ToolbarKey}" TextColor="{DynamicResource ButtonTextLight}" />
-                    <Button AutomationId="Graph_TraceRightButton" Grid.Column="4" Text="▶" Command="{Binding StepTraceRightCommand}" CornerRadius="8" FontSize="14" BackgroundColor="{DynamicResource PanelBackground}" TextColor="{DynamicResource PrimaryText}" SemanticProperties.Description="{loc:Translate A11y_Graph_TraceRight}" />
+                <Grid Grid.Row="1" ColumnDefinitions="0.45*,52,44,1.8*,52,0.45*" ColumnSpacing="6">
+                    <Button AutomationId="Graph_TraceLeftButton" Grid.Column="1" Text="◀" Pressed="OnTraceLeftPressed" Released="OnTraceRepeatReleased" CornerRadius="8" FontSize="14" BackgroundColor="{DynamicResource PanelBackground}" TextColor="{DynamicResource PrimaryText}" SemanticProperties.Description="{loc:Translate A11y_Graph_TraceLeft}" />
+                    <Button AutomationId="Graph_TracePiButton" Grid.Column="2" Text="π" Command="{Binding SetTraceXToPiCommand}" CornerRadius="8" FontSize="14" BackgroundColor="{DynamicResource PanelBackground}" TextColor="{DynamicResource PrimaryText}" />
+                    <Grid Grid.Column="3" ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                        <Label Text="{loc:Translate Graph_TraceX}" VerticalTextAlignment="Center" TextColor="{DynamicResource SecondaryText}" FontSize="12" />
+                        <Entry x:Name="GraphTraceXEntry" AutomationId="Graph_TraceXEntry" Grid.Column="1" Text="{Binding TraceXText, Mode=TwoWay}" ReturnCommand="{Binding ApplyTraceXCommand}" Completed="OnTraceXEntryCompleted" Unfocused="OnTraceXEntryUnfocused" Keyboard="Numeric" HorizontalTextAlignment="Center" SemanticProperties.Description="{loc:Translate A11y_Graph_TraceX}" />
+                    </Grid>
+                    <Button AutomationId="Graph_TraceRightButton" Grid.Column="4" Text="▶" Pressed="OnTraceRightPressed" Released="OnTraceRepeatReleased" CornerRadius="8" FontSize="14" BackgroundColor="{DynamicResource PanelBackground}" TextColor="{DynamicResource PrimaryText}" SemanticProperties.Description="{loc:Translate A11y_Graph_TraceRight}" />
                 </Grid>
             </Grid>
             <Grid x:Name="GraphRangePanel" IsVisible="False" RowDefinitions="Auto,Auto" ColumnDefinitions="*,*,*,*,*" ColumnSpacing="8" RowSpacing="2">
@@ -121,6 +126,5 @@
                 <Entry AutomationId="Graph_YMaxEntry" Grid.Row="1" Grid.Column="3" Text="{Binding YMaxText, Mode=TwoWay}" Keyboard="Numeric" SemanticProperties.Description="{loc:Translate A11y_Graph_YMax}" />
                 <Entry AutomationId="Graph_StepEntry" Grid.Row="1" Grid.Column="4" Text="{Binding StepText, Mode=TwoWay}" Keyboard="Numeric" SemanticProperties.Description="{loc:Translate A11y_Graph_Step}" />
             </Grid>
-        </Grid>
-    </ScrollView>
+    </Grid>
 </ContentPage>

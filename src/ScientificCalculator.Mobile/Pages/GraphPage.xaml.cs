@@ -10,9 +10,12 @@ public partial class GraphPage : ContentPage
     private bool disposed;
     private Point? lastSingleTouch;
     private Point? pinchStartCenter;
-    private double? pinchStartDistance;
+    private double? pinchStartDistanceX;
+    private double? pinchStartDistanceY;
     private GraphViewport? pinchStartViewport;
     private readonly HashSet<Entry> graphFunctionEntries = [];
+    private IDispatcherTimer? traceRepeatTimer;
+    private int traceRepeatDirection;
 
     public GraphPage()
     {
@@ -58,35 +61,35 @@ public partial class GraphPage : ContentPage
             GraphLayout.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             GraphLayout.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             GraphLayout.RowDefinitions.Add(new RowDefinition(GridLength.Star));
-            GraphLayout.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
 
             GraphLayout.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(0.45, GridUnitType.Star)));
             GraphLayout.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(0.55, GridUnitType.Star)));
 
             Place(GraphHeaderPanel, 0, 0, 1, 2);
-            Place(GraphFunctionList, 0, 0);
+            Place(GraphModePanel, 0, 0);
+            Place(GraphFunctionList, 1, 0);
             Place(GraphActionPanel, 1, 0);
             Place(GraphTracePanel, 2, 0);
-            Place(GraphTraceLabel, 4, 0);
+            Place(GraphTraceLabel, 3, 0);
             if (ViewModel.IsGraphExpressionPadVisible)
             {
                 Place(GraphExpressionPad, 0, 1);
-                Place(GraphCanvasBorder, 1, 1, 4);
-                Place(GraphErrorLabel, 4, 0);
-                Place(GraphRangePanel, 4, 0);
+                Place(GraphCanvasBorder, 1, 1, 3);
+                Place(GraphErrorLabel, 3, 0);
+                Place(GraphRangePanel, 3, 0);
             }
             else
             {
-                Place(GraphCanvasBorder, 0, 1, 5);
+                Place(GraphCanvasBorder, 0, 1, 4);
                 Place(GraphExpressionPad, 0, 1);
-                Place(GraphErrorLabel, 3, 0);
-                Place(GraphRangePanel, 4, 0);
+                Place(GraphErrorLabel, 2, 0);
+                Place(GraphRangePanel, 3, 0);
             }
 
             GraphFunctionList.HeightRequest = 150;
             var graphHeight = ViewModel.IsGraphExpressionPadVisible
-                ? Math.Clamp(height - 340, 260, 420)
-                : Math.Clamp(height - 160, 360, 640);
+                ? Math.Clamp(height - 300, 240, 460)
+                : Math.Clamp(height - 16, 320, 720);
             GraphCanvasBorder.HeightRequest = graphHeight;
             GraphCanvas.HeightRequest = graphHeight;
             AttachGraphFunctionEntries();
@@ -102,8 +105,9 @@ public partial class GraphPage : ContentPage
 
         GraphLayout.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
         Place(GraphHeaderPanel, 0, 0);
-        Place(GraphFunctionList, 1, 0);
-        Place(GraphExpressionPad, 2, 0);
+        Place(GraphModePanel, 1, 0);
+        Place(GraphFunctionList, 2, 0);
+        Place(GraphExpressionPad, 3, 0);
         Place(GraphActionPanel, 3, 0);
         Place(GraphErrorLabel, 4, 0);
         Place(GraphCanvasBorder, 5, 0);
@@ -111,9 +115,12 @@ public partial class GraphPage : ContentPage
         Place(GraphTracePanel, 7, 0);
         Place(GraphRangePanel, 8, 0);
 
-        GraphFunctionList.HeightRequest = 160;
-        GraphCanvasBorder.HeightRequest = 420;
-        GraphCanvas.HeightRequest = 420;
+        GraphFunctionList.HeightRequest = 150;
+        var portraitGraphHeight = ViewModel.IsGraphExpressionPadVisible
+            ? Math.Clamp(height - 610, 160, 320)
+            : Math.Clamp(height - 370, 300, 470);
+        GraphCanvasBorder.HeightRequest = portraitGraphHeight;
+        GraphCanvas.HeightRequest = portraitGraphHeight;
         AttachGraphFunctionEntries();
     }
 
@@ -126,13 +133,12 @@ public partial class GraphPage : ContentPage
         GraphTracePanel.RowSpacing = isLandscape ? 4 : 8;
         GraphExpressionPad.RowSpacing = isLandscape ? 3 : 4;
         GraphExpressionPad.ColumnSpacing = isLandscape ? 3 : 4;
-        SetButtonDensity(GraphActionPanel, isLandscape ? 42 : -1, isLandscape ? 12 : 14);
         SetButtonDensity(GraphTracePanel, isLandscape ? 38 : -1, isLandscape ? 11 : 12);
         SetButtonDensity(GraphExpressionPad, isLandscape ? 34 : 38, isLandscape ? 13 : 14);
         GraphTracePanel.HeightRequest = isLandscape ? 84 : -1;
-        GraphActionPanel.HeightRequest = isLandscape ? 42 : -1;
+        GraphActionPanel.HeightRequest = 0;
         GraphTraceXEntry.HeightRequest = isLandscape ? 36 : -1;
-        GraphTraceXEntry.WidthRequest = isLandscape ? 104 : 120;
+        GraphTraceXEntry.WidthRequest = -1;
         GraphTraceXEntry.FontSize = isLandscape ? 12 : 14;
         GraphCanvasBorder.VerticalOptions = isLandscape ? LayoutOptions.Start : LayoutOptions.Fill;
         GraphExpressionPad.ZIndex = isLandscape ? 10 : 0;
@@ -209,7 +215,7 @@ public partial class GraphPage : ContentPage
 
         if (e.Touches.Length >= 2)
         {
-            StartPinch(GetTouchCenter(e), GetTouchDistance(e));
+            StartPinch(GetTouchCenter(e), GetTouchDistanceX(e), GetTouchDistanceY(e));
             return;
         }
 
@@ -227,14 +233,15 @@ public partial class GraphPage : ContentPage
         if (e.Touches.Length >= 2)
         {
             var center = GetTouchCenter(e);
-            var distance = GetTouchDistance(e);
-            if (pinchStartCenter is null || pinchStartDistance is null || pinchStartViewport is null)
+            var distanceX = GetTouchDistanceX(e);
+            var distanceY = GetTouchDistanceY(e);
+            if (pinchStartCenter is null || pinchStartDistanceX is null || pinchStartDistanceY is null || pinchStartViewport is null)
             {
-                StartPinch(center, distance);
+                StartPinch(center, distanceX, distanceY);
                 return;
             }
 
-            ApplyPinchZoom(distance);
+            ApplyPinchZoom(distanceX, distanceY);
             return;
         }
 
@@ -271,49 +278,74 @@ public partial class GraphPage : ContentPage
         return new Point(e.Touches.Average(point => point.X), e.Touches.Average(point => point.Y));
     }
 
-    private static double? GetTouchDistance(TouchEventArgs e)
+    private static double? GetTouchDistanceX(TouchEventArgs e)
     {
         if (e.Touches.Length < 2)
         {
             return null;
         }
 
-        var dx = e.Touches[0].X - e.Touches[1].X;
-        var dy = e.Touches[0].Y - e.Touches[1].Y;
-        return Math.Sqrt(dx * dx + dy * dy);
+        return Math.Abs(e.Touches[0].X - e.Touches[1].X);
     }
 
-    private void StartPinch(Point? center, double? distance)
+    private static double? GetTouchDistanceY(TouchEventArgs e)
     {
-        if (center is null || distance is null || distance <= 0)
+        if (e.Touches.Length < 2)
+        {
+            return null;
+        }
+
+        return Math.Abs(e.Touches[0].Y - e.Touches[1].Y);
+    }
+
+    private void StartPinch(Point? center, double? distanceX, double? distanceY)
+    {
+        if (center is null || distanceX is null || distanceY is null || (distanceX <= 0 && distanceY <= 0))
         {
             return;
         }
 
         lastSingleTouch = null;
         pinchStartCenter = center;
-        pinchStartDistance = distance;
+        pinchStartDistanceX = Math.Max(distanceX.Value, 1d);
+        pinchStartDistanceY = Math.Max(distanceY.Value, 1d);
         pinchStartViewport = ViewModel.Viewport;
     }
 
-    private void ApplyPinchZoom(double? distance)
+    private void ApplyPinchZoom(double? distanceX, double? distanceY)
     {
-        if (distance is null || distance <= 0 || pinchStartCenter is null || pinchStartDistance is null || pinchStartViewport is null)
+        if (distanceX is null || distanceY is null || pinchStartCenter is null || pinchStartDistanceX is null || pinchStartDistanceY is null || pinchStartViewport is null)
         {
             return;
         }
+
+        var currentX = Math.Max(distanceX.Value, 1d);
+        var currentY = Math.Max(distanceY.Value, 1d);
+        var scaleX = currentX / pinchStartDistanceX.Value;
+        var scaleY = currentY / pinchStartDistanceY.Value;
+        var startDiagonal = Math.Sqrt((pinchStartDistanceX.Value * pinchStartDistanceX.Value) + (pinchStartDistanceY.Value * pinchStartDistanceY.Value));
+        var currentDiagonal = Math.Sqrt((currentX * currentX) + (currentY * currentY));
+        var scale = currentDiagonal / Math.Max(startDiagonal, 1d);
+        var ratio = ViewModel.ZoomAxisMode switch
+        {
+            GraphZoomAxisMode.X => (scaleX, 1d),
+            GraphZoomAxisMode.Y => (1d, scaleY),
+            _ => (scale, scale)
+        };
 
         ViewModel.ZoomAtFromViewport(
             pinchStartViewport,
             pinchStartCenter.Value.X,
             pinchStartCenter.Value.Y,
-            distance.Value / pinchStartDistance.Value);
+            ratio.Item1,
+            ratio.Item2);
     }
 
     private void ResetPinch()
     {
         pinchStartCenter = null;
-        pinchStartDistance = null;
+        pinchStartDistanceX = null;
+        pinchStartDistanceY = null;
         pinchStartViewport = null;
     }
 
@@ -325,10 +357,6 @@ public partial class GraphPage : ContentPage
             canvasView.Parent?.RequestDisallowInterceptTouchEvent(isActive);
         }
 
-        if (GraphScrollView.Handler?.PlatformView is Android.Views.View scrollView)
-        {
-            scrollView.Parent?.RequestDisallowInterceptTouchEvent(isActive);
-        }
 #endif
     }
 
@@ -383,6 +411,65 @@ public partial class GraphPage : ContentPage
         if (sender is Entry entry)
         {
             TrackGraphFunctionEntry(entry);
+        }
+    }
+
+    private void OnTraceLeftPressed(object? sender, EventArgs e)
+    {
+        StartTraceRepeat(-1);
+    }
+
+    private void OnTraceRightPressed(object? sender, EventArgs e)
+    {
+        StartTraceRepeat(1);
+    }
+
+    private void OnTraceRepeatReleased(object? sender, EventArgs e)
+    {
+        StopTraceRepeat();
+    }
+
+    private void OnTraceXEntryCompleted(object? sender, EventArgs e)
+    {
+        ViewModel.ApplyTraceXCommand.Execute(null);
+    }
+
+    private void OnTraceXEntryUnfocused(object? sender, FocusEventArgs e)
+    {
+        ViewModel.ApplyTraceXCommand.Execute(null);
+    }
+
+    private void StartTraceRepeat(int direction)
+    {
+        traceRepeatDirection = Math.Sign(direction);
+        StepTraceOnce();
+        traceRepeatTimer ??= Dispatcher.CreateTimer();
+        traceRepeatTimer.Interval = TimeSpan.FromMilliseconds(120);
+        traceRepeatTimer.Tick -= OnTraceRepeatTick;
+        traceRepeatTimer.Tick += OnTraceRepeatTick;
+        traceRepeatTimer.Start();
+    }
+
+    private void StopTraceRepeat()
+    {
+        traceRepeatDirection = 0;
+        traceRepeatTimer?.Stop();
+    }
+
+    private void OnTraceRepeatTick(object? sender, EventArgs e)
+    {
+        StepTraceOnce();
+    }
+
+    private void StepTraceOnce()
+    {
+        if (traceRepeatDirection < 0)
+        {
+            ViewModel.StepTraceLeftCommand.Execute(null);
+        }
+        else if (traceRepeatDirection > 0)
+        {
+            ViewModel.StepTraceRightCommand.Execute(null);
         }
     }
 
@@ -536,6 +623,12 @@ public partial class GraphPage : ContentPage
         }
 #endif
         GraphCanvas.SizeChanged -= OnGraphCanvasSizeChanged;
+        StopTraceRepeat();
+        if (traceRepeatTimer is not null)
+        {
+            traceRepeatTimer.Tick -= OnTraceRepeatTick;
+        }
+
         ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
         ViewModel.RedrawRequested -= OnViewModelRedrawRequested;
         ViewModel.Dispose();
@@ -586,7 +679,7 @@ public partial class GraphPage : ContentPage
     {
         if (e.PointerCount >= 2)
         {
-            StartPinch(GetAndroidTouchCenter(e), GetAndroidTouchDistance(e));
+            StartPinch(GetAndroidTouchCenter(e), GetAndroidTouchDistanceX(e), GetAndroidTouchDistanceY(e));
             return;
         }
 
@@ -599,14 +692,15 @@ public partial class GraphPage : ContentPage
         if (e.PointerCount >= 2)
         {
             var center = GetAndroidTouchCenter(e);
-            var distance = GetAndroidTouchDistance(e);
-            if (pinchStartCenter is null || pinchStartDistance is null || pinchStartViewport is null)
+            var distanceX = GetAndroidTouchDistanceX(e);
+            var distanceY = GetAndroidTouchDistanceY(e);
+            if (pinchStartCenter is null || pinchStartDistanceX is null || pinchStartDistanceY is null || pinchStartViewport is null)
             {
-                StartPinch(center, distance);
+                StartPinch(center, distanceX, distanceY);
                 return;
             }
 
-            ApplyPinchZoom(distance);
+            ApplyPinchZoom(distanceX, distanceY);
             return;
         }
 
@@ -642,7 +736,7 @@ public partial class GraphPage : ContentPage
         return new Point((first.X + second.X) / 2d, (first.Y + second.Y) / 2d);
     }
 
-    private double? GetAndroidTouchDistance(Android.Views.MotionEvent e)
+    private double? GetAndroidTouchDistanceX(Android.Views.MotionEvent e)
     {
         if (e.PointerCount < 2)
         {
@@ -651,9 +745,19 @@ public partial class GraphPage : ContentPage
 
         var first = GetAndroidTouchPoint(e, 0);
         var second = GetAndroidTouchPoint(e, 1);
-        var dx = first.X - second.X;
-        var dy = first.Y - second.Y;
-        return Math.Sqrt(dx * dx + dy * dy);
+        return Math.Abs(first.X - second.X);
+    }
+
+    private double? GetAndroidTouchDistanceY(Android.Views.MotionEvent e)
+    {
+        if (e.PointerCount < 2)
+        {
+            return null;
+        }
+
+        var first = GetAndroidTouchPoint(e, 0);
+        var second = GetAndroidTouchPoint(e, 1);
+        return Math.Abs(first.Y - second.Y);
     }
 
     private Point GetAndroidTouchPoint(Android.Views.MotionEvent e, int pointerIndex)

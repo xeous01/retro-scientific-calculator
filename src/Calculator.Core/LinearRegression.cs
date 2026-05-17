@@ -5,7 +5,8 @@ public sealed record LinearRegressionResult(
     decimal Slope,
     decimal Intercept,
     decimal RSquared,
-    decimal PearsonR);
+    decimal PearsonR,
+    bool HasCorrelation = true);
 
 public static class LinearRegression
 {
@@ -22,9 +23,14 @@ public static class LinearRegression
         var sumXX = data.Sum(point => (point.X - meanX) * (point.X - meanX));
         var sumYY = data.Sum(point => (point.Y - meanY) * (point.Y - meanY));
         var sumXY = data.Sum(point => (point.X - meanX) * (point.Y - meanY));
-        if (sumXX == 0m || sumYY == 0m)
+        if (sumXX == 0m)
         {
-            throw new InvalidOperationException("Regression requires varying x and y values.");
+            throw new InvalidOperationException("Regression requires varying x values.");
+        }
+
+        if (sumYY == 0m)
+        {
+            return new LinearRegressionResult(data.Count, 0m, meanY, 0m, 0m, HasCorrelation: false);
         }
 
         var slope = sumXY / sumXX;

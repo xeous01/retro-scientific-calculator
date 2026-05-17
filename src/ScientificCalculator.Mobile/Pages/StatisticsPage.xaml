@@ -10,42 +10,80 @@
     Shell.NavBarIsVisible="False"
     Title="{loc:Translate Stats_Title}">
 
-    <ScrollView>
-        <Grid x:Name="StatsLayout" Padding="18" RowSpacing="12" ColumnSpacing="14">
-            <VerticalStackLayout x:Name="StatsHeader" IsVisible="False" Spacing="1">
-                <Label FontFamily="OpenSansSemibold" FontSize="22" Text="{loc:Translate Stats_Title}" TextColor="{DynamicResource PrimaryText}" />
-                <Label AutomationId="Stats_Hint" Text="{loc:Translate Empty_StatsHint}" TextColor="{DynamicResource SecondaryText}" FontSize="12" Opacity="0.85" />
-            </VerticalStackLayout>
+    <Grid x:Name="StatsLayout" Padding="18" RowSpacing="12" ColumnSpacing="14">
+        <VerticalStackLayout x:Name="StatsHeader" IsVisible="False" Spacing="1">
+            <Label FontFamily="OpenSansSemibold" FontSize="22" Text="{loc:Translate Stats_Title}" TextColor="{DynamicResource PrimaryText}" />
+            <Label AutomationId="Stats_Hint" Text="{loc:Translate Empty_StatsHint}" TextColor="{DynamicResource SecondaryText}" FontSize="12" Opacity="0.85" />
+        </VerticalStackLayout>
 
-            <VerticalStackLayout x:Name="StatsInputPanel" Spacing="10">
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+        <VerticalStackLayout x:Name="StatsInputPanel" Spacing="10">
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                 <Button AutomationId="Stats_OneVariableButton" BackgroundColor="{DynamicResource ToolbarKey}" Command="{Binding ShowOneVariableCommand}" CornerRadius="8" Text="{loc:Translate Stats_OneVariable}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Stats_OneVariable}" />
                 <Button AutomationId="Stats_TwoVariableButton" Grid.Column="1" BackgroundColor="{DynamicResource ToolbarKey}" Command="{Binding ShowTwoVariableCommand}" CornerRadius="8" Text="{loc:Translate Stats_TwoVariable}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Stats_TwoVariable}" />
+                <Button AutomationId="Stats_RegressionButton" Grid.Column="2" BackgroundColor="{DynamicResource ToolbarKey}" Command="{Binding ShowRegressionCommand}" CornerRadius="8" Text="{loc:Translate Stats_Regression}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Stats_Regression}" />
             </Grid>
-            <Editor AutomationId="Stats_ValuesEditor" AutoSize="TextChanges" BackgroundColor="{DynamicResource PanelBackground}" HeightRequest="130" IsVisible="{Binding IsTwoVariableMode, Converter={StaticResource InvertedBoolConverter}}" Placeholder="{loc:Translate Stats_InputPlaceholder}" Text="{Binding ValuesText, Mode=TwoWay}" SemanticProperties.Description="{loc:Translate A11y_Stats_Values}" />
-            <Editor AutomationId="Stats_PairsEditor" AutoSize="TextChanges" BackgroundColor="{DynamicResource PanelBackground}" HeightRequest="150" IsVisible="{Binding IsTwoVariableMode}" Placeholder="{loc:Translate Stats_PairsPlaceholder}" Text="{Binding PairsText, Mode=TwoWay}" SemanticProperties.Description="{loc:Translate A11y_Stats_Pairs}" />
+
+            <VerticalStackLayout Spacing="2">
+                <Label FontFamily="OpenSansSemibold" FontSize="13" Text="{Binding InputLabel}" TextColor="{DynamicResource SecondaryText}" />
+                <Label FontSize="11" Text="{Binding InputHelp}" TextColor="{DynamicResource SecondaryText}" />
+            </VerticalStackLayout>
+
+            <Editor AutomationId="Stats_ValuesEditor" AutoSize="Disabled" BackgroundColor="{DynamicResource PanelBackground}" HeightRequest="118" IsVisible="{Binding IsOneVariableMode}" Placeholder="{loc:Translate Stats_InputPlaceholder}" Text="{Binding ValuesText, Mode=TwoWay}" SemanticProperties.Description="{loc:Translate A11y_Stats_Values}" />
+            <Editor AutomationId="Stats_PairsEditor" AutoSize="Disabled" BackgroundColor="{DynamicResource PanelBackground}" HeightRequest="132" IsVisible="{Binding IsPairInputMode}" Placeholder="{loc:Translate Stats_PairsPlaceholder}" Text="{Binding PairsText, Mode=TwoWay}" SemanticProperties.Description="{loc:Translate A11y_Stats_Pairs}" />
+
+            <Grid IsVisible="{Binding IsRegressionMode}" RowDefinitions="Auto,Auto" ColumnDefinitions="*,*" RowSpacing="6" ColumnSpacing="10">
+                <VerticalStackLayout Spacing="2">
+                    <Label FontFamily="OpenSansSemibold" FontSize="12" Text="{loc:Translate Stats_PredictYInput}" TextColor="{DynamicResource SecondaryText}" />
+                    <Entry AutomationId="Stats_PredictYEntry" Keyboard="Numeric" Placeholder="x" Text="{Binding RegressionXText, Mode=TwoWay}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                    <Label FontFamily="OpenSansSemibold" FontSize="12" Text="{loc:Translate Stats_PredictXInput}" TextColor="{DynamicResource SecondaryText}" />
+                    <Entry AutomationId="Stats_PredictXEntry" Keyboard="Numeric" Placeholder="y" Text="{Binding RegressionYText, Mode=TwoWay}" />
+                </VerticalStackLayout>
+            </Grid>
+
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                 <Button AutomationId="Stats_CalculateButton" BackgroundColor="{DynamicResource AccentKey}" Command="{Binding CalculateCommand}" CornerRadius="8" Text="{loc:Translate Stats_Calculate}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Stats_Calculate}" />
                 <Button AutomationId="Stats_CopyButton" Grid.Column="1" BackgroundColor="{DynamicResource ToolbarKey}" Command="{Binding CopyResultsCommand}" CornerRadius="8" Text="{loc:Translate Stats_Copy}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Stats_Copy}" />
             </Grid>
-            <Label Text="{Binding ErrorText}" TextColor="{DynamicResource DangerText}" IsVisible="{Binding ErrorText, Converter={StaticResource StringNotEmptyConverter}}" />
-            </VerticalStackLayout>
 
-            <Border x:Name="StatsResultPanel" Padding="12" BackgroundColor="{DynamicResource PanelBackground}" Stroke="{DynamicResource PanelStroke}" StrokeThickness="1.2">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="8" />
-                </Border.StrokeShape>
-                <CollectionView AutomationId="Stats_ResultList" ItemsSource="{Binding Results}">
-                    <CollectionView.ItemTemplate>
+            <Label Text="{Binding ErrorText}" TextColor="{DynamicResource DangerText}" IsVisible="{Binding ErrorText, Converter={StaticResource StringNotEmptyConverter}}" />
+        </VerticalStackLayout>
+
+        <Grid x:Name="StatsResultPanel" RowDefinitions="Auto,*,Auto,*" RowSpacing="8">
+            <Label FontFamily="OpenSansSemibold" FontSize="15" Text="{loc:Translate Stats_PrimaryResults}" TextColor="{DynamicResource PrimaryText}" />
+            <Border Grid.Row="1" Padding="12" BackgroundColor="{DynamicResource PanelBackground}" Stroke="{DynamicResource PanelStroke}" StrokeThickness="1.2">
+                <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                <ScrollView x:Name="StatsPrimaryResultList" AutomationId="Stats_PrimaryResultList">
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding PrimaryResults}">
+                    <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:StatisticRow">
-                            <Grid ColumnDefinitions="*,Auto" Padding="0,4" SemanticProperties.Description="{Binding Description}">
+                            <Grid ColumnDefinitions="*,Auto" Padding="0,4,8,4" HorizontalOptions="Fill" SemanticProperties.Description="{Binding Description}">
                                 <Label Text="{Binding Label}" TextColor="{DynamicResource PrimaryText}" FontFamily="OpenSansSemibold" />
-                                <Label Grid.Column="1" Text="{Binding Value}" TextColor="{DynamicResource PrimaryText}" FontFamily="monospace" HorizontalTextAlignment="End" />
+                                <Label Grid.Column="1" Text="{Binding Value}" TextColor="{DynamicResource PrimaryText}" FontFamily="monospace" HorizontalTextAlignment="End" LineBreakMode="TailTruncation" />
                             </Grid>
                         </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
+                    </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Border>
+
+            <Label Grid.Row="2" FontFamily="OpenSansSemibold" FontSize="15" Text="{loc:Translate Stats_DetailResults}" TextColor="{DynamicResource PrimaryText}" />
+            <Border Grid.Row="3" Padding="12" BackgroundColor="{DynamicResource PanelBackground}" Stroke="{DynamicResource PanelStroke}" StrokeThickness="1.2">
+                <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                <ScrollView x:Name="StatsDetailResultList" AutomationId="Stats_DetailResultList">
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding DetailResults}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:StatisticRow">
+                            <Grid ColumnDefinitions="*,Auto" Padding="0,4,8,4" HorizontalOptions="Fill" SemanticProperties.Description="{Binding Description}">
+                                <Label Text="{Binding Label}" TextColor="{DynamicResource PrimaryText}" FontFamily="OpenSansSemibold" />
+                                <Label Grid.Column="1" Text="{Binding Value}" TextColor="{DynamicResource PrimaryText}" FontFamily="monospace" HorizontalTextAlignment="End" LineBreakMode="TailTruncation" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </ScrollView>
             </Border>
         </Grid>
-    </ScrollView>
+    </Grid>
 </ContentPage>

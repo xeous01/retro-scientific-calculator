@@ -52,8 +52,8 @@
 
             <Style x:Key="CasioKeyBaseStyle" TargetType="Button">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextDark}" />
-                <Setter Property="CornerRadius" Value="{StaticResource KeyCornerRadius}" />
-                <Setter Property="BorderWidth" Value="1.2" />
+                <Setter Property="CornerRadius" Value="{DynamicResource CalculatorKeyCornerRadius}" />
+                <Setter Property="BorderWidth" Value="{DynamicResource CalculatorKeyBorderWidth}" />
                 <Setter Property="BorderColor" Value="{DynamicResource HistoryDivider}" />
                 <Setter Property="FontFamily" Value="{StaticResource KeyLabelFont}" />
                 <Setter Property="FontAutoScalingEnabled" Value="True" />

@@ -20,7 +20,9 @@ public sealed class ThemeService : IThemeService
         CalculatorTheme.CasioGreen,
         CalculatorTheme.PureDark,
         CalculatorTheme.SolarLight,
-        CalculatorTheme.Sepia
+        CalculatorTheme.Sepia,
+        CalculatorTheme.SharpAluminum,
+        CalculatorTheme.EngineerWorkstation
     ];
 
     public event EventHandler<ThemeChangedEventArgs>? ThemeChanged;
@@ -68,6 +70,8 @@ public sealed class ThemeService : IThemeService
             CalculatorTheme.PureDark => new PureDark(),
             CalculatorTheme.SolarLight => new SolarLight(),
             CalculatorTheme.Sepia => new Sepia(),
+            CalculatorTheme.SharpAluminum => new SharpAluminum(),
+            CalculatorTheme.EngineerWorkstation => new EngineerWorkstation(),
             _ => new CasioGreen()
         };
     }

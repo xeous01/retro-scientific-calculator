@@ -50,6 +50,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<IResponsiveLayoutService, ResponsiveLayoutService>();
         builder.Services.AddSingleton<ICalculatorEngineFactory, CalculatorEngineFactory>();
         builder.Services.AddSingleton<IHapticService, HapticService>();
+        builder.Services.AddSingleton<SoundSettings>();
+        builder.Services.AddSingleton<ISoundSettings>(services => services.GetRequiredService<SoundSettings>());
+        builder.Services.AddSingleton<ISoundService>(services => services.GetRequiredService<SoundSettings>());
         builder.Services.AddSingleton<IMotionSettings, MotionSettings>();
         builder.Services.AddSingleton<IHistoryExportService, HistoryExportService>();
         builder.Services.AddSingleton<IUnitConversionStore, UnitConversionStore>();
@@ -69,7 +72,6 @@ public static class MauiProgram
                 services.GetRequiredService<IClipboardService>());
         });
         builder.Services.AddSingleton<IHapticSettings, HapticSettingsAdapter>();
-        builder.Services.AddSingleton<ISoundSettings, SoundSettings>();
         builder.Services.AddSingleton<ISettingsDialog, SettingsDialog>();
         builder.Services.AddSingleton<IExternalLauncher, ExternalLauncher>();
         builder.Services.AddSingleton<IAppInfoService, AppInfoService>();

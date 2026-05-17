@@ -7,6 +7,13 @@ using ScientificCalculator.Mobile.Services;
 
 namespace ScientificCalculator.Mobile.ViewModels;
 
+public enum StatisticsMode
+{
+    OneVariable,
+    TwoVariable,
+    Regression
+}
+
 public sealed partial class StatisticsViewModel : ObservableObject
 {
     private readonly Func<string, string> localize;
@@ -21,33 +28,63 @@ public sealed partial class StatisticsViewModel : ObservableObject
     {
         this.localize = localize;
         this.clipboard = clipboard;
+        Calculate();
     }
 
     [ObservableProperty]
     private string valuesText = "1, 2, 3, 4, 5";
 
     [ObservableProperty]
-    private string pairsText = "1, 1\n2, 2\n3, 3";
+    private string pairsText = "1, 2\n2, 4\n3, 6";
+
+    [ObservableProperty]
+    private string regressionXText = string.Empty;
+
+    [ObservableProperty]
+    private string regressionYText = string.Empty;
 
     [ObservableProperty]
     private string errorText = string.Empty;
 
     [ObservableProperty]
-    private bool isTwoVariableMode;
+    private StatisticsMode mode;
+
+    public bool IsOneVariableMode => Mode == StatisticsMode.OneVariable;
+
+    public bool IsTwoVariableMode => Mode == StatisticsMode.TwoVariable;
+
+    public bool IsPairInputMode => Mode != StatisticsMode.OneVariable;
+
+    public bool IsRegressionMode => Mode == StatisticsMode.Regression;
+
+    public string InputLabel => IsOneVariableMode ? localize("Stats_ValuesLabel") : localize("Stats_PairsLabel");
+
+    public string InputHelp => IsOneVariableMode ? localize("Stats_ValuesHelp") : localize("Stats_PairsHelp");
+
+    public ObservableCollection<StatisticRow> PrimaryResults { get; } = [];
+
+    public ObservableCollection<StatisticRow> DetailResults { get; } = [];
 
     public ObservableCollection<StatisticRow> Results { get; } = [];
 
     [RelayCommand]
     private void ShowOneVariable()
     {
-        IsTwoVariableMode = false;
+        Mode = StatisticsMode.OneVariable;
         Calculate();
     }
 
     [RelayCommand]
     private void ShowTwoVariable()
     {
-        IsTwoVariableMode = true;
+        Mode = StatisticsMode.TwoVariable;
+        Calculate();
+    }
+
+    [RelayCommand]
+    private void ShowRegression()
+    {
+        Mode = StatisticsMode.Regression;
         Calculate();
     }
 
@@ -57,18 +94,24 @@ public sealed partial class StatisticsViewModel : ObservableObject
         try
         {
             ErrorText = string.Empty;
-            Results.Clear();
-            if (IsTwoVariableMode)
-            {
-                AddRegressionResults(LinearRegression.Calculate(ParsePairs(PairsText)));
-                return;
-            }
+            ClearResults();
 
-            AddStatisticsResults(StatisticsEngine.Calculate(ParseValues(ValuesText)));
+            switch (Mode)
+            {
+                case StatisticsMode.TwoVariable:
+                    AddBivariateResults(BivariateStatisticsEngine.Calculate(ParsePairs(PairsText)));
+                    break;
+                case StatisticsMode.Regression:
+                    AddRegressionResults(LinearRegression.Calculate(ParsePairs(PairsText)));
+                    break;
+                default:
+                    AddStatisticsResults(StatisticsEngine.Calculate(ParseValues(ValuesText)));
+                    break;
+            }
         }
         catch (InvalidOperationException)
         {
-            Results.Clear();
+            ClearResults();
             ErrorText = localize("Error_Stats_Input");
         }
     }
@@ -85,40 +128,107 @@ public sealed partial class StatisticsViewModel : ObservableObject
         await clipboard.SetTextAsync(text);
     }
 
+    partial void OnModeChanged(StatisticsMode value)
+    {
+        OnPropertyChanged(nameof(IsOneVariableMode));
+        OnPropertyChanged(nameof(IsTwoVariableMode));
+        OnPropertyChanged(nameof(IsPairInputMode));
+        OnPropertyChanged(nameof(IsRegressionMode));
+        OnPropertyChanged(nameof(InputLabel));
+        OnPropertyChanged(nameof(InputHelp));
+    }
+
     private void AddStatisticsResults(StatisticsResult result)
     {
-        Add("Stats_Count", result.Count.ToString(CultureInfo.InvariantCulture));
-        Add("Stats_Sum", Format(result.Sum));
-        Add("Stats_Mean", Format(result.Mean));
-        Add("Stats_Median", Format(result.Median));
-        Add("Stats_Q1", Format(result.Q1));
-        Add("Stats_Q3", Format(result.Q3));
-        Add("Stats_Iqr", Format(result.Iqr));
-        Add("Stats_Mode", result.Mode.Count == 0 ? localize("Stats_NoMode") : string.Join(", ", result.Mode.Select(Format)));
-        Add("Stats_Min", Format(result.Min));
-        Add("Stats_Max", Format(result.Max));
-        Add("Stats_Range", Format(result.Range));
-        Add("Stats_Variance", Format(result.Variance));
-        Add("Stats_StdDev", Format(result.StandardDeviation));
-        Add("Stats_SampleVariance", Format(result.SampleVariance));
-        Add("Stats_SampleStdDev", Format(result.SampleStandardDeviation));
-        Add("Stats_StandardError", Format(result.StandardError));
-        Add("Stats_Skewness", Format(result.Skewness));
-        Add("Stats_Kurtosis", Format(result.Kurtosis));
+        AddPrimary("Stats_Count", result.Count.ToString(CultureInfo.InvariantCulture));
+        AddPrimary("Stats_Mean", Format(result.Mean));
+        AddPrimary("Stats_Median", Format(result.Median));
+        AddPrimary("Stats_SampleStdDev", Format(result.SampleStandardDeviation));
+        AddPrimary("Stats_Min", Format(result.Min));
+        AddPrimary("Stats_Max", Format(result.Max));
+
+        AddDetail("Stats_Sum", Format(result.Sum));
+        AddDetail("Stats_Variance", Format(result.Variance));
+        AddDetail("Stats_StdDev", Format(result.StandardDeviation));
+        AddDetail("Stats_SampleVariance", Format(result.SampleVariance));
+        AddDetail("Stats_Q1", Format(result.Q1));
+        AddDetail("Stats_Q3", Format(result.Q3));
+        AddDetail("Stats_Iqr", Format(result.Iqr));
+        AddDetail("Stats_Mode", result.Mode.Count == 0 ? localize("Stats_NoMode") : string.Join(", ", result.Mode.Select(Format)));
+        AddDetail("Stats_Range", Format(result.Range));
+        AddDetail("Stats_StandardError", Format(result.StandardError));
+        AddDetail("Stats_Skewness", Format(result.Skewness));
+        AddDetail("Stats_Kurtosis", Format(result.Kurtosis));
+    }
+
+    private void AddBivariateResults(BivariateStatisticsResult result)
+    {
+        AddPrimary("Stats_Count", result.Count.ToString(CultureInfo.InvariantCulture));
+        AddPrimary("Stats_MeanX", Format(result.MeanX));
+        AddPrimary("Stats_MeanY", Format(result.MeanY));
+        AddPrimary("Stats_SampleStdDevX", Format(result.SampleStandardDeviationX));
+        AddPrimary("Stats_SampleStdDevY", Format(result.SampleStandardDeviationY));
+        AddPrimary("Stats_Covariance", Format(result.SampleCovariance));
+        AddPrimary("Stats_PearsonR", Format(result.PearsonR));
+
+        AddDetail("Stats_SumX", Format(result.SumX));
+        AddDetail("Stats_SumY", Format(result.SumY));
+        AddDetail("Stats_SumX2", Format(result.SumX2));
+        AddDetail("Stats_SumY2", Format(result.SumY2));
+        AddDetail("Stats_SumXY", Format(result.SumXY));
     }
 
     private void AddRegressionResults(LinearRegressionResult result)
     {
-        Add("Stats_Count", result.Count.ToString(CultureInfo.InvariantCulture));
-        Add("Stats_Slope", Format(result.Slope));
-        Add("Stats_Intercept", Format(result.Intercept));
-        Add("Stats_RSquared", Format(result.RSquared));
-        Add("Stats_PearsonR", Format(result.PearsonR));
+        AddPrimary("Stats_RegressionEquation", FormatEquation(result));
+        AddPrimary("Stats_Slope", Format(result.Slope));
+        AddPrimary("Stats_Intercept", Format(result.Intercept));
+        AddPrimary("Stats_RSquared", result.HasCorrelation ? Format(result.RSquared) : localize("Stats_NotAvailable"));
+        AddPrimary("Stats_PearsonR", result.HasCorrelation ? Format(result.PearsonR) : localize("Stats_NotAvailable"));
+
+        AddDetail("Stats_Count", result.Count.ToString(CultureInfo.InvariantCulture));
+        AddPredictionRows(result);
     }
 
-    private void Add(string labelKey, string value)
+    private void AddPredictionRows(LinearRegressionResult result)
     {
-        Results.Add(new StatisticRow(labelKey, localize(labelKey), value));
+        if (TryParseOptionalDecimal(RegressionXText, out var x))
+        {
+            AddDetail("Stats_PredictY", Format(result.Slope * x + result.Intercept));
+        }
+
+        if (!TryParseOptionalDecimal(RegressionYText, out var y))
+        {
+            return;
+        }
+
+        AddDetail("Stats_PredictX", result.Slope == 0m
+            ? localize("Stats_NotAvailable")
+            : Format((y - result.Intercept) / result.Slope));
+    }
+
+    private void AddPrimary(string labelKey, string value)
+    {
+        Add(PrimaryResults, labelKey, value);
+    }
+
+    private void AddDetail(string labelKey, string value)
+    {
+        Add(DetailResults, labelKey, value);
+    }
+
+    private void Add(ObservableCollection<StatisticRow> target, string labelKey, string value)
+    {
+        var row = new StatisticRow(labelKey, localize(labelKey), value);
+        target.Add(row);
+        Results.Add(row);
+    }
+
+    private void ClearResults()
+    {
+        PrimaryResults.Clear();
+        DetailResults.Clear();
+        Results.Clear();
     }
 
     private static IReadOnlyList<decimal> ParseValues(string? text)
@@ -163,9 +273,32 @@ public sealed partial class StatisticsViewModel : ObservableObject
         return value;
     }
 
+    private static bool TryParseOptionalDecimal(string? text, out decimal value)
+    {
+        value = 0m;
+        return !string.IsNullOrWhiteSpace(text)
+            && decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+    }
+
     private static string Format(decimal value)
     {
         return value.ToString("G12", CultureInfo.InvariantCulture);
+    }
+
+    private string Format(decimal? value)
+    {
+        return value.HasValue ? Format(value.Value) : localize("Stats_NotAvailable");
+    }
+
+    private static string FormatEquation(LinearRegressionResult result)
+    {
+        if (result.Slope == 0m)
+        {
+            return $"y = {Format(result.Intercept)}";
+        }
+
+        var sign = result.Intercept < 0m ? "-" : "+";
+        return $"y = {Format(result.Slope)}x {sign} {Format(Math.Abs(result.Intercept))}";
     }
 }
 

@@ -39,41 +39,52 @@
                     Text="{loc:Translate Settings_General}"
                     TextColor="{DynamicResource PrimaryText}" />
 
-                <Grid ColumnDefinitions="*,Auto,*,Auto" ColumnSpacing="8">
+                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="2" ColumnSpacing="10">
                     <Label
                         VerticalTextAlignment="Center"
                         FontFamily="OpenSansSemibold"
-                        Text="{loc:Translate Settings_Haptic}"
+                        Text="{loc:Translate Settings_HapticIntensity}"
                         TextColor="{DynamicResource PrimaryText}" />
-                    <Switch
-                        AutomationId="Settings_HapticSwitch"
+                    <Label
                         Grid.Column="1"
-                        IsToggled="{Binding HapticsEnabled, Mode=TwoWay}"
-                        SemanticProperties.Description="{loc:Translate A11y_Settings_HapticSwitch}" />
-                    <Label
-                        Grid.Column="2"
+                        MinimumWidthRequest="24"
+                        HorizontalTextAlignment="End"
                         VerticalTextAlignment="Center"
                         FontFamily="OpenSansSemibold"
-                        Text="{loc:Translate Settings_Sound}"
+                        Text="{Binding HapticIntensityLevel, StringFormat='{0:F0}'}"
                         TextColor="{DynamicResource PrimaryText}" />
-                    <Switch
-                        AutomationId="Settings_SoundSwitch"
-                        Grid.Column="3"
-                        IsToggled="{Binding SoundEnabled, Mode=TwoWay}"
-                        SemanticProperties.Description="{loc:Translate A11y_Settings_SoundSwitch}" />
+                    <Slider
+                        AutomationId="Settings_HapticIntensitySlider"
+                        Grid.Row="1"
+                        Grid.ColumnSpan="2"
+                        Maximum="10"
+                        Minimum="0"
+                        Value="{Binding HapticIntensityLevel, Mode=TwoWay}"
+                        SemanticProperties.Description="{loc:Translate A11y_Settings_HapticIntensitySlider}" />
                 </Grid>
 
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="2" ColumnSpacing="10">
                     <Label
                         VerticalTextAlignment="Center"
                         FontFamily="OpenSansSemibold"
-                        Text="{loc:Translate Settings_ReduceMotion}"
+                        Text="{loc:Translate Settings_SoundVolume}"
                         TextColor="{DynamicResource PrimaryText}" />
-                    <Switch
-                        AutomationId="Settings_ReduceMotionSwitch"
+                    <Label
                         Grid.Column="1"
-                        IsToggled="{Binding ReduceMotion, Mode=TwoWay}"
-                        SemanticProperties.Description="{loc:Translate Settings_ReduceMotion}" />
+                        MinimumWidthRequest="24"
+                        HorizontalTextAlignment="End"
+                        VerticalTextAlignment="Center"
+                        FontFamily="OpenSansSemibold"
+                        Text="{Binding SoundVolumeLevel, StringFormat='{0:F0}'}"
+                        TextColor="{DynamicResource PrimaryText}" />
+                    <Slider
+                        AutomationId="Settings_SoundVolumeSlider"
+                        Grid.Row="1"
+                        Grid.ColumnSpan="2"
+                        Maximum="10"
+                        Minimum="0"
+                        Value="{Binding SoundVolumeLevel, Mode=TwoWay}"
+                        SemanticProperties.Description="{loc:Translate A11y_Settings_SoundVolumeSlider}" />
                 </Grid>
 
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">

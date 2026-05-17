@@ -14,12 +14,15 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
     private const double DisabledTraceButtonOpacity = 0.28d;
     private const string TransparentButtonBackground = "Transparent";
     private const string SelectedTraceTextColor = "#FFFFFF";
+    private const string SelectedZoomButtonBackground = "#4F7FD8";
+    private const string SelectedZoomButtonTextColor = "#FFFFFF";
     private readonly GraphSeriesGenerator generator;
     private readonly IGraphExportService? exportService;
     private readonly Func<string, string> localize;
     private readonly IThemeService? themeService;
     private readonly Func<string, Color?>? colorLookup;
     private bool disposed;
+    private bool suppressAutoPlot;
     private decimal? traceWorldX;
     private GraphFunctionInput? activeGraphExpression;
 
@@ -104,6 +107,7 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
     {
         if (e.PropertyName is nameof(GraphFunctionInput.IsEnabled) or nameof(GraphFunctionInput.Expression))
         {
+            PlotCore(resetTraceToCenter: false);
             UpdateTraceButtonState();
         }
     }
@@ -222,6 +226,33 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
     private string graphDescription = string.Empty;
 
     [ObservableProperty]
+    private AngleMode angleMode = AngleMode.Radians;
+
+    [ObservableProperty]
+    private string angleModeText = "TRIG RAD";
+
+    [ObservableProperty]
+    private GraphZoomAxisMode zoomAxisMode = GraphZoomAxisMode.XY;
+
+    [ObservableProperty]
+    private string zoomXyButtonBackgroundColor = SelectedZoomButtonBackground;
+
+    [ObservableProperty]
+    private string zoomXButtonBackgroundColor = TransparentButtonBackground;
+
+    [ObservableProperty]
+    private string zoomYButtonBackgroundColor = TransparentButtonBackground;
+
+    [ObservableProperty]
+    private string zoomXyButtonTextColor = SelectedZoomButtonTextColor;
+
+    [ObservableProperty]
+    private string zoomXButtonTextColor = "#4F7FD8";
+
+    [ObservableProperty]
+    private string zoomYButtonTextColor = "#4F7FD8";
+
+    [ObservableProperty]
     private bool isGraphExpressionPadVisible;
 
     [ObservableProperty]
@@ -253,7 +284,7 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
         try
         {
             Viewport = new GraphViewport(xMin, xMax, yMin, yMax, Viewport.Width, Viewport.Height);
-            Series = generator.Generate(Functions.Select(item => new GraphFunction(item.Expression, item.IsEnabled, item.Color)), xMin, xMax, step);
+            Series = generator.Generate(Functions.Select(item => new GraphFunction(item.Expression, item.IsEnabled, item.Color)), xMin, xMax, step, AngleMode.Radians);
             foreach (var point in Series.FirstOrDefault()?.Samples.Where(sample => sample.Y is not null).Take(300) ?? [])
             {
                 Points.Add(new GraphPoint((double)point.X, (double)point.Y!.Value));
@@ -298,7 +329,7 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
     public void Pan(double totalX, double totalY)
     {
         Viewport = Viewport.Pan(totalX, totalY);
-        ApplyViewportText();
+        ApplyViewportTextWithoutAutoPlot();
         PlotCore(resetTraceToCenter: false);
     }
 
@@ -327,14 +358,19 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
 
     public void ZoomAtFromViewport(GraphViewport sourceViewport, double screenX, double screenY, double scale)
     {
-        if (scale <= 0)
+        ZoomAtFromViewport(sourceViewport, screenX, screenY, scale, scale);
+    }
+
+    public void ZoomAtFromViewport(GraphViewport sourceViewport, double screenX, double screenY, double scaleX, double scaleY)
+    {
+        if (scaleX <= 0 || scaleY <= 0)
         {
             return;
         }
 
         var center = sourceViewport.ScreenToWorld(screenX, screenY);
-        Viewport = sourceViewport.Zoom((decimal)scale, center.X, center.Y ?? 0m);
-        ApplyViewportText();
+        Viewport = sourceViewport.Zoom((decimal)scaleX, (decimal)scaleY, center.X, center.Y ?? 0m);
+        ApplyViewportTextWithoutAutoPlot();
         PlotCore(resetTraceToCenter: false);
     }
 
@@ -359,7 +395,7 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
         IsTraceOverlayEnabled = true;
         PinnedTraceSeriesIndex = selectedIndex;
         ActiveTraceSeriesIndex = selectedIndex;
-        SetTraceX(traceWorldX ?? ((Viewport.XMin + Viewport.XMax) / 2m));
+        SetTraceXInsideViewportForSeries(selectedIndex);
     }
 
     [RelayCommand]
@@ -375,6 +411,33 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
+    private void ToggleAngleMode()
+    {
+        AngleMode = AngleMode == AngleMode.Degrees ? AngleMode.Radians : AngleMode.Degrees;
+        AngleModeText = AngleMode == AngleMode.Degrees ? "TRIG DEG" : "TRIG RAD";
+        RefreshTraceAfterResize();
+        RedrawRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void SetTraceXToPi()
+    {
+        SetTraceX((decimal)Math.PI);
+    }
+
+    [RelayCommand]
+    private void SelectZoomAxis(object? parameter)
+    {
+        ZoomAxisMode = parameter?.ToString()?.ToUpperInvariant() switch
+        {
+            "X" => GraphZoomAxisMode.X,
+            "Y" => GraphZoomAxisMode.Y,
+            _ => GraphZoomAxisMode.XY
+        };
+        UpdateZoomButtonState();
+    }
+
+    [RelayCommand]
     private void ApplyTraceX()
     {
         if (!decimal.TryParse(TraceXText, NumberStyles.Float, CultureInfo.InvariantCulture, out var x))
@@ -384,7 +447,7 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
         }
 
         ErrorText = string.Empty;
-        SetTraceX(x);
+        SetTraceX(DisplayXToWorldX(x));
     }
 
     public void FocusGraphExpression(GraphFunctionInput? function)
@@ -509,14 +572,14 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
     private void ResetViewport()
     {
         Viewport = new GraphViewport(-10m, 10m, -5m, 5m, Viewport.Width, Viewport.Height);
-        ApplyViewportText();
+        ApplyViewportTextWithoutAutoPlot();
         PlotCore(resetTraceToCenter: false);
     }
 
     private void ZoomAround(decimal centerX, decimal centerY, double scale)
     {
         Viewport = Viewport.Zoom((decimal)scale, centerX, centerY);
-        ApplyViewportText();
+        ApplyViewportTextWithoutAutoPlot();
         PlotCore(resetTraceToCenter: false);
     }
 
@@ -553,9 +616,9 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
         TraceScreenX = nearest.Point.X;
         TraceScreenY = nearest.Point.Y;
         traceWorldX = nearest.Sample.X;
-        TraceXText = nearest.Sample.X.ToString("G6", CultureInfo.InvariantCulture);
+        TraceXText = FormatXForDisplay(nearest.Sample.X);
         IsTraceVisible = nearest.IsVisible;
-        TraceText = string.Format(CultureInfo.InvariantCulture, "{0}  x={1:G6}, y={2:G6}", TraceExpression, nearest.Sample.X, nearest.Sample.Y);
+        TraceText = string.Format(CultureInfo.InvariantCulture, "{0}  x={1}, y={2:G6}", TraceExpression, FormatXForDisplay(nearest.Sample.X), nearest.Sample.Y);
         UpdateTraceButtonState();
     }
 
@@ -612,7 +675,7 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
     private void SetTraceX(decimal x, int? forcedSeriesIndex = null)
     {
         traceWorldX = x;
-        TraceXText = x.ToString("G6", CultureInfo.InvariantCulture);
+        TraceXText = FormatXForDisplay(x);
         var candidate = CreateTraceCandidateAtWorldX(x, forcedSeriesIndex ?? GetLockedTraceSeriesIndex());
         if (candidate is null)
         {
@@ -621,6 +684,71 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
         }
 
         ApplyTraceCandidate(candidate);
+    }
+
+    private void SetTraceXInsideViewportForSeries(int seriesIndex)
+    {
+        var currentX = traceWorldX ?? ((Viewport.XMin + Viewport.XMax) / 2m);
+        var currentCandidate = CreateTraceCandidateAtWorldX(currentX, seriesIndex);
+        if (currentCandidate is not null && currentCandidate.IsVisible)
+        {
+            ApplyTraceCandidate(currentCandidate);
+            return;
+        }
+
+        var centerX = (Viewport.XMin + Viewport.XMax) / 2m;
+        var centerCandidate = CreateTraceCandidateAtWorldX(centerX, seriesIndex);
+        if (centerCandidate is not null && centerCandidate.IsVisible)
+        {
+            ApplyTraceCandidate(centerCandidate);
+            return;
+        }
+
+        var visibleCandidate = FindVisibleTraceCandidate(seriesIndex, centerX);
+        if (visibleCandidate is not null)
+        {
+            ApplyTraceCandidate(visibleCandidate);
+            return;
+        }
+
+        traceWorldX = centerX;
+        TraceXText = FormatXForDisplay(centerX);
+        ActiveTraceSeriesIndex = seriesIndex;
+        IsTraceVisible = false;
+        TraceText = string.Empty;
+        UpdateTraceButtonState();
+        RedrawRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private TraceCandidate? FindVisibleTraceCandidate(int seriesIndex, decimal centerX)
+    {
+        var width = Viewport.XMax - Viewport.XMin;
+        if (width <= 0m)
+        {
+            return null;
+        }
+
+        TraceCandidate? nearest = null;
+        var nearestDistance = decimal.MaxValue;
+        const int samples = 120;
+        for (var i = 0; i <= samples; i++)
+        {
+            var x = Viewport.XMin + (width * i / samples);
+            var candidate = CreateTraceCandidateAtWorldX(x, seriesIndex);
+            if (candidate is null || !candidate.IsVisible)
+            {
+                continue;
+            }
+
+            var distance = Math.Abs(x - centerX);
+            if (distance < nearestDistance)
+            {
+                nearest = candidate;
+                nearestDistance = distance;
+            }
+        }
+
+        return nearest;
     }
 
     private int? GetLockedTraceSeriesIndex()
@@ -796,6 +924,74 @@ public sealed partial class GraphViewModel : ObservableObject, IDisposable
         YMinText = Viewport.YMin.ToString("G6", CultureInfo.InvariantCulture);
         YMaxText = Viewport.YMax.ToString("G6", CultureInfo.InvariantCulture);
     }
+
+    private void ApplyViewportTextWithoutAutoPlot()
+    {
+        suppressAutoPlot = true;
+        try
+        {
+            ApplyViewportText();
+        }
+        finally
+        {
+            suppressAutoPlot = false;
+        }
+    }
+
+    private void AutoPlotFromInput()
+    {
+        if (!suppressAutoPlot)
+        {
+            PlotCore(resetTraceToCenter: false);
+        }
+    }
+
+    partial void OnXMinTextChanged(string value) => AutoPlotFromInput();
+
+    partial void OnXMaxTextChanged(string value) => AutoPlotFromInput();
+
+    partial void OnYMinTextChanged(string value) => AutoPlotFromInput();
+
+    partial void OnYMaxTextChanged(string value) => AutoPlotFromInput();
+
+    partial void OnStepTextChanged(string value) => AutoPlotFromInput();
+
+    public string FormatXAxisTick(decimal x)
+    {
+        return FormatXForDisplay(x);
+    }
+
+    private decimal DisplayXToWorldX(decimal x)
+    {
+        return AngleMode == AngleMode.Degrees
+            ? x * (decimal)Math.PI / 180m
+            : x;
+    }
+
+    private string FormatXForDisplay(decimal x)
+    {
+        var value = AngleMode == AngleMode.Degrees
+            ? x * 180m / (decimal)Math.PI
+            : x;
+        return value.ToString("G6", CultureInfo.InvariantCulture);
+    }
+
+    private void UpdateZoomButtonState()
+    {
+        ZoomXyButtonBackgroundColor = ZoomAxisMode == GraphZoomAxisMode.XY ? SelectedZoomButtonBackground : TransparentButtonBackground;
+        ZoomXButtonBackgroundColor = ZoomAxisMode == GraphZoomAxisMode.X ? SelectedZoomButtonBackground : TransparentButtonBackground;
+        ZoomYButtonBackgroundColor = ZoomAxisMode == GraphZoomAxisMode.Y ? SelectedZoomButtonBackground : TransparentButtonBackground;
+        ZoomXyButtonTextColor = ZoomAxisMode == GraphZoomAxisMode.XY ? SelectedZoomButtonTextColor : SelectedZoomButtonBackground;
+        ZoomXButtonTextColor = ZoomAxisMode == GraphZoomAxisMode.X ? SelectedZoomButtonTextColor : SelectedZoomButtonBackground;
+        ZoomYButtonTextColor = ZoomAxisMode == GraphZoomAxisMode.Y ? SelectedZoomButtonTextColor : SelectedZoomButtonBackground;
+    }
+}
+
+public enum GraphZoomAxisMode
+{
+    XY,
+    X,
+    Y
 }
 
 public sealed partial class GraphFunctionInput(string expression, string color, bool isEnabled) : ObservableObject

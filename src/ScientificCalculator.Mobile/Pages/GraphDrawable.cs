@@ -75,7 +75,7 @@ public sealed class GraphDrawable(GraphViewModel viewModel) : IDrawable
             var screenX = (float)screen.X;
 
             canvas.DrawString(
-                FormatTick(tick.Value, tick.Step),
+                viewModel.FormatXAxisTick(tick.Value),
                 screenX + 2,
                 rect.Bottom - 14,
                 60,

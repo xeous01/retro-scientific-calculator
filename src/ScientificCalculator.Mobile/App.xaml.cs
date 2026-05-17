@@ -4,11 +4,12 @@ public partial class App : Application
 {
     private readonly Services.ICrashLogService crashLogService;
 
-    public App(Services.ICrashLogService crashLogService)
+    public App(Services.ICrashLogService crashLogService, IServiceProvider services)
     {
         this.crashLogService = crashLogService;
         RegisterGlobalExceptionHandlers();
         InitializeComponent();
+        _ = services.GetRequiredService<Services.IThemeService>();
 #if ANDROID
         if (crashLogService.HasCrashLog())
         {

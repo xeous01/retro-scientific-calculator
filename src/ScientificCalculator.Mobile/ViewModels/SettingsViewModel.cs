@@ -9,12 +9,18 @@ public interface IHapticSettings
 {
     bool IsEnabled { get; set; }
 
+    int IntensityLevel { get; set; }
+
     void Light();
 }
 
 public interface ISoundSettings
 {
     bool IsEnabled { get; set; }
+
+    int VolumeLevel { get; set; }
+
+    void Click();
 }
 
 public interface ISettingsDialog
@@ -42,6 +48,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly IExternalLauncher launcher;
     private readonly IMotionSettings? motionSettings;
     private bool syncingTheme;
+    private bool syncingFeedbackLevels;
 
     public SettingsViewModel(
         IThemeService themeService,
@@ -61,8 +68,12 @@ public sealed partial class SettingsViewModel : ObservableObject
         this.dialog = dialog;
         this.launcher = launcher;
         this.motionSettings = motionSettings;
+        syncingFeedbackLevels = true;
         HapticsEnabled = hapticSettings.IsEnabled;
         SoundEnabled = soundSettings.IsEnabled;
+        HapticIntensityLevel = hapticSettings.IntensityLevel;
+        SoundVolumeLevel = soundSettings.VolumeLevel;
+        syncingFeedbackLevels = false;
         ReduceMotion = motionSettings?.ReduceMotion ?? false;
         VersionText = appInfo.VersionText;
 
@@ -83,6 +94,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     private bool soundEnabled;
 
     [ObservableProperty]
+    private double hapticIntensityLevel;
+
+    [ObservableProperty]
+    private double soundVolumeLevel;
+
+    [ObservableProperty]
     private bool reduceMotion;
 
     [ObservableProperty]
@@ -95,6 +112,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     partial void OnHapticsEnabledChanged(bool value)
     {
         hapticSettings.IsEnabled = value;
+        HapticIntensityLevel = hapticSettings.IntensityLevel;
         if (value)
         {
             hapticSettings.Light();
@@ -104,6 +122,45 @@ public sealed partial class SettingsViewModel : ObservableObject
     partial void OnSoundEnabledChanged(bool value)
     {
         soundSettings.IsEnabled = value;
+        SoundVolumeLevel = soundSettings.VolumeLevel;
+        if (value)
+        {
+            soundSettings.Click();
+        }
+    }
+
+    partial void OnHapticIntensityLevelChanged(double value)
+    {
+        var level = NormalizeLevel(value);
+        if (Math.Abs(value - level) > 0.01)
+        {
+            HapticIntensityLevel = level;
+            return;
+        }
+
+        hapticSettings.IntensityLevel = level;
+        HapticsEnabled = hapticSettings.IsEnabled;
+        if (!syncingFeedbackLevels && level > 0)
+        {
+            hapticSettings.Light();
+        }
+    }
+
+    partial void OnSoundVolumeLevelChanged(double value)
+    {
+        var level = NormalizeLevel(value);
+        if (Math.Abs(value - level) > 0.01)
+        {
+            SoundVolumeLevel = level;
+            return;
+        }
+
+        soundSettings.VolumeLevel = level;
+        SoundEnabled = soundSettings.IsEnabled;
+        if (!syncingFeedbackLevels && level > 0)
+        {
+            soundSettings.Click();
+        }
     }
 
     partial void OnReduceMotionChanged(bool value)
@@ -150,6 +207,11 @@ public sealed partial class SettingsViewModel : ObservableObject
     private Task OpenGraph()
     {
         return navigationService.GoToAsync("graph");
+    }
+
+    private static int NormalizeLevel(double value)
+    {
+        return Math.Clamp((int)Math.Round(value), 0, 10);
     }
 }
 

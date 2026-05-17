@@ -37,13 +37,18 @@ public sealed record GraphViewport(decimal XMin, decimal XMax, decimal YMin, dec
 
     public GraphViewport Zoom(decimal scale, decimal centerX, decimal centerY)
     {
-        if (scale <= 0m)
+        return Zoom(scale, scale, centerX, centerY);
+    }
+
+    public GraphViewport Zoom(decimal scaleX, decimal scaleY, decimal centerX, decimal centerY)
+    {
+        if (scaleX <= 0m || scaleY <= 0m)
         {
             throw new InvalidOperationException("Scale must be positive.");
         }
 
-        var xHalf = (XMax - XMin) / 2m / scale;
-        var yHalf = (YMax - YMin) / 2m / scale;
+        var xHalf = (XMax - XMin) / 2m / scaleX;
+        var yHalf = (YMax - YMin) / 2m / scaleY;
         return this with
         {
             XMin = centerX - xHalf,

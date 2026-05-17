@@ -12,6 +12,7 @@
     <Color x:Key="MutedText">#D3D6C9</Color>
     <Color x:Key="DisplayBackground">#9FA88F</Color>
     <Color x:Key="DisplayText">#181D17</Color>
+    <Color x:Key="DisplayResultGlow">#181D17</Color>
     <Color x:Key="DisplayDivider">#394235</Color>
     <Color x:Key="DisplayMutedText">#30382D</Color>
     <Color x:Key="KeyBackground">#3E443D</Color>
@@ -23,6 +24,15 @@
     <Color x:Key="HistoryDivider">#687166</Color>
     <Color x:Key="ButtonTextLight">#F4F1E7</Color>
     <Color x:Key="ButtonTextDark">#F4F1E7</Color>
+    <x:Int32 x:Key="CalculatorOuterCornerRadius">28</x:Int32>
+    <x:Int32 x:Key="CalculatorInnerCornerRadius">24</x:Int32>
+    <x:Int32 x:Key="CalculatorDisplayFrameCornerRadius">16</x:Int32>
+    <x:Int32 x:Key="CalculatorDisplayGlassCornerRadius">8</x:Int32>
+    <x:Int32 x:Key="CalculatorKeyCornerRadius">12</x:Int32>
+    <x:Double x:Key="CalculatorKeyBorderWidth">1.2</x:Double>
+    <x:Double x:Key="ShellTextureOpacity">0.08</x:Double>
+    <Color x:Key="ShellSpecularLine">#44FFFFFF</Color>
+    <Color x:Key="ShellTextureLine">#33FFFFFF</Color>
 
     <!-- Normalized gradient brushes — identical structure to other themes. -->
     <LinearGradientBrush x:Key="CasioOuterShellBrush" StartPoint="0,0" EndPoint="1,1">

@@ -34,9 +34,13 @@ public sealed class LinearRegressionTests
     }
 
     [Fact]
-    public void Calculate_RejectsConstantY()
+    public void Calculate_AllowsConstantY()
     {
-        Assert.Throws<InvalidOperationException>(() => LinearRegression.Calculate([(1m, 2m), (2m, 2m)]));
+        var result = LinearRegression.Calculate([(1m, 2m), (2m, 2m)]);
+
+        Assert.Equal(0m, result.Slope);
+        Assert.Equal(2m, result.Intercept);
+        Assert.False(result.HasCorrelation);
     }
 
     public static TheoryData<(decimal X, decimal Y)[], decimal, decimal, decimal> RegressionAccuracyCases()
