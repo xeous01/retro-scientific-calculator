@@ -3,5 +3,6 @@ namespace Calculator.Core;
 public enum AngleMode
 {
     Degrees,
-    Radians
+    Radians,
+    Gradians
 }

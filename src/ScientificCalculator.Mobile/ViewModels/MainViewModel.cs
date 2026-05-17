@@ -528,7 +528,12 @@ public sealed partial class MainViewModel : ObservableObject
     {
         calculator.ToggleAngleMode();
         AngleMode = calculator.AngleMode;
-        AngleModeText = AngleMode == AngleMode.Degrees ? "DEG" : "RAD";
+        AngleModeText = AngleMode switch
+        {
+            AngleMode.Degrees => "DEG",
+            AngleMode.Radians => "RAD",
+            _ => "GRA"
+        };
         UpdateDisplay();
     }
 

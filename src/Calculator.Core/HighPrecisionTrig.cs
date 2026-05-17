@@ -34,9 +34,12 @@ public static class HighPrecisionTrig
 
     private static double ToRadians(decimal value, AngleMode angleMode)
     {
-        return angleMode == AngleMode.Degrees
-            ? (double)value * Math.PI / 180d
-            : (double)value;
+        return angleMode switch
+        {
+            AngleMode.Degrees => (double)value * Math.PI / 180d,
+            AngleMode.Gradians => (double)value * Math.PI / 200d,
+            _ => (double)value
+        };
     }
 
     private static bool TrySpecialDegreeSin(decimal value, out decimal result)

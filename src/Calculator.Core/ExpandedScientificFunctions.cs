@@ -69,9 +69,12 @@ public static class ExpandedScientificFunctions
 
     private static decimal FromRadians(double radians, AngleMode angleMode)
     {
-        var value = angleMode == AngleMode.Degrees
-            ? radians * 180d / Math.PI
-            : radians;
+        var value = angleMode switch
+        {
+            AngleMode.Degrees => radians * 180d / Math.PI,
+            AngleMode.Gradians => radians * 200d / Math.PI,
+            _ => radians
+        };
         return (decimal)value;
     }
 }

@@ -157,7 +157,12 @@ public sealed class StandardCalculatorEngine
 
     public void ToggleAngleMode()
     {
-        AngleMode = AngleMode == AngleMode.Degrees ? AngleMode.Radians : AngleMode.Degrees;
+        AngleMode = AngleMode switch
+        {
+            AngleMode.Degrees => AngleMode.Radians,
+            AngleMode.Radians => AngleMode.Gradians,
+            _ => AngleMode.Degrees
+        };
     }
 
     public void ClearHistory()
