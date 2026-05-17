@@ -59,6 +59,7 @@ public sealed partial class MainViewModel : ObservableObject
         Display = "0";
         ScientificModeText = "SCI";
         AngleModeText = "DEG";
+        ExpandedHistory.CollectionChanged += (_, _) => OnPropertyChanged(nameof(FilteredHistory));
     }
 
     [ObservableProperty]
@@ -165,6 +166,13 @@ public sealed partial class MainViewModel : ObservableObject
     private bool isToastActionVisible;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FilteredHistory))]
+    private string historySearchQuery = string.Empty;
+
+    private string? undoExpressionSnapshot;
+    private string undoMemoSnapshot = string.Empty;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSecondModeOff))]
     private bool isSecondMode;
 
@@ -203,6 +211,25 @@ public sealed partial class MainViewModel : ObservableObject
     public bool IsLandscapeScientificMode => IsScientificMode && IsLandscape;
 
     public ObservableCollection<HistoryEntryView> ExpandedHistory { get; } = [];
+
+    public IReadOnlyList<HistoryEntryView> FilteredHistory
+    {
+        get
+        {
+            var query = HistorySearchQuery?.Trim();
+            if (string.IsNullOrWhiteSpace(query))
+            {
+                return ExpandedHistory;
+            }
+
+            return ExpandedHistory
+                .Where(entry =>
+                    entry.Expression.Contains(query, StringComparison.OrdinalIgnoreCase)
+                    || entry.ResultDisplay.Contains(query, StringComparison.OrdinalIgnoreCase)
+                    || (entry.Note?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false))
+                .ToList();
+        }
+    }
 
     public async Task LoadHistoryAsync()
     {
@@ -350,6 +377,8 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void Clear()
     {
+        var snapshot = Expression;
+        var memoSnapshot = CurrentMemo;
         IsExpressionEditing = false;
         ExpressionCursorPosition = 0;
         ExpressionSelectionLength = 0;
@@ -358,6 +387,100 @@ public sealed partial class MainViewModel : ObservableObject
         calculator.Press("AC");
         Expression = calculator.Expression;
         UpdateDisplay();
+
+        if (!string.IsNullOrEmpty(snapshot))
+        {
+            undoExpressionSnapshot = snapshot;
+            undoMemoSnapshot = memoSnapshot;
+            _ = ShowUndoToastAsync(localize("Toast_Cleared"));
+        }
+    }
+
+    private async Task ShowUndoToastAsync(string message)
+    {
+        ToastMessage = message;
+        IsToastVisible = true;
+        IsToastActionVisible = true;
+        var token = ++toastDismissToken;
+        await Task.Delay(5000);
+        if (token == toastDismissToken)
+        {
+            IsToastVisible = false;
+            IsToastActionVisible = false;
+            undoExpressionSnapshot = null;
+            undoMemoSnapshot = string.Empty;
+        }
+    }
+
+    [RelayCommand]
+    private void UndoClear()
+    {
+        if (undoExpressionSnapshot is null)
+        {
+            return;
+        }
+
+        Expression = undoExpressionSnapshot;
+        CurrentMemo = undoMemoSnapshot;
+        calculator.SetExpression(Expression);
+        startNewExpressionOnNextInput = false;
+        ExpressionCursorPosition = Expression.Length;
+        undoExpressionSnapshot = null;
+        undoMemoSnapshot = string.Empty;
+        IsToastVisible = false;
+        IsToastActionVisible = false;
+        UpdateDisplay();
+    }
+
+    [RelayCommand]
+    private async Task PasteExpressionAsync()
+    {
+        if (clipboard is null)
+        {
+            return;
+        }
+
+        var text = await clipboard.GetTextAsync();
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return;
+        }
+
+        var sanitized = SanitizeForExpression(text);
+        if (string.IsNullOrEmpty(sanitized))
+        {
+            return;
+        }
+
+        if (IsExpressionEditing)
+        {
+            InsertTokenAtCursor(sanitized);
+        }
+        else
+        {
+            PrepareExpressionForNextInput("0");
+            Expression += sanitized;
+            calculator.SetExpression(Expression);
+            ExpressionCursorPosition = Expression.Length;
+            startNewExpressionOnNextInput = false;
+            UpdateDisplay();
+        }
+
+        await ShowToastAsync(localize("Toast_Pasted"));
+    }
+
+    private static string SanitizeForExpression(string raw)
+    {
+        var builder = new System.Text.StringBuilder(raw.Length);
+        foreach (var ch in raw)
+        {
+            if (char.IsDigit(ch) || ch is '+' or '-' or '*' or '/' or '×' or '÷' or '−' or '.' or '(' or ')' or 'e' or 'π' or '^' or '%' or ' ')
+            {
+                builder.Append(ch);
+            }
+        }
+
+        return builder.ToString();
     }
 
     [RelayCommand]

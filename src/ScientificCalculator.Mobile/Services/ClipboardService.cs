@@ -8,4 +8,9 @@ public sealed class ClipboardService : IClipboardService
     {
         return Clipboard.Default.SetTextAsync(text);
     }
+
+    public Task<string?> GetTextAsync()
+    {
+        return Clipboard.Default.HasText ? Clipboard.Default.GetTextAsync() : Task.FromResult<string?>(null);
+    }
 }

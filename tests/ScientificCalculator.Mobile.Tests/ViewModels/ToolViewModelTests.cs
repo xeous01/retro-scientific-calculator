@@ -1088,6 +1088,8 @@ public sealed class ToolViewModelTests
             Text = text;
             return Task.CompletedTask;
         }
+
+        public Task<string?> GetTextAsync() => Task.FromResult<string?>(Text);
     }
 
     private sealed class FakeGraphExportService : IGraphExportService

@@ -385,12 +385,26 @@
                                         VerticalOptions="End"
                                         Margin="0,0,0,8"
                                         Opacity="0.92">
-                                    <Label Text="{Binding ToastMessage}"
-                                           TextColor="{DynamicResource DisplayText}"
-                                           FontFamily="{StaticResource LcdMiniHistoryFont}"
-                                           FontSize="12"
-                                           FontAttributes="Bold"
-                                           SemanticProperties.Description="{Binding ToastMessage}" />
+                                    <HorizontalStackLayout Spacing="10">
+                                        <Label Text="{Binding ToastMessage}"
+                                               TextColor="{DynamicResource DisplayText}"
+                                               FontFamily="{StaticResource LcdMiniHistoryFont}"
+                                               FontSize="12"
+                                               FontAttributes="Bold"
+                                               VerticalTextAlignment="Center"
+                                               SemanticProperties.Description="{Binding ToastMessage}" />
+                                        <Button AutomationId="Toast_UndoButton"
+                                                Text="{loc:Translate Toast_Undo}"
+                                                IsVisible="{Binding IsToastActionVisible}"
+                                                Command="{Binding UndoClearCommand}"
+                                                BackgroundColor="Transparent"
+                                                TextColor="{DynamicResource ToolbarKey}"
+                                                FontSize="12"
+                                                FontAttributes="Bold"
+                                                Padding="6,0"
+                                                MinimumWidthRequest="56"
+                                                MinimumHeightRequest="32" />
+                                    </HorizontalStackLayout>
                                 </Border>
                             </Grid>
                         </Border>
@@ -782,7 +796,7 @@
                         Padding="16,12"
                         HeightRequest="600"
                         Background="{DynamicResource CasioHistorySheetBrush}">
-                    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
+                    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
                         <BoxView Grid.Row="0"
                                  AutomationId="HistorySheet_DragHandle"
                                  HeightRequest="4"
@@ -825,8 +839,18 @@
                                     Padding="0" />
                         </Grid>
 
-                        <CollectionView Grid.Row="2"
-                                        ItemsSource="{Binding ExpandedHistory}"
+                        <SearchBar Grid.Row="2"
+                                   AutomationId="History_SearchBar"
+                                   Placeholder="{loc:Translate History_Search_Placeholder}"
+                                   SemanticProperties.Description="{loc:Translate A11y_History_Search}"
+                                   Text="{Binding HistorySearchQuery, Mode=TwoWay}"
+                                   TextColor="{DynamicResource PrimaryText}"
+                                   PlaceholderColor="{DynamicResource SecondaryText}"
+                                   BackgroundColor="{DynamicResource HistoryRowBackground}"
+                                   MinimumHeightRequest="44" />
+
+                        <CollectionView Grid.Row="3"
+                                        ItemsSource="{Binding FilteredHistory}"
                                         SelectionMode="None">
                             <CollectionView.Footer>
                                 <BoxView HeightRequest="160"
@@ -834,12 +858,30 @@
                             </CollectionView.Footer>
                             <CollectionView.ItemTemplate>
                                 <DataTemplate x:DataType="vm:HistoryEntryView">
+                                    <SwipeView Margin="0,0,0,8">
+                                        <SwipeView.LeftItems>
+                                            <SwipeItems Mode="Reveal">
+                                                <SwipeItem Text="{loc:Translate A11y_History_SwipeEditNote}"
+                                                           BackgroundColor="{DynamicResource ToolbarKey}"
+                                                           IconImageSource="{FontImageSource Glyph=&#x270E;, Color=White, Size=18}"
+                                                           Command="{Binding EditHistoryNoteCommand, Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, x:DataType=vm:MainViewModel}"
+                                                           CommandParameter="{Binding Entry}" />
+                                            </SwipeItems>
+                                        </SwipeView.LeftItems>
+                                        <SwipeView.RightItems>
+                                            <SwipeItems Mode="Execute">
+                                                <SwipeItem Text="{loc:Translate A11y_History_SwipeDelete}"
+                                                           BackgroundColor="{DynamicResource DangerText}"
+                                                           IconImageSource="{FontImageSource Glyph=&#x00D7;, Color=White, Size=22}"
+                                                           Command="{Binding DeleteHistoryEntryCommand, Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, x:DataType=vm:MainViewModel}"
+                                                           CommandParameter="{Binding Entry}" />
+                                            </SwipeItems>
+                                        </SwipeView.RightItems>
                                     <Border Stroke="{DynamicResource HistoryDivider}"
                                             StrokeThickness="0.8"
                                             StrokeShape="RoundRectangle 8"
                                             BackgroundColor="{DynamicResource HistoryRowBackground}"
                                             Padding="12,8"
-                                            Margin="0,0,0,8"
                                             SemanticProperties.Description="{Binding Entry.Display}">
                                         <Border.GestureRecognizers>
                                             <TapGestureRecognizer Command="{Binding UseHistoryEntryCommand, Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, x:DataType=vm:MainViewModel}"
@@ -896,6 +938,7 @@
                                                    VerticalTextAlignment="Center" />
                                         </Grid>
                                     </Border>
+                                    </SwipeView>
                                 </DataTemplate>
                             </CollectionView.ItemTemplate>
                         </CollectionView>
