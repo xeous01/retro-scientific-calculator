@@ -10,8 +10,9 @@ public static class HistoryPreviewFormatter
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxLines);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxCharactersPerLine);
 
-        var preview = new List<string>(maxLines);
-        foreach (var entry in entries)
+        var selectedEntries = new List<IReadOnlyList<string>>(maxLines);
+        var selectedLineCount = 0;
+        foreach (var entry in entries.Where(static entry => entry.Kind == StandardHistoryEntryKind.Calculation))
         {
             var wrappedEntry = Wrap($"{entry.Expression} = {entry.Result}", maxCharactersPerLine);
             if (wrappedEntry.Count > maxLines)
@@ -19,15 +20,17 @@ public static class HistoryPreviewFormatter
                 wrappedEntry = wrappedEntry.Take(maxLines).ToList();
             }
 
-            if (preview.Count + wrappedEntry.Count > maxLines)
+            if (selectedLineCount + wrappedEntry.Count > maxLines)
             {
                 break;
             }
 
-            preview.AddRange(wrappedEntry);
+            selectedEntries.Add(wrappedEntry);
+            selectedLineCount += wrappedEntry.Count;
         }
 
-        return preview;
+        selectedEntries.Reverse();
+        return selectedEntries.SelectMany(static lines => lines).ToList();
     }
 
     private static List<string> Wrap(string text, int maxCharactersPerLine)

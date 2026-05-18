@@ -475,8 +475,6 @@
   <data name="Tools_Graph" xml:space="preserve"><value>Graph</value></data>
   <data name="Toast_Copied" xml:space="preserve"><value>Result copied</value></data>
   <data name="Toast_Pasted" xml:space="preserve"><value>Pasted into expression</value></data>
-  <data name="Toast_Undo" xml:space="preserve"><value>Undo</value></data>
-  <data name="Toast_Cleared" xml:space="preserve"><value>Cleared</value></data>
   <data name="Key_Second" xml:space="preserve"><value>2nd</value></data>
   <data name="Key_MR" xml:space="preserve"><value>MR</value></data>
   <data name="Key_MS" xml:space="preserve"><value>MS</value></data>

@@ -69,6 +69,25 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
+    public void ApplyCommand_FromEditingMode_ExitsEditingAndRequestsExpressionUnfocus()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.PressKeyCommand.Execute("1");
+        viewModel.PressKeyCommand.Execute("+");
+        viewModel.PressKeyCommand.Execute("2");
+        viewModel.BeginExpressionEditing();
+        viewModel.ExpressionCursorPosition = 1;
+        var unfocusRequestBeforeApply = viewModel.ExpressionUnfocusRequestTick;
+
+        viewModel.ApplyCommand.Execute(null);
+
+        Assert.False(viewModel.IsExpressionEditing);
+        Assert.Equal(0, viewModel.ExpressionSelectionLength);
+        Assert.Equal(viewModel.Expression.Length, viewModel.ExpressionCursorPosition);
+        Assert.Equal(unfocusRequestBeforeApply + 1, viewModel.ExpressionUnfocusRequestTick);
+    }
+
+    [Fact]
     public void EditingBackspace_RemovesCharacterBeforeCursor()
     {
         var viewModel = CreateViewModel();
@@ -175,6 +194,44 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
+    public async Task EditMemoCommand_AfterCalculation_UpdatesLatestCalculationNote()
+    {
+        var dialogs = new FakeMainPageDialogs { HistoryNoteResult = " result note " };
+        var historyRepository = new FakeHistoryRepository();
+        var viewModel = CreateViewModel(historyRepository: historyRepository, dialogs: dialogs);
+        viewModel.PressKeyCommand.Execute("4");
+        viewModel.PressKeyCommand.Execute("+");
+        viewModel.PressKeyCommand.Execute("5");
+        viewModel.ApplyCommand.Execute(null);
+
+        await viewModel.EditMemoCommand.ExecuteAsync(null);
+
+        Assert.Equal("result note", viewModel.ExpandedHistory[0].Note);
+        Assert.True(viewModel.ExpandedHistory[0].HasNote);
+        Assert.Equal(string.Empty, viewModel.CurrentMemo);
+        Assert.True(historyRepository.WasSaved);
+    }
+
+    [Fact]
+    public async Task EditMemoCommand_AfterMemoryEvent_UpdatesLatestCalculationNotMemoryEvent()
+    {
+        var dialogs = new FakeMainPageDialogs { HistoryNoteResult = " calculation note " };
+        var viewModel = CreateViewModel(dialogs: dialogs);
+        viewModel.PressKeyCommand.Execute("4");
+        viewModel.PressKeyCommand.Execute("+");
+        viewModel.PressKeyCommand.Execute("5");
+        viewModel.ApplyCommand.Execute(null);
+        viewModel.PressKeyCommand.Execute("M+");
+
+        await viewModel.EditMemoCommand.ExecuteAsync(null);
+
+        Assert.Equal(StandardHistoryEntryKind.Memory, viewModel.ExpandedHistory[0].Entry.Kind);
+        Assert.False(viewModel.ExpandedHistory[0].HasNote);
+        Assert.Equal(StandardHistoryEntryKind.Calculation, viewModel.ExpandedHistory[1].Entry.Kind);
+        Assert.Equal("calculation note", viewModel.ExpandedHistory[1].Note);
+    }
+
+    [Fact]
     public void UseHistoryEntryCommand_LoadsHistoryExpression()
     {
         var viewModel = CreateViewModel();
@@ -217,6 +274,22 @@ public sealed class MainViewModelTests
         await viewModel.EditHistoryNoteCommand.ExecuteAsync(viewModel.ExpandedHistory[0].Entry);
 
         Assert.Equal("memo", viewModel.ExpandedHistory[0].Note);
+    }
+
+    [Fact]
+    public async Task EditHistoryNoteCommand_UpdatesMemoryEntryNote()
+    {
+        var dialogs = new FakeMainPageDialogs { HistoryNoteResult = "memory memo" };
+        var viewModel = CreateViewModel(dialogs: dialogs);
+        viewModel.PressKeyCommand.Execute("1");
+        viewModel.PressKeyCommand.Execute("2");
+        viewModel.PressKeyCommand.Execute("M+");
+
+        await viewModel.EditHistoryNoteCommand.ExecuteAsync(viewModel.ExpandedHistory[0].Entry);
+
+        Assert.Equal(StandardHistoryEntryKind.Memory, viewModel.ExpandedHistory[0].Entry.Kind);
+        Assert.Equal("memory memo", viewModel.ExpandedHistory[0].Note);
+        Assert.True(viewModel.ExpandedHistory[0].HasNote);
     }
 
     [Fact]

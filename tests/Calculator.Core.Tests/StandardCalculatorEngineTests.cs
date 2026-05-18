@@ -224,17 +224,18 @@ public sealed class StandardCalculatorEngineTests
     }
 
     [Fact]
-    public void LoadHistory_KeepsNewestTwentyEntries()
+    public void LoadHistory_RespectsHistoryLimit()
     {
         var calculator = new StandardCalculatorEngine();
-        var entries = Enumerable.Range(1, 25)
+        // HistoryLimit is 50_000; loading exactly that count + 5 verifies the cap.
+        var entries = Enumerable.Range(1, 50_005)
             .Select(value => new StandardHistoryEntry(value.ToString(), value.ToString()));
 
         calculator.LoadHistory(entries);
 
-        Assert.Equal(20, calculator.History.Count);
+        Assert.Equal(50_000, calculator.History.Count);
         Assert.Equal("1", calculator.History[0].Expression);
-        Assert.Equal("20", calculator.History[^1].Expression);
+        Assert.Equal("50000", calculator.History[^1].Expression);
     }
 
     [Fact]

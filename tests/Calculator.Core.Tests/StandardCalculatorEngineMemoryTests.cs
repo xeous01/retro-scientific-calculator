@@ -43,6 +43,58 @@ public sealed class StandardCalculatorEngineMemoryTests
     }
 
     [Fact]
+    public void MAdd_StoresEvaluatedExpressionWhenMemoryIsEmpty()
+    {
+        var engine = new StandardCalculatorEngine();
+        engine.SetExpression("2+3");
+
+        engine.Press("M+");
+
+        Assert.True(engine.HasMemoryRegister);
+        Assert.Equal(5m, engine.MemoryValue);
+    }
+
+    [Fact]
+    public void MemoryKeys_AddMemoryEventsToHistory()
+    {
+        var engine = new StandardCalculatorEngine();
+        engine.SetExpression("10");
+        engine.Press("M+");
+        engine.Press("AC");
+        engine.SetExpression("3");
+        engine.Press("M-");
+        engine.Press("MR");
+        engine.Press("MC");
+
+        Assert.Collection(
+            engine.History.Take(4),
+            entry =>
+            {
+                Assert.Equal(StandardHistoryEntryKind.Memory, entry.Kind);
+                Assert.Equal("MC", entry.Expression);
+                Assert.Equal("0", entry.Result);
+            },
+            entry =>
+            {
+                Assert.Equal(StandardHistoryEntryKind.Memory, entry.Kind);
+                Assert.Equal("MR", entry.Expression);
+                Assert.Equal("7", entry.Result);
+            },
+            entry =>
+            {
+                Assert.Equal(StandardHistoryEntryKind.Memory, entry.Kind);
+                Assert.Equal("M- 3", entry.Expression);
+                Assert.Equal("7", entry.Result);
+            },
+            entry =>
+            {
+                Assert.Equal(StandardHistoryEntryKind.Memory, entry.Kind);
+                Assert.Equal("M+ 10", entry.Expression);
+                Assert.Equal("10", entry.Result);
+            });
+    }
+
+    [Fact]
     public void MSub_DecrementsMemoryRegister()
     {
         var engine = new StandardCalculatorEngine();

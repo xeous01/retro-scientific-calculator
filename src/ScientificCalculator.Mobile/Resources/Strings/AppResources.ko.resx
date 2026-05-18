@@ -475,8 +475,6 @@
   <data name="Tools_Graph" xml:space="preserve"><value>그래프</value></data>
   <data name="Toast_Copied" xml:space="preserve"><value>결과를 복사했습니다</value></data>
   <data name="Toast_Pasted" xml:space="preserve"><value>식에 붙여넣었습니다</value></data>
-  <data name="Toast_Undo" xml:space="preserve"><value>되돌리기</value></data>
-  <data name="Toast_Cleared" xml:space="preserve"><value>지움</value></data>
   <data name="Key_Second" xml:space="preserve"><value>2nd</value></data>
   <data name="Key_MR" xml:space="preserve"><value>MR</value></data>
   <data name="Key_MS" xml:space="preserve"><value>MS</value></data>

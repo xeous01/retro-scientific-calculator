@@ -47,7 +47,7 @@ public sealed class HistorySearchAndUndoTests
     }
 
     [Fact]
-    public void Clear_StoresSnapshot_AndUndoRestoresExpression()
+    public void Clear_RemovesExpressionWithoutShowingUndoAction()
     {
         var vm = CreateViewModel();
         vm.PressKeyCommand.Execute("1");
@@ -57,23 +57,9 @@ public sealed class HistorySearchAndUndoTests
 
         vm.ClearCommand.Execute(null);
 
-        Assert.True(vm.IsToastActionVisible);
-        Assert.True(vm.IsToastVisible);
-
-        vm.UndoClearCommand.Execute(null);
-
-        Assert.Contains("12", vm.Expression);
-        Assert.False(vm.IsToastActionVisible);
-    }
-
-    [Fact]
-    public void UndoClear_NoSnapshot_IsNoop()
-    {
-        var vm = CreateViewModel();
-
-        vm.UndoClearCommand.Execute(null);
-
-        Assert.False(vm.IsToastActionVisible);
+        Assert.Equal(string.Empty, vm.Expression);
+        Assert.Equal("0", vm.Display);
+        Assert.False(vm.IsToastVisible);
     }
 
     [Fact]

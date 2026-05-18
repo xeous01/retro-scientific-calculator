@@ -51,25 +51,25 @@ public sealed class SecondModeAndMemoryViewModelTests
     }
 
     [Fact]
-    public void Press_MS_SetsHasMemoryRegister()
+    public void Press_MAdd_SetsHasMemoryRegister()
     {
         var vm = CreateViewModel();
         vm.PressKeyCommand.Execute("1");
         vm.PressKeyCommand.Execute("2");
 
-        vm.PressKeyCommand.Execute("MS");
+        vm.PressKeyCommand.Execute("M+");
 
         Assert.True(vm.HasMemoryRegister);
-        Assert.Equal("MEM", vm.MemoryIndicatorText);
+        Assert.Equal("M", vm.MemoryIndicatorText);
     }
 
     [Fact]
-    public void Press_MR_AfterMS_RecallsValueIntoExpression()
+    public void Press_MR_AfterMAdd_RecallsValueIntoExpression()
     {
         var vm = CreateViewModel();
         vm.PressKeyCommand.Execute("5");
         vm.PressKeyCommand.Execute("0");
-        vm.PressKeyCommand.Execute("MS");
+        vm.PressKeyCommand.Execute("M+");
         vm.PressKeyCommand.Execute("AC");
 
         vm.PressKeyCommand.Execute("MR");
@@ -78,11 +78,108 @@ public sealed class SecondModeAndMemoryViewModelTests
     }
 
     [Fact]
+    public void Press_MR_AfterApply_StartsFreshWithMemoryValue()
+    {
+        var vm = CreateViewModel();
+        vm.PressKeyCommand.Execute("2");
+        vm.PressKeyCommand.Execute("3");
+        vm.PressKeyCommand.Execute("M+");
+        vm.PressKeyCommand.Execute("AC");
+        vm.PressKeyCommand.Execute("5");
+        vm.PressKeyCommand.Execute("6");
+        vm.PressKeyCommand.Execute("×");
+        vm.PressKeyCommand.Execute("3");
+        vm.PressKeyCommand.Execute("6");
+        vm.PressKeyCommand.Execute("=");
+
+        vm.PressKeyCommand.Execute("MR");
+
+        Assert.Equal("23", vm.Expression);
+        Assert.Equal("23", vm.Display);
+    }
+
+    [Fact]
+    public void Press_MR_ThenDigit_StartsFreshExpression()
+    {
+        var vm = CreateViewModel();
+        vm.PressKeyCommand.Execute("2");
+        vm.PressKeyCommand.Execute("3");
+        vm.PressKeyCommand.Execute("M+");
+        vm.PressKeyCommand.Execute("AC");
+
+        vm.PressKeyCommand.Execute("MR");
+        vm.PressKeyCommand.Execute("5");
+
+        Assert.Equal("5", vm.Expression);
+        Assert.Equal("5", vm.Display);
+    }
+
+    [Fact]
+    public void Press_MR_WhileEditing_ReplacesExpressionWithMemoryValue()
+    {
+        var vm = CreateViewModel();
+        vm.PressKeyCommand.Execute("2");
+        vm.PressKeyCommand.Execute("3");
+        vm.PressKeyCommand.Execute("M+");
+        vm.PressKeyCommand.Execute("AC");
+        vm.PressKeyCommand.Execute("5");
+        vm.PressKeyCommand.Execute("6");
+        vm.PressKeyCommand.Execute("×");
+        vm.PressKeyCommand.Execute("3");
+        vm.PressKeyCommand.Execute("6");
+        vm.BeginExpressionEditing();
+        vm.ExpressionCursorPosition = 2;
+
+        vm.PressKeyCommand.Execute("MR");
+
+        Assert.False(vm.IsExpressionEditing);
+        Assert.Equal("23", vm.Expression);
+        Assert.Equal("23", vm.Display);
+        Assert.Equal(vm.Expression.Length, vm.ExpressionCursorPosition);
+    }
+
+    [Fact]
+    public void Press_MC_ThenDigit_StartsFreshExpression()
+    {
+        var vm = CreateViewModel();
+        vm.PressKeyCommand.Execute("2");
+        vm.PressKeyCommand.Execute("3");
+        vm.PressKeyCommand.Execute("M+");
+        vm.PressKeyCommand.Execute("AC");
+        vm.PressKeyCommand.Execute("5");
+        vm.PressKeyCommand.Execute("6");
+
+        vm.PressKeyCommand.Execute("MC");
+        vm.PressKeyCommand.Execute("8");
+
+        Assert.Equal("8", vm.Expression);
+        Assert.Equal("8", vm.Display);
+        Assert.False(vm.HasMemoryRegister);
+    }
+
+    [Fact]
+    public void Press_MSub_SubtractsFromMemoryRegister()
+    {
+        var vm = CreateViewModel();
+        vm.PressKeyCommand.Execute("1");
+        vm.PressKeyCommand.Execute("0");
+        vm.PressKeyCommand.Execute("M+");
+        vm.PressKeyCommand.Execute("AC");
+        vm.PressKeyCommand.Execute("3");
+
+        vm.PressKeyCommand.Execute("M-");
+        vm.PressKeyCommand.Execute("AC");
+        vm.PressKeyCommand.Execute("MR");
+
+        Assert.Contains("7", vm.Expression);
+    }
+
+    [Fact]
     public void Press_MC_ClearsHasMemoryRegister()
     {
         var vm = CreateViewModel();
         vm.PressKeyCommand.Execute("1");
-        vm.PressKeyCommand.Execute("MS");
+        vm.PressKeyCommand.Execute("M+");
         Assert.True(vm.HasMemoryRegister);
 
         vm.PressKeyCommand.Execute("MC");

@@ -12,7 +12,7 @@ public enum CalculatorErrorKind
 
 public sealed class StandardCalculatorEngine
 {
-    private const int HistoryLimit = 20;
+    private const int HistoryLimit = 50_000;
     private readonly List<StandardHistoryEntry> history = [];
     private readonly MemoryStore memory = new();
     private string currentExpression = string.Empty;
@@ -225,12 +225,8 @@ public sealed class StandardCalculatorEngine
             lastAnswer = currentEntry;
             hasError = false;
             LastError = CalculatorErrorKind.None;
-            history.Insert(0, new StandardHistoryEntry(currentExpression, currentEntry, DateTimeOffset.Now, nextHistoryNote));
+            AddHistoryEntry(new StandardHistoryEntry(currentExpression, currentEntry, DateTimeOffset.Now, nextHistoryNote));
             nextHistoryNote = string.Empty;
-            if (history.Count > HistoryLimit)
-            {
-                history.RemoveAt(history.Count - 1);
-            }
         }
         catch (InvalidOperationException)
         {
@@ -263,6 +259,11 @@ public sealed class StandardCalculatorEngine
     {
         if (key == "MC")
         {
+            if (memory.HasValue)
+            {
+                AddMemoryHistoryEntry("MC", "0");
+            }
+
             memory.Clear();
             return;
         }
@@ -275,7 +276,9 @@ public sealed class StandardCalculatorEngine
                 currentEntry = "0";
             }
 
-            currentExpression += memory.RecallDecimal().ToString("G12", CultureInfo.InvariantCulture);
+            var recalledValue = memory.RecallDecimal();
+            currentExpression += recalledValue.ToString("G12", CultureInfo.InvariantCulture);
+            AddMemoryHistoryEntry("MR", Format(recalledValue));
             return;
         }
 
@@ -288,13 +291,34 @@ public sealed class StandardCalculatorEngine
         {
             case "MS":
                 memory.Save(operand);
+                AddMemoryHistoryEntry($"MS {Format(operand)}", Format(memory.RecallDecimal()));
                 break;
             case "M+":
                 memory.Add(operand);
+                AddMemoryHistoryEntry($"M+ {Format(operand)}", Format(memory.RecallDecimal()));
                 break;
             case "M-":
                 memory.Subtract(operand);
+                AddMemoryHistoryEntry($"M- {Format(operand)}", Format(memory.RecallDecimal()));
                 break;
+        }
+    }
+
+    private void AddMemoryHistoryEntry(string expression, string result)
+    {
+        AddHistoryEntry(new StandardHistoryEntry(
+            expression,
+            result,
+            DateTimeOffset.Now,
+            Kind: StandardHistoryEntryKind.Memory));
+    }
+
+    private void AddHistoryEntry(StandardHistoryEntry entry)
+    {
+        history.Insert(0, entry);
+        if (history.Count > HistoryLimit)
+        {
+            history.RemoveAt(history.Count - 1);
         }
     }
 

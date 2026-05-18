@@ -5,7 +5,7 @@ namespace Calculator.Core.Tests;
 public sealed class HistoryPreviewFormatterTests
 {
     [Fact]
-    public void BuildMiniPreview_UsesRecentEntriesUntilFiveLinesAreFilled()
+    public void BuildMiniPreview_DisplaysNewestSelectedEntryLast()
     {
         var entries = new[]
         {
@@ -22,11 +22,11 @@ public sealed class HistoryPreviewFormatterTests
         Assert.Equal(
             new[]
             {
-                "1 + 2 = 3",
-                "4 + 5 = 9",
-                "6 + 7 = 13",
+                "10 + 11 = 21",
                 "8 + 9 = 17",
-                "10 + 11 = 21"
+                "6 + 7 = 13",
+                "4 + 5 = 9",
+                "1 + 2 = 3"
             },
             preview);
     }
@@ -49,6 +49,51 @@ public sealed class HistoryPreviewFormatterTests
                 "1234567890 +",
                 "1234567890 =",
                 "2469135780"
+            },
+            preview);
+    }
+
+    [Fact]
+    public void BuildMiniPreview_UsesMostRecentEntriesBeforeReversingDisplayOrder()
+    {
+        var entries = new[]
+        {
+            new StandardHistoryEntry("newest", "3"),
+            new StandardHistoryEntry("middle", "2"),
+            new StandardHistoryEntry("oldest selected", "1"),
+            new StandardHistoryEntry("too old", "0")
+        };
+
+        var preview = HistoryPreviewFormatter.BuildMiniPreview(entries, maxLines: 3, maxCharactersPerLine: 40);
+
+        Assert.Equal(
+            new[]
+            {
+                "oldest selected = 1",
+                "middle = 2",
+                "newest = 3"
+            },
+            preview);
+    }
+
+    [Fact]
+    public void BuildMiniPreview_LeavesMemoryEventsOut()
+    {
+        var entries = new[]
+        {
+            new StandardHistoryEntry("M+ 12", "12", Kind: StandardHistoryEntryKind.Memory),
+            new StandardHistoryEntry("2 + 2", "4"),
+            new StandardHistoryEntry("MR", "12", Kind: StandardHistoryEntryKind.Memory),
+            new StandardHistoryEntry("1 + 1", "2")
+        };
+
+        var preview = HistoryPreviewFormatter.BuildMiniPreview(entries, maxLines: 3, maxCharactersPerLine: 40);
+
+        Assert.Equal(
+            new[]
+            {
+                "1 + 1 = 2",
+                "2 + 2 = 4"
             },
             preview);
     }

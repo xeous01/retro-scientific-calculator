@@ -78,7 +78,7 @@ public sealed class JsonHistoryRepository : IHistoryRepository
 
         try
         {
-            await Task.Delay(500, token);
+            await Task.Delay(1000, token);
             await saveLock.WaitAsync(token);
             try
             {

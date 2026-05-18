@@ -80,6 +80,9 @@ public sealed partial class MainViewModel : ObservableObject
     private bool isExpressionEditing;
 
     [ObservableProperty]
+    private int expressionUnfocusRequestTick;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ResultAnnouncement))]
     private string display;
 
@@ -166,14 +169,8 @@ public sealed partial class MainViewModel : ObservableObject
     private string toastMessage = string.Empty;
 
     [ObservableProperty]
-    private bool isToastActionVisible;
-
-    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FilteredHistory))]
     private string historySearchQuery = string.Empty;
-
-    private string? undoExpressionSnapshot;
-    private string undoMemoSnapshot = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSecondModeOff))]
@@ -185,7 +182,7 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(MemoryIndicatorText))]
     private bool hasMemoryRegister;
 
-    public string MemoryIndicatorText => HasMemoryRegister ? "MEM" : string.Empty;
+    public string MemoryIndicatorText => HasMemoryRegister ? "M" : string.Empty;
 
     private Action? onCoachmarkDismissed;
 
@@ -341,18 +338,32 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void HandleMemoryKey(string key)
     {
-        if (IsExpressionEditing)
+        var isMemoryRecall = key is "MR";
+        var historyCount = calculator.History.Count;
+        IsExpressionEditing = false;
+        ExpressionSelectionLength = 0;
+        ExpressionUnfocusRequestTick++;
+
+        if (isMemoryRecall)
         {
-            IsExpressionEditing = false;
+            Expression = string.Empty;
         }
 
         calculator.SetExpression(Expression);
         calculator.Press(key);
+        var historyGrew = calculator.History.Count > historyCount;
         Expression = calculator.Expression;
         ExpressionCursorPosition = Expression.Length;
-        startNewExpressionOnNextInput = key is "MS" or "M+" or "M-";
         HasMemoryRegister = calculator.HasMemoryRegister;
+        startNewExpressionOnNextInput = !isMemoryRecall;
+        if (historyGrew)
+        {
+            SaveHistory();
+            RefreshHistory(force: true);
+        }
+
         UpdateDisplay();
+        startNewExpressionOnNextInput = true;
     }
 
     [RelayCommand]
@@ -373,6 +384,7 @@ public sealed partial class MainViewModel : ObservableObject
         Expression = calculator.Expression;
         ExpressionCursorPosition = Expression.Length;
         startNewExpressionOnNextInput = true;
+        ExpressionUnfocusRequestTick++;
         SaveHistory();
         RefreshHistory(force: true);
         UpdateDisplay();
@@ -385,8 +397,6 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void Clear()
     {
-        var snapshot = Expression;
-        var memoSnapshot = CurrentMemo;
         IsExpressionEditing = false;
         ExpressionCursorPosition = 0;
         ExpressionSelectionLength = 0;
@@ -394,49 +404,6 @@ public sealed partial class MainViewModel : ObservableObject
         CurrentMemo = string.Empty;
         calculator.Press("AC");
         Expression = calculator.Expression;
-        UpdateDisplay();
-
-        if (!string.IsNullOrEmpty(snapshot))
-        {
-            undoExpressionSnapshot = snapshot;
-            undoMemoSnapshot = memoSnapshot;
-            _ = ShowUndoToastAsync(localize("Toast_Cleared"));
-        }
-    }
-
-    private async Task ShowUndoToastAsync(string message)
-    {
-        ToastMessage = message;
-        IsToastVisible = true;
-        IsToastActionVisible = true;
-        var token = ++toastDismissToken;
-        await Task.Delay(5000);
-        if (token == toastDismissToken)
-        {
-            IsToastVisible = false;
-            IsToastActionVisible = false;
-            undoExpressionSnapshot = null;
-            undoMemoSnapshot = string.Empty;
-        }
-    }
-
-    [RelayCommand]
-    private void UndoClear()
-    {
-        if (undoExpressionSnapshot is null)
-        {
-            return;
-        }
-
-        Expression = undoExpressionSnapshot;
-        CurrentMemo = undoMemoSnapshot;
-        calculator.SetExpression(Expression);
-        startNewExpressionOnNextInput = false;
-        ExpressionCursorPosition = Expression.Length;
-        undoExpressionSnapshot = null;
-        undoMemoSnapshot = string.Empty;
-        IsToastVisible = false;
-        IsToastActionVisible = false;
         UpdateDisplay();
     }
 
@@ -608,6 +575,25 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task EditMemo()
     {
+        if (startNewExpressionOnNextInput)
+        {
+            var latestCalculation = calculator.History.FirstOrDefault(static entry => entry.Kind == StandardHistoryEntryKind.Calculation);
+            if (latestCalculation is not null)
+            {
+                var historyNote = await dialogs.EditHistoryNoteAsync(latestCalculation);
+                if (historyNote is null)
+                {
+                    return;
+                }
+
+                calculator.UpdateHistoryNote(latestCalculation, historyNote);
+                CurrentMemo = string.Empty;
+                SaveHistory();
+                RefreshHistory(force: true);
+                return;
+            }
+        }
+
         var prompt = string.IsNullOrWhiteSpace(Expression) ? "Current calculation" : Expression;
         var note = await dialogs.EditCurrentMemoAsync(prompt, CurrentMemo);
         if (note is null)
