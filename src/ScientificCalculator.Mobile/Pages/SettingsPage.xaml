@@ -133,7 +133,7 @@
                         TextColor="{DynamicResource ButtonTextLight}" />
                 </Grid>
 
-                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
+                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,*,*" RowSpacing="6" ColumnSpacing="6">
                     <Button
                         AutomationId="Settings_UnitsButton"
                         BackgroundColor="{DynamicResource ScientificKey}"
@@ -144,8 +144,18 @@
                         Text="{loc:Translate Settings_Units}"
                         TextColor="{DynamicResource ButtonTextLight}" />
                     <Button
-                        AutomationId="Settings_StatsButton"
+                        AutomationId="Settings_CurrencyButton"
                         Grid.Column="1"
+                        BackgroundColor="{DynamicResource ScientificKey}"
+                        Command="{Binding OpenCurrencyCommand}"
+                        CornerRadius="8"
+                        FontSize="12"
+                        SemanticProperties.Description="{loc:Translate A11y_Settings_Currency}"
+                        Text="{loc:Translate Settings_Currency}"
+                        TextColor="{DynamicResource ButtonTextLight}" />
+                    <Button
+                        AutomationId="Settings_StatsButton"
+                        Grid.Column="2"
                         BackgroundColor="{DynamicResource ScientificKey}"
                         Command="{Binding OpenStatisticsCommand}"
                         CornerRadius="8"
@@ -155,7 +165,7 @@
                         TextColor="{DynamicResource ButtonTextLight}" />
                     <Button
                         AutomationId="Settings_GraphButton"
-                        Grid.Column="2"
+                        Grid.Row="1"
                         BackgroundColor="{DynamicResource ScientificKey}"
                         Command="{Binding OpenGraphCommand}"
                         CornerRadius="8"
@@ -165,7 +175,8 @@
                         TextColor="{DynamicResource ButtonTextLight}" />
                     <Button
                         AutomationId="Settings_ProgrammerButton"
-                        Grid.Column="3"
+                        Grid.Row="1"
+                        Grid.Column="1"
                         BackgroundColor="{DynamicResource ScientificKey}"
                         Command="{Binding OpenProgrammerCommand}"
                         CornerRadius="8"

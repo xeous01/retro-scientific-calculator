@@ -9,7 +9,7 @@ script by calling dotnet publish / adb / aapt directly.
 
 [CmdletBinding()]
 param(
-    [ValidateSet('doctor','build','install','launch','run','stop','uninstall','packages','nav3','capture','all')]
+    [ValidateSet('doctor','build','install','launch','run','stop','uninstall','packages','nav3','orientation','tap','capture','all')]
     [string]$Action = 'all',
 
     [ValidateSet('auto','emulator','galaxy','both')]
@@ -19,6 +19,8 @@ param(
     [string]$Configuration = 'auto',
 
     [string]$Label,
+    [int]$TapX = -1,
+    [int]$TapY = -1,
     [string]$PackageId,
     [switch]$Both,
     [switch]$SkipBuild,
@@ -215,9 +217,38 @@ function Invoke-ThreeButtonNavigation([string]$serial, [string]$kind) {
     return $exit
 }
 
+function Invoke-EmulatorOrientationUnlocked([string]$serial, [string]$kind) {
+    if ($kind -ne 'emulator') {
+        Write-Error 'orientation is only allowed on emulator targets. Do not change rotation mode on a physical Galaxy.'
+        return 4
+    }
+    Write-Step "Unlock emulator orientation [$kind $serial]"
+    if ($DryRun) { return 0 }
+    & $AdbPath -s $serial shell settings put system user_rotation 0 | Out-Null
+    $exit = $LASTEXITCODE
+    & $AdbPath -s $serial shell settings put system accelerometer_rotation 1 | Out-Null
+    & $AdbPath -s $serial shell cmd statusbar collapse | Out-Null
+    Start-Sleep -Milliseconds 400
+    return $exit
+}
+
+function Invoke-Tap([string]$serial, [string]$kind) {
+    if ($TapX -lt 0 -or $TapY -lt 0) {
+        Write-Error '-TapX and -TapY are required for -Action tap.'
+        return 5
+    }
+    Write-Step "Tap [$kind $serial]"
+    Write-Info "x=$TapX y=$TapY"
+    if ($DryRun) { return 0 }
+    & $AdbPath -s $serial shell input tap $TapX $TapY | Out-Null
+    return $LASTEXITCODE
+}
+
 function Ensure-EmulatorMouseControls([string]$serial, [string]$kind) {
     if ($kind -ne 'emulator') { return 0 }
-    return Invoke-ThreeButtonNavigation $serial $kind
+    $navExit = Invoke-ThreeButtonNavigation $serial $kind
+    if ($navExit -ne 0) { return $navExit }
+    return Invoke-EmulatorOrientationUnlocked $serial $kind
 }
 
 function Get-CurrentOrientation([string]$serial) {
@@ -273,8 +304,8 @@ function Invoke-Capture([string]$serial, [string]$kind) {
             $captures += (Save-Capture $serial $kind 'landscape')
         }
         finally {
-            if ($origUser -match '^\d+$') { & $AdbPath -s $serial shell settings put system user_rotation $origUser | Out-Null }
-            if ($origAuto -match '^\d+$') { & $AdbPath -s $serial shell settings put system accelerometer_rotation $origAuto | Out-Null }
+            & $AdbPath -s $serial shell settings put system user_rotation 0 | Out-Null
+            & $AdbPath -s $serial shell settings put system accelerometer_rotation 1 | Out-Null
         }
     }
     else {
@@ -347,6 +378,8 @@ foreach ($p in $picks) {
         uninstallExit = $null
         packagesExit  = $null
         nav3Exit      = $null
+        orientationExit = $null
+        tapExit       = $null
         captureExit   = $null
     }
 
@@ -405,6 +438,14 @@ foreach ($p in $picks) {
         $row.nav3Exit = Invoke-ThreeButtonNavigation $serial $kind
         if ($row.nav3Exit -ne 0) { if (4 -gt $worstExit) { $worstExit = 4 } }
     }
+    elseif ($Action -eq 'orientation') {
+        $row.orientationExit = Invoke-EmulatorOrientationUnlocked $serial $kind
+        if ($row.orientationExit -ne 0) { if (4 -gt $worstExit) { $worstExit = 4 } }
+    }
+    elseif ($Action -eq 'tap') {
+        $row.tapExit = Invoke-Tap $serial $kind
+        if ($row.tapExit -ne 0) { if (5 -gt $worstExit) { $worstExit = 5 } }
+    }
     elseif ($Action -eq 'capture') {
         $caps = Invoke-Capture $serial $kind
         $row.captureExit = if ($caps -and @($caps | Where-Object { $_ }).Count -gt 0) { 0 } else { 5 }
@@ -420,8 +461,8 @@ Save-LastRun $Action $results $captures
 Write-Host ''
 Write-Step 'Summary'
 foreach ($r in $results) {
-    Write-Host ("    {0,-9} {1,-18} cfg={2,-7} build={3} install={4} launch={5} stop={6} uninstall={7} packages={8} nav3={9} capture={10}" -f `
-        $r.target, $r.serial, $r.configuration, $r.buildExit, $r.installExit, $r.launchExit, $r.stopExit, $r.uninstallExit, $r.packagesExit, $r.nav3Exit, $r.captureExit)
+    Write-Host ("    {0,-9} {1,-18} cfg={2,-7} build={3} install={4} launch={5} stop={6} uninstall={7} packages={8} nav3={9} orientation={10} tap={11} capture={12}" -f `
+        $r.target, $r.serial, $r.configuration, $r.buildExit, $r.installExit, $r.launchExit, $r.stopExit, $r.uninstallExit, $r.packagesExit, $r.nav3Exit, $r.orientationExit, $r.tapExit, $r.captureExit)
     if ($r.apk) { Write-Host "      apk: $($r.apk)" -ForegroundColor DarkGray }
 }
 if ($captures) {

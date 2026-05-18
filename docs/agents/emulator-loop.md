@@ -15,6 +15,7 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 - 헤드리스 에뮬레이터(`-no-window`)는 **사용하지 않는다**. 사용자가 마우스로 직접 컨트롤하는 GUI 창을 항상 띄워둔다.
 - **에뮬레이터 타깃 작업(`-Target emulator`, 자동 라우팅으로 에뮬레이터가 필요한 `all`/`install`/`launch`/`capture` 포함)을 수행해야 하는데 `adb devices`에 에뮬레이터가 없으면, 에이전트가 직접 `emulator.exe -avd <AVD> -netdelay none -netspeed full`로 일반 창모드 부팅을 시작한다.** 부팅은 백그라운드 프로세스로 띄우고, `emulator-*` 시리얼이 잡힌 뒤 `adb -s <serial> shell getprop sys.boot_completed`이 `1`이 될 때까지 최대 5분 폴링한다. 타임아웃이면 사용자에게 보고하고 중단. AVD 선택은 `emulator -list-avds` 결과의 첫 번째를 기본으로 하되, 사용자가 특정 AVD를 지정했으면 그것을 쓴다. **사용자에게 부팅을 떠넘기지 않는다.**
 - 에뮬레이터는 사용자가 항상 마우스로 **회전, 이전(Back), 홈(Home), 최근 앱(Recents)** 을 조작할 수 있는 상태여야 한다. 앱 설치/실행/재실행을 수행할 때는 `Deploy-AndCapture.ps1`이 먼저 `nav3` 상태를 적용해 화면 하단에 큰 `△ ○ □` 3-button navigation bar가 보이게 한다. 오른쪽 툴바의 작은 `△ ○ □`만 믿지 않는다.
+- 에뮬레이터 회전이 꼬여서 가로/세로가 옆으로 누워 보이거나, 세로 화면이 가로 방향으로 보이면 **회전 잠금 상태를 즉시 풀고 portrait 기준으로 복구**한다. `Deploy-AndCapture.ps1`은 에뮬레이터 `install`/`launch`/`run`/`all` 전에 `nav3`와 함께 `orientation` 복구를 자동 적용한다. 수동 복구가 필요하면 `Deploy-AndCapture.ps1 -Action orientation -Target emulator`를 사용한다. 이 동작은 갤럭시 실기기에는 적용하지 않는다.
 - 사용자가 "확인해줘", "에뮬레이터에서 봐줘", "수정 후 빠르게 띄워줘"처럼 개발 중 UI 확인을 요청하면 **빠른 에뮬레이터 루프**를 우선 사용한다: `Deploy-AndCapture.ps1 -Action run -Target emulator`. 이 루프는 Debug APK에 어셈블리를 포함해 설치/실행하므로 Release AOT/trim 시간을 피한다.
 - 사용자가 "최종 APK", "최종 apk 실행", "APK 올려줘", "에뮬레이터에 설치해서 띄워줘"라고 하면 에뮬레이터에서도 **Release universal APK**를 빌드/설치/실행한다: `Deploy-AndCapture.ps1 -Action all -Target emulator -Configuration Release`. Debug APK는 Fast Deployment 전제라 APK만 설치하면 `No assemblies found in ... .__override__`로 바로 종료될 수 있다. 단, 개발 중 빠른 확인은 위 `run` 액션을 쓴다.
 - 코드가 바뀌지 않았고 기존 APK를 다시 설치/실행만 하면 되는 경우 `-SkipBuild`를 붙여 publish를 생략한다. 예: `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Release -SkipBuild`.
@@ -34,6 +35,7 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 | `uninstall` | 양쪽 앱 삭제 | 갤럭시 앱 삭제 | 에뮬레이터 앱 삭제 | 종료코드 2 |
 | `packages` | 사용자 설치 패키지 목록 | 갤럭시 패키지 목록 | 에뮬레이터 패키지 목록 | 종료코드 2 |
 | `nav3` | 지원 안 함 | 지원 안 함 | 3-button navigation 적용 | 종료코드 2 |
+| `orientation` | 지원 안 함 | 지원 안 함 | 자동 회전 잠금 해제 + portrait 기준 복구 | 종료코드 2 |
 | `capture` | **에뮬레이터 우선** 1대만 | 갤럭시 (회전 옵션 거부) | 에뮬만 | 종료코드 2 |
 
 `-Target emulator|galaxy|both` 명시는 자동 라우팅을 override 한다.
@@ -118,6 +120,10 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 # 에뮬레이터 내비게이션 버튼을 마우스로 클릭 가능하게 설정
 # install / launch / all 에서는 자동 적용되지만, 수동 복구가 필요하면 이 명령 사용
 .\scripts\agent-loop\Deploy-AndCapture.ps1 -Action nav3 -Target emulator
+
+# 에뮬레이터 회전이 꼬여 세로/가로가 옆으로 누워 보일 때 복구
+# install / launch / run / all 에서는 자동 적용된다
+.\scripts\agent-loop\Deploy-AndCapture.ps1 -Action orientation -Target emulator
 
 # 현재 화면 한 장 (회전 안 건드림)
 .\scripts\agent-loop\Deploy-AndCapture.ps1 -Action capture -Label graph-trace

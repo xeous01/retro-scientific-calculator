@@ -14,7 +14,7 @@ public sealed class ToolViewModelTests
 
         Assert.Equal(6, vm.ThemeOptions.Count);
         Assert.Equal(CalculatorTheme.PureDark, vm.SelectedTheme!.Theme);
-        Assert.Contains(vm.ThemeOptions, option => option.Theme == CalculatorTheme.SharpAluminum);
+        Assert.Contains(vm.ThemeOptions, option => option.Theme == CalculatorTheme.BrushedAluminum);
         Assert.Contains(vm.ThemeOptions, option => option.Theme == CalculatorTheme.EngineerWorkstation);
         Assert.Equal(5, vm.HapticIntensityLevel);
         Assert.Equal(4, vm.SoundVolumeLevel);
@@ -67,6 +67,17 @@ public sealed class ToolViewModelTests
         await vm.OpenUnitsCommand.ExecuteAsync(null);
 
         Assert.Equal("units", navigation.LastRoute);
+    }
+
+    [Fact]
+    public async Task Settings_OpenCurrencyNavigates()
+    {
+        var navigation = new FakeNavigationService();
+        var vm = CreateSettingsViewModel(navigation: navigation);
+
+        await vm.OpenCurrencyCommand.ExecuteAsync(null);
+
+        Assert.Equal("currency", navigation.LastRoute);
     }
 
     [Fact]
@@ -156,6 +167,42 @@ public sealed class ToolViewModelTests
     }
 
     [Fact]
+    public void UnitConverter_DeleteFavoriteRemovesAndPersistsFavorite()
+    {
+        var store = new FakeUnitConversionStore();
+        var vm = new UnitConverterViewModel(store);
+        vm.FromUnit = "m";
+        vm.ToUnit = "ft";
+        vm.PinCurrentPairCommand.Execute(null);
+        var favorite = Assert.Single(vm.FavoritePairs);
+
+        vm.DeleteFavoriteCommand.Execute(favorite);
+
+        Assert.Empty(vm.FavoritePairs);
+        Assert.Empty(store.Favorites);
+    }
+
+    [Fact]
+    public void UnitConverter_UseFavoriteAppliesPairAndKeepsCurrentInput()
+    {
+        var store = new FakeUnitConversionStore();
+        store.SaveFavorites([new UnitPair(UnitCategory.Length, "m", "ft")]);
+        var vm = new UnitConverterViewModel(store)
+        {
+            ValueText = "12",
+            FromUnit = "km",
+            ToUnit = "mi"
+        };
+
+        vm.UsePairCommand.Execute(vm.FavoritePairs[0]);
+
+        Assert.Equal("12", vm.ValueText);
+        Assert.Equal("m", vm.FromUnit);
+        Assert.Equal("ft", vm.ToUnit);
+        Assert.Equal("39.37007874 ft", vm.ResultText);
+    }
+
+    [Fact]
     public void UnitConverter_RestoresLastPairForCategory()
     {
         var store = new FakeUnitConversionStore();
@@ -207,6 +254,26 @@ public sealed class ToolViewModelTests
     }
 
     [Fact]
+    public void UnitConverter_UseRecentRestoresPairAndValue()
+    {
+        var store = new FakeUnitConversionStore();
+        store.SaveRecent([new UnitConversionRecord(UnitCategory.Length, "m", "cm", "3", "300")]);
+        var vm = new UnitConverterViewModel(store)
+        {
+            ValueText = "7",
+            FromUnit = "km",
+            ToUnit = "mi"
+        };
+
+        vm.UsePairCommand.Execute(vm.RecentConversions[0]);
+
+        Assert.Equal("3", vm.ValueText);
+        Assert.Equal("m", vm.FromUnit);
+        Assert.Equal("cm", vm.ToUnit);
+        Assert.Equal("300 cm", vm.ResultText);
+    }
+
+    [Fact]
     public void UnitConverter_FavoriteLabelUsesReadableArrowAndBothUnits()
     {
         var vm = new UnitConverterViewModel();
@@ -230,6 +297,100 @@ public sealed class ToolViewModelTests
         await Task.Delay(150);
 
         Assert.Equal("200 cm", vm.ResultText);
+    }
+
+    [Fact]
+    public async Task CurrencyConverter_ConvertsWithFetchedRate()
+    {
+        var rateService = new FakeCurrencyRateService(new CurrencyRateSnapshot("USD", "KRW", 1380m, new DateTimeOffset(2026, 5, 18, 12, 0, 0, TimeSpan.Zero)));
+        var store = new FakeCurrencyConversionStore();
+        var vm = new CurrencyConverterViewModel(rateService, store, CurrencyLocalize)
+        {
+            AmountText = "100",
+            FromCurrency = "USD",
+            ToCurrency = "KRW"
+        };
+
+        await vm.ConvertCommand.ExecuteAsync(null);
+
+        Assert.Equal("138000 KRW", vm.ResultText);
+        Assert.Contains("1 USD = 1380 KRW", vm.RateInfoText);
+        Assert.Single(vm.RecentConversions);
+        Assert.NotNull(store.LoadCachedRate("USD", "KRW"));
+    }
+
+    [Fact]
+    public async Task CurrencyConverter_UsesCachedRateWhenNetworkFails()
+    {
+        var store = new FakeCurrencyConversionStore();
+        store.SaveCachedRate(new CurrencyRateSnapshot("USD", "KRW", 1300m, new DateTimeOffset(2026, 5, 17, 12, 0, 0, TimeSpan.Zero)));
+        var vm = new CurrencyConverterViewModel(new FakeCurrencyRateService(null, shouldFail: true), store, CurrencyLocalize)
+        {
+            AmountText = "2",
+            FromCurrency = "USD",
+            ToCurrency = "KRW"
+        };
+
+        await vm.ConvertCommand.ExecuteAsync(null);
+
+        Assert.Equal("2600 KRW", vm.ResultText);
+        Assert.Contains("cached", vm.RateInfoText, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(string.Empty, vm.ErrorText);
+    }
+
+    [Fact]
+    public async Task CurrencyConverter_ShowsErrorWhenNoRateOrCache()
+    {
+        var vm = new CurrencyConverterViewModel(new FakeCurrencyRateService(null, shouldFail: true), new FakeCurrencyConversionStore(), CurrencyLocalize);
+
+        await vm.ConvertCommand.ExecuteAsync(null);
+
+        Assert.Equal("Rate unavailable", vm.ErrorText);
+    }
+
+    [Fact]
+    public void CurrencyConverter_FavoritesCanBeAddedUsedAndDeleted()
+    {
+        var store = new FakeCurrencyConversionStore();
+        var vm = new CurrencyConverterViewModel(new FakeCurrencyRateService(null), store, CurrencyLocalize)
+        {
+            AmountText = "7",
+            FromCurrency = "USD",
+            ToCurrency = "KRW"
+        };
+
+        vm.AddFavoriteCommand.Execute(null);
+        var favorite = Assert.Single(vm.FavoritePairs);
+        vm.FromCurrency = "EUR";
+        vm.ToCurrency = "JPY";
+        vm.UsePairCommand.Execute(favorite);
+
+        Assert.Equal("7", vm.AmountText);
+        Assert.Equal("USD", vm.FromCurrency);
+        Assert.Equal("KRW", vm.ToCurrency);
+
+        vm.DeleteFavoriteCommand.Execute(favorite);
+        Assert.Empty(vm.FavoritePairs);
+        Assert.Empty(store.Favorites);
+    }
+
+    [Fact]
+    public void CurrencyConverter_RecentTapRestoresPairAndAmount()
+    {
+        var store = new FakeCurrencyConversionStore();
+        store.SaveRecent([new CurrencyConversionRecord("USD", "KRW", "25", "34500", 1380m, DateTimeOffset.Now)]);
+        var vm = new CurrencyConverterViewModel(new FakeCurrencyRateService(null), store, CurrencyLocalize)
+        {
+            AmountText = "1",
+            FromCurrency = "EUR",
+            ToCurrency = "JPY"
+        };
+
+        vm.UsePairCommand.Execute(vm.RecentConversions[0]);
+
+        Assert.Equal("25", vm.AmountText);
+        Assert.Equal("USD", vm.FromCurrency);
+        Assert.Equal("KRW", vm.ToCurrency);
     }
 
     [Fact]
@@ -952,11 +1113,11 @@ public sealed class ToolViewModelTests
 
         public IReadOnlyList<CalculatorTheme> Themes { get; } =
             [
-                CalculatorTheme.CasioGreen,
+                CalculatorTheme.ClassicGreen,
                 CalculatorTheme.PureDark,
                 CalculatorTheme.SolarLight,
                 CalculatorTheme.Sepia,
-                CalculatorTheme.SharpAluminum,
+                CalculatorTheme.BrushedAluminum,
                 CalculatorTheme.EngineerWorkstation
             ];
 
@@ -1077,6 +1238,71 @@ public sealed class ToolViewModelTests
         {
             lastPairs[pair.Category] = pair;
         }
+    }
+
+    private sealed class FakeCurrencyRateService(CurrencyRateSnapshot? snapshot, bool shouldFail = false) : ICurrencyRateService
+    {
+        public Task<CurrencyRateSnapshot> GetLatestRateAsync(string fromCurrency, string toCurrency, CancellationToken cancellationToken = default)
+        {
+            if (shouldFail || snapshot is null)
+            {
+                throw new InvalidOperationException("No rate");
+            }
+
+            return Task.FromResult(snapshot);
+        }
+    }
+
+    private sealed class FakeCurrencyConversionStore : ICurrencyConversionStore
+    {
+        private readonly Dictionary<string, CurrencyRateSnapshot> cachedRates = [];
+
+        public List<CurrencyPair> Favorites { get; private set; } = [];
+
+        public List<CurrencyConversionRecord> Recent { get; private set; } = [];
+
+        public IReadOnlyList<CurrencyPair> LoadFavorites()
+        {
+            return Favorites;
+        }
+
+        public IReadOnlyList<CurrencyConversionRecord> LoadRecent()
+        {
+            return Recent;
+        }
+
+        public CurrencyRateSnapshot? LoadCachedRate(string fromCurrency, string toCurrency)
+        {
+            return cachedRates.TryGetValue($"{fromCurrency}:{toCurrency}", out var snapshot) ? snapshot : null;
+        }
+
+        public void SaveFavorites(IReadOnlyList<CurrencyPair> favorites)
+        {
+            Favorites = favorites.ToList();
+        }
+
+        public void SaveRecent(IReadOnlyList<CurrencyConversionRecord> recent)
+        {
+            Recent = recent.ToList();
+        }
+
+        public void SaveCachedRate(CurrencyRateSnapshot snapshot)
+        {
+            cachedRates[$"{snapshot.FromCurrency}:{snapshot.ToCurrency}"] = snapshot;
+        }
+    }
+
+    private static string CurrencyLocalize(string key)
+    {
+        return key switch
+        {
+            "Currency_Rate_NotLoaded" => "Rate not loaded",
+            "Currency_Rate_Updated" => "1 {0} = {2} {1} · Updated {3}",
+            "Currency_Rate_Cached" => "1 {0} = {2} {1} · Cached {3}",
+            "Error_Currency_Input" => "Enter an amount",
+            "Error_Currency_RateUnavailable" => "Rate unavailable",
+            _ => key
+        };
     }
 
     private sealed class FakeClipboardService : IClipboardService

@@ -42,6 +42,11 @@ public partial class MainPage : ContentPage
         OnPropertyChanged(nameof(UseHistoryEntryCommand));
     }
 
+    protected override bool OnBackButtonPressed()
+    {
+        return ViewModel.TryHandleBackNavigation() || base.OnBackButtonPressed();
+    }
+
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);

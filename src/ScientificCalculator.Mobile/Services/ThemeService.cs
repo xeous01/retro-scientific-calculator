@@ -17,11 +17,11 @@ public sealed class ThemeService : IThemeService
 
     public IReadOnlyList<CalculatorTheme> Themes { get; } =
     [
-        CalculatorTheme.CasioGreen,
+        CalculatorTheme.ClassicGreen,
         CalculatorTheme.PureDark,
         CalculatorTheme.SolarLight,
         CalculatorTheme.Sepia,
-        CalculatorTheme.SharpAluminum,
+        CalculatorTheme.BrushedAluminum,
         CalculatorTheme.EngineerWorkstation
     ];
 
@@ -43,10 +43,10 @@ public sealed class ThemeService : IThemeService
 
     private static CalculatorTheme ReadSavedTheme()
     {
-        var saved = Preferences.Default.Get(ThemePreferenceKey, CalculatorTheme.CasioGreen.ToString());
+        var saved = Preferences.Default.Get(ThemePreferenceKey, CalculatorTheme.ClassicGreen.ToString());
         return Enum.TryParse<CalculatorTheme>(saved, out var theme)
             ? theme
-            : CalculatorTheme.CasioGreen;
+            : CalculatorTheme.ClassicGreen;
     }
 
     private static void ReplaceThemeDictionary(ResourceDictionary resources, CalculatorTheme theme)
@@ -70,9 +70,9 @@ public sealed class ThemeService : IThemeService
             CalculatorTheme.PureDark => new PureDark(),
             CalculatorTheme.SolarLight => new SolarLight(),
             CalculatorTheme.Sepia => new Sepia(),
-            CalculatorTheme.SharpAluminum => new SharpAluminum(),
+            CalculatorTheme.BrushedAluminum => new BrushedAluminum(),
             CalculatorTheme.EngineerWorkstation => new EngineerWorkstation(),
-            _ => new CasioGreen()
+            _ => new ClassicGreen()
         };
     }
 }

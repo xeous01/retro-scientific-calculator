@@ -77,6 +77,10 @@ public static class MauiProgram
         // a tool page closes, and the cold-launch path never touches them.
         builder.Services.AddTransient<IHistoryExportService, HistoryExportService>();
         builder.Services.AddTransient<IUnitConversionStore, UnitConversionStore>();
+        builder.Services.AddTransient<IProgrammerConversionStore, ProgrammerConversionStore>();
+        builder.Services.AddSingleton<ICurrencyConversionStore, CurrencyConversionStore>();
+        builder.Services.AddSingleton(_ => new HttpClient());
+        builder.Services.AddSingleton<ICurrencyRateService, FrankfurterCurrencyRateService>();
         builder.Services.AddTransient<IGraphExportService, GraphExportService>();
         builder.Services.AddTransient<IMainPageDialogs, MainPageDialogs>();
         builder.Services.AddTransient<MainViewModel>(services =>
@@ -118,6 +122,14 @@ public static class MauiProgram
                 services.GetRequiredService<IUnitConversionStore>(),
                 key => localization[key]);
         });
+        builder.Services.AddTransient<CurrencyConverterViewModel>(services =>
+        {
+            var localization = services.GetRequiredService<ILocalizationService>();
+            return new CurrencyConverterViewModel(
+                services.GetRequiredService<ICurrencyRateService>(),
+                services.GetRequiredService<ICurrencyConversionStore>(),
+                key => localization[key]);
+        });
         builder.Services.AddTransient<StatisticsViewModel>(services =>
         {
             var localization = services.GetRequiredService<ILocalizationService>();
@@ -126,7 +138,9 @@ public static class MauiProgram
         builder.Services.AddTransient<ProgrammerViewModel>(services =>
         {
             var localization = services.GetRequiredService<ILocalizationService>();
-            return new ProgrammerViewModel(key => localization[key]);
+            return new ProgrammerViewModel(
+                services.GetRequiredService<IProgrammerConversionStore>(),
+                key => localization[key]);
         });
         builder.Services.AddTransient<GraphViewModel>(services =>
         {

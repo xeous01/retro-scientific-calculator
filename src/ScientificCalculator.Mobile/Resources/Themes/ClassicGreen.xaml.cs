@@ -1,8 +1,8 @@
 namespace ScientificCalculator.Mobile.Resources.Themes;
 
-public partial class CasioGreen : ResourceDictionary
+public partial class ClassicGreen : ResourceDictionary
 {
-    public CasioGreen()
+    public ClassicGreen()
     {
         InitializeComponent();
     }

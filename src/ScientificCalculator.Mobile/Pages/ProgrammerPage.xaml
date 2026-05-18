@@ -4,87 +4,103 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:loc="clr-namespace:ScientificCalculator.Mobile.Markup"
+    xmlns:pages="clr-namespace:ScientificCalculator.Mobile.Pages"
     xmlns:vm="clr-namespace:ScientificCalculator.Mobile.ViewModels"
     x:DataType="vm:ProgrammerViewModel"
+    x:Name="RootPage"
     BackgroundColor="{DynamicResource PageBackground}"
     Shell.NavBarIsVisible="False"
     Title="{loc:Translate Programmer_Title}">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="18" Spacing="12">
-
-            <Label
-                FontFamily="OpenSansSemibold"
-                FontSize="22"
-                Text="{loc:Translate Programmer_Title}"
-                TextColor="{DynamicResource PrimaryText}" />
-
-            <Border
-                Padding="12"
-                BackgroundColor="{DynamicResource PanelBackground}"
-                Stroke="{DynamicResource PanelStroke}"
-                StrokeThickness="1.2">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="8" />
-                </Border.StrokeShape>
-                <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="60,*" RowSpacing="6" ColumnSpacing="10">
-                    <Label Grid.Row="0" Grid.Column="0" Text="{loc:Translate Programmer_Hex}" FontFamily="OpenSansSemibold" TextColor="{DynamicResource SecondaryText}" VerticalTextAlignment="Center" />
-                    <Label Grid.Row="0" Grid.Column="1" AutomationId="Programmer_HexValue" Text="{Binding HexDisplay}" FontFamily="Dseg7ClassicBold" FontSize="20" TextColor="{DynamicResource PrimaryText}" HorizontalTextAlignment="End" />
-
-                    <Label Grid.Row="1" Grid.Column="0" Text="{loc:Translate Programmer_Dec}" FontFamily="OpenSansSemibold" TextColor="{DynamicResource SecondaryText}" VerticalTextAlignment="Center" />
-                    <Label Grid.Row="1" Grid.Column="1" AutomationId="Programmer_DecValue" Text="{Binding DecDisplay}" FontFamily="Dseg7ClassicBold" FontSize="20" TextColor="{DynamicResource PrimaryText}" HorizontalTextAlignment="End" />
-
-                    <Label Grid.Row="2" Grid.Column="0" Text="{loc:Translate Programmer_Oct}" FontFamily="OpenSansSemibold" TextColor="{DynamicResource SecondaryText}" VerticalTextAlignment="Center" />
-                    <Label Grid.Row="2" Grid.Column="1" AutomationId="Programmer_OctValue" Text="{Binding OctDisplay}" FontFamily="Dseg7ClassicBold" FontSize="20" TextColor="{DynamicResource PrimaryText}" HorizontalTextAlignment="End" />
-
-                    <Label Grid.Row="3" Grid.Column="0" Text="{loc:Translate Programmer_Bin}" FontFamily="OpenSansSemibold" TextColor="{DynamicResource SecondaryText}" VerticalTextAlignment="Center" />
-                    <Label Grid.Row="3" Grid.Column="1" AutomationId="Programmer_BinValue" Text="{Binding BinDisplay}" FontFamily="Dseg7ClassicBold" FontSize="16" TextColor="{DynamicResource PrimaryText}" HorizontalTextAlignment="End" LineBreakMode="TailTruncation" />
-                </Grid>
-            </Border>
-
-            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
-                <Button AutomationId="Programmer_BaseBin" Grid.Column="0" Text="{loc:Translate Programmer_Bin}" Command="{Binding SetActiveBaseCommand}" CommandParameter="BIN" FontSize="13" />
-                <Button AutomationId="Programmer_BaseOct" Grid.Column="1" Text="{loc:Translate Programmer_Oct}" Command="{Binding SetActiveBaseCommand}" CommandParameter="OCT" FontSize="13" />
-                <Button AutomationId="Programmer_BaseDec" Grid.Column="2" Text="{loc:Translate Programmer_Dec}" Command="{Binding SetActiveBaseCommand}" CommandParameter="DEC" FontSize="13" />
-                <Button AutomationId="Programmer_BaseHex" Grid.Column="3" Text="{loc:Translate Programmer_Hex}" Command="{Binding SetActiveBaseCommand}" CommandParameter="HEX" FontSize="13" />
-            </Grid>
-
-            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
-                <Button AutomationId="Programmer_And" Grid.Column="0" Text="{loc:Translate Programmer_And}" Command="{Binding PressKeyCommand}" CommandParameter="AND" FontSize="13" />
-                <Button AutomationId="Programmer_Or" Grid.Column="1" Text="{loc:Translate Programmer_Or}" Command="{Binding PressKeyCommand}" CommandParameter="OR" FontSize="13" />
-                <Button AutomationId="Programmer_Xor" Grid.Column="2" Text="{loc:Translate Programmer_Xor}" Command="{Binding PressKeyCommand}" CommandParameter="XOR" FontSize="13" />
-                <Button AutomationId="Programmer_Not" Grid.Column="3" Text="{loc:Translate Programmer_Not}" Command="{Binding PressKeyCommand}" CommandParameter="NOT" FontSize="13" />
-            </Grid>
-
-            <Grid ColumnDefinitions="*,*,*,*,*,*,*,*" ColumnSpacing="4">
-                <Button AutomationId="Programmer_Shl" Grid.Column="0" Text="{loc:Translate Programmer_Shl}" Command="{Binding PressKeyCommand}" CommandParameter="&lt;&lt;" FontSize="13" />
-                <Button AutomationId="Programmer_Shr" Grid.Column="1" Text="{loc:Translate Programmer_Shr}" Command="{Binding PressKeyCommand}" CommandParameter="&gt;&gt;" FontSize="13" />
-                <Button AutomationId="Programmer_A" Grid.Column="2" Text="A" Command="{Binding PressKeyCommand}" CommandParameter="A" FontSize="13" />
-                <Button AutomationId="Programmer_B" Grid.Column="3" Text="B" Command="{Binding PressKeyCommand}" CommandParameter="B" FontSize="13" />
-                <Button AutomationId="Programmer_C" Grid.Column="4" Text="C" Command="{Binding PressKeyCommand}" CommandParameter="C" FontSize="13" />
-                <Button AutomationId="Programmer_D" Grid.Column="5" Text="D" Command="{Binding PressKeyCommand}" CommandParameter="D" FontSize="13" />
-                <Button AutomationId="Programmer_E" Grid.Column="6" Text="E" Command="{Binding PressKeyCommand}" CommandParameter="E" FontSize="13" />
-                <Button AutomationId="Programmer_F" Grid.Column="7" Text="F" Command="{Binding PressKeyCommand}" CommandParameter="F" FontSize="13" />
-            </Grid>
-
-            <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="48,48,48,48" ColumnSpacing="6" RowSpacing="6">
-                <Button AutomationId="Programmer_7" Grid.Row="0" Grid.Column="0" Text="7" Command="{Binding PressKeyCommand}" CommandParameter="7" FontSize="16" />
-                <Button AutomationId="Programmer_8" Grid.Row="0" Grid.Column="1" Text="8" Command="{Binding PressKeyCommand}" CommandParameter="8" FontSize="16" />
-                <Button AutomationId="Programmer_9" Grid.Row="0" Grid.Column="2" Text="9" Command="{Binding PressKeyCommand}" CommandParameter="9" FontSize="16" />
-                <Button AutomationId="Programmer_Backspace" Grid.Row="0" Grid.Column="3" Text="{loc:Translate Programmer_Backspace}" Command="{Binding PressKeyCommand}" CommandParameter="⌫" FontSize="16" />
-
-                <Button AutomationId="Programmer_4" Grid.Row="1" Grid.Column="0" Text="4" Command="{Binding PressKeyCommand}" CommandParameter="4" FontSize="16" />
-                <Button AutomationId="Programmer_5" Grid.Row="1" Grid.Column="1" Text="5" Command="{Binding PressKeyCommand}" CommandParameter="5" FontSize="16" />
-                <Button AutomationId="Programmer_6" Grid.Row="1" Grid.Column="2" Text="6" Command="{Binding PressKeyCommand}" CommandParameter="6" FontSize="16" />
-                <Button AutomationId="Programmer_Clear" Grid.Row="1" Grid.Column="3" Text="{loc:Translate Programmer_Clear}" Command="{Binding PressKeyCommand}" CommandParameter="AC" FontSize="14" />
-
-                <Button AutomationId="Programmer_1" Grid.Row="2" Grid.Column="0" Text="1" Command="{Binding PressKeyCommand}" CommandParameter="1" FontSize="16" />
-                <Button AutomationId="Programmer_2" Grid.Row="2" Grid.Column="1" Text="2" Command="{Binding PressKeyCommand}" CommandParameter="2" FontSize="16" />
-                <Button AutomationId="Programmer_3" Grid.Row="2" Grid.Column="2" Text="3" Command="{Binding PressKeyCommand}" CommandParameter="3" FontSize="16" />
-                <Button AutomationId="Programmer_Equals" Grid.Row="2" Grid.Column="3" Grid.RowSpan="2" Text="{loc:Translate Programmer_Equals}" Command="{Binding PressKeyCommand}" CommandParameter="=" FontSize="18" />
-
-                <Button AutomationId="Programmer_0" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Text="0" Command="{Binding PressKeyCommand}" CommandParameter="0" FontSize="16" />
-            </Grid>
+    <Grid x:Name="ProgrammerLayout" Padding="18" RowSpacing="12" ColumnSpacing="14">
+        <VerticalStackLayout x:Name="ProgrammerHeader" IsVisible="False" Spacing="1">
+            <Label FontFamily="OpenSansSemibold" FontSize="22" Text="{loc:Translate Programmer_Title}" TextColor="{DynamicResource PrimaryText}" />
+            <Label AutomationId="Programmer_Hint" FontSize="12" Opacity="0.85" Text="{loc:Translate Empty_ProgrammerHint}" TextColor="{DynamicResource SecondaryText}" />
         </VerticalStackLayout>
-    </ScrollView>
+
+        <VerticalStackLayout x:Name="ProgrammerControlPanel" Spacing="10">
+            <VerticalStackLayout x:Name="ProgrammerInputPanel" Spacing="8">
+                <VerticalStackLayout Spacing="2">
+                    <Label FontFamily="OpenSansSemibold" FontSize="13" Text="{loc:Translate Programmer_Value}" TextColor="{DynamicResource SecondaryText}" />
+                    <Entry AutomationId="Programmer_ValueEntry" Keyboard="Text" Placeholder="{loc:Translate Programmer_Value}" Text="{Binding ValueText, Mode=TwoWay}" SemanticProperties.Description="{loc:Translate A11y_Programmer_Value}" />
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <VerticalStackLayout Spacing="2">
+                        <Label FontFamily="OpenSansSemibold" FontSize="13" Text="{loc:Translate Programmer_From}" TextColor="{DynamicResource SecondaryText}" />
+                        <Picker AutomationId="Programmer_FromPicker" ItemDisplayBinding="{Binding Label, x:DataType=vm:ProgrammerBaseOption}" ItemsSource="{Binding BaseOptions}" SelectedItem="{Binding FromBaseOption, Mode=TwoWay}" Title="{loc:Translate Programmer_From}" SemanticProperties.Description="{loc:Translate A11y_Programmer_From}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="2">
+                        <Label FontFamily="OpenSansSemibold" FontSize="13" Text="{loc:Translate Programmer_To}" TextColor="{DynamicResource SecondaryText}" />
+                        <Picker AutomationId="Programmer_ToPicker" ItemDisplayBinding="{Binding Label, x:DataType=vm:ProgrammerBaseOption}" ItemsSource="{Binding BaseOptions}" SelectedItem="{Binding ToBaseOption, Mode=TwoWay}" Title="{loc:Translate Programmer_To}" SemanticProperties.Description="{loc:Translate A11y_Programmer_To}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <Button AutomationId="Programmer_ConvertButton" BackgroundColor="{DynamicResource AccentKey}" Command="{Binding ConvertCommand}" CornerRadius="8" Text="{loc:Translate Programmer_Convert}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Programmer_Convert}" />
+                    <Button AutomationId="Programmer_PinFavoriteButton" Grid.Column="1" BackgroundColor="{DynamicResource ToolbarKey}" Command="{Binding PinCurrentPairCommand}" CornerRadius="8" Text="{loc:Translate Programmer_Pin}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Programmer_Pin}" />
+                </Grid>
+
+                <Label Text="{Binding ErrorText}" TextColor="{DynamicResource DangerText}" IsVisible="{Binding ErrorText, Converter={StaticResource StringNotEmptyConverter}}" />
+            </VerticalStackLayout>
+
+            <Border x:Name="ProgrammerResultDisplay" Padding="16" BackgroundColor="{DynamicResource DisplayBackground}" Stroke="{DynamicResource PanelStroke}" StrokeThickness="1.5">
+                <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                <Label AutomationId="Programmer_Result" FontFamily="monospace" FontSize="28" HorizontalTextAlignment="End" LineBreakMode="WordWrap" Text="{Binding ResultText}" TextColor="{DynamicResource PrimaryText}" />
+            </Border>
+        </VerticalStackLayout>
+
+        <Grid x:Name="ProgrammerListsPanel" RowDefinitions="Auto,*" ColumnDefinitions="*,*" ColumnSpacing="12">
+            <Label FontFamily="OpenSansSemibold" FontSize="15" Text="{loc:Translate Programmer_Favorites}" TextColor="{DynamicResource PrimaryText}" />
+            <ScrollView Grid.Row="1" AutomationId="Programmer_FavoritesList" SemanticProperties.Description="{loc:Translate A11y_Programmer_Favorites}">
+                <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding FavoritePairs}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ProgrammerPairItem">
+                            <Border Padding="12,10" BackgroundColor="{DynamicResource ToolbarKey}" StrokeThickness="0">
+                                <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Label FontFamily="OpenSansRegular" FontSize="14" HorizontalTextAlignment="Center" LineBreakMode="WordWrap" MaxLines="2" Text="{Binding Label}" TextColor="{DynamicResource ButtonTextLight}" VerticalTextAlignment="Center">
+                                        <Label.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding UsePairCommand, Source={x:Reference RootPage}, x:DataType=pages:ProgrammerPage}"
+                                                                  CommandParameter="{Binding .}" />
+                                        </Label.GestureRecognizers>
+                                    </Label>
+                                    <Button Grid.Column="1"
+                                            Text="×"
+                                            Command="{Binding DeleteFavoriteCommand, Source={x:Reference RootPage}, x:DataType=pages:ProgrammerPage}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="Transparent"
+                                            TextColor="{DynamicResource ButtonTextLight}"
+                                            FontSize="20"
+                                            MinimumWidthRequest="44"
+                                            MinimumHeightRequest="44"
+                                            Padding="0"
+                                            SemanticProperties.Description="{loc:Translate A11y_Programmer_DeleteFavorite}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <Label Grid.Column="1" FontFamily="OpenSansSemibold" FontSize="15" Text="{loc:Translate Programmer_Recent}" TextColor="{DynamicResource PrimaryText}" />
+            <ScrollView Grid.Row="1" Grid.Column="1" AutomationId="Programmer_RecentList" SemanticProperties.Description="{loc:Translate A11y_Programmer_Recent}">
+                <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding RecentConversions}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ProgrammerPairItem">
+                            <Border Padding="12,10" BackgroundColor="{DynamicResource ToolbarKey}" StrokeThickness="0">
+                                <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding UsePairCommand, Source={x:Reference RootPage}, x:DataType=pages:ProgrammerPage}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Label FontFamily="OpenSansRegular" FontSize="14" HorizontalTextAlignment="Center" LineBreakMode="WordWrap" MaxLines="2" Text="{Binding Label}" TextColor="{DynamicResource ButtonTextLight}" />
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
+    </Grid>
 </ContentPage>

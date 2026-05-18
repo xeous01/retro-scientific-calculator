@@ -21,11 +21,14 @@
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\IGraphExportService.cs" Link="Services\IGraphExportService.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\ISoundService.cs" Link="Services\ISoundService.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\IUnitConversionStore.cs" Link="Services\IUnitConversionStore.cs" />
+    <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\IProgrammerConversionStore.cs" Link="Services\IProgrammerConversionStore.cs" />
+    <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\ICurrencyRateService.cs" Link="Services\ICurrencyRateService.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\JsonHistoryRepository.cs" Link="Services\JsonHistoryRepository.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\IMotionSettings.cs" Link="Services\IMotionSettings.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\ViewModels\MainViewModel.cs" Link="ViewModels\MainViewModel.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\ViewModels\SettingsViewModel.cs" Link="ViewModels\SettingsViewModel.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\ViewModels\UnitConverterViewModel.cs" Link="ViewModels\UnitConverterViewModel.cs" />
+    <Compile Include="..\..\src\ScientificCalculator.Mobile\ViewModels\CurrencyConverterViewModel.cs" Link="ViewModels\CurrencyConverterViewModel.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\ViewModels\StatisticsViewModel.cs" Link="ViewModels\StatisticsViewModel.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\ViewModels\GraphViewModel.cs" Link="ViewModels\GraphViewModel.cs" />
   </ItemGroup>

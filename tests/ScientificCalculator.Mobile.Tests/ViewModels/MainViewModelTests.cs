@@ -303,6 +303,29 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
+    public void TryHandleBackNavigation_ClosesExpandedHistory()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.OpenHistoryCommand.Execute(null);
+
+        var handled = viewModel.TryHandleBackNavigation();
+
+        Assert.True(handled);
+        Assert.False(viewModel.IsHistoryExpanded);
+    }
+
+    [Fact]
+    public void TryHandleBackNavigation_AllowsSystemBackWhenHistoryIsClosed()
+    {
+        var viewModel = CreateViewModel();
+
+        var handled = viewModel.TryHandleBackNavigation();
+
+        Assert.False(handled);
+        Assert.False(viewModel.IsHistoryExpanded);
+    }
+
+    [Fact]
     public async Task OpenSettingsCommand_NavigatesToSettings()
     {
         var navigation = new FakeNavigationService();

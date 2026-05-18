@@ -2,11 +2,11 @@ namespace ScientificCalculator.Mobile.Services;
 
 public enum CalculatorTheme
 {
-    CasioGreen,
+    ClassicGreen,
     PureDark,
     SolarLight,
     Sepia,
-    SharpAluminum,
+    BrushedAluminum,
     EngineerWorkstation
 }
 

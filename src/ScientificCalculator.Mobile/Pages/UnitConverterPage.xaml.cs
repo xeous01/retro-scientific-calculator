@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using ScientificCalculator.Mobile.ViewModels;
 
@@ -5,11 +6,24 @@ namespace ScientificCalculator.Mobile.Pages;
 
 public partial class UnitConverterPage : ContentPage
 {
+    public IRelayCommand<UnitPairItem?>? UsePairCommand =>
+        (BindingContext as UnitConverterViewModel)?.UsePairCommand;
+
+    public IRelayCommand<UnitPairItem?>? DeleteFavoriteCommand =>
+        (BindingContext as UnitConverterViewModel)?.DeleteFavoriteCommand;
+
     public UnitConverterPage()
     {
         InitializeComponent();
         BindingContext = Application.Current?.Handler?.MauiContext?.Services.GetService<UnitConverterViewModel>()
             ?? throw new InvalidOperationException("UnitConverterViewModel is not registered in the MAUI service provider.");
+    }
+
+    protected override void OnBindingContextChanged()
+    {
+        base.OnBindingContextChanged();
+        OnPropertyChanged(nameof(UsePairCommand));
+        OnPropertyChanged(nameof(DeleteFavoriteCommand));
     }
 
     protected override void OnSizeAllocated(double width, double height)
@@ -53,15 +67,5 @@ public partial class UnitConverterPage : ContentPage
         Grid.SetRow(view, row);
         Grid.SetColumn(view, column);
         Grid.SetColumnSpan(view, columnSpan);
-    }
-
-    private void OnUnitPairTapped(object? sender, TappedEventArgs e)
-    {
-        if (sender is TapGestureRecognizer { BindingContext: UnitPairItem pair }
-            && BindingContext is UnitConverterViewModel viewModel
-            && viewModel.UsePairCommand.CanExecute(pair))
-        {
-            viewModel.UsePairCommand.Execute(pair);
-        }
     }
 }

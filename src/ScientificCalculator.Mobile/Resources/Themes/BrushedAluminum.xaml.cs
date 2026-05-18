@@ -1,8 +1,8 @@
 namespace ScientificCalculator.Mobile.Resources.Themes;
 
-public partial class SharpAluminum : ResourceDictionary
+public partial class BrushedAluminum : ResourceDictionary
 {
-    public SharpAluminum()
+    public BrushedAluminum()
     {
         InitializeComponent();
     }

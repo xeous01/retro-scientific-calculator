@@ -147,8 +147,8 @@
   <data name="Settings_Theme_Hint" xml:space="preserve">
     <value>Switch the premium surface theme immediately.</value>
   </data>
-  <data name="Theme_CasioGreen" xml:space="preserve">
-    <value>Casio Green</value>
+  <data name="Theme_ClassicGreen" xml:space="preserve">
+    <value>Classic Green</value>
   </data>
   <data name="Theme_PureDark" xml:space="preserve">
     <value>Pure Dark</value>
@@ -159,8 +159,8 @@
   <data name="Theme_Sepia" xml:space="preserve">
     <value>Sepia</value>
   </data>
-  <data name="Theme_SharpAluminum" xml:space="preserve">
-    <value>Sharp Aluminum</value>
+  <data name="Theme_BrushedAluminum" xml:space="preserve">
+    <value>Brushed Aluminum</value>
   </data>
   <data name="Theme_EngineerWorkstation" xml:space="preserve">
     <value>Engineer Workstation</value>
@@ -182,6 +182,9 @@
   </data>
   <data name="Settings_Units" xml:space="preserve">
     <value>Units</value>
+  </data>
+  <data name="Settings_Currency" xml:space="preserve">
+    <value>FX</value>
   </data>
   <data name="Settings_Stats" xml:space="preserve">
     <value>Stats</value>
@@ -219,6 +222,9 @@
   <data name="A11y_Settings_Units" xml:space="preserve">
     <value>Open unit converter</value>
   </data>
+  <data name="A11y_Settings_Currency" xml:space="preserve">
+    <value>Open currency converter</value>
+  </data>
   <data name="A11y_Settings_Stats" xml:space="preserve">
     <value>Open statistics tool</value>
   </data>
@@ -234,7 +240,7 @@
   <data name="Units_From" xml:space="preserve"><value>From</value></data>
   <data name="Units_To" xml:space="preserve"><value>To</value></data>
   <data name="Units_Convert" xml:space="preserve"><value>Convert</value></data>
-  <data name="Units_Pin" xml:space="preserve"><value>Pin</value></data>
+  <data name="Units_Pin" xml:space="preserve"><value>Add favorite</value></data>
   <data name="Units_Favorites" xml:space="preserve"><value>Favorites</value></data>
   <data name="Units_Recent" xml:space="preserve"><value>Recent</value></data>
   <data name="Error_Unit_Input" xml:space="preserve"><value>Enter a valid number and unit pair.</value></data>
@@ -244,9 +250,32 @@
   <data name="A11y_Units_From" xml:space="preserve"><value>Source unit</value></data>
   <data name="A11y_Units_To" xml:space="preserve"><value>Target unit</value></data>
   <data name="A11y_Units_Convert" xml:space="preserve"><value>Convert units</value></data>
-  <data name="A11y_Units_Pin" xml:space="preserve"><value>Pin current unit pair</value></data>
+  <data name="A11y_Units_Pin" xml:space="preserve"><value>Add current unit pair to favorites</value></data>
   <data name="A11y_Units_Favorites" xml:space="preserve"><value>Favorite unit pairs</value></data>
+  <data name="A11y_Units_DeleteFavorite" xml:space="preserve"><value>Delete favorite unit pair</value></data>
   <data name="A11y_Units_Recent" xml:space="preserve"><value>Recent unit conversions</value></data>
+  <data name="Currency_Title" xml:space="preserve"><value>Currency Converter</value></data>
+  <data name="Currency_Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="Currency_From" xml:space="preserve"><value>From</value></data>
+  <data name="Currency_To" xml:space="preserve"><value>To</value></data>
+  <data name="Currency_Convert" xml:space="preserve"><value>Convert</value></data>
+  <data name="Currency_AddFavorite" xml:space="preserve"><value>Add favorite</value></data>
+  <data name="Currency_Favorites" xml:space="preserve"><value>Favorites</value></data>
+  <data name="Currency_Recent" xml:space="preserve"><value>Recent</value></data>
+  <data name="Currency_Disclaimer" xml:space="preserve"><value>Reference rates only.</value></data>
+  <data name="Currency_Rate_NotLoaded" xml:space="preserve"><value>Rate not loaded</value></data>
+  <data name="Currency_Rate_Updated" xml:space="preserve"><value>1 {0} = {2} {1} · Updated {3}</value></data>
+  <data name="Currency_Rate_Cached" xml:space="preserve"><value>1 {0} = {2} {1} · Cached {3}</value></data>
+  <data name="Error_Currency_Input" xml:space="preserve"><value>Enter a valid amount and currency pair.</value></data>
+  <data name="Error_Currency_RateUnavailable" xml:space="preserve"><value>Exchange rate unavailable. Check your connection.</value></data>
+  <data name="A11y_Currency_Amount" xml:space="preserve"><value>Amount to convert</value></data>
+  <data name="A11y_Currency_From" xml:space="preserve"><value>Source currency</value></data>
+  <data name="A11y_Currency_To" xml:space="preserve"><value>Target currency</value></data>
+  <data name="A11y_Currency_Convert" xml:space="preserve"><value>Convert currency</value></data>
+  <data name="A11y_Currency_AddFavorite" xml:space="preserve"><value>Add current currency pair to favorites</value></data>
+  <data name="A11y_Currency_Favorites" xml:space="preserve"><value>Favorite currency pairs</value></data>
+  <data name="A11y_Currency_DeleteFavorite" xml:space="preserve"><value>Delete favorite currency pair</value></data>
+  <data name="A11y_Currency_Recent" xml:space="preserve"><value>Recent currency conversions</value></data>
   <data name="Unit_Category_Length" xml:space="preserve"><value>Length</value></data>
   <data name="Unit_Category_Weight" xml:space="preserve"><value>Weight</value></data>
   <data name="Unit_Category_Temperature" xml:space="preserve"><value>Temperature</value></data>
@@ -451,7 +480,7 @@
   <data name="Empty_MainHint1" xml:space="preserve"><value>Try: sin(30)</value></data>
   <data name="Empty_MainHint2" xml:space="preserve"><value>Try: 1024 × 768</value></data>
   <data name="Empty_HistoryHint" xml:space="preserve"><value>Calculations you make appear here.</value></data>
-  <data name="Empty_UnitsHint" xml:space="preserve"><value>Pin your favorite unit pairs for one-tap access.</value></data>
+  <data name="Empty_UnitsHint" xml:space="preserve"><value>Add favorite unit pairs for one-tap access.</value></data>
   <data name="Empty_StatsHint" xml:space="preserve"><value>Paste numbers separated by space, comma, or line break.</value></data>
   <data name="Empty_GraphHint" xml:space="preserve"><value>Try a preset to get started.</value></data>
   <data name="Settings_ReduceMotion" xml:space="preserve"><value>Reduce motion</value></data>
@@ -493,9 +522,9 @@
   <data name="A11y_Key_Exp" xml:space="preserve"><value>e to the x</value></data>
   <data name="A11y_Key_Pow10" xml:space="preserve"><value>10 to the x</value></data>
   <data name="A11y_Key_Cube" xml:space="preserve"><value>Cube</value></data>
-  <data name="Settings_Programmer" xml:space="preserve"><value>Programmer</value></data>
-  <data name="A11y_Settings_Programmer" xml:space="preserve"><value>Open programmer tool</value></data>
-  <data name="Programmer_Title" xml:space="preserve"><value>Programmer</value></data>
+  <data name="Settings_Programmer" xml:space="preserve"><value>Base converter</value></data>
+  <data name="A11y_Settings_Programmer" xml:space="preserve"><value>Open base converter</value></data>
+  <data name="Programmer_Title" xml:space="preserve"><value>Base converter</value></data>
   <data name="Programmer_Hex" xml:space="preserve"><value>HEX</value></data>
   <data name="Programmer_Dec" xml:space="preserve"><value>DEC</value></data>
   <data name="Programmer_Oct" xml:space="preserve"><value>OCT</value></data>
@@ -510,10 +539,28 @@
   <data name="Programmer_Backspace" xml:space="preserve"><value>⌫</value></data>
   <data name="Programmer_Equals" xml:space="preserve"><value>=</value></data>
   <data name="Programmer_Error" xml:space="preserve"><value>Invalid</value></data>
+  <data name="Empty_ProgrammerHint" xml:space="preserve"><value>Convert between binary, octal, decimal, and hex.</value></data>
+  <data name="Programmer_Value" xml:space="preserve"><value>Value</value></data>
+  <data name="Programmer_From" xml:space="preserve"><value>From</value></data>
+  <data name="Programmer_To" xml:space="preserve"><value>To</value></data>
+  <data name="Programmer_Convert" xml:space="preserve"><value>Convert</value></data>
+  <data name="Programmer_Pin" xml:space="preserve"><value>Pin</value></data>
+  <data name="Programmer_Favorites" xml:space="preserve"><value>Favorites</value></data>
+  <data name="Programmer_Recent" xml:space="preserve"><value>Recent</value></data>
+  <data name="Error_Programmer_Input" xml:space="preserve"><value>Enter digits that match the selected source base.</value></data>
+  <data name="A11y_Programmer_Value" xml:space="preserve"><value>Base conversion input value</value></data>
+  <data name="A11y_Programmer_From" xml:space="preserve"><value>Source base</value></data>
+  <data name="A11y_Programmer_To" xml:space="preserve"><value>Target base</value></data>
+  <data name="A11y_Programmer_Convert" xml:space="preserve"><value>Convert value</value></data>
+  <data name="A11y_Programmer_Pin" xml:space="preserve"><value>Pin this base pair</value></data>
+  <data name="A11y_Programmer_Favorites" xml:space="preserve"><value>Favorite base conversions</value></data>
+  <data name="A11y_Programmer_Recent" xml:space="preserve"><value>Recent base conversions</value></data>
+  <data name="A11y_Programmer_DeleteFavorite" xml:space="preserve"><value>Delete favorite base pair</value></data>
   <data name="History_Search_Placeholder" xml:space="preserve"><value>Search history</value></data>
   <data name="History_ExportCsv" xml:space="preserve"><value>Export CSV</value></data>
   <data name="A11y_History_Search" xml:space="preserve"><value>Search history entries</value></data>
   <data name="A11y_History_ExportCsv" xml:space="preserve"><value>Export history as CSV</value></data>
+  <data name="A11y_History_Close" xml:space="preserve"><value>Close history</value></data>
   <data name="A11y_History_SwipeDelete" xml:space="preserve"><value>Delete</value></data>
   <data name="A11y_History_SwipeEditNote" xml:space="preserve"><value>Edit note</value></data>
 </root>

@@ -198,6 +198,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private Task OpenCurrency()
+    {
+        return navigationService.GoToAsync("currency");
+    }
+
+    [RelayCommand]
     private Task OpenStatistics()
     {
         return navigationService.GoToAsync("statistics");

@@ -147,8 +147,8 @@
   <data name="Settings_Theme_Hint" xml:space="preserve">
     <value>프리미엄 화면 테마를 즉시 전환합니다.</value>
   </data>
-  <data name="Theme_CasioGreen" xml:space="preserve">
-    <value>카시오 그린</value>
+  <data name="Theme_ClassicGreen" xml:space="preserve">
+    <value>클래식 그린</value>
   </data>
   <data name="Theme_PureDark" xml:space="preserve">
     <value>퓨어 다크</value>
@@ -159,8 +159,8 @@
   <data name="Theme_Sepia" xml:space="preserve">
     <value>세피아</value>
   </data>
-  <data name="Theme_SharpAluminum" xml:space="preserve">
-    <value>샤프 알루미늄</value>
+  <data name="Theme_BrushedAluminum" xml:space="preserve">
+    <value>브러시드 알루미늄</value>
   </data>
   <data name="Theme_EngineerWorkstation" xml:space="preserve">
     <value>엔지니어 워크스테이션</value>
@@ -182,6 +182,9 @@
   </data>
   <data name="Settings_Units" xml:space="preserve">
     <value>단위</value>
+  </data>
+  <data name="Settings_Currency" xml:space="preserve">
+    <value>환율</value>
   </data>
   <data name="Settings_Stats" xml:space="preserve">
     <value>통계</value>
@@ -219,6 +222,9 @@
   <data name="A11y_Settings_Units" xml:space="preserve">
     <value>단위 변환 열기</value>
   </data>
+  <data name="A11y_Settings_Currency" xml:space="preserve">
+    <value>환율 변환 열기</value>
+  </data>
   <data name="A11y_Settings_Stats" xml:space="preserve">
     <value>통계 도구 열기</value>
   </data>
@@ -234,7 +240,7 @@
   <data name="Units_From" xml:space="preserve"><value>변환 전</value></data>
   <data name="Units_To" xml:space="preserve"><value>변환 후</value></data>
   <data name="Units_Convert" xml:space="preserve"><value>변환</value></data>
-  <data name="Units_Pin" xml:space="preserve"><value>핀</value></data>
+  <data name="Units_Pin" xml:space="preserve"><value>즐겨찾기에 추가</value></data>
   <data name="Units_Favorites" xml:space="preserve"><value>즐겨찾기</value></data>
   <data name="Units_Recent" xml:space="preserve"><value>최근 변환</value></data>
   <data name="Error_Unit_Input" xml:space="preserve"><value>올바른 숫자와 단위 쌍을 입력하세요.</value></data>
@@ -244,9 +250,32 @@
   <data name="A11y_Units_From" xml:space="preserve"><value>변환 전 단위</value></data>
   <data name="A11y_Units_To" xml:space="preserve"><value>변환 후 단위</value></data>
   <data name="A11y_Units_Convert" xml:space="preserve"><value>단위 변환 실행</value></data>
-  <data name="A11y_Units_Pin" xml:space="preserve"><value>현재 단위 쌍 즐겨찾기 고정</value></data>
+  <data name="A11y_Units_Pin" xml:space="preserve"><value>현재 단위 쌍을 즐겨찾기에 추가</value></data>
   <data name="A11y_Units_Favorites" xml:space="preserve"><value>즐겨찾기 단위 쌍</value></data>
+  <data name="A11y_Units_DeleteFavorite" xml:space="preserve"><value>즐겨찾기 단위 쌍 삭제</value></data>
   <data name="A11y_Units_Recent" xml:space="preserve"><value>최근 단위 변환</value></data>
+  <data name="Currency_Title" xml:space="preserve"><value>환율 변환</value></data>
+  <data name="Currency_Amount" xml:space="preserve"><value>금액</value></data>
+  <data name="Currency_From" xml:space="preserve"><value>변환 전</value></data>
+  <data name="Currency_To" xml:space="preserve"><value>변환 후</value></data>
+  <data name="Currency_Convert" xml:space="preserve"><value>변환</value></data>
+  <data name="Currency_AddFavorite" xml:space="preserve"><value>즐겨찾기에 추가</value></data>
+  <data name="Currency_Favorites" xml:space="preserve"><value>즐겨찾기</value></data>
+  <data name="Currency_Recent" xml:space="preserve"><value>최근 변환</value></data>
+  <data name="Currency_Disclaimer" xml:space="preserve"><value>참고용 환율입니다.</value></data>
+  <data name="Currency_Rate_NotLoaded" xml:space="preserve"><value>환율 미조회</value></data>
+  <data name="Currency_Rate_Updated" xml:space="preserve"><value>1 {0} = {2} {1} · 갱신 {3}</value></data>
+  <data name="Currency_Rate_Cached" xml:space="preserve"><value>1 {0} = {2} {1} · 캐시 {3}</value></data>
+  <data name="Error_Currency_Input" xml:space="preserve"><value>금액과 통화 쌍을 확인하세요.</value></data>
+  <data name="Error_Currency_RateUnavailable" xml:space="preserve"><value>환율을 가져올 수 없습니다. 인터넷 연결을 확인하세요.</value></data>
+  <data name="A11y_Currency_Amount" xml:space="preserve"><value>변환할 금액</value></data>
+  <data name="A11y_Currency_From" xml:space="preserve"><value>변환 전 통화</value></data>
+  <data name="A11y_Currency_To" xml:space="preserve"><value>변환 후 통화</value></data>
+  <data name="A11y_Currency_Convert" xml:space="preserve"><value>환율 변환 실행</value></data>
+  <data name="A11y_Currency_AddFavorite" xml:space="preserve"><value>현재 통화 쌍을 즐겨찾기에 추가</value></data>
+  <data name="A11y_Currency_Favorites" xml:space="preserve"><value>즐겨찾기 통화 쌍</value></data>
+  <data name="A11y_Currency_DeleteFavorite" xml:space="preserve"><value>즐겨찾기 통화 쌍 삭제</value></data>
+  <data name="A11y_Currency_Recent" xml:space="preserve"><value>최근 환율 변환</value></data>
   <data name="Unit_Category_Length" xml:space="preserve"><value>길이</value></data>
   <data name="Unit_Category_Weight" xml:space="preserve"><value>무게</value></data>
   <data name="Unit_Category_Temperature" xml:space="preserve"><value>온도</value></data>
@@ -451,7 +480,7 @@
   <data name="Empty_MainHint1" xml:space="preserve"><value>예: sin(30)</value></data>
   <data name="Empty_MainHint2" xml:space="preserve"><value>예: 1024 × 768</value></data>
   <data name="Empty_HistoryHint" xml:space="preserve"><value>계산을 시작하면 여기에 기록됩니다.</value></data>
-  <data name="Empty_UnitsHint" xml:space="preserve"><value>자주 쓰는 단위 페어를 핀 해 두세요.</value></data>
+  <data name="Empty_UnitsHint" xml:space="preserve"><value>자주 쓰는 단위 쌍을 즐겨찾기에 추가해 두세요.</value></data>
   <data name="Empty_StatsHint" xml:space="preserve"><value>값을 공백·콤마·줄바꿈으로 구분해 붙여넣으세요.</value></data>
   <data name="Empty_GraphHint" xml:space="preserve"><value>예시 프리셋으로 시작해 보세요.</value></data>
   <data name="Settings_ReduceMotion" xml:space="preserve"><value>모션 줄이기</value></data>
@@ -510,10 +539,28 @@
   <data name="Programmer_Backspace" xml:space="preserve"><value>⌫</value></data>
   <data name="Programmer_Equals" xml:space="preserve"><value>=</value></data>
   <data name="Programmer_Error" xml:space="preserve"><value>오류</value></data>
+  <data name="Empty_ProgrammerHint" xml:space="preserve"><value>2진수, 8진수, 10진수, 16진수 사이를 변환합니다.</value></data>
+  <data name="Programmer_Value" xml:space="preserve"><value>값</value></data>
+  <data name="Programmer_From" xml:space="preserve"><value>원본</value></data>
+  <data name="Programmer_To" xml:space="preserve"><value>대상</value></data>
+  <data name="Programmer_Convert" xml:space="preserve"><value>변환</value></data>
+  <data name="Programmer_Pin" xml:space="preserve"><value>고정</value></data>
+  <data name="Programmer_Favorites" xml:space="preserve"><value>즐겨찾기</value></data>
+  <data name="Programmer_Recent" xml:space="preserve"><value>최근 변환</value></data>
+  <data name="Error_Programmer_Input" xml:space="preserve"><value>선택한 원본 진수에 맞는 숫자를 입력하세요.</value></data>
+  <data name="A11y_Programmer_Value" xml:space="preserve"><value>진수 변환 입력값</value></data>
+  <data name="A11y_Programmer_From" xml:space="preserve"><value>원본 진수</value></data>
+  <data name="A11y_Programmer_To" xml:space="preserve"><value>대상 진수</value></data>
+  <data name="A11y_Programmer_Convert" xml:space="preserve"><value>값 변환</value></data>
+  <data name="A11y_Programmer_Pin" xml:space="preserve"><value>현재 진수 쌍 고정</value></data>
+  <data name="A11y_Programmer_Favorites" xml:space="preserve"><value>즐겨찾기 진수 변환</value></data>
+  <data name="A11y_Programmer_Recent" xml:space="preserve"><value>최근 진수 변환</value></data>
+  <data name="A11y_Programmer_DeleteFavorite" xml:space="preserve"><value>즐겨찾기 진수 쌍 삭제</value></data>
   <data name="History_Search_Placeholder" xml:space="preserve"><value>히스토리 검색</value></data>
   <data name="History_ExportCsv" xml:space="preserve"><value>CSV 내보내기</value></data>
   <data name="A11y_History_Search" xml:space="preserve"><value>히스토리 항목 검색</value></data>
   <data name="A11y_History_ExportCsv" xml:space="preserve"><value>히스토리를 CSV로 내보내기</value></data>
+  <data name="A11y_History_Close" xml:space="preserve"><value>히스토리 닫기</value></data>
   <data name="A11y_History_SwipeDelete" xml:space="preserve"><value>삭제</value></data>
   <data name="A11y_History_SwipeEditNote" xml:space="preserve"><value>메모 편집</value></data>
 </root>

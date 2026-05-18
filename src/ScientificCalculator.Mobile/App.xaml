@@ -8,7 +8,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Resources/Styles/Dimensions.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Typography.xaml" />
-                <ResourceDictionary Source="Resources/Themes/CasioGreen.xaml" />
+                <ResourceDictionary Source="Resources/Themes/ClassicGreen.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <markup:StringNotEmptyConverter x:Key="StringNotEmptyConverter" />
             <markup:InvertedBoolConverter x:Key="InvertedBoolConverter" />
@@ -50,7 +50,7 @@
                 <Setter Property="FontAutoScalingEnabled" Value="True" />
             </Style>
 
-            <Style x:Key="CasioKeyBaseStyle" TargetType="Button">
+            <Style x:Key="ClassicKeyBaseStyle" TargetType="Button">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextDark}" />
                 <Setter Property="CornerRadius" Value="{DynamicResource CalculatorKeyCornerRadius}" />
                 <Setter Property="BorderWidth" Value="{DynamicResource CalculatorKeyBorderWidth}" />
@@ -62,7 +62,7 @@
                 <Setter Property="MinimumHeightRequest" Value="{StaticResource KeyHeight}" />
                 <Setter Property="Shadow">
                     <Setter.Value>
-                        <Shadow Brush="{DynamicResource CasioKeyShadowBrush}" Offset="0,3" Radius="3" Opacity="0.32" />
+                        <Shadow Brush="{DynamicResource ClassicKeyShadowBrush}" Offset="0,3" Radius="3" Opacity="0.32" />
                     </Setter.Value>
                 </Setter>
                 <Setter Property="VisualStateManager.VisualStateGroups">
@@ -81,46 +81,46 @@
                 </Setter>
             </Style>
 
-            <Style x:Key="CasioNumberKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
-                <Setter Property="Background" Value="{DynamicResource CasioNumberKeyBrush}" />
+            <Style x:Key="ClassicNumberKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}">
+                <Setter Property="Background" Value="{DynamicResource ClassicNumberKeyBrush}" />
                 <Setter Property="FontSize" Value="{StaticResource KeyNumberFontSize}" />
             </Style>
 
-            <Style x:Key="CasioFunctionKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
-                <Setter Property="Background" Value="{DynamicResource CasioFunctionKeyBrush}" />
+            <Style x:Key="ClassicFunctionKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}">
+                <Setter Property="Background" Value="{DynamicResource ClassicFunctionKeyBrush}" />
                 <Setter Property="BorderColor" Value="{DynamicResource ScientificKey}" />
                 <Setter Property="FontSize" Value="{StaticResource KeyActionFontSize}" />
             </Style>
 
-            <Style x:Key="CasioToolbarKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
+            <Style x:Key="ClassicToolbarKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
                 <Setter Property="BorderColor" Value="{DynamicResource ToolbarKey}" />
-                <Setter Property="Background" Value="{DynamicResource CasioToolbarKeyBrush}" />
+                <Setter Property="Background" Value="{DynamicResource ClassicToolbarKeyBrush}" />
                 <Setter Property="FontSize" Value="{StaticResource KeyToolbarFontSize}" />
             </Style>
 
-            <Style x:Key="CasioScientificKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
+            <Style x:Key="ClassicScientificKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
                 <Setter Property="BorderColor" Value="{DynamicResource ScientificKey}" />
-                <Setter Property="Background" Value="{DynamicResource CasioScientificKeyBrush}" />
+                <Setter Property="Background" Value="{DynamicResource ClassicScientificKeyBrush}" />
                 <Setter Property="FontSize" Value="14" />
             </Style>
 
-            <Style x:Key="CasioOperatorKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
+            <Style x:Key="ClassicOperatorKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
-                <Setter Property="Background" Value="{DynamicResource CasioOperatorKeyBrush}" />
+                <Setter Property="Background" Value="{DynamicResource ClassicOperatorKeyBrush}" />
                 <Setter Property="FontSize" Value="{StaticResource KeyOperatorFontSize}" />
             </Style>
 
-            <Style x:Key="CasioAccentKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
+            <Style x:Key="ClassicAccentKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
-                <Setter Property="Background" Value="{DynamicResource CasioAccentKeyBrush}" />
+                <Setter Property="Background" Value="{DynamicResource ClassicAccentKeyBrush}" />
                 <Setter Property="FontSize" Value="{StaticResource KeyActionFontSize}" />
             </Style>
 
-            <Style x:Key="CasioEqualKeyStyle" TargetType="Button" BasedOn="{StaticResource CasioKeyBaseStyle}">
+            <Style x:Key="ClassicEqualKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
-                <Setter Property="Background" Value="{DynamicResource CasioEqualKeyBrush}" />
+                <Setter Property="Background" Value="{DynamicResource ClassicEqualKeyBrush}" />
                 <Setter Property="FontSize" Value="38" />
                 <Setter Property="MinimumHeightRequest" Value="{StaticResource KeyHeightTall}" />
             </Style>
@@ -174,3 +174,4 @@
         </ResourceDictionary>
     </Application.Resources>
 </Application>
+

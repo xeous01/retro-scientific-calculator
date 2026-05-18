@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="ScientificCalculator.Mobile.Pages.CurrencyConverterPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:ScientificCalculator.Mobile.Markup"
+    xmlns:pages="clr-namespace:ScientificCalculator.Mobile.Pages"
+    xmlns:vm="clr-namespace:ScientificCalculator.Mobile.ViewModels"
+    x:DataType="vm:CurrencyConverterViewModel"
+    x:Name="RootPage"
+    BackgroundColor="{DynamicResource PageBackground}"
+    Shell.NavBarIsVisible="False"
+    Title="{loc:Translate Currency_Title}">
+
+    <Grid x:Name="CurrencyLayout" Padding="18" RowSpacing="12" ColumnSpacing="14">
+        <VerticalStackLayout x:Name="CurrencyControlPanel" Spacing="10">
+            <VerticalStackLayout Spacing="8">
+                <VerticalStackLayout Spacing="2">
+                    <Label FontFamily="OpenSansSemibold" FontSize="13" Text="{loc:Translate Currency_Amount}" TextColor="{DynamicResource SecondaryText}" />
+                    <Entry AutomationId="Currency_AmountEntry" Keyboard="Numeric" Placeholder="{loc:Translate Currency_Amount}" Text="{Binding AmountText, Mode=TwoWay}" SemanticProperties.Description="{loc:Translate A11y_Currency_Amount}" />
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <VerticalStackLayout Spacing="2">
+                        <Label FontFamily="OpenSansSemibold" FontSize="13" Text="{loc:Translate Currency_From}" TextColor="{DynamicResource SecondaryText}" />
+                        <Picker AutomationId="Currency_FromPicker" ItemDisplayBinding="{Binding Code, x:DataType=vm:CurrencyOption}" ItemsSource="{Binding CurrencyOptions}" SelectedItem="{Binding FromCurrencyOption, Mode=TwoWay}" Title="{loc:Translate Currency_From}" SemanticProperties.Description="{loc:Translate A11y_Currency_From}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="2">
+                        <Label FontFamily="OpenSansSemibold" FontSize="13" Text="{loc:Translate Currency_To}" TextColor="{DynamicResource SecondaryText}" />
+                        <Picker AutomationId="Currency_ToPicker" ItemDisplayBinding="{Binding Code, x:DataType=vm:CurrencyOption}" ItemsSource="{Binding CurrencyOptions}" SelectedItem="{Binding ToCurrencyOption, Mode=TwoWay}" Title="{loc:Translate Currency_To}" SemanticProperties.Description="{loc:Translate A11y_Currency_To}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <Button AutomationId="Currency_ConvertButton" BackgroundColor="{DynamicResource AccentKey}" Command="{Binding ConvertCommand}" CornerRadius="8" Text="{loc:Translate Currency_Convert}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Currency_Convert}" />
+                    <Button AutomationId="Currency_AddFavoriteButton" Grid.Column="1" BackgroundColor="{DynamicResource ToolbarKey}" Command="{Binding AddFavoriteCommand}" CornerRadius="8" Text="{loc:Translate Currency_AddFavorite}" TextColor="{DynamicResource ButtonTextLight}" SemanticProperties.Description="{loc:Translate A11y_Currency_AddFavorite}" />
+                </Grid>
+
+                <Label Text="{Binding ErrorText}" TextColor="{DynamicResource DangerText}" IsVisible="{Binding ErrorText, Converter={StaticResource StringNotEmptyConverter}}" />
+            </VerticalStackLayout>
+
+            <Border x:Name="CurrencyResultDisplay" Padding="16" BackgroundColor="{DynamicResource DisplayBackground}" Stroke="{DynamicResource PanelStroke}" StrokeThickness="1.5">
+                <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                <VerticalStackLayout Spacing="6">
+                    <Label AutomationId="Currency_Result" FontFamily="monospace" FontSize="28" HorizontalTextAlignment="End" Text="{Binding ResultText}" TextColor="{DynamicResource PrimaryText}" />
+                    <Label AutomationId="Currency_RateInfo" FontFamily="OpenSansRegular" FontSize="12" HorizontalTextAlignment="End" Text="{Binding RateInfoText}" TextColor="{DynamicResource SecondaryText}" />
+                    <Label FontFamily="OpenSansRegular" FontSize="11" HorizontalTextAlignment="End" Text="{loc:Translate Currency_Disclaimer}" TextColor="{DynamicResource MutedText}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+
+        <Grid x:Name="CurrencyListsPanel" RowDefinitions="Auto,*" ColumnDefinitions="*,*" ColumnSpacing="12">
+            <Label FontFamily="OpenSansSemibold" FontSize="15" Text="{loc:Translate Currency_Favorites}" TextColor="{DynamicResource PrimaryText}" />
+            <ScrollView Grid.Row="1" AutomationId="Currency_FavoritesList" SemanticProperties.Description="{loc:Translate A11y_Currency_Favorites}">
+                <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding FavoritePairs}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CurrencyPairItem">
+                            <Border Padding="12,10" BackgroundColor="{DynamicResource ToolbarKey}" StrokeThickness="0">
+                                <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Label FontFamily="OpenSansRegular" FontSize="14" HorizontalTextAlignment="Center" LineBreakMode="WordWrap" MaxLines="2" Text="{Binding Label}" TextColor="{DynamicResource ButtonTextLight}" VerticalTextAlignment="Center">
+                                        <Label.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding UsePairCommand, Source={x:Reference RootPage}, x:DataType=pages:CurrencyConverterPage}"
+                                                                  CommandParameter="{Binding .}" />
+                                        </Label.GestureRecognizers>
+                                    </Label>
+                                    <Button Grid.Column="1"
+                                            Text="×"
+                                            Command="{Binding DeleteFavoriteCommand, Source={x:Reference RootPage}, x:DataType=pages:CurrencyConverterPage}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="Transparent"
+                                            TextColor="{DynamicResource ButtonTextLight}"
+                                            FontSize="20"
+                                            MinimumWidthRequest="44"
+                                            MinimumHeightRequest="44"
+                                            Padding="0"
+                                            SemanticProperties.Description="{loc:Translate A11y_Currency_DeleteFavorite}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <Label Grid.Column="1" FontFamily="OpenSansSemibold" FontSize="15" Text="{loc:Translate Currency_Recent}" TextColor="{DynamicResource PrimaryText}" />
+            <ScrollView Grid.Row="1" Grid.Column="1" AutomationId="Currency_RecentList" SemanticProperties.Description="{loc:Translate A11y_Currency_Recent}">
+                <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding RecentConversions}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CurrencyPairItem">
+                            <Border Padding="12,10" BackgroundColor="{DynamicResource ToolbarKey}" StrokeThickness="0">
+                                <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding UsePairCommand, Source={x:Reference RootPage}, x:DataType=pages:CurrencyConverterPage}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Label FontFamily="OpenSansRegular" FontSize="14" HorizontalTextAlignment="Center" LineBreakMode="WordWrap" MaxLines="2" Text="{Binding Label}" TextColor="{DynamicResource ButtonTextLight}" />
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -25,6 +25,7 @@ public sealed partial class UnitConverterViewModel : ObservableObject
     private readonly Func<string, string> localize;
     private CancellationTokenSource? convertDebounce;
     private bool isRefreshingUnits;
+    private bool isInitializing = true;
 
     public UnitConverterViewModel()
         : this(null, key => key)
@@ -55,6 +56,7 @@ public sealed partial class UnitConverterViewModel : ObservableObject
         ValueText = "1";
         RefreshUnits();
         Convert();
+        isInitializing = false;
     }
 
     public ObservableCollection<UnitCategoryOption> CategoryOptions { get; } = [];
@@ -134,7 +136,10 @@ public sealed partial class UnitConverterViewModel : ObservableObject
             var converted = UnitConverter.Convert(value, SelectedCategory, FromUnitOption.Code, ToUnitOption.Code);
             var formattedValue = NumericFormatter.Format(converted);
             ResultText = $"{formattedValue} {ToUnitOption.Code}";
-            AddRecent(new UnitConversionRecord(SelectedCategory, FromUnitOption.Code, ToUnitOption.Code, ValueText, formattedValue));
+            if (!isInitializing)
+            {
+                AddRecent(new UnitConversionRecord(SelectedCategory, FromUnitOption.Code, ToUnitOption.Code, ValueText, formattedValue));
+            }
         }
         catch (InvalidOperationException)
         {
@@ -177,7 +182,33 @@ public sealed partial class UnitConverterViewModel : ObservableObject
         SelectedCategoryOption = CategoryOptions.FirstOrDefault(option => option.Category == pair.Category);
         FromUnit = pair.FromUnit;
         ToUnit = pair.ToUnit;
+        if (!string.IsNullOrWhiteSpace(pair.Value))
+        {
+            ValueText = pair.Value;
+        }
+
         Convert();
+    }
+
+    [RelayCommand]
+    private void DeleteFavorite(UnitPairItem? pair)
+    {
+        if (pair is null)
+        {
+            return;
+        }
+
+        var existing = FavoritePairs.FirstOrDefault(item =>
+            item.Category == pair.Category
+            && item.FromUnit == pair.FromUnit
+            && item.ToUnit == pair.ToUnit);
+        if (existing is null)
+        {
+            return;
+        }
+
+        FavoritePairs.Remove(existing);
+        store?.SaveFavorites(FavoritePairs.Select(item => new UnitPair(item.Category, item.FromUnit, item.ToUnit)).ToList());
     }
 
     private void RefreshUnits()
@@ -235,6 +266,11 @@ public sealed partial class UnitConverterViewModel : ObservableObject
 
     private void QueueConvert()
     {
+        if (isInitializing)
+        {
+            return;
+        }
+
         convertDebounce?.Cancel();
         convertDebounce = new CancellationTokenSource();
         var token = convertDebounce.Token;

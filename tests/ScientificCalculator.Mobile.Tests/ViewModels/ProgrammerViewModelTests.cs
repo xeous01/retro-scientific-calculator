@@ -1,3 +1,4 @@
+using ScientificCalculator.Mobile.Services;
 using ScientificCalculator.Mobile.ViewModels;
 
 namespace ScientificCalculator.Mobile.Tests.ViewModels;
@@ -5,79 +6,114 @@ namespace ScientificCalculator.Mobile.Tests.ViewModels;
 public sealed class ProgrammerViewModelTests
 {
     [Fact]
-    public void EnterDecimalDigits_UpdatesAllBaseDisplays()
+    public void ConvertDecimalToHex_UpdatesResultAndRecentList()
     {
-        var vm = new ProgrammerViewModel();
-        vm.PressKeyCommand.Execute("1");
-        vm.PressKeyCommand.Execute("0");
+        var store = new FakeProgrammerConversionStore();
+        var vm = new ProgrammerViewModel(store);
 
-        Assert.Equal("10", vm.DecDisplay);
-        Assert.Equal("A", vm.HexDisplay);
-        Assert.Equal("12", vm.OctDisplay);
-        Assert.Equal("1010", vm.BinDisplay);
+        vm.ValueText = "255";
+        vm.FromBase = "DEC";
+        vm.ToBase = "HEX";
+        vm.ConvertCommand.Execute(null);
+
+        Assert.Equal("FF HEX", vm.ResultText);
+        Assert.Empty(vm.ErrorText);
+        var recent = Assert.Single(vm.RecentConversions);
+        Assert.Equal("255 DEC = FF HEX", recent.Label);
+        Assert.Equal("255", store.Recent.Single().Value);
+        Assert.Equal("FF", store.Recent.Single().Result);
+    }
+
+    [Theory]
+    [InlineData("102", "BIN")]
+    [InlineData("8", "OCT")]
+    [InlineData("G", "HEX")]
+    public void Convert_InvalidDigits_ShowsError(string value, string fromBase)
+    {
+        var vm = new ProgrammerViewModel(null, key => key);
+
+        vm.ValueText = value;
+        vm.FromBase = fromBase;
+        vm.ToBase = "DEC";
+        vm.ConvertCommand.Execute(null);
+
+        Assert.Equal("Error_Programmer_Input", vm.ErrorText);
     }
 
     [Fact]
-    public void SetActiveBaseHex_EnablesHexDigitEntry()
+    public void PinCurrentPair_SavesFavoriteAndUsePairRestoresIt()
     {
-        var vm = new ProgrammerViewModel();
-        vm.SetActiveBaseCommand.Execute("HEX");
+        var store = new FakeProgrammerConversionStore();
+        var vm = new ProgrammerViewModel(store);
 
-        vm.PressKeyCommand.Execute("F");
-        vm.PressKeyCommand.Execute("F");
+        vm.FromBase = "BIN";
+        vm.ToBase = "HEX";
+        vm.PinCurrentPairCommand.Execute(null);
 
-        Assert.Equal("255", vm.DecDisplay);
-        Assert.Equal("FF", vm.HexDisplay);
+        var favorite = Assert.Single(vm.FavoritePairs);
+        Assert.Equal("BIN -> HEX", favorite.Label);
+        Assert.Equal("BIN", store.Favorites.Single().FromBase);
+        Assert.Equal("HEX", store.Favorites.Single().ToBase);
+
+        vm.FromBase = "DEC";
+        vm.ToBase = "OCT";
+        vm.UsePairCommand.Execute(favorite);
+
+        Assert.Equal("BIN", vm.FromBase);
+        Assert.Equal("HEX", vm.ToBase);
     }
 
     [Fact]
-    public void AndOperation_AppliesAfterEquals()
+    public void DeleteFavorite_RemovesSavedPair()
     {
-        var vm = new ProgrammerViewModel();
-        vm.PressKeyCommand.Execute("1");
-        vm.PressKeyCommand.Execute("2");
-        vm.PressKeyCommand.Execute("AND");
-        vm.PressKeyCommand.Execute("1");
-        vm.PressKeyCommand.Execute("0");
-        vm.PressKeyCommand.Execute("=");
+        var store = new FakeProgrammerConversionStore();
+        var vm = new ProgrammerViewModel(store);
+        vm.FromBase = "DEC";
+        vm.ToBase = "HEX";
+        vm.PinCurrentPairCommand.Execute(null);
 
-        Assert.Equal("8", vm.DecDisplay);
+        vm.DeleteFavoriteCommand.Execute(vm.FavoritePairs.Single());
+
+        Assert.Empty(vm.FavoritePairs);
+        Assert.Empty(store.Favorites);
     }
 
-    [Fact]
-    public void Not_FlipsBitsOfCurrentValue()
+    private sealed class FakeProgrammerConversionStore : IProgrammerConversionStore
     {
-        var vm = new ProgrammerViewModel();
-        vm.PressKeyCommand.Execute("0");
+        public List<ProgrammerBasePair> Favorites { get; private set; } = [];
 
-        vm.PressKeyCommand.Execute("NOT");
+        public List<ProgrammerConversionRecord> Recent { get; private set; } = [];
 
-        Assert.Equal("-1", vm.DecDisplay);
-    }
+        public ProgrammerBasePair? LastPair { get; private set; }
 
-    [Fact]
-    public void ClearKey_ResetsToZero()
-    {
-        var vm = new ProgrammerViewModel();
-        vm.PressKeyCommand.Execute("9");
-        vm.PressKeyCommand.Execute("9");
+        public IReadOnlyList<ProgrammerBasePair> LoadFavorites()
+        {
+            return Favorites;
+        }
 
-        vm.PressKeyCommand.Execute("AC");
+        public IReadOnlyList<ProgrammerConversionRecord> LoadRecent()
+        {
+            return Recent;
+        }
 
-        Assert.Equal("0", vm.DecDisplay);
-        Assert.Equal("0", vm.HexDisplay);
-        Assert.Equal("0", vm.BinDisplay);
-    }
+        public ProgrammerBasePair? LoadLastPair()
+        {
+            return LastPair;
+        }
 
-    [Fact]
-    public void BinaryActiveBase_RejectsDigitsAboveOne()
-    {
-        var vm = new ProgrammerViewModel();
-        vm.SetActiveBaseCommand.Execute("BIN");
+        public void SaveFavorites(IReadOnlyList<ProgrammerBasePair> favorites)
+        {
+            Favorites = favorites.ToList();
+        }
 
-        vm.PressKeyCommand.Execute("1");
-        vm.PressKeyCommand.Execute("2");
+        public void SaveRecent(IReadOnlyList<ProgrammerConversionRecord> recent)
+        {
+            Recent = recent.ToList();
+        }
 
-        Assert.Equal("1", vm.DecDisplay);
+        public void SaveLastPair(ProgrammerBasePair pair)
+        {
+            LastPair = pair;
+        }
     }
 }

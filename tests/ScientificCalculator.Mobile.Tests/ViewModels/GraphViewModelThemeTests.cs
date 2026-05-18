@@ -101,11 +101,11 @@ public sealed class GraphViewModelThemeTests
 
     private sealed class FakeThemeService : IThemeService
     {
-        public CalculatorTheme CurrentTheme { get; private set; } = CalculatorTheme.CasioGreen;
+        public CalculatorTheme CurrentTheme { get; private set; } = CalculatorTheme.ClassicGreen;
 
         public IReadOnlyList<CalculatorTheme> Themes { get; } =
         [
-            CalculatorTheme.CasioGreen,
+            CalculatorTheme.ClassicGreen,
             CalculatorTheme.PureDark,
             CalculatorTheme.SolarLight,
             CalculatorTheme.Sepia

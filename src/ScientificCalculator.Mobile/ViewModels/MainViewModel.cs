@@ -572,6 +572,17 @@ public sealed partial class MainViewModel : ObservableObject
         IsHistoryExpanded = false;
     }
 
+    public bool TryHandleBackNavigation()
+    {
+        if (!IsHistoryExpanded)
+        {
+            return false;
+        }
+
+        IsHistoryExpanded = false;
+        return true;
+    }
+
     [RelayCommand]
     private async Task EditMemo()
     {

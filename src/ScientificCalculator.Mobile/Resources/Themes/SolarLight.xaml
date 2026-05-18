@@ -35,71 +35,71 @@
     <Color x:Key="ShellTextureLine">#33FFFFFF</Color>
 
     <!-- Normalized gradient brushes — identical structure to other themes. -->
-    <LinearGradientBrush x:Key="CasioOuterShellBrush" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="ClassicOuterShellBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#ECE3CA" Offset="0.00" />
         <GradientStop Color="#E8DDBE" Offset="0.55" />
         <GradientStop Color="#B5AC94" Offset="1.00" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="CasioInnerShellBrush" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="ClassicInnerShellBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#E2D4AF" Offset="0.00" />
         <GradientStop Color="#DCCB9E" Offset="0.55" />
         <GradientStop Color="#AC9E7B" Offset="1.00" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="CasioDisplayGlassBrush" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="ClassicDisplayGlassBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#D2D0BB" Offset="0.00" />
         <GradientStop Color="#C8C6AC" Offset="0.55" />
         <GradientStop Color="#9C9A86" Offset="1.00" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="CasioHistorySheetBrush" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="ClassicHistorySheetBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#DED2B8" Offset="0.00" />
         <GradientStop Color="#D7C8A8" Offset="0.55" />
         <GradientStop Color="#A89C83" Offset="1.00" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="CasioNumberKeyBrush" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="ClassicNumberKeyBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#FFF9EC" Offset="0.00" />
         <GradientStop Color="#FFF8E8" Offset="0.55" />
         <GradientStop Color="#C7C1B5" Offset="1.00" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="CasioFunctionKeyBrush" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="ClassicFunctionKeyBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#EBE6D3" Offset="0.00" />
         <GradientStop Color="#E7E1C9" Offset="0.55" />
         <GradientStop Color="#B4B09D" Offset="1.00" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="CasioToolbarKeyBrush" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="ClassicToolbarKeyBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#6F8BA4" Offset="0.00" />
         <GradientStop Color="#4F7290" Offset="0.55" />
         <GradientStop Color="#3E5970" Offset="1.00" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="CasioScientificKeyBrush" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="ClassicScientificKeyBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#929786" Offset="0.00" />
         <GradientStop Color="#7A806B" Offset="0.55" />
         <GradientStop Color="#5F6453" Offset="1.00" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="CasioOperatorKeyBrush" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="ClassicOperatorKeyBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#AFA174" Offset="0.00" />
         <GradientStop Color="#9E8C55" Offset="0.55" />
         <GradientStop Color="#7B6D42" Offset="1.00" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="CasioAccentKeyBrush" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="ClassicAccentKeyBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#DC8364" Offset="0.00" />
         <GradientStop Color="#D46842" Offset="0.55" />
         <GradientStop Color="#A55133" Offset="1.00" />
     </LinearGradientBrush>
-    <LinearGradientBrush x:Key="CasioEqualKeyBrush" StartPoint="0,0" EndPoint="1,1">
+    <LinearGradientBrush x:Key="ClassicEqualKeyBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#DFA554" Offset="0.00" />
         <GradientStop Color="#D8912E" Offset="0.55" />
         <GradientStop Color="#A87124" Offset="1.00" />
     </LinearGradientBrush>
 
-    <Color x:Key="CasioOuterShellStroke">#C2B38A</Color>
-    <Color x:Key="CasioInnerShellStroke">#9F8F65</Color>
-    <Color x:Key="CasioDisplayFrame">#22251F</Color>
-    <Color x:Key="CasioDisplayFrameStroke">#171A15</Color>
-    <Color x:Key="CasioDisplayInnerStroke">#9E9A80</Color>
-    <Color x:Key="CasioHistoryScrim">#44000000</Color>
-    <Color x:Key="CasioHistorySheetFrame">#25271F</Color>
-    <Color x:Key="CasioHistorySheetStroke">#1B1D17</Color>
-    <Color x:Key="CasioHistorySheetInnerStroke">#A99E7B</Color>
+    <Color x:Key="ClassicOuterShellStroke">#C2B38A</Color>
+    <Color x:Key="ClassicInnerShellStroke">#9F8F65</Color>
+    <Color x:Key="ClassicDisplayFrame">#22251F</Color>
+    <Color x:Key="ClassicDisplayFrameStroke">#171A15</Color>
+    <Color x:Key="ClassicDisplayInnerStroke">#9E9A80</Color>
+    <Color x:Key="ClassicHistoryScrim">#44000000</Color>
+    <Color x:Key="ClassicHistorySheetFrame">#25271F</Color>
+    <Color x:Key="ClassicHistorySheetStroke">#1B1D17</Color>
+    <Color x:Key="ClassicHistorySheetInnerStroke">#A99E7B</Color>
     <Color x:Key="DangerText">#B74F2E</Color>
     <Color x:Key="GraphGridLine">#C9BC93</Color>
     <Color x:Key="GraphAxisLine">#7A6E48</Color>
@@ -110,9 +110,10 @@
     <Color x:Key="GraphSeries2">#2F8F55</Color>
     <Color x:Key="GraphSeries3">#C54E35</Color>
     <Color x:Key="GraphSeries4">#8057C9</Color>
-    <SolidColorBrush x:Key="CasioOuterShadowBrush" Color="#9B8D68" />
-    <SolidColorBrush x:Key="CasioDisplayShadowBrush" Color="#2D2B22" />
-    <SolidColorBrush x:Key="CasioHistorySheetShadowBrush" Color="#1A1812" />
-    <SolidColorBrush x:Key="CasioKeyShadowBrush" Color="#736747" />
-    <SolidColorBrush x:Key="CasioKeyHighlightBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ClassicOuterShadowBrush" Color="#9B8D68" />
+    <SolidColorBrush x:Key="ClassicDisplayShadowBrush" Color="#2D2B22" />
+    <SolidColorBrush x:Key="ClassicHistorySheetShadowBrush" Color="#1A1812" />
+    <SolidColorBrush x:Key="ClassicKeyShadowBrush" Color="#736747" />
+    <SolidColorBrush x:Key="ClassicKeyHighlightBrush" Color="#FFFFFF" />
 </ResourceDictionary>
+
