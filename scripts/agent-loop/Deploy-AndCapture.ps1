@@ -23,7 +23,11 @@ param(
     [int]$TapY = -1,
     [string]$PackageId,
     [switch]$Both,
+    [switch]$WarmLaunch,
     [switch]$SkipBuild,
+    [switch]$BuildPerformanceSummary,
+    [ValidateSet('Embedded','FastDeployment')]
+    [string]$DebugDeployMode = 'Embedded',
     [string]$DeviceSerial,
     [switch]$DryRun
 )
@@ -52,6 +56,34 @@ function Write-Step([string]$msg) { Write-Host "==> $msg" -ForegroundColor Cyan 
 function Write-Info([string]$msg) { Write-Host "    $msg" -ForegroundColor DarkGray }
 function Write-Ok  ([string]$msg) { Write-Host "    $msg" -ForegroundColor Green }
 function Write-Warn2([string]$msg) { Write-Host "    $msg" -ForegroundColor Yellow }
+
+$script:LastStepSeconds = $null
+$script:LastAndroidTotalTimeMs = $null
+$script:LastAndroidWaitTimeMs = $null
+$script:LastFastDeployCacheHit = $null
+
+function Invoke-TimedProcess([scriptblock]$Command) {
+    $script:LastStepSeconds = $null
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    try {
+        & $Command | Out-Host
+        return $LASTEXITCODE
+    }
+    finally {
+        $sw.Stop()
+        $script:LastStepSeconds = [math]::Round($sw.Elapsed.TotalSeconds, 1)
+        Write-Info ("elapsed: {0:n1}s" -f $sw.Elapsed.TotalSeconds)
+    }
+}
+
+function Format-StepSeconds([object]$value) {
+    if ($null -eq $value) { return '-' }
+    return ("{0}s" -f $value)
+}
+
+function New-FileSha256([string]$path) {
+    return (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+}
 
 function Assert-Adb {
     if (-not (Test-Path $AdbPath)) {
@@ -85,6 +117,26 @@ function Resolve-ApkForKind([string]$kind) {
     if ($kind -eq 'galaxy') { return (Join-Path $RepoRoot $ApkRelArm64) }
     if ($cfg -eq 'Release') { return (Join-Path $RepoRoot $ApkRelUniversal) }
     return (Join-Path $RepoRoot $ApkDebugMulti)
+}
+
+function Get-EffectiveDeployMode([string]$kind) {
+    $cfg = Resolve-ConfigForKind $kind
+    if ($Action -eq 'run' -and $kind -eq 'emulator' -and $cfg -eq 'Debug') {
+        return $DebugDeployMode
+    }
+    return 'Embedded'
+}
+
+function Assert-DebugDeployModeAllowed([string]$kind) {
+    if ($DebugDeployMode -ne 'FastDeployment') { return 0 }
+
+    $cfg = Resolve-ConfigForKind $kind
+    if ($Action -eq 'run' -and $kind -eq 'emulator' -and $cfg -eq 'Debug') {
+        return 0
+    }
+
+    Write-Error 'FastDeployment is only supported for -Action run -Target emulator with Debug configuration.'
+    return 2
 }
 
 function Plan-Targets([string]$action, [object[]]$devices) {
@@ -142,21 +194,34 @@ function Plan-Targets([string]$action, [object[]]$devices) {
     }
 }
 
-function Invoke-Build([string]$kind) {
+function Invoke-Build([string]$kind, [string]$deployMode) {
     $cfg = Resolve-ConfigForKind $kind
     $verb = if ($Action -eq 'run') { 'build' } else { 'publish' }
-    $args = @($verb, $Csproj, '-f', 'net9.0-android', '-c', $cfg, '--nologo')
-    if ($kind -eq 'galaxy') {
-        $args += @('-p:RuntimeIdentifier=android-arm64', '-p:AndroidPackageFormat=apk')
+    $dotnetArgs = @(
+        $verb, $Csproj,
+        '-f', 'net9.0-android',
+        '-c', $cfg,
+        '--nologo',
+        '-p:UseSharedCompilation=false',
+        '/nr:false'
+    )
+    if ($BuildPerformanceSummary) {
+        $dotnetArgs += '-clp:PerformanceSummary'
     }
-    elseif ($Action -eq 'run' -and $cfg -eq 'Debug') {
-        $args += @('-p:EmbedAssembliesIntoApk=true', '-p:AndroidPackageFormat=apk')
+    if ($kind -eq 'galaxy') {
+        $dotnetArgs += @('-p:RuntimeIdentifier=android-arm64', '-p:AndroidPackageFormat=apk')
+    }
+    elseif ($Action -eq 'run' -and $cfg -eq 'Debug' -and $deployMode -eq 'Embedded') {
+        $dotnetArgs += @('-p:EmbedAssembliesIntoApk=true', '-p:AndroidPackageFormat=apk')
+    }
+    elseif ($Action -eq 'run' -and $cfg -eq 'Debug' -and $deployMode -eq 'FastDeployment') {
+        $dotnetArgs += @('-p:AndroidPackageFormat=apk')
     }
     Write-Step "Build [$kind / $cfg]"
-    Write-Info ("dotnet " + ($args -join ' '))
+    Write-Info "deploy mode: $deployMode"
+    Write-Info ("dotnet " + ($dotnetArgs -join ' '))
     if ($DryRun) { return 0 }
-    & dotnet @args | Out-Host
-    return $LASTEXITCODE
+    return Invoke-TimedProcess { & dotnet @dotnetArgs }
 }
 
 function Invoke-Install([string]$serial, [string]$kind) {
@@ -168,16 +233,241 @@ function Invoke-Install([string]$serial, [string]$kind) {
     Write-Step "Install [$kind $serial]"
     Write-Info "apk: $apk"
     if ($DryRun) { return 0 }
-    & $AdbPath -s $serial install -r $apk | Out-Host
+    return Invoke-TimedProcess { & $AdbPath -s $serial install --no-incremental -r $apk }
+}
+
+function Get-RemoteFastDeploymentApkHash([string]$serial) {
+    $marker = 'files/.agent-loop-apk.sha256'
+    $hash = (& $AdbPath -s $serial shell run-as $Package cat $marker 2>$null) -join ''
+    return ($hash -as [string]).Trim()
+}
+
+function Set-RemoteFastDeploymentApkHash([string]$serial, [string]$apkHash) {
+    $markerCommand = "printf '%s' '$apkHash' > files/.agent-loop-apk.sha256"
+    $shellCommand = "run-as $Package sh -c '$markerCommand'"
+    & $AdbPath -s $serial shell $shellCommand | Out-Host
     return $LASTEXITCODE
+}
+
+function Test-FastDeploymentInstallCurrent([string]$serial, [string]$apk) {
+    if (-not (Test-Path $apk)) { return $false }
+
+    $localHash = New-FileSha256 $apk
+    $remoteHash = Get-RemoteFastDeploymentApkHash $serial
+    return ($remoteHash -eq $localHash)
+}
+
+function Resolve-AndroidAssetAbi([string]$deviceAbi) {
+    switch -Regex ($deviceAbi) {
+        '^x86_64$' { return 'x86_64' }
+        '^arm64-v8a$' { return 'arm64-v8a' }
+        default { return $deviceAbi }
+    }
+}
+
+function New-FastDeploymentManifestHash([string]$assetDir, [string]$machineConfig) {
+    $entries = New-Object System.Collections.Generic.List[string]
+    $assetRootPath = [System.IO.Path]::GetFullPath($assetDir).TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
+    foreach ($file in Get-ChildItem -LiteralPath $assetDir -Recurse -File | Sort-Object FullName) {
+        $filePath = [System.IO.Path]::GetFullPath($file.FullName)
+        $relativePath = $filePath.Substring($assetRootPath.Length).TrimStart([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar).Replace('\', '/')
+        $fileHash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+        $entries.Add("$relativePath|$($file.Length)|$fileHash")
+    }
+
+    if ($machineConfig -and (Test-Path -LiteralPath $machineConfig)) {
+        $machineConfigFile = Get-Item -LiteralPath $machineConfig
+        $machineConfigHash = (Get-FileHash -LiteralPath $machineConfig -Algorithm SHA256).Hash.ToLowerInvariant()
+        $entries.Add("machine.config|$($machineConfigFile.Length)|$machineConfigHash")
+    }
+
+    $manifestText = [string]::Join("`n", $entries)
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes($manifestText)
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        return [System.BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-', '').ToLowerInvariant()
+    }
+    finally {
+        $sha.Dispose()
+    }
+}
+
+function Get-RemoteFastDeploymentManifestHash([string]$serial, [string]$assetAbi) {
+    $rootMarker = 'files/.__override__/.agent-loop-fastdeploy.sha256'
+    $abiMarker = "files/.__override__/$assetAbi/.agent-loop-fastdeploy.sha256"
+    $rootHash = (& $AdbPath -s $serial shell run-as $Package cat $rootMarker 2>$null) -join ''
+    $abiHash = (& $AdbPath -s $serial shell run-as $Package cat $abiMarker 2>$null) -join ''
+    $rootHash = ($rootHash -as [string]).Trim()
+    $abiHash = ($abiHash -as [string]).Trim()
+    if ($rootHash -and $rootHash -eq $abiHash) {
+        return $rootHash
+    }
+
+    return $null
+}
+
+function Set-RemoteFastDeploymentManifestHash([string]$serial, [string]$assetAbi, [string]$manifestHash) {
+    $markerCommand = "mkdir -p files/.__override__ files/.__override__/$assetAbi && printf '%s' '$manifestHash' > files/.__override__/.agent-loop-fastdeploy.sha256 && cp files/.__override__/.agent-loop-fastdeploy.sha256 files/.__override__/$assetAbi/.agent-loop-fastdeploy.sha256"
+    $shellCommand = "run-as $Package sh -c '$markerCommand'"
+    & $AdbPath -s $serial shell $shellCommand | Out-Host
+    return $LASTEXITCODE
+}
+
+function Invoke-FastDeploymentSync([string]$serial, [string]$kind) {
+    if ($kind -ne 'emulator') {
+        Write-Error 'FastDeployment sync is emulator-only.'
+        return 4
+    }
+
+    Write-Step "FastDeployment sync [$kind $serial]"
+    if ($DryRun) { return 0 }
+    $script:LastStepSeconds = $null
+    $script:LastFastDeployCacheHit = $null
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    try {
+        $deviceAbi = (& $AdbPath -s $serial shell getprop ro.product.cpu.abi).Trim()
+        $assetAbi = Resolve-AndroidAssetAbi $deviceAbi
+        $assetRoot = Join-Path $RepoRoot "src\ScientificCalculator.Mobile\obj\Debug\net9.0-android\android\assets"
+        $assetDir = Join-Path $assetRoot $assetAbi
+        $machineConfig = Join-Path $assetRoot 'machine.config'
+        if (-not (Test-Path $assetDir)) {
+            Write-Error "FastDeployment assets missing for ABI '$deviceAbi' at $assetDir."
+            return 4
+        }
+
+        $manifestHash = New-FastDeploymentManifestHash $assetDir $machineConfig
+        $remoteManifestHash = Get-RemoteFastDeploymentManifestHash $serial $assetAbi
+        if ($remoteManifestHash -eq $manifestHash) {
+            $script:LastFastDeployCacheHit = $true
+            Write-Info 'FastDeployment assets already current; skipping push.'
+            return 0
+        }
+
+        $script:LastFastDeployCacheHit = $false
+        $remoteTmp = '/data/local/tmp/retroscicalc-fastdeploy'
+        & $AdbPath -s $serial shell rm -rf $remoteTmp | Out-Null
+        & $AdbPath -s $serial shell mkdir -p $remoteTmp | Out-Null
+        & $AdbPath -s $serial push "$assetDir\." $remoteTmp | Out-Host
+        $pushExit = $LASTEXITCODE
+        if ($pushExit -ne 0) { return $pushExit }
+
+        if (Test-Path $machineConfig) {
+            & $AdbPath -s $serial push $machineConfig "$remoteTmp/machine.config" | Out-Host
+            if ($LASTEXITCODE -ne 0) { return $LASTEXITCODE }
+        }
+
+        $copyCommand = "rm -rf files/.__override__ && mkdir -p files/.__override__ files/.__override__/$assetAbi && cp -r $remoteTmp/. files/.__override__/ && cp -r $remoteTmp/. files/.__override__/$assetAbi/"
+        $shellCommand = "run-as $Package sh -c '$copyCommand'"
+        & $AdbPath -s $serial shell $shellCommand | Out-Host
+        $copyExit = $LASTEXITCODE
+        if ($copyExit -eq 0) {
+            $copyExit = Set-RemoteFastDeploymentManifestHash $serial $assetAbi $manifestHash
+        }
+        & $AdbPath -s $serial shell rm -rf $remoteTmp | Out-Null
+        return $copyExit
+    }
+    finally {
+        $sw.Stop()
+        $script:LastStepSeconds = [math]::Round($sw.Elapsed.TotalSeconds, 1)
+        Write-Info ("elapsed: {0:n1}s" -f $sw.Elapsed.TotalSeconds)
+    }
 }
 
 function Invoke-Launch([string]$serial, [string]$kind) {
     Write-Step "Launch [$kind $serial]"
+    if ($WarmLaunch) {
+        Write-Info "mode: warm launch (skip force-stop)"
+    }
+    else {
+        Write-Info "mode: cold launch (force-stop first)"
+    }
     if ($DryRun) { return 0 }
-    & $AdbPath -s $serial shell am force-stop --user 0 $Package | Out-Null
-    & $AdbPath -s $serial shell am start -W -n $Activity | Out-Host
-    return $LASTEXITCODE
+    $script:LastStepSeconds = $null
+    $script:LastAndroidTotalTimeMs = $null
+    $script:LastAndroidWaitTimeMs = $null
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    try {
+        & $AdbPath -s $serial logcat -c | Out-Null
+        if (-not $WarmLaunch) {
+            & $AdbPath -s $serial shell am force-stop --user 0 $Package | Out-Null
+        }
+        $launchOutput = & $AdbPath -s $serial shell am start -W -n $Activity 2>&1
+        $launchOutput | Out-Host
+        foreach ($line in $launchOutput) {
+            $text = $line -as [string]
+            if ($text -match '^TotalTime:\s*(\d+)') {
+                $script:LastAndroidTotalTimeMs = [int]$Matches[1]
+            }
+            elseif ($text -match '^WaitTime:\s*(\d+)') {
+                $script:LastAndroidWaitTimeMs = [int]$Matches[1]
+            }
+        }
+        return $LASTEXITCODE
+    }
+    finally {
+        $sw.Stop()
+        $script:LastStepSeconds = [math]::Round($sw.Elapsed.TotalSeconds, 1)
+        Write-Info ("elapsed: {0:n1}s" -f $sw.Elapsed.TotalSeconds)
+    }
+}
+
+function Test-LaunchFailure([string]$serial) {
+    if ($DryRun) { return $null }
+
+    Start-Sleep -Seconds 2
+    $pidOutput = & $AdbPath -s $serial shell pidof $Package 2>$null
+    $pidText = if ($null -eq $pidOutput) { '' } else { ($pidOutput -join '') }
+    $appPid = $pidText.Trim()
+    if (-not $appPid) {
+        return 'App process exited after launch.'
+    }
+
+    $log = & $AdbPath -s $serial logcat -d -t 300 2>$null
+    $failurePatterns = @(
+        'No assemblies found',
+        '.__override__',
+        'Input dispatching timed out',
+        'App ANR',
+        "ANR in $Package"
+    )
+    foreach ($pattern in $failurePatterns) {
+        if ($log | Select-String -SimpleMatch $pattern -Quiet) {
+            return "Detected launch failure pattern: $pattern"
+        }
+    }
+
+    return $null
+}
+
+function Invoke-EmbeddedFallbackRun([string]$serial, [string]$kind, [string]$reason) {
+    Write-Warn2 "FastDeployment failed; falling back to Embedded Debug run."
+    Write-Warn2 "reason: $reason"
+
+    $fallback = [ordered]@{
+        buildExit = $null
+        installExit = $null
+        launchExit = $null
+        buildSeconds = $null
+        installSeconds = $null
+        launchSeconds = $null
+        androidTotalTimeMs = $null
+        androidWaitTimeMs = $null
+    }
+
+    $fallback.buildExit = Invoke-Build $kind 'Embedded'
+    $fallback.buildSeconds = $script:LastStepSeconds
+    if ($fallback.buildExit -ne 0) { return [pscustomobject]$fallback }
+
+    $fallback.installExit = Invoke-Install $serial $kind
+    $fallback.installSeconds = $script:LastStepSeconds
+    if ($fallback.installExit -ne 0) { return [pscustomobject]$fallback }
+
+    $fallback.launchExit = Invoke-Launch $serial $kind
+    $fallback.launchSeconds = $script:LastStepSeconds
+    $fallback.androidTotalTimeMs = $script:LastAndroidTotalTimeMs
+    $fallback.androidWaitTimeMs = $script:LastAndroidWaitTimeMs
+
+    return [pscustomobject]$fallback
 }
 
 function Invoke-Stop([string]$serial, [string]$kind) {
@@ -291,7 +581,9 @@ function Invoke-Capture([string]$serial, [string]$kind) {
         $captures += (Save-Capture $serial $kind (Get-CurrentOrientation $serial))
     }
     elseif ($Both) {
-        # emulator: lock rotation, capture both, restore
+        # emulator: lock rotation, capture both, then force the normal interactive state back.
+        # The extra orientation recovery prevents agent-driven evidence capture from leaving
+        # the user's visible emulator in a sideways or half-rotated state.
         $origAuto = (& $AdbPath -s $serial shell settings get system accelerometer_rotation).Trim()
         $origUser = (& $AdbPath -s $serial shell settings get system user_rotation).Trim()
         try {
@@ -306,6 +598,10 @@ function Invoke-Capture([string]$serial, [string]$kind) {
         finally {
             & $AdbPath -s $serial shell settings put system user_rotation 0 | Out-Null
             & $AdbPath -s $serial shell settings put system accelerometer_rotation 1 | Out-Null
+            Start-Sleep -Milliseconds 400
+            if ($kind -eq 'emulator') {
+                Invoke-EmulatorOrientationUnlocked $serial $kind | Out-Null
+            }
         }
     }
     else {
@@ -343,6 +639,7 @@ function Save-LastRun([string]$action, [object[]]$results, [object]$captures) {
         action      = $action
         target      = $Target
         configuration = $Configuration
+        warmLaunch  = [bool]$WarmLaunch
         results     = $results
         lastCapture = $captures
     }
@@ -366,13 +663,16 @@ foreach ($p in $picks) {
     $serial = $p.Serial
     $cfg    = Resolve-ConfigForKind $kind
     $apk    = Resolve-ApkForKind $kind
+    $deployMode = Get-EffectiveDeployMode $kind
     $row = [ordered]@{
         target        = $kind
         serial        = $serial
         configuration = $cfg
+        deployMode    = $deployMode
         apk           = (Resolve-Path -Path $apk -ErrorAction SilentlyContinue | ForEach-Object Path) -as [string]
         buildExit     = $null
         installExit   = $null
+        installSkipped = $false
         launchExit    = $null
         stopExit      = $null
         uninstallExit = $null
@@ -381,6 +681,26 @@ foreach ($p in $picks) {
         orientationExit = $null
         tapExit       = $null
         captureExit   = $null
+        buildSeconds  = $null
+        installSeconds = $null
+        syncSeconds = $null
+        fastDeployCacheHit = $null
+        launchSeconds = $null
+        androidTotalTimeMs = $null
+        androidWaitTimeMs = $null
+        fallbackUsed  = $false
+        fallbackReason = $null
+        fallbackBuildSeconds = $null
+        fallbackInstallSeconds = $null
+        fallbackSyncSeconds = $null
+        fallbackLaunchSeconds = $null
+    }
+
+    $modeExit = Assert-DebugDeployModeAllowed $kind
+    if ($modeExit -ne 0) {
+        if ($modeExit -gt $worstExit) { $worstExit = $modeExit }
+        $results += [pscustomobject]$row
+        continue
     }
 
     if ($Action -eq 'run' -and $kind -ne 'emulator') {
@@ -391,7 +711,7 @@ foreach ($p in $picks) {
     }
 
     if ($Action -in 'build','install','launch','run','all') {
-        if ($kind -eq 'emulator' -and $Action -in 'install','launch','run','all') {
+        if ($kind -eq 'emulator' -and $Action -in 'install','launch','run','all' -and -not ($Action -eq 'launch' -and $WarmLaunch)) {
             $row.nav3Exit = Ensure-EmulatorMouseControls $serial $kind
             if ($row.nav3Exit -ne 0) { if (4 -gt $worstExit) { $worstExit = 4 }; $results += [pscustomobject]$row; continue }
         }
@@ -406,19 +726,79 @@ foreach ($p in $picks) {
                     continue
                 }
                 $row.buildExit = 0
+                $row.buildSeconds = 0
             }
             else {
-                $row.buildExit = Invoke-Build $kind
+                $row.buildExit = Invoke-Build $kind $deployMode
+                $row.buildSeconds = $script:LastStepSeconds
                 if ($row.buildExit -ne 0) { if (3 -gt $worstExit) { $worstExit = 3 }; $results += [pscustomobject]$row; continue }
             }
             $row.apk = (Resolve-Path -Path $apk -ErrorAction SilentlyContinue | ForEach-Object Path) -as [string]
         }
         if ($Action -in 'install','run','all') {
-            $row.installExit = Invoke-Install $serial $kind
+            $canSkipInstall = $Action -eq 'run' -and $kind -eq 'emulator' -and $deployMode -eq 'FastDeployment' -and (Test-FastDeploymentInstallCurrent $serial $apk)
+            if ($canSkipInstall) {
+                Write-Step "Install skipped [$kind $serial]"
+                Write-Info 'FastDeployment APK already installed; skipping install.'
+                $row.installExit = 0
+                $row.installSeconds = 0
+                $row.installSkipped = $true
+            }
+            else {
+                $row.installExit = Invoke-Install $serial $kind
+                $row.installSeconds = $script:LastStepSeconds
+                if ($row.installExit -eq 0 -and $Action -eq 'run' -and $kind -eq 'emulator' -and $deployMode -eq 'FastDeployment') {
+                    $apkHash = New-FileSha256 $apk
+                    $markerExit = Set-RemoteFastDeploymentApkHash $serial $apkHash
+                    if ($markerExit -ne 0) {
+                        Write-Warn2 "FastDeployment APK marker update failed with exit $markerExit; install skip will be unavailable next run."
+                    }
+                }
+            }
             if ($row.installExit -ne 0) { if (4 -gt $worstExit) { $worstExit = 4 }; $results += [pscustomobject]$row; continue }
+            if ($Action -eq 'run' -and $deployMode -eq 'FastDeployment') {
+                $syncExit = Invoke-FastDeploymentSync $serial $kind
+                $row.syncSeconds = $script:LastStepSeconds
+                $row.fastDeployCacheHit = $script:LastFastDeployCacheHit
+                if ($syncExit -ne 0) {
+                    $row.fallbackUsed = $true
+                    $row.fallbackReason = "FastDeployment sync failed with exit $syncExit."
+                    $fallback = Invoke-EmbeddedFallbackRun $serial $kind $row.fallbackReason
+                    $row.buildExit = $fallback.buildExit
+                    $row.installExit = $fallback.installExit
+                    $row.launchExit = $fallback.launchExit
+                    $row.fallbackBuildSeconds = $fallback.buildSeconds
+                    $row.fallbackInstallSeconds = $fallback.installSeconds
+                    $row.fallbackLaunchSeconds = $fallback.launchSeconds
+                    $row.androidTotalTimeMs = $fallback.androidTotalTimeMs
+                    $row.androidWaitTimeMs = $fallback.androidWaitTimeMs
+                    if ($row.launchExit -ne 0) { if (4 -gt $worstExit) { $worstExit = 4 } }
+                    $results += [pscustomobject]$row
+                    continue
+                }
+            }
         }
         if ($Action -in 'launch','run','all') {
             $row.launchExit = Invoke-Launch $serial $kind
+            $row.launchSeconds = $script:LastStepSeconds
+            $row.androidTotalTimeMs = $script:LastAndroidTotalTimeMs
+            $row.androidWaitTimeMs = $script:LastAndroidWaitTimeMs
+            if ($Action -eq 'run' -and $deployMode -eq 'FastDeployment') {
+                $failureReason = Test-LaunchFailure $serial
+                if ($failureReason) {
+                    $row.fallbackUsed = $true
+                    $row.fallbackReason = $failureReason
+                    $fallback = Invoke-EmbeddedFallbackRun $serial $kind $failureReason
+                    $row.buildExit = $fallback.buildExit
+                    $row.installExit = $fallback.installExit
+                    $row.launchExit = $fallback.launchExit
+                    $row.fallbackBuildSeconds = $fallback.buildSeconds
+                    $row.fallbackInstallSeconds = $fallback.installSeconds
+                    $row.fallbackLaunchSeconds = $fallback.launchSeconds
+                    $row.androidTotalTimeMs = $fallback.androidTotalTimeMs
+                    $row.androidWaitTimeMs = $fallback.androidWaitTimeMs
+                }
+            }
             if ($row.launchExit -ne 0) { if (4 -gt $worstExit) { $worstExit = 4 } }
         }
     }
@@ -461,8 +841,24 @@ Save-LastRun $Action $results $captures
 Write-Host ''
 Write-Step 'Summary'
 foreach ($r in $results) {
-    Write-Host ("    {0,-9} {1,-18} cfg={2,-7} build={3} install={4} launch={5} stop={6} uninstall={7} packages={8} nav3={9} orientation={10} tap={11} capture={12}" -f `
-        $r.target, $r.serial, $r.configuration, $r.buildExit, $r.installExit, $r.launchExit, $r.stopExit, $r.uninstallExit, $r.packagesExit, $r.nav3Exit, $r.orientationExit, $r.tapExit, $r.captureExit)
+    Write-Host ("    {0,-9} {1,-18} cfg={2,-7} mode={3,-14} build={4} install={5} launch={6} stop={7} uninstall={8} packages={9} nav3={10} orientation={11} tap={12} capture={13}" -f `
+        $r.target, $r.serial, $r.configuration, $r.deployMode, $r.buildExit, $r.installExit, $r.launchExit, $r.stopExit, $r.uninstallExit, $r.packagesExit, $r.nav3Exit, $r.orientationExit, $r.tapExit, $r.captureExit)
+    if ($null -ne $r.buildSeconds -or $null -ne $r.installSeconds -or $null -ne $r.syncSeconds -or $null -ne $r.launchSeconds) {
+        Write-Host ("      timing: build={0} install={1} sync={2} launch={3}" -f (Format-StepSeconds $r.buildSeconds), (Format-StepSeconds $r.installSeconds), (Format-StepSeconds $r.syncSeconds), (Format-StepSeconds $r.launchSeconds)) -ForegroundColor DarkGray
+    }
+    if ($r.installSkipped) {
+        Write-Host '      installSkipped: true' -ForegroundColor DarkGray
+    }
+    if ($null -ne $r.fastDeployCacheHit) {
+        Write-Host ("      fastDeployCacheHit: {0}" -f $r.fastDeployCacheHit) -ForegroundColor DarkGray
+    }
+    if ($null -ne $r.androidTotalTimeMs -or $null -ne $r.androidWaitTimeMs) {
+        Write-Host ("      android: TotalTime={0}ms WaitTime={1}ms" -f $r.androidTotalTimeMs, $r.androidWaitTimeMs) -ForegroundColor DarkGray
+    }
+    if ($r.fallbackUsed) {
+        Write-Host ("      fallback: used reason={0}" -f $r.fallbackReason) -ForegroundColor Yellow
+        Write-Host ("      fallback timing: build={0} install={1} sync={2} launch={3}" -f (Format-StepSeconds $r.fallbackBuildSeconds), (Format-StepSeconds $r.fallbackInstallSeconds), (Format-StepSeconds $r.fallbackSyncSeconds), (Format-StepSeconds $r.fallbackLaunchSeconds)) -ForegroundColor DarkGray
+    }
     if ($r.apk) { Write-Host "      apk: $($r.apk)" -ForegroundColor DarkGray }
 }
 if ($captures) {

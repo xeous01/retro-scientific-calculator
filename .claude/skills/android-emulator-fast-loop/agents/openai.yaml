@@ -1,0 +1,4 @@
+interface:
+  display_name: "Android Emulator Fast Loop"
+  short_description: "Use the optimized MAUI Android emulator deploy loop safely."
+  default_prompt: "Use the optimized Android emulator loop to build, install, run, capture, and report timings."

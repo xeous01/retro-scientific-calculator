@@ -30,6 +30,7 @@
 		<ApplicationVersion>1</ApplicationVersion>
 		<AndroidTargetSdkVersion>35</AndroidTargetSdkVersion>
 		<MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
+		<RetroSciCalcEnableSentry Condition="'$(RetroSciCalcEnableSentry)' == ''">false</RetroSciCalcEnableSentry>
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>None</WindowsPackageType>
@@ -49,6 +50,10 @@
 	<PropertyGroup Condition="'$(Configuration)' == 'Release' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
 		<RunAOTCompilation>true</RunAOTCompilation>
 		<AndroidLinkMode>SdkOnly</AndroidLinkMode>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(RetroSciCalcEnableSentry)' == 'true'">
+		<DefineConstants>$(DefineConstants);RETROSCICALC_SENTRY</DefineConstants>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -73,7 +78,7 @@
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.9" />
-		<PackageReference Include="Sentry.Maui" Version="5.13.0" />
+		<PackageReference Include="Sentry.Maui" Version="5.13.0" Condition="'$(RetroSciCalcEnableSentry)' == 'true'" />
 	</ItemGroup>
 
 	<ItemGroup>

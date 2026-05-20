@@ -20,6 +20,9 @@
     <Color x:Key="AccentKey">#7D252B</Color>
     <Color x:Key="ToolbarKey">#254B66</Color>
     <Color x:Key="ScientificKey">#2F333A</Color>
+    <Color x:Key="SecondModeKey">#2F8F5B</Color>
+    <Color x:Key="SecondModeKeyBorder">#78A88C</Color>
+    <SolidColorBrush x:Key="SecondModeKeyBrush" Color="#2F8F5B" />
     <Color x:Key="HistoryRowBackground">#1E2126</Color>
     <Color x:Key="HistoryDivider">#51545B</Color>
     <Color x:Key="ButtonTextLight">#F6F2E4</Color>

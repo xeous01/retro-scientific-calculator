@@ -34,6 +34,9 @@ public sealed partial class MainViewModel : ObservableObject
     private bool startNewExpressionOnNextInput;
     private DateTimeOffset lastHistoryRefresh = DateTimeOffset.MinValue;
     private string lastValidDisplayText = "0";
+    private string miniHistoryLine1 = string.Empty;
+    private string miniHistoryLine2 = string.Empty;
+    private string miniHistoryLine3 = string.Empty;
     private int toastDismissToken;
 
     public MainViewModel(
@@ -95,44 +98,35 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(MiniHistoryLine3))]
     private string miniHistoryPreview = string.Empty;
 
-    public string MiniHistoryLine1
-    {
-        get
-        {
-            var lines = MiniHistoryPreview.Split('\n', StringSplitOptions.None);
-            return lines.Length > 0 ? lines[0] : string.Empty;
-        }
-    }
+    public string MiniHistoryLine1 => miniHistoryLine1;
 
-    public string MiniHistoryLine2
-    {
-        get
-        {
-            var lines = MiniHistoryPreview.Split('\n', StringSplitOptions.None);
-            return lines.Length > 1 ? lines[1] : string.Empty;
-        }
-    }
+    public string MiniHistoryLine2 => miniHistoryLine2;
 
-    public string MiniHistoryLine3
+    public string MiniHistoryLine3 => miniHistoryLine3;
+
+    partial void OnMiniHistoryPreviewChanged(string value)
     {
-        get
-        {
-            var lines = MiniHistoryPreview.Split('\n', StringSplitOptions.None);
-            return lines.Length > 2 ? lines[2] : string.Empty;
-        }
+        var lines = value.Split('\n', MiniHistoryLineLimit + 1, StringSplitOptions.None);
+        miniHistoryLine1 = lines.Length > 0 ? lines[0] : string.Empty;
+        miniHistoryLine2 = lines.Length > 1 ? lines[1] : string.Empty;
+        miniHistoryLine3 = lines.Length > 2 ? lines[2] : string.Empty;
     }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPortraitBasicMode))]
     [NotifyPropertyChangedFor(nameof(IsPortraitScientificMode))]
     [NotifyPropertyChangedFor(nameof(IsLandscapeScientificMode))]
+    [NotifyPropertyChangedFor(nameof(IsLandscapeBasicMode))]
     private bool isScientificMode;
 
     [ObservableProperty]
     private AngleMode angleMode = AngleMode.Degrees;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPortraitBasicMode))]
     [NotifyPropertyChangedFor(nameof(IsPortraitScientificMode))]
     [NotifyPropertyChangedFor(nameof(IsLandscapeScientificMode))]
+    [NotifyPropertyChangedFor(nameof(IsLandscapeBasicMode))]
     private bool isLandscape;
 
     [ObservableProperty]
@@ -208,7 +202,11 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool IsPortraitScientificMode => IsScientificMode && !IsLandscape;
 
+    public bool IsPortraitBasicMode => !IsScientificMode && !IsLandscape;
+
     public bool IsLandscapeScientificMode => IsScientificMode && IsLandscape;
+
+    public bool IsLandscapeBasicMode => !IsScientificMode && IsLandscape;
 
     public ObservableCollection<HistoryEntryView> ExpandedHistory { get; } = [];
 
@@ -235,7 +233,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         var entries = await historyRepository.LoadAsync();
         calculator.LoadHistory(entries);
-        RefreshHistory(force: true);
+        RefreshHistory(force: true, updateExpandedHistory: false);
     }
 
     public void SetIsLandscape(bool value)
@@ -564,6 +562,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void OpenHistory()
     {
         IsHistoryExpanded = true;
+        RefreshHistory(force: true, updateExpandedHistory: true);
     }
 
     [RelayCommand]
@@ -831,7 +830,7 @@ public sealed partial class MainViewModel : ObservableObject
         return lastValidDisplayText;
     }
 
-    private void RefreshHistory(bool force = false)
+    private void RefreshHistory(bool force = false, bool updateExpandedHistory = true)
     {
         var now = DateTimeOffset.UtcNow;
         if (!force && now - lastHistoryRefresh < HistoryRefreshInterval)
@@ -853,10 +852,13 @@ public sealed partial class MainViewModel : ObservableObject
         }
         MiniHistoryPreview = preview;
 
-        ExpandedHistory.Clear();
-        foreach (var entry in history)
+        if (updateExpandedHistory)
         {
-            ExpandedHistory.Add(new HistoryEntryView(entry, displayFormatter.FormatForDisplay(entry.Result)));
+            ExpandedHistory.Clear();
+            foreach (var entry in history)
+            {
+                ExpandedHistory.Add(new HistoryEntryView(entry, displayFormatter.FormatForDisplay(entry.Result)));
+            }
         }
     }
 

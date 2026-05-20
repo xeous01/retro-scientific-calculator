@@ -144,6 +144,45 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
+    public void LandscapeMode_SeparatesBasicAndScientificKeypadStates()
+    {
+        var viewModel = CreateViewModel();
+
+        Assert.True(viewModel.IsPortraitBasicMode);
+        Assert.False(viewModel.IsPortraitScientificMode);
+
+        viewModel.SetIsLandscape(true);
+
+        Assert.False(viewModel.IsPortraitBasicMode);
+        Assert.True(viewModel.IsLandscapeBasicMode);
+        Assert.False(viewModel.IsLandscapeScientificMode);
+
+        viewModel.ToggleScientificCommand.Execute(null);
+
+        Assert.False(viewModel.IsPortraitBasicMode);
+        Assert.False(viewModel.IsLandscapeBasicMode);
+        Assert.True(viewModel.IsLandscapeScientificMode);
+    }
+
+    [Fact]
+    public void PortraitMode_SeparatesBasicAndScientificKeypadStates()
+    {
+        var viewModel = CreateViewModel();
+
+        Assert.True(viewModel.IsPortraitBasicMode);
+        Assert.False(viewModel.IsPortraitScientificMode);
+        Assert.False(viewModel.IsLandscapeBasicMode);
+        Assert.False(viewModel.IsLandscapeScientificMode);
+
+        viewModel.ToggleScientificCommand.Execute(null);
+
+        Assert.False(viewModel.IsPortraitBasicMode);
+        Assert.True(viewModel.IsPortraitScientificMode);
+        Assert.False(viewModel.IsLandscapeBasicMode);
+        Assert.False(viewModel.IsLandscapeScientificMode);
+    }
+
+    [Fact]
     public void ToggleAngleCommand_SwitchesFromDegreesToRadians()
     {
         var viewModel = CreateViewModel();
@@ -337,7 +376,7 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
-    public async Task LoadHistoryAsync_PopulatesHistoryWithoutSaving()
+    public async Task LoadHistoryAsync_DefersExpandedHistoryUntilOpened()
     {
         var historyRepository = new FakeHistoryRepository(
             [new StandardHistoryEntry("8+1", "9", DateTimeOffset.Now)]);
@@ -345,7 +384,14 @@ public sealed class MainViewModelTests
 
         await viewModel.LoadHistoryAsync();
 
+        Assert.Empty(viewModel.ExpandedHistory);
+        Assert.Contains("8+1 = 9", viewModel.MiniHistoryPreview);
+        Assert.False(historyRepository.WasSaved);
+
+        viewModel.OpenHistoryCommand.Execute(null);
+
         Assert.Single(viewModel.ExpandedHistory);
+        Assert.Equal("8+1", viewModel.ExpandedHistory[0].Expression);
         Assert.False(historyRepository.WasSaved);
     }
 

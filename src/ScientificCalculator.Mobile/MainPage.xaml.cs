@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using ScientificCalculator.Mobile.Services;
 using ScientificCalculator.Mobile.ViewModels;
+using ScientificCalculator.Mobile.Views;
 using System.ComponentModel;
 
 namespace ScientificCalculator.Mobile;
@@ -10,6 +11,9 @@ namespace ScientificCalculator.Mobile;
 public partial class MainPage : ContentPage
 {
     private MainViewModel ViewModel => (MainViewModel)BindingContext;
+    private HistoryOverlayView? historyOverlay;
+    private CoachmarkOverlayView? coachmarkOverlay;
+    private bool historyLoadScheduled;
 
     private const string CoachmarkDismissedKey = "ui.coachmark.dismissed";
 
@@ -31,7 +35,12 @@ public partial class MainPage : ContentPage
         ViewModel.ConfigureCoachmark(
             initiallyVisible: !Preferences.Default.Get(CoachmarkDismissedKey, false),
             onDismissed: () => Preferences.Default.Set(CoachmarkDismissedKey, true));
-        _ = ViewModel.LoadHistoryAsync();
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        ScheduleDeferredHistoryLoad();
     }
 
     protected override void OnBindingContextChanged()
@@ -40,6 +49,16 @@ public partial class MainPage : ContentPage
         OnPropertyChanged(nameof(EditHistoryNoteCommand));
         OnPropertyChanged(nameof(DeleteHistoryEntryCommand));
         OnPropertyChanged(nameof(UseHistoryEntryCommand));
+
+        if (historyOverlay is not null)
+        {
+            historyOverlay.BindingContext = BindingContext;
+        }
+
+        if (coachmarkOverlay is not null)
+        {
+            coachmarkOverlay.BindingContext = BindingContext;
+        }
     }
 
     protected override bool OnBackButtonPressed()
@@ -66,5 +85,57 @@ public partial class MainPage : ContentPage
         {
             ExpressionEntry.Unfocus();
         }
+
+        if (e.PropertyName == nameof(MainViewModel.IsHistoryExpanded) && ViewModel.IsHistoryExpanded)
+        {
+            EnsureHistoryOverlay();
+        }
+
+        if (e.PropertyName == nameof(MainViewModel.IsCoachmarkVisible) && ViewModel.IsCoachmarkVisible)
+        {
+            EnsureCoachmarkOverlay();
+        }
+    }
+
+    private void EnsureHistoryOverlay()
+    {
+        if (historyOverlay is not null)
+        {
+            return;
+        }
+
+        historyOverlay = new HistoryOverlayView
+        {
+            BindingContext = BindingContext
+        };
+        OverlayHost.Children.Add(historyOverlay);
+    }
+
+    private void EnsureCoachmarkOverlay()
+    {
+        if (coachmarkOverlay is not null)
+        {
+            return;
+        }
+
+        coachmarkOverlay = new CoachmarkOverlayView
+        {
+            BindingContext = BindingContext
+        };
+        OverlayHost.Children.Add(coachmarkOverlay);
+    }
+
+    private void ScheduleDeferredHistoryLoad()
+    {
+        if (historyLoadScheduled)
+        {
+            return;
+        }
+
+        historyLoadScheduled = true;
+        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(250), () =>
+        {
+            _ = ViewModel.LoadHistoryAsync();
+        });
     }
 }

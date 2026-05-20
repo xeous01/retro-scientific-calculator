@@ -89,6 +89,7 @@ public sealed class HistorySearchAndUndoTests
         var repo = new RecordingHistoryRepository(entries);
         var vm = CreateViewModel(historyRepository: repo);
         await vm.LoadHistoryAsync();
+        vm.OpenHistoryCommand.Execute(null);
         return vm;
     }
 

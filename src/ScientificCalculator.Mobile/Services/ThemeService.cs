@@ -10,7 +10,7 @@ public sealed class ThemeService : IThemeService
     public ThemeService()
     {
         CurrentTheme = ReadSavedTheme();
-        ApplyTheme(CurrentTheme);
+        EnsureThemeApplied(CurrentTheme);
     }
 
     public CalculatorTheme CurrentTheme { get; private set; }
@@ -31,14 +31,18 @@ public sealed class ThemeService : IThemeService
     {
         CurrentTheme = theme;
         Preferences.Default.Set(ThemePreferenceKey, theme.ToString());
+        EnsureThemeApplied(theme);
 
+        ThemeChanged?.Invoke(this, new ThemeChangedEventArgs(theme));
+    }
+
+    private static void EnsureThemeApplied(CalculatorTheme theme)
+    {
         var resources = Application.Current?.Resources;
         if (resources is not null)
         {
             ReplaceThemeDictionary(resources, theme);
         }
-
-        ThemeChanged?.Invoke(this, new ThemeChangedEventArgs(theme));
     }
 
     private static CalculatorTheme ReadSavedTheme()
@@ -51,6 +55,11 @@ public sealed class ThemeService : IThemeService
 
     private static void ReplaceThemeDictionary(ResourceDictionary resources, CalculatorTheme theme)
     {
+        if (HasThemeDictionary(resources, theme))
+        {
+            return;
+        }
+
         var themeDictionaries = resources.MergedDictionaries
             .Where(dictionary => dictionary.ContainsKey(ThemeDictionaryNameKey))
             .ToList();
@@ -61,6 +70,14 @@ public sealed class ThemeService : IThemeService
         }
 
         resources.MergedDictionaries.Add(CreateThemeDictionary(theme));
+    }
+
+    private static bool HasThemeDictionary(ResourceDictionary resources, CalculatorTheme theme)
+    {
+        var themeName = theme.ToString();
+        return resources.MergedDictionaries.Any(dictionary =>
+            dictionary.TryGetValue(ThemeDictionaryNameKey, out var value)
+            && string.Equals(value?.ToString(), themeName, StringComparison.Ordinal));
     }
 
     private static ResourceDictionary CreateThemeDictionary(CalculatorTheme theme)

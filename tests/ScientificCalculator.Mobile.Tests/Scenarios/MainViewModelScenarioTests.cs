@@ -115,6 +115,7 @@ public sealed class MainViewModelScenarioTests
         var viewModel = CreateViewModel(repository);
 
         await viewModel.LoadHistoryAsync();
+        viewModel.OpenHistoryCommand.Execute(null);
 
         Assert.Equal("9+1", viewModel.ExpandedHistory[0].Expression);
         Assert.Contains("9+1 = 10", viewModel.MiniHistoryPreview);
