@@ -27,7 +27,7 @@ public sealed class ExpandedScientificFunctionsTests
         calculator.SetExpression("asin(1)");
         calculator.Press("=");
 
-        Assert.Equal("1.57079632679", calculator.Display);
+        Assert.Equal("1.5707963267949", calculator.Display);
     }
 
     [Fact]

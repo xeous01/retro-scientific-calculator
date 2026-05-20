@@ -116,7 +116,18 @@ public sealed class StandardCalculatorEngineTests
 
         Press(calculator, "π", "=");
 
-        Assert.Equal("3.14159265359", calculator.Display);
+        Assert.Equal("3.14159265358979", calculator.Display);
+    }
+
+    [Fact]
+    public void Press_PreservesLongResultsForUiTruncation()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        calculator.SetExpression("1234567890123456789012345678+1");
+        calculator.Press("=");
+
+        Assert.Equal("1234567890123456789012345679", calculator.Display);
     }
 
     [Fact]

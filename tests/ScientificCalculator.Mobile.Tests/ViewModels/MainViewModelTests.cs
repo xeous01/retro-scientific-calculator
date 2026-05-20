@@ -50,6 +50,34 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
+    public void PressKeyCommand_ShowsOversizedNumericInputWhenPreviewOverflows()
+    {
+        var viewModel = CreateViewModel();
+
+        foreach (var key in Enumerable.Repeat("9", 48))
+        {
+            viewModel.PressKeyCommand.Execute(key);
+        }
+
+        Assert.Equal(new string('9', 48), viewModel.Expression);
+        Assert.Equal("999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999", viewModel.Display);
+    }
+
+    [Fact]
+    public void PressKeyCommand_KeepsLastPreviewForIncompleteExpression()
+    {
+        var viewModel = CreateViewModel();
+
+        foreach (var key in new[] { "1", "+", "2", "+" })
+        {
+            viewModel.PressKeyCommand.Execute(key);
+        }
+
+        Assert.Equal("1+2+", viewModel.Expression);
+        Assert.Equal("3", viewModel.Display);
+    }
+
+    [Fact]
     public void EditingAfterApply_InsertsKeyAtCursorInsteadOfStartingFresh()
     {
         var viewModel = CreateViewModel();

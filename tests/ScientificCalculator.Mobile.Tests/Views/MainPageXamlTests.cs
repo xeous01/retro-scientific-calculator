@@ -20,9 +20,10 @@ public sealed class MainPageXamlTests
         AssertVisualStateSetter(document, "LcdLandscape", "LcdDivider", "Grid.Row", "1");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Grid.Row", "2");
         AssertVisualStateSetter(document, "LcdLandscape", "ExpressionEntry", "Entry.FontSize", "22");
-        AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.FontSize", "22");
+        AssertVisualStateSetter(document, "LcdLandscape", "ExpressionEntry", "Entry.Margin", "0,0,56,0");
+        AssertVisualStateHasNoSetter(document, "LcdLandscape", "LcdResultLabel", "Label.FontSize");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.VerticalTextAlignment", "Start");
-        AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Padding", "0,6,8,0");
+        AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Padding", "0,6,0,0");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "TranslationY", "0");
         AssertVisualStateSetter(document, "LcdLandscape", "MiniHistoryGrid", "IsVisible", "False");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdStatusStrip", "RowDefinitions", "18");
@@ -221,22 +222,30 @@ public sealed class MainPageXamlTests
     {
         var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
 
-        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "CalculatorContent", "RowDefinitions", "224,48,68,*");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "CalculatorContent", "RowDefinitions", "208,48,*,6*");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "CalculatorContent", "RowSpacing", "4");
         AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "Grid.Row", "3");
         AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "RowDefinitions", "*,*,*,*,*,*");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "RowSpacing", "8");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "CalculatorContent", "RowDefinitions", "224,48,40,Auto,*");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "RowSpacing", "4");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "ColumnSpacing", "4");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "PortraitMemoryPanel", "ColumnSpacing", "4");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "CalculatorContent", "RowDefinitions", "208,48,44,Auto,*");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "CalculatorContent", "RowSpacing", "4");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "Grid.Row", "4");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "RowDefinitions", "*,*,*,*,*,*");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "RowSpacing", "8");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "RowSpacing", "4");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "ColumnSpacing", "4");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "PortraitMemoryPanel", "ColumnSpacing", "4");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "PortraitScientificPanel", "RowSpacing", "4");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "PortraitScientificPanel", "ColumnSpacing", "4");
         AssertVisualStateSetter(document, "PortraitBasicButtonsLandscapeReset", "CalculatorContent", "RowDefinitions", "120,36,*");
 
         foreach (var automationId in new[] { "Key_MR", "Key_MAdd", "Key_MSub", "Key_MC" })
         {
             Assert.Equal(automationId, GetAttribute(FindByAutomationId(document, automationId), "Name"));
-            AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", automationId, "MinimumHeightRequest", "68");
-            AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", automationId, "HeightRequest", "68");
-            AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", automationId, "MinimumHeightRequest", "40");
+            AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", automationId, "MinimumHeightRequest", "0");
+            AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", automationId, "HeightRequest", "-1");
+            AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", automationId, "MinimumHeightRequest", "44");
             AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", automationId, "HeightRequest", "-1");
         }
 
@@ -384,6 +393,30 @@ public sealed class MainPageXamlTests
 
         AssertLargeTouchTarget(editButton);
         AssertLargeTouchTarget(deleteButton);
+    }
+
+    [Fact]
+    public void HistoryRowsPinActionsRightAndAllowLongContent()
+    {
+        var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/Views/HistoryOverlayView.xaml"));
+        var rowLayout = FindNamedElement(document, "HistoryRowLayout");
+        var contentStack = FindNamedElement(document, "HistoryRowContent");
+        var actionPanel = FindNamedElement(document, "HistoryRowActions");
+        var expression = FindNamedElement(document, "HistoryRowExpression");
+        var result = FindNamedElement(document, "HistoryRowResult");
+        var note = FindNamedElement(document, "HistoryRowNote");
+        var editButton = FindByAutomationId(document, "History_EditNoteButton");
+        var deleteButton = FindByAutomationId(document, "History_DeleteButton");
+
+        Assert.Equal("*,Auto", GetAttribute(rowLayout, "ColumnDefinitions"));
+        Assert.Equal("0", GetAttribute(contentStack, "Grid.Column"));
+        Assert.Equal("1", GetAttribute(actionPanel, "Grid.Column"));
+        Assert.Equal("End", GetAttribute(actionPanel, "HorizontalOptions"));
+        Assert.Equal("2", GetAttribute(expression, "MaxLines"));
+        Assert.Equal("2", GetAttribute(result, "MaxLines"));
+        Assert.Equal("2", GetAttribute(note, "MaxLines"));
+        Assert.Equal("End", GetAttribute(editButton, "HorizontalOptions"));
+        Assert.Equal("End", GetAttribute(deleteButton, "HorizontalOptions"));
     }
 
     [Fact]

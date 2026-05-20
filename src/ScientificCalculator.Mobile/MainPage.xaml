@@ -328,6 +328,7 @@
                                                 <Setter TargetName="LcdAngleIndicator" Property="Grid.Row" Value="0" />
                                                 <Setter TargetName="LcdAngleIndicator" Property="Grid.Column" Value="1" />
                                                 <Setter TargetName="MiniHistoryGrid" Property="IsVisible" Value="True" />
+                                                <Setter TargetName="ExpressionEntry" Property="Entry.Margin" Value="0" />
                                                 <Setter TargetName="LcdResultLabel" Property="Label.VerticalTextAlignment" Value="Start" />
                                                 <Setter TargetName="LcdResultLabel" Property="Label.Padding" Value="0,8,8,0" />
                                                 <Setter TargetName="LcdResultLabel" Property="TranslationY" Value="0" />
@@ -344,9 +345,9 @@
                                                 <Setter TargetName="LcdResultLabel" Property="Grid.Row" Value="2" />
                                                 <Setter TargetName="LcdToast" Property="Grid.Row" Value="2" />
                                                 <Setter TargetName="ExpressionEntry" Property="Entry.FontSize" Value="22" />
-                                                <Setter TargetName="LcdResultLabel" Property="Label.FontSize" Value="22" />
+                                                <Setter TargetName="ExpressionEntry" Property="Entry.Margin" Value="0,0,56,0" />
                                                 <Setter TargetName="LcdResultLabel" Property="Label.VerticalTextAlignment" Value="Start" />
-                                                <Setter TargetName="LcdResultLabel" Property="Label.Padding" Value="0,6,8,0" />
+                                                <Setter TargetName="LcdResultLabel" Property="Label.Padding" Value="0,6,0,0" />
                                                 <Setter TargetName="LcdStatusStrip" Property="RowDefinitions" Value="18" />
                                                 <Setter TargetName="LcdStatusStrip" Property="ColumnDefinitions" Value="*,Auto,Auto" />
                                                 <Setter TargetName="LcdMemoryIndicator" Property="Grid.Row" Value="0" />

@@ -231,8 +231,10 @@
                                         BackgroundColor="{DynamicResource HistoryRowBackground}"
                                         Padding="12,8"
                                         SemanticProperties.Description="{Binding Entry.Display}">
-                                    <Grid ColumnDefinitions="*,64,64" ColumnSpacing="2">
-                                        <SwipeView>
+                                    <Grid x:Name="HistoryRowLayout"
+                                          ColumnDefinitions="*,Auto"
+                                          ColumnSpacing="8">
+                                        <SwipeView Grid.Column="0">
                                             <SwipeView.LeftItems>
                                                 <SwipeItems Mode="Reveal">
                                                     <SwipeItem Text="{loc:Translate A11y_History_SwipeEditNote}"
@@ -251,63 +253,74 @@
                                                                CommandParameter="{Binding Entry}" />
                                                 </SwipeItems>
                                             </SwipeView.RightItems>
-                                            <Grid RowDefinitions="Auto,Auto" RowSpacing="4">
-                                                <VerticalStackLayout Spacing="2">
-                                                    <VerticalStackLayout.GestureRecognizers>
-                                                        <TapGestureRecognizer Command="{Binding UseHistoryEntryCommand, Source={x:Reference HistoryOverlayRoot}, x:DataType=views:HistoryOverlayView}"
-                                                                              CommandParameter="{Binding Entry}" />
-                                                    </VerticalStackLayout.GestureRecognizers>
-                                                    <Label Text="{Binding CreatedAtDisplay}"
-                                                           TextColor="{DynamicResource SecondaryText}"
-                                                           FontSize="12"
-                                                           FontFamily="monospace" />
-                                                    <Label Text="{Binding Expression}"
-                                                           TextColor="{DynamicResource PrimaryText}"
-                                                           FontSize="18"
-                                                           FontFamily="monospace"
-                                                           LineBreakMode="WordWrap"
-                                                           VerticalTextAlignment="Center" />
-                                                    <Label Text="{Binding Note}"
-                                                           TextColor="{DynamicResource MutedText}"
-                                                           FontSize="13"
-                                                           FontFamily="OpenSansRegular"
-                                                           LineBreakMode="TailTruncation"
-                                                           MaxLines="1"
-                                                           IsVisible="{Binding HasNote}" />
-                                                </VerticalStackLayout>
-                                                <Label Grid.Row="1"
+                                            <VerticalStackLayout x:Name="HistoryRowContent"
+                                                                 Grid.Column="0"
+                                                                 Spacing="4">
+                                                <VerticalStackLayout.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding UseHistoryEntryCommand, Source={x:Reference HistoryOverlayRoot}, x:DataType=views:HistoryOverlayView}"
+                                                                          CommandParameter="{Binding Entry}" />
+                                                </VerticalStackLayout.GestureRecognizers>
+                                                <Label Text="{Binding CreatedAtDisplay}"
+                                                       TextColor="{DynamicResource SecondaryText}"
+                                                       FontSize="12"
+                                                       FontFamily="monospace" />
+                                                <Label x:Name="HistoryRowExpression"
+                                                       Text="{Binding Expression}"
+                                                       TextColor="{DynamicResource PrimaryText}"
+                                                       FontSize="18"
+                                                       FontFamily="monospace"
+                                                       LineBreakMode="WordWrap"
+                                                       MaxLines="2"
+                                                       VerticalTextAlignment="Center" />
+                                                <Label x:Name="HistoryRowResult"
                                                        Text="{Binding ResultDisplay, StringFormat='= {0}'}"
                                                        TextColor="{DynamicResource PrimaryText}"
                                                        FontSize="18"
                                                        FontFamily="monospace"
+                                                       LineBreakMode="WordWrap"
+                                                       MaxLines="2"
                                                        HorizontalTextAlignment="End"
                                                        VerticalTextAlignment="Center" />
-                                            </Grid>
+                                                <Label x:Name="HistoryRowNote"
+                                                       Text="{Binding Note}"
+                                                       TextColor="{DynamicResource MutedText}"
+                                                       FontSize="13"
+                                                       FontFamily="OpenSansRegular"
+                                                       LineBreakMode="TailTruncation"
+                                                       MaxLines="2"
+                                                       IsVisible="{Binding HasNote}" />
+                                            </VerticalStackLayout>
                                         </SwipeView>
-                                        <Button AutomationId="History_EditNoteButton"
-                                                Text="✎"
-                                                Grid.Column="1"
-                                                SemanticProperties.Description="{loc:Translate A11y_History_SwipeEditNote}"
-                                                Command="{Binding EditHistoryNoteCommand, Source={x:Reference HistoryOverlayRoot}, x:DataType=views:HistoryOverlayView}"
-                                                CommandParameter="{Binding Entry}"
-                                                BackgroundColor="Transparent"
-                                                TextColor="{DynamicResource PrimaryText}"
-                                                FontSize="22"
-                                                MinimumWidthRequest="64"
-                                                MinimumHeightRequest="64"
-                                                Padding="0" />
-                                        <Button AutomationId="History_DeleteButton"
-                                                Text="×"
-                                                Grid.Column="2"
-                                                SemanticProperties.Description="{loc:Translate A11y_History_SwipeDelete}"
-                                                Command="{Binding DeleteHistoryEntryCommand, Source={x:Reference HistoryOverlayRoot}, x:DataType=views:HistoryOverlayView}"
-                                                CommandParameter="{Binding Entry}"
-                                                BackgroundColor="Transparent"
-                                                TextColor="{DynamicResource DangerText}"
-                                                FontSize="24"
-                                                MinimumWidthRequest="64"
-                                                MinimumHeightRequest="64"
-                                                Padding="0" />
+                                        <VerticalStackLayout x:Name="HistoryRowActions"
+                                                             Grid.Column="1"
+                                                             Spacing="2"
+                                                             HorizontalOptions="End"
+                                                             VerticalOptions="Start">
+                                            <Button AutomationId="History_EditNoteButton"
+                                                    Text="✎"
+                                                    SemanticProperties.Description="{loc:Translate A11y_History_SwipeEditNote}"
+                                                    Command="{Binding EditHistoryNoteCommand, Source={x:Reference HistoryOverlayRoot}, x:DataType=views:HistoryOverlayView}"
+                                                    CommandParameter="{Binding Entry}"
+                                                    BackgroundColor="Transparent"
+                                                    TextColor="{DynamicResource PrimaryText}"
+                                                    FontSize="22"
+                                                    MinimumWidthRequest="64"
+                                                    MinimumHeightRequest="64"
+                                                    HorizontalOptions="End"
+                                                    Padding="0" />
+                                            <Button AutomationId="History_DeleteButton"
+                                                    Text="×"
+                                                    SemanticProperties.Description="{loc:Translate A11y_History_SwipeDelete}"
+                                                    Command="{Binding DeleteHistoryEntryCommand, Source={x:Reference HistoryOverlayRoot}, x:DataType=views:HistoryOverlayView}"
+                                                    CommandParameter="{Binding Entry}"
+                                                    BackgroundColor="Transparent"
+                                                    TextColor="{DynamicResource DangerText}"
+                                                    FontSize="24"
+                                                    MinimumWidthRequest="64"
+                                                    MinimumHeightRequest="64"
+                                                    HorizontalOptions="End"
+                                                    Padding="0" />
+                                        </VerticalStackLayout>
                                     </Grid>
                                 </Border>
                             </DataTemplate>

@@ -109,7 +109,7 @@ public sealed class AgentLoopScriptTests
         Assert.Equal(codexSkill, claudeSkill);
         Assert.Contains("name: android-emulator-fast-loop", codexSkill, StringComparison.Ordinal);
         Assert.Contains("Deploy-AndCapture.ps1 -Action run -Target emulator -DebugDeployMode FastDeployment", codexSkill, StringComparison.Ordinal);
-        Assert.Contains("Never use FastDeployment for Galaxy, Release, final APK, or compatibility verification.", codexSkill, StringComparison.Ordinal);
+        Assert.Contains("Never use FastDeployment for Galaxy, explicit Release, store, phone-install, or compatibility verification.", codexSkill, StringComparison.Ordinal);
         Assert.Contains("build/install/sync/launch", codexSkill, StringComparison.Ordinal);
     }
 

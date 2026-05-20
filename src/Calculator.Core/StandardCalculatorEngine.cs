@@ -376,7 +376,16 @@ public sealed class StandardCalculatorEngine
 
     private static string Format(decimal value)
     {
-        return value.ToString("G12", CultureInfo.InvariantCulture);
+        var nearestInteger = Math.Round(value, 0, MidpointRounding.AwayFromZero);
+        if (Math.Abs(value - nearestInteger) <= 0.000000000001m)
+        {
+            return nearestInteger.ToString("0", CultureInfo.InvariantCulture);
+        }
+
+        var text = value.ToString("0.############################", CultureInfo.InvariantCulture);
+        return text.Contains('.', StringComparison.Ordinal)
+            ? text.TrimEnd('0').TrimEnd('.')
+            : text;
     }
 
     private decimal ParseLastAnswer()

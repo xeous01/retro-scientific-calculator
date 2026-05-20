@@ -238,7 +238,13 @@ public sealed partial class MainViewModel : ObservableObject
 
     public void SetIsLandscape(bool value)
     {
+        if (IsLandscape == value)
+        {
+            return;
+        }
+
         IsLandscape = value;
+        UpdateDisplay();
     }
 
     public void SetIsLargeScreen(bool value)
@@ -809,7 +815,7 @@ public sealed partial class MainViewModel : ObservableObject
             IsError = false;
             ErrorMessageKey = string.Empty;
         }
-        DisplayFontSize = displayFormatter.GetResultFontSize(Display);
+        DisplayFontSize = displayFormatter.GetResultFontSize(Display, IsLandscape);
         RefreshHistory();
     }
 
@@ -819,15 +825,56 @@ public sealed partial class MainViewModel : ObservableObject
         {
             if (calculator.TryPreviewExpression(Expression, out var preview))
             {
-                lastValidDisplayText = displayFormatter.FormatForDisplay(preview);
+                lastValidDisplayText = displayFormatter.FormatForDisplay(preview, IsLandscape);
+                return lastValidDisplayText;
+            }
+
+            if (IsNumericLiteral(Expression))
+            {
+                lastValidDisplayText = displayFormatter.FormatForDisplay(Expression, IsLandscape);
                 return lastValidDisplayText;
             }
 
             return lastValidDisplayText;
         }
 
-        lastValidDisplayText = displayFormatter.FormatForDisplay(calculator.Display);
+        lastValidDisplayText = displayFormatter.FormatForDisplay(calculator.Display, IsLandscape);
         return lastValidDisplayText;
+    }
+
+    private static bool IsNumericLiteral(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return false;
+        }
+
+        var text = value.Trim();
+        if (text[0] is '+' or '-' or '−')
+        {
+            text = text[1..];
+        }
+
+        var hasDigit = false;
+        var hasDecimalPoint = false;
+        foreach (var character in text)
+        {
+            if (char.IsDigit(character))
+            {
+                hasDigit = true;
+                continue;
+            }
+
+            if (character == '.' && !hasDecimalPoint)
+            {
+                hasDecimalPoint = true;
+                continue;
+            }
+
+            return false;
+        }
+
+        return hasDigit;
     }
 
     private void RefreshHistory(bool force = false, bool updateExpandedHistory = true)
@@ -843,7 +890,7 @@ public sealed partial class MainViewModel : ObservableObject
         var preview = string.Join(
             Environment.NewLine,
             HistoryPreviewFormatter.BuildMiniPreview(
-                history.Select(entry => entry with { Result = displayFormatter.FormatForDisplay(entry.Result) }),
+                history.Select(entry => entry with { Result = displayFormatter.FormatForDisplay(entry.Result, IsLandscape) }),
                 MiniHistoryLineLimit,
                 MiniHistoryCharactersPerLine));
         if (string.IsNullOrWhiteSpace(preview) && string.IsNullOrWhiteSpace(Expression))
@@ -857,7 +904,7 @@ public sealed partial class MainViewModel : ObservableObject
             ExpandedHistory.Clear();
             foreach (var entry in history)
             {
-                ExpandedHistory.Add(new HistoryEntryView(entry, displayFormatter.FormatForDisplay(entry.Result)));
+                ExpandedHistory.Add(new HistoryEntryView(entry, displayFormatter.FormatForDisplay(entry.Result, IsLandscape)));
             }
         }
     }

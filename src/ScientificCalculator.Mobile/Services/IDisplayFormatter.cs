@@ -6,14 +6,19 @@ public interface IDisplayFormatter
 {
     string FormatForDisplay(string value);
 
+    string FormatForDisplay(string value, bool isLandscape);
+
     double GetResultFontSize(string value);
+
+    double GetResultFontSize(string value, bool isLandscape);
 }
 
 public sealed class DisplayFormatter : IDisplayFormatter
 {
-    private const int ResultDisplayLimit = 24;
-
     public string FormatForDisplay(string value)
+        => FormatForDisplay(value, isLandscape: false);
+
+    public string FormatForDisplay(string value, bool isLandscape)
     {
         if (value == "Error")
         {
@@ -25,11 +30,23 @@ public sealed class DisplayFormatter : IDisplayFormatter
             return FormatDecimalForDisplay(number);
         }
 
-        return value.Length > ResultDisplayLimit ? value[..ResultDisplayLimit] : value;
+        if (TryFormatNumericText(value, out var formatted))
+        {
+            return formatted;
+        }
+
+        return value;
     }
 
-    public double GetResultFontSize(string value)
+    public double GetResultFontSize(string value) => GetResultFontSize(value, isLandscape: false);
+
+    public double GetResultFontSize(string value, bool isLandscape)
     {
+        if (isLandscape)
+        {
+            return 22;
+        }
+
         return value.Length switch
         {
             <= 8 => 38,
@@ -43,23 +60,61 @@ public sealed class DisplayFormatter : IDisplayFormatter
     private static string FormatDecimalForDisplay(decimal number)
     {
         var formatted = number.ToString("#,0.############################", CultureInfo.InvariantCulture);
-        if (formatted.Length <= ResultDisplayLimit)
+        return formatted.Contains('.', StringComparison.Ordinal)
+            ? formatted.TrimEnd('0').TrimEnd('.')
+            : formatted;
+    }
+
+    private static bool TryFormatNumericText(string value, out string formatted)
+    {
+        formatted = string.Empty;
+        if (string.IsNullOrWhiteSpace(value))
         {
-            return formatted;
+            return false;
         }
 
-        var decimalIndex = formatted.IndexOf('.');
-        if (decimalIndex >= 0)
+        var text = value.Trim();
+        var sign = string.Empty;
+        if (text[0] is '+' or '-' or '−')
         {
-            var availableFractionDigits = ResultDisplayLimit - decimalIndex - 1;
-            if (availableFractionDigits <= 0)
-            {
-                return formatted[..Math.Min(decimalIndex, ResultDisplayLimit)];
-            }
-
-            return formatted[..(decimalIndex + 1 + availableFractionDigits)];
+            sign = text[0].ToString();
+            text = text[1..];
         }
 
-        return formatted[..ResultDisplayLimit];
+        var decimalIndex = text.IndexOf('.');
+        var integerPart = decimalIndex >= 0 ? text[..decimalIndex] : text;
+        var fractionalPart = decimalIndex >= 0 ? text[(decimalIndex + 1)..] : string.Empty;
+        if (integerPart.Length == 0 && fractionalPart.Length == 0)
+        {
+            return false;
+        }
+
+        if (!integerPart.All(char.IsDigit) || !fractionalPart.All(char.IsDigit))
+        {
+            return false;
+        }
+
+        integerPart = integerPart.Length == 0 ? "0" : GroupIntegerText(integerPart);
+        formatted = decimalIndex >= 0
+            ? $"{sign}{integerPart}.{fractionalPart}"
+            : $"{sign}{integerPart}";
+        return true;
+    }
+
+    private static string GroupIntegerText(string value)
+    {
+        var firstGroupLength = value.Length % 3;
+        if (firstGroupLength == 0)
+        {
+            firstGroupLength = 3;
+        }
+
+        var groups = new List<string> { value[..firstGroupLength] };
+        for (var index = firstGroupLength; index < value.Length; index += 3)
+        {
+            groups.Add(value.Substring(index, 3));
+        }
+
+        return string.Join(",", groups);
     }
 }

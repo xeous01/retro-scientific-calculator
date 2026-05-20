@@ -19,16 +19,41 @@ public sealed class DisplayFormatterSanityTests
     }
 
     [Fact]
-    public void FormatForDisplay_TruncatesLongText()
+    public void FormatForDisplay_DoesNotTruncateLongText()
     {
-        var formatted = formatter.FormatForDisplay("abcdefghijklmnopqrstuvwxyz");
+        var value = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUV";
+        var formatted = formatter.FormatForDisplay(value);
 
-        Assert.Equal(24, formatted.Length);
+        Assert.Equal(value, formatted);
+    }
+
+    [Fact]
+    public void FormatForDisplay_DoesNotNeedLandscapeToPreserveLongText()
+    {
+        var value = "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUV";
+        var formatted = formatter.FormatForDisplay(value, isLandscape: true);
+
+        Assert.Equal(value, formatted);
+    }
+
+    [Fact]
+    public void FormatForDisplay_GroupsOversizedIntegerWithoutDecimalParsing()
+    {
+        var formatted = formatter.FormatForDisplay("999999999999999999999999999999999999999999999999", isLandscape: true);
+
+        Assert.Equal("999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999", formatted);
     }
 
     [Fact]
     public void GetResultFontSize_ShrinksLongValues()
     {
         Assert.True(formatter.GetResultFontSize("123456789012345678901") < formatter.GetResultFontSize("12345678"));
+    }
+
+    [Fact]
+    public void GetResultFontSize_UsesFixedLandscapeSize()
+    {
+        Assert.Equal(22, formatter.GetResultFontSize("999", isLandscape: true));
+        Assert.Equal(22, formatter.GetResultFontSize("123456789012345678901234567890123456789012345678", isLandscape: true));
     }
 }
