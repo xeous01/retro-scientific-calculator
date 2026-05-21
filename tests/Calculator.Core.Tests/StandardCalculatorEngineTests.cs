@@ -131,6 +131,78 @@ public sealed class StandardCalculatorEngineTests
     }
 
     [Fact]
+    public void Press_FallsBackToScientificNotationForDecimalOverflow()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        calculator.SetExpression("10^100");
+        calculator.Press("=");
+
+        Assert.Equal("1E+100", calculator.Display);
+        Assert.Equal(CalculatorErrorKind.None, calculator.LastError);
+    }
+
+    [Fact]
+    public void Press_FallsBackToScientificNotationForOversizedIntegerMultiplication()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        calculator.SetExpression("999999999999999999999999999999×999999999999999999999999999999");
+        calculator.Press("=");
+
+        Assert.Equal("1E+60", calculator.Display);
+        Assert.Equal(CalculatorErrorKind.None, calculator.LastError);
+    }
+
+    [Fact]
+    public void Press_CanUseScientificFallbackResultAsAns()
+    {
+        var calculator = new StandardCalculatorEngine();
+        calculator.SetExpression("10^100");
+        calculator.Press("=");
+
+        calculator.SetExpression("ANS×2");
+        calculator.Press("=");
+
+        Assert.Equal("2E+100", calculator.Display);
+    }
+
+    [Fact]
+    public void TryPreviewExpression_FallsBackToScientificNotationForDecimalOverflow()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        var previewed = calculator.TryPreviewExpression("10^100", out var result);
+
+        Assert.True(previewed);
+        Assert.Equal("1E+100", result);
+    }
+
+    [Fact]
+    public void Press_DoesNotUseScientificFallbackForDomainErrors()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        calculator.SetExpression("sqrt(-1)");
+        calculator.Press("=");
+
+        Assert.Equal("Error", calculator.Display);
+        Assert.Equal(CalculatorErrorKind.DomainError, calculator.LastError);
+    }
+
+    [Fact]
+    public void Press_DoesNotUseScientificFallbackForDivideByZero()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        calculator.SetExpression("1/0");
+        calculator.Press("=");
+
+        Assert.Equal("Error", calculator.Display);
+        Assert.Equal(CalculatorErrorKind.DivideByZero, calculator.LastError);
+    }
+
+    [Fact]
     public void Press_EvaluatesScientificFunctionsInDegreeMode()
     {
         var calculator = new StandardCalculatorEngine();
@@ -190,7 +262,7 @@ public sealed class StandardCalculatorEngineTests
     }
 
     [Fact]
-    public void Press_ReportsErrorForPowerOverflowInsteadOfThrowing()
+    public void Press_FallsBackToScientificNotationForTinyPowerResult()
     {
         var calculator = new StandardCalculatorEngine();
 
@@ -198,7 +270,8 @@ public sealed class StandardCalculatorEngineTests
         var exception = Record.Exception(() => calculator.Press("="));
 
         Assert.Null(exception);
-        Assert.Equal("Error", calculator.Display);
+        Assert.Equal("4.44439265102202E-230", calculator.Display);
+        Assert.Equal(CalculatorErrorKind.None, calculator.LastError);
     }
 
     [Fact]

@@ -136,6 +136,11 @@ public sealed class StandardCalculatorEngine
             return false;
         }
 
+        if (RequiresApproximateLastAnswer(expression) && TryEvaluateApproximate(expression, out result))
+        {
+            return true;
+        }
+
         try
         {
             result = Format(new ExpressionEvaluator(ParseLastAnswer()).Evaluate(expression.Trim(), angleMode: AngleMode));
@@ -143,7 +148,7 @@ public sealed class StandardCalculatorEngine
         }
         catch (InvalidOperationException)
         {
-            return false;
+            return TryEvaluateApproximate(expression, out result);
         }
         catch (DivideByZeroException)
         {
@@ -151,7 +156,7 @@ public sealed class StandardCalculatorEngine
         }
         catch (OverflowException)
         {
-            return false;
+            return TryEvaluateApproximate(expression, out result);
         }
     }
 
@@ -218,6 +223,11 @@ public sealed class StandardCalculatorEngine
             return;
         }
 
+        if (RequiresApproximateLastAnswer(currentExpression) && TryApplyApproximate())
+        {
+            return;
+        }
+
         try
         {
             var result = new ExpressionEvaluator(ParseLastAnswer()).Evaluate(currentExpression, angleMode: AngleMode);
@@ -230,6 +240,11 @@ public sealed class StandardCalculatorEngine
         }
         catch (InvalidOperationException)
         {
+            if (TryApplyApproximate())
+            {
+                return;
+            }
+
             hasError = true;
             currentEntry = "Error";
             LastError = CalculatorErrorKind.DomainError;
@@ -242,6 +257,11 @@ public sealed class StandardCalculatorEngine
         }
         catch (OverflowException)
         {
+            if (TryApplyApproximate())
+            {
+                return;
+            }
+
             hasError = true;
             currentEntry = "Error";
             LastError = CalculatorErrorKind.Overflow;
@@ -386,6 +406,65 @@ public sealed class StandardCalculatorEngine
         return text.Contains('.', StringComparison.Ordinal)
             ? text.TrimEnd('0').TrimEnd('.')
             : text;
+    }
+
+    private bool TryApplyApproximate()
+    {
+        if (!TryEvaluateApproximate(currentExpression, out var result))
+        {
+            return false;
+        }
+
+        currentEntry = result;
+        lastAnswer = currentEntry;
+        hasError = false;
+        LastError = CalculatorErrorKind.None;
+        AddHistoryEntry(new StandardHistoryEntry(currentExpression, currentEntry, DateTimeOffset.Now, nextHistoryNote));
+        nextHistoryNote = string.Empty;
+        return true;
+    }
+
+    private bool TryEvaluateApproximate(string expression, out string result)
+    {
+        result = string.Empty;
+        try
+        {
+            var value = new ApproximateExpressionEvaluator(ParseLastAnswerApproximate()).Evaluate(expression.Trim(), AngleMode);
+            result = FormatScientific(value);
+            return true;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+        catch (DivideByZeroException)
+        {
+            return false;
+        }
+        catch (OverflowException)
+        {
+            return false;
+        }
+    }
+
+    private bool RequiresApproximateLastAnswer(string expression)
+    {
+        return expression.Contains("ANS", StringComparison.OrdinalIgnoreCase)
+            && !decimal.TryParse(lastAnswer, NumberStyles.Float, CultureInfo.InvariantCulture, out _)
+            && double.TryParse(lastAnswer, NumberStyles.Float, CultureInfo.InvariantCulture, out _);
+    }
+
+    private double ParseLastAnswerApproximate()
+    {
+        return double.TryParse(lastAnswer, NumberStyles.Float, CultureInfo.InvariantCulture, out var answer)
+            ? answer
+            : 0d;
+    }
+
+    private static string FormatScientific(double value)
+    {
+        var text = value.ToString("0.###############E+0", CultureInfo.InvariantCulture);
+        return text.Replace("E+", "E+", StringComparison.Ordinal);
     }
 
     private decimal ParseLastAnswer()

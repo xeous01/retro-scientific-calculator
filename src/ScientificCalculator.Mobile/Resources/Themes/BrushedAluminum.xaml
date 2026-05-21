@@ -74,9 +74,9 @@
         <GradientStop Color="#1E303C" Offset="1.00" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="ClassicScientificKeyBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#D3DAD6" Offset="0.00" />
-        <GradientStop Color="#AEB8B3" Offset="0.55" />
-        <GradientStop Color="#7C8784" Offset="1.00" />
+        <GradientStop Color="#6B7672" Offset="0.00" />
+        <GradientStop Color="#58635F" Offset="0.55" />
+        <GradientStop Color="#414B48" Offset="1.00" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="ClassicOperatorKeyBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#4B5B68" Offset="0.00" />

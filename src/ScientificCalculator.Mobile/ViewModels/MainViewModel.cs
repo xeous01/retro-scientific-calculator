@@ -823,15 +823,15 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (!startNewExpressionOnNextInput && !string.IsNullOrWhiteSpace(Expression))
         {
-            if (calculator.TryPreviewExpression(Expression, out var preview))
-            {
-                lastValidDisplayText = displayFormatter.FormatForDisplay(preview, IsLandscape);
-                return lastValidDisplayText;
-            }
-
             if (IsNumericLiteral(Expression))
             {
                 lastValidDisplayText = displayFormatter.FormatForDisplay(Expression, IsLandscape);
+                return lastValidDisplayText;
+            }
+
+            if (calculator.TryPreviewExpression(Expression, out var preview))
+            {
+                lastValidDisplayText = displayFormatter.FormatForDisplay(preview, IsLandscape);
                 return lastValidDisplayText;
             }
 

@@ -261,11 +261,11 @@
                                 <VisualState.Setters>
                                     <Setter TargetName="LandscapeBasicKeypadGrid" Property="Margin" Value="0" />
                                     <Setter TargetName="LandscapeBasicKeypadGrid" Property="HeightRequest" Value="-1" />
-                                    <Setter TargetName="LandscapeBasicKeypadGrid" Property="RowSpacing" Value="4" />
+                                    <Setter TargetName="LandscapeBasicKeypadGrid" Property="RowSpacing" Value="6" />
                                     <Setter TargetName="LandscapeBasicKeypadGrid" Property="VerticalOptions" Value="Fill" />
                                     <Setter TargetName="LandscapeScientificKeypadGrid" Property="Margin" Value="0" />
                                     <Setter TargetName="LandscapeScientificKeypadGrid" Property="HeightRequest" Value="-1" />
-                                    <Setter TargetName="LandscapeScientificKeypadGrid" Property="RowSpacing" Value="4" />
+                                    <Setter TargetName="LandscapeScientificKeypadGrid" Property="RowSpacing" Value="6" />
                                     <Setter TargetName="LandscapeScientificKeypadGrid" Property="VerticalOptions" Value="Fill" />
                                 </VisualState.Setters>
                             </VisualState>
@@ -276,11 +276,11 @@
                                 <VisualState.Setters>
                                     <Setter TargetName="LandscapeBasicKeypadGrid" Property="Margin" Value="0" />
                                     <Setter TargetName="LandscapeBasicKeypadGrid" Property="HeightRequest" Value="-1" />
-                                    <Setter TargetName="LandscapeBasicKeypadGrid" Property="RowSpacing" Value="4" />
+                                    <Setter TargetName="LandscapeBasicKeypadGrid" Property="RowSpacing" Value="6" />
                                     <Setter TargetName="LandscapeBasicKeypadGrid" Property="VerticalOptions" Value="Fill" />
                                     <Setter TargetName="LandscapeScientificKeypadGrid" Property="Margin" Value="0" />
                                     <Setter TargetName="LandscapeScientificKeypadGrid" Property="HeightRequest" Value="-1" />
-                                    <Setter TargetName="LandscapeScientificKeypadGrid" Property="RowSpacing" Value="4" />
+                                    <Setter TargetName="LandscapeScientificKeypadGrid" Property="RowSpacing" Value="6" />
                                     <Setter TargetName="LandscapeScientificKeypadGrid" Property="VerticalOptions" Value="Fill" />
                                 </VisualState.Setters>
                             </VisualState>
@@ -499,7 +499,9 @@
                                                      Binding="{Binding IsError}"
                                                      Value="True">
                                             <Setter Property="TextColor"
-                                                    Value="{DynamicResource DangerText}" />
+                                                     Value="{DynamicResource DangerText}" />
+                                            <Setter Property="FontFamily"
+                                                    Value="{StaticResource KeyLabelFont}" />
                                         </DataTrigger>
                                     </Label.Triggers>
                                     <Label.GestureRecognizers>
@@ -841,7 +843,7 @@
                               ColumnDefinitions="*,*,*,*,*,*,*,*,*"
                               RowDefinitions="*,*"
                               ColumnSpacing="8"
-                              RowSpacing="4">
+                              RowSpacing="6">
                             <Button AutomationId="Toolbar_Sci_ScientificLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Sci}" Text="{Binding ScientificModeText}" Grid.Row="0" Grid.Column="0" Command="{Binding ToggleScientificCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="0" VerticalOptions="Fill" />
                             <Button AutomationId="Toolbar_Deg_ScientificLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Angle}" Text="{Binding AngleModeText}" Grid.Row="0" Grid.Column="1" Command="{Binding ToggleAngleCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="0" VerticalOptions="Fill" />
                             <Button AutomationId="Toolbar_Hist_ScientificLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Hist}" Text="{loc:Translate Toolbar_Hist}" Grid.Row="0" Grid.Column="2" Command="{Binding OpenHistoryCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="0" VerticalOptions="Fill" />
@@ -869,7 +871,7 @@
                               ColumnDefinitions="*,*,*,*,*,*,*,*"
                               RowDefinitions="*,*,*"
                               ColumnSpacing="8"
-                              RowSpacing="4">
+                              RowSpacing="6">
                             <Button AutomationId="Key_7_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_7}" Text="7" Grid.Row="0" Grid.Column="0" Style="{StaticResource LandscapeNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="7"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                             <Button AutomationId="Key_8_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_8}" Text="8" Grid.Row="0" Grid.Column="1" Style="{StaticResource LandscapeNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="8"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                             <Button AutomationId="Key_9_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_9}" Text="9" Grid.Row="0" Grid.Column="2" Style="{StaticResource LandscapeNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="9"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
@@ -895,7 +897,8 @@
                             <Button AutomationId="Key_Plus_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Plus}" Text="+" Grid.Row="2" Grid.Column="4" Style="{StaticResource LandscapeOperatorKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="+"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                             <Button AutomationId="Key_Multiply_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Multiply}" Text="×" Grid.Row="2" Grid.Column="5" Style="{StaticResource LandscapeOperatorKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="×"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                             <Button AutomationId="Key_Ans_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Ans}" Text="ANS" Grid.Row="2" Grid.Column="6" Style="{StaticResource LandscapeFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="ANS" FontSize="16"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                            <Button AutomationId="Key_Equals_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Equals}" Text="=" Grid.Row="2" Grid.Column="7" Style="{StaticResource LandscapeEqualKeyStyle}" Command="{Binding ApplyCommand}" Padding="0,0,0,6"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                            <Button AutomationId="Key_Equals_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Equals}" Grid.Row="2" Grid.Column="7" Style="{StaticResource LandscapeEqualKeyStyle}" Command="{Binding ApplyCommand}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                            <Label AutomationId="Key_Equals_Landscape_Label" Text="=" Grid.Row="2" Grid.Column="7" InputTransparent="True" HorizontalOptions="Fill" VerticalOptions="Fill" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" TranslationY="-6" TextColor="{DynamicResource ButtonTextLight}" FontSize="32" FontAttributes="Bold" />
                         </Grid>
                     </Grid>
                 </Grid>

@@ -25,6 +25,10 @@ FastDeployment keeps `.agent-loop-apk.sha256` and `.agent-loop-fastdeploy.sha256
 
 If FastDeployment fails, trust the script's embedded fallback result. Do not bypass the script to repair the device manually.
 
+If FastDeployment exits nonzero without producing an embedded fallback result, stop and diagnose instead of immediately running the stable embedded loop yourself. Treat errors such as `FastDeployment assets missing for ABI ...`, `INSTALL_FAILED_INSUFFICIENT_STORAGE`, or install-location override failures as build/install/sync infrastructure failures, not app UI verification failures. Report the exact console error and `.agent-loop/last-run.json` state, then take a separate cleanup step only when needed, such as regenerating stale `obj/bin` outputs, freeing emulator storage, or uninstalling before reinstalling.
+
+If captures show `System UI isn't responding`, or repeated launches report `androidWaitTimeMs`/`launchSeconds` above roughly 15 seconds, do not treat it as an app bug first. Check the AVD performance profile. For `CalcPreview_Pixel6Pro`, keep the verification profile near `hw.gpu.enabled=yes`, `hw.gpu.mode=host`, `hw.ramSize=3072M` or higher, `vm.heapSize=512M` or higher, and about `1080x2340` at `420dpi`. The old `1440x3120`/`560dpi`, `1536M` RAM, GPU-off profile can cause System UI ANRs and slow launches. Back up `config.ini` before changing AVD settings, restart the emulator in a visible window, then rerun `launch` and `capture`.
+
 ## Stable And Release Checks
 
 Use the stable embedded loop when FastDeployment is not appropriate:

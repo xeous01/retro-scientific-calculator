@@ -35,10 +35,10 @@ public sealed class MainPageXamlTests
         AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "Label.VerticalTextAlignment", "Start");
         AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "Label.Padding", "0,8,8,0");
         AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "TranslationY", "0");
-        AssertVisualStateSetter(document, "ScientificLandscapeActive", "LandscapeBasicKeypadGrid", "RowSpacing", "4");
-        AssertVisualStateSetter(document, "ScientificLandscapeActive", "LandscapeScientificKeypadGrid", "RowSpacing", "4");
-        AssertVisualStateSetter(document, "ScientificLandscapeInactive", "LandscapeBasicKeypadGrid", "RowSpacing", "4");
-        AssertVisualStateSetter(document, "ScientificLandscapeInactive", "LandscapeScientificKeypadGrid", "RowSpacing", "4");
+        AssertVisualStateSetter(document, "ScientificLandscapeActive", "LandscapeBasicKeypadGrid", "RowSpacing", "6");
+        AssertVisualStateSetter(document, "ScientificLandscapeActive", "LandscapeScientificKeypadGrid", "RowSpacing", "6");
+        AssertVisualStateSetter(document, "ScientificLandscapeInactive", "LandscapeBasicKeypadGrid", "RowSpacing", "6");
+        AssertVisualStateSetter(document, "ScientificLandscapeInactive", "LandscapeScientificKeypadGrid", "RowSpacing", "6");
 
         var landscapeFunctionPanel = FindNamedElement(document, "LandscapeFunctionPanel");
         var basicFunctionPanel = FindNamedElement(document, "LandscapeBasicFunctionPanel");
@@ -47,7 +47,7 @@ public sealed class MainPageXamlTests
         Assert.Equal("{Binding IsLandscapeBasicMode}", GetAttribute(basicFunctionPanel, "IsVisible"));
         Assert.Equal(9, GetAttribute(basicFunctionPanel, "ColumnDefinitions").Split(',').Length);
         Assert.Equal("*,*", GetAttribute(scientificTopRows, "RowDefinitions"));
-        Assert.Equal("4", GetAttribute(scientificTopRows, "RowSpacing"));
+        Assert.Equal("6", GetAttribute(scientificTopRows, "RowSpacing"));
         Assert.Equal(9, GetAttribute(scientificTopRows, "ColumnDefinitions").Split(',').Length);
 
         foreach (var automationId in new[]
@@ -101,6 +101,14 @@ public sealed class MainPageXamlTests
         Assert.Equal("*,*,*", GetAttribute(scientificMainRows, "RowDefinitions"));
         Assert.Equal(9, GetAttribute(scientificTopRows, "ColumnDefinitions").Split(',').Length);
         Assert.Equal(8, GetAttribute(scientificMainRows, "ColumnDefinitions").Split(',').Length);
+        Assert.Equal("8", GetAttribute(basicKeypad, "ColumnSpacing"));
+        Assert.Equal("6", GetAttribute(basicKeypad, "RowSpacing"));
+        Assert.Equal(GetAttribute(basicKeypad, "ColumnSpacing"), GetAttribute(scientificKeypad, "ColumnSpacing"));
+        Assert.Equal(GetAttribute(basicKeypad, "RowSpacing"), GetAttribute(scientificKeypad, "RowSpacing"));
+        Assert.Equal(GetAttribute(basicKeypad, "ColumnSpacing"), GetAttribute(scientificTopRows, "ColumnSpacing"));
+        Assert.Equal(GetAttribute(basicKeypad, "RowSpacing"), GetAttribute(scientificTopRows, "RowSpacing"));
+        Assert.Equal(GetAttribute(basicKeypad, "ColumnSpacing"), GetAttribute(scientificMainRows, "ColumnSpacing"));
+        Assert.Equal(GetAttribute(basicKeypad, "RowSpacing"), GetAttribute(scientificMainRows, "RowSpacing"));
 
         foreach (var element in scientificTopRows.Descendants()
             .Where(element => GetOptionalAttribute(element, "AutomationId")?.EndsWith("_Landscape", StringComparison.Ordinal) == true ||
@@ -182,7 +190,7 @@ public sealed class MainPageXamlTests
         AssertGridPosition(document, "Key_Ans_Landscape", "2", "6");
         AssertGridPosition(document, "Key_Equals_Landscape", "2", "7");
         Assert.Null(GetOptionalAttribute(FindByAutomationId(document, "Key_Equals_Landscape"), "Grid.ColumnSpan"));
-        AssertLandscapeEqualsLabelInset(document, "Key_Equals_Landscape");
+        AssertScientificLandscapeEqualsLabelCentered(document);
 
         foreach (var automationId in new[]
         {
@@ -215,6 +223,41 @@ public sealed class MainPageXamlTests
         {
             AssertFlexibleScientificLandscapeButton(document, automationId);
         }
+    }
+
+    [Fact]
+    public void LcdResultUsesReadableFontForErrorText()
+    {
+        var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
+        var resultLabel = FindNamedElement(document, "LcdResultLabel");
+        var errorTrigger = resultLabel.Descendants()
+            .Single(element =>
+                element.Name.LocalName == "DataTrigger" &&
+                GetOptionalAttribute(element, "Binding") == "{Binding IsError}" &&
+                GetOptionalAttribute(element, "Value") == "True");
+
+        Assert.Equal("{StaticResource LcdResultFont}", GetAttribute(resultLabel, "FontFamily"));
+        AssertDataTriggerSetter(errorTrigger, "TextColor", "{DynamicResource DangerText}");
+        AssertDataTriggerSetter(errorTrigger, "FontFamily", "{StaticResource KeyLabelFont}");
+    }
+
+    [Fact]
+    public void BrushedAluminumScientificKeysUseDarkMetalForLightLabels()
+    {
+        var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/Resources/Themes/BrushedAluminum.xaml"));
+        var scientificBrush = document.Descendants()
+            .Single(element =>
+                element.Name.LocalName == "LinearGradientBrush" &&
+                GetOptionalAttribute(element, "Key") == "ClassicScientificKeyBrush");
+
+        var stopLuminances = scientificBrush.Elements()
+            .Where(element => element.Name.LocalName == "GradientStop")
+            .Select(element => GetRelativeLuminance(GetAttribute(element, "Color")))
+            .ToArray();
+
+        Assert.All(stopLuminances, luminance => Assert.True(
+            luminance <= 0.25,
+            $"Scientific key stops should stay dark enough for white labels; found luminance {luminance:0.000}."));
     }
 
     [Fact]
@@ -441,6 +484,28 @@ public sealed class MainPageXamlTests
         Assert.NotNull(coachmarkDocument.Descendants().SingleOrDefault(element => GetOptionalAttribute(element, "AutomationId") == "Coachmark_Got_It"));
     }
 
+    [Fact]
+    public void CoachmarkResourcesDoNotMixKoreanIntoEnglishCopy()
+    {
+        var resources = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/Resources/Strings/AppResources.resx"));
+
+        foreach (var value in GetResourceValues(resources, "Coach_Title", "Coach_Hint1", "Coach_Hint2", "Coach_Hint3", "Coach_GotIt"))
+        {
+            Assert.DoesNotContain(value, character => character is >= '\uAC00' and <= '\uD7A3');
+        }
+    }
+
+    [Fact]
+    public void KoreanCoachmarkResourcesStayLocalized()
+    {
+        var resources = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/Resources/Strings/AppResources.ko.resx"));
+
+        Assert.Contains("환영합니다", GetResourceValue(resources, "Coach_Title"), StringComparison.Ordinal);
+        Assert.Contains("기록", GetResourceValue(resources, "Coach_Hint2"), StringComparison.Ordinal);
+        Assert.Contains("설정", GetResourceValue(resources, "Coach_Hint3"), StringComparison.Ordinal);
+        Assert.Equal("확인", GetResourceValue(resources, "Coach_GotIt"));
+    }
+
     private static void AssertVisualStateSetter(
         XDocument document,
         string stateName,
@@ -477,6 +542,16 @@ public sealed class MainPageXamlTests
             element.Name.LocalName == "Setter" &&
             GetOptionalAttribute(element, "TargetName") == targetName &&
             GetOptionalAttribute(element, "Property") == propertyName);
+    }
+
+    private static void AssertDataTriggerSetter(XElement trigger, string propertyName, string expectedValue)
+    {
+        var setter = trigger.Descendants()
+            .Single(element =>
+                element.Name.LocalName == "Setter" &&
+                GetOptionalAttribute(element, "Property") == propertyName);
+
+        Assert.Equal(expectedValue, GetAttribute(setter, "Value"));
     }
 
     private static void AssertGridPosition(
@@ -531,6 +606,29 @@ public sealed class MainPageXamlTests
         Assert.Null(GetOptionalAttribute(button, "TranslationY"));
     }
 
+    private static void AssertScientificLandscapeEqualsLabelCentered(XDocument document)
+    {
+        var button = FindByAutomationId(document, "Key_Equals_Landscape");
+        var label = FindByAutomationId(document, "Key_Equals_Landscape_Label");
+        var ansButton = FindByAutomationId(document, "Key_Ans_Landscape");
+
+        Assert.Equal("Button", button.Name.LocalName);
+        Assert.Equal(GetAttribute(ansButton, "Grid.Row"), GetAttribute(button, "Grid.Row"));
+        Assert.Null(GetOptionalAttribute(button, "Text"));
+        Assert.Null(GetOptionalAttribute(button, "Padding"));
+        Assert.Null(GetOptionalAttribute(button, "TranslationY"));
+        Assert.Null(GetOptionalAttribute(ansButton, "TranslationY"));
+
+        Assert.Equal("Label", label.Name.LocalName);
+        Assert.Equal("=", GetAttribute(label, "Text"));
+        Assert.Equal("True", GetAttribute(label, "InputTransparent"));
+        Assert.Equal("Center", GetAttribute(label, "HorizontalTextAlignment"));
+        Assert.Equal("Center", GetAttribute(label, "VerticalTextAlignment"));
+        Assert.Equal("-6", GetAttribute(label, "TranslationY"));
+        Assert.Equal(GetAttribute(button, "Grid.Row"), GetAttribute(label, "Grid.Row"));
+        Assert.Equal(GetAttribute(button, "Grid.Column"), GetAttribute(label, "Grid.Column"));
+    }
+
     private static XElement FindNamedElement(XDocument document, string name)
     {
         var element = document.Descendants()
@@ -579,12 +677,49 @@ public sealed class MainPageXamlTests
         return double.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
     }
 
+    private static double GetRelativeLuminance(string hexColor)
+    {
+        Assert.StartsWith("#", hexColor, StringComparison.Ordinal);
+        Assert.Equal(7, hexColor.Length);
+
+        var red = GetLinearColorChannel(hexColor[1..3]);
+        var green = GetLinearColorChannel(hexColor[3..5]);
+        var blue = GetLinearColorChannel(hexColor[5..7]);
+
+        return (0.2126 * red) + (0.7152 * green) + (0.0722 * blue);
+    }
+
+    private static double GetLinearColorChannel(string hexPair)
+    {
+        var channel = int.Parse(hexPair, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture) / 255d;
+
+        return channel <= 0.03928
+            ? channel / 12.92
+            : Math.Pow((channel + 0.055) / 1.055, 2.4);
+    }
+
     private static string GetAttribute(XElement element, string name)
     {
         var value = GetOptionalAttribute(element, name);
 
         Assert.NotNull(value);
         return value;
+    }
+
+    private static IEnumerable<string> GetResourceValues(XDocument document, params string[] names)
+    {
+        foreach (var name in names)
+        {
+            yield return GetResourceValue(document, name);
+        }
+    }
+
+    private static string GetResourceValue(XDocument document, string name)
+    {
+        return document.Root!.Elements("data")
+            .Single(element => GetOptionalAttribute(element, "name") == name)
+            .Element("value")!
+            .Value;
     }
 
     private static string? GetOptionalAttribute(XElement element, string name) =>

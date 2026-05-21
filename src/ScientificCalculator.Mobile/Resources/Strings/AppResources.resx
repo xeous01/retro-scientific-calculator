@@ -487,8 +487,8 @@
   <data name="Settings_ReduceMotion_Hint" xml:space="preserve"><value>Disable shake and slide animations.</value></data>
   <data name="Coach_Title" xml:space="preserve"><value>Welcome</value></data>
   <data name="Coach_Hint1" xml:space="preserve"><value>1. Tap keys to compose an expression — live preview shows above the result.</value></data>
-  <data name="Coach_Hint2" xml:space="preserve"><value>2. Use 기록 / Hist or the ☰ icon to revisit past calculations and attach memos.</value></data>
-  <data name="Coach_Hint3" xml:space="preserve"><value>3. Tap SCI to reveal scientific functions, or open 설정 / Settings for themes and accessibility.</value></data>
+  <data name="Coach_Hint2" xml:space="preserve"><value>2. Use Hist or the ☰ icon to revisit past calculations and attach memos.</value></data>
+  <data name="Coach_Hint3" xml:space="preserve"><value>3. Tap SCI to reveal scientific functions, or open Settings for themes and accessibility.</value></data>
   <data name="Coach_GotIt" xml:space="preserve"><value>Got it</value></data>
   <data name="A11y_Toolbar_Sci" xml:space="preserve"><value>Toggle scientific functions</value></data>
   <data name="A11y_Toolbar_Angle" xml:space="preserve"><value>Toggle angle unit, degrees or radians</value></data>
