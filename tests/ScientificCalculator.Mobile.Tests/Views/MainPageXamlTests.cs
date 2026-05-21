@@ -84,6 +84,57 @@ public sealed class MainPageXamlTests
     }
 
     [Fact]
+    public void PhoneLandscapeKeepsSingleCalculatorLayout()
+    {
+        var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
+
+        AssertVisualStateSetter(document, "Landscape", "CalculatorContent", "ColumnDefinitions", "*");
+        AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "Grid.Column", "0");
+        AssertVisualStateSetter(document, "Landscape", "LandscapeBasicKeypadGrid", "Grid.Column", "0");
+        AssertVisualStateSetter(document, "Landscape", "LandscapeScientificKeypadGrid", "Grid.Column", "0");
+        AssertVisualStateSetter(document, "PhoneScreen", "LargeScreenHost", "ColumnDefinitions", "*,0");
+        AssertVisualStateSetter(document, "PhoneScreen", "LargeScreenSidePanel", "IsVisible", "False");
+    }
+
+    [Fact]
+    public void LargeLandscapeUsesBoundedCalculatorWithSidePanel()
+    {
+        var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
+
+        var host = FindNamedElement(document, "LargeScreenHost");
+        var shell = FindNamedElement(document, "CalculatorShell");
+        var sidePanel = FindNamedElement(document, "LargeScreenSidePanel");
+
+        Assert.Equal("Grid", host.Name.LocalName);
+        Assert.Equal("Border", shell.Name.LocalName);
+        Assert.Equal("Border", sidePanel.Name.LocalName);
+        Assert.Equal("*,0", GetAttribute(host, "ColumnDefinitions"));
+        Assert.Equal("1", GetAttribute(sidePanel, "Grid.Column"));
+        Assert.Equal("False", GetAttribute(sidePanel, "IsVisible"));
+        AssertVisualStateContainsStateTrigger(document, "LargeLandscape", "{Binding IsLargeLandscape}");
+        AssertVisualStateSetter(document, "LargeScreen", "LargeScreenHost", "ColumnDefinitions", "Auto,0");
+        AssertVisualStateSetter(document, "LargeScreen", "LargeScreenSidePanel", "IsVisible", "False");
+        AssertVisualStateSetter(document, "LargeLandscape", "LargeScreenHost", "ColumnDefinitions", "600,200");
+        AssertVisualStateSetter(document, "LargeLandscape", "LargeScreenHost", "ColumnSpacing", "8");
+        AssertVisualStateSetter(document, "LargeLandscape", "LargeScreenSidePanel", "IsVisible", "True");
+        AssertVisualStateSetter(document, "LargeLandscape", "CalculatorShell", "MaximumWidthRequest", "600");
+        AssertVisualStateSetter(document, "LargeLandscape", "CalculatorShell", "WidthRequest", "600");
+    }
+
+    [Fact]
+    public void LargeScreenSidePanelShowsHistoryAndMemoWithoutEagerOverlay()
+    {
+        var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
+
+        Assert.NotNull(FindByAutomationId(document, "LargePanel_HistoryTitle"));
+        Assert.NotNull(FindByAutomationId(document, "LargePanel_RecentHistory"));
+        Assert.NotNull(FindByAutomationId(document, "LargePanel_MemoTitle"));
+        Assert.NotNull(FindByAutomationId(document, "LargePanel_CurrentMemo"));
+        Assert.DoesNotContain(document.Descendants(), element => GetOptionalAttribute(element, "Name") == "HistoryOverlay");
+        Assert.DoesNotContain(document.Descendants(), element => GetOptionalAttribute(element, "AutomationId") == "History_EditNoteButton");
+    }
+
+    [Fact]
     public void LandscapeKeypadUsesBasicSixColumnsAndScientificIncludesAllKeys()
     {
         var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
@@ -542,6 +593,18 @@ public sealed class MainPageXamlTests
             element.Name.LocalName == "Setter" &&
             GetOptionalAttribute(element, "TargetName") == targetName &&
             GetOptionalAttribute(element, "Property") == propertyName);
+    }
+
+    private static void AssertVisualStateContainsStateTrigger(XDocument document, string stateName, string binding)
+    {
+        var state = document.Descendants()
+            .Single(element =>
+                element.Name.LocalName == "VisualState" &&
+                GetOptionalAttribute(element, "Name") == stateName);
+
+        Assert.Contains(state.Descendants(), element =>
+            element.Name.LocalName == "StateTrigger" &&
+            GetOptionalAttribute(element, "IsActive") == binding);
     }
 
     private static void AssertDataTriggerSetter(XElement trigger, string propertyName, string expectedValue)

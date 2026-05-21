@@ -70,8 +70,8 @@ public partial class MainPage : ContentPage
     {
         base.OnSizeAllocated(width, height);
         ViewModel.SetIsLandscape(width > height);
-        // sw600dp threshold (~600 device-independent pixels). MAUI uses dp directly here.
-        ViewModel.SetIsLargeScreen(Math.Min(width, height) >= 600);
+        // Fold-class Android emulators can report about 536dp on the short edge at this density.
+        ViewModel.SetIsLargeScreen(Math.Min(width, height) >= 520);
     }
 
     private void OnExpressionEntryFocused(object sender, FocusEventArgs e)

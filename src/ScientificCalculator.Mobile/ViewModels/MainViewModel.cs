@@ -127,9 +127,13 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsPortraitScientificMode))]
     [NotifyPropertyChangedFor(nameof(IsLandscapeScientificMode))]
     [NotifyPropertyChangedFor(nameof(IsLandscapeBasicMode))]
+    [NotifyPropertyChangedFor(nameof(IsLargeLandscape))]
+    [NotifyPropertyChangedFor(nameof(IsLargePortrait))]
     private bool isLandscape;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLargeLandscape))]
+    [NotifyPropertyChangedFor(nameof(IsLargePortrait))]
     private bool isLargeScreen;
 
     [ObservableProperty]
@@ -207,6 +211,10 @@ public sealed partial class MainViewModel : ObservableObject
     public bool IsLandscapeScientificMode => IsScientificMode && IsLandscape;
 
     public bool IsLandscapeBasicMode => !IsScientificMode && IsLandscape;
+
+    public bool IsLargeLandscape => IsLargeScreen && IsLandscape;
+
+    public bool IsLargePortrait => IsLargeScreen && !IsLandscape;
 
     public ObservableCollection<HistoryEntryView> ExpandedHistory { get; } = [];
 

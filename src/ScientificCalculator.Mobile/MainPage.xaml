@@ -20,13 +20,11 @@
     </ContentPage.Resources>
 
     <Grid Padding="6,6,6,8">
-        <Border x:Name="CalculatorShell"
-                Stroke="{DynamicResource ClassicOuterShellStroke}"
-                StrokeThickness="1"
-                Background="{DynamicResource ClassicOuterShellBrush}"
-                Padding="8"
-                HorizontalOptions="Fill"
-                VerticalOptions="Fill">
+        <Grid x:Name="LargeScreenHost"
+              ColumnDefinitions="*,0"
+              ColumnSpacing="0"
+              HorizontalOptions="Fill"
+              VerticalOptions="Fill">
             <VisualStateManager.VisualStateGroups>
                 <VisualStateGroup x:Name="ScreenSize">
                     <VisualState x:Name="PhoneScreen">
@@ -34,21 +32,54 @@
                             <StateTrigger IsActive="{Binding IsLargeScreen, Converter={StaticResource InvertedBoolConverter}}" />
                         </VisualState.StateTriggers>
                         <VisualState.Setters>
-                            <Setter Property="MaximumWidthRequest" Value="10000" />
-                            <Setter Property="HorizontalOptions" Value="Fill" />
+                            <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="*,0" />
+                            <Setter TargetName="LargeScreenHost" Property="ColumnSpacing" Value="0" />
+                            <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Fill" />
+                            <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="10000" />
+                            <Setter TargetName="CalculatorShell" Property="WidthRequest" Value="-1" />
+                            <Setter TargetName="CalculatorShell" Property="HorizontalOptions" Value="Fill" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="IsVisible" Value="False" />
                         </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="LargeScreen">
                         <VisualState.StateTriggers>
-                            <StateTrigger IsActive="{Binding IsLargeScreen}" />
+                            <StateTrigger IsActive="{Binding IsLargePortrait}" />
                         </VisualState.StateTriggers>
                         <VisualState.Setters>
-                            <Setter Property="MaximumWidthRequest" Value="720" />
-                            <Setter Property="HorizontalOptions" Value="Center" />
+                            <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="Auto,0" />
+                            <Setter TargetName="LargeScreenHost" Property="ColumnSpacing" Value="0" />
+                            <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Center" />
+                            <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="720" />
+                            <Setter TargetName="CalculatorShell" Property="WidthRequest" Value="-1" />
+                            <Setter TargetName="CalculatorShell" Property="HorizontalOptions" Value="Center" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="IsVisible" Value="False" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="LargeLandscape">
+                        <VisualState.StateTriggers>
+                            <StateTrigger IsActive="{Binding IsLargeLandscape}" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="600,200" />
+                            <Setter TargetName="LargeScreenHost" Property="ColumnSpacing" Value="8" />
+                            <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Center" />
+                            <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="600" />
+                            <Setter TargetName="CalculatorShell" Property="WidthRequest" Value="600" />
+                            <Setter TargetName="CalculatorShell" Property="HorizontalOptions" Value="Fill" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="IsVisible" Value="True" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
             </VisualStateManager.VisualStateGroups>
+
+            <Border x:Name="CalculatorShell"
+                    Grid.Column="0"
+                    Stroke="{DynamicResource ClassicOuterShellStroke}"
+                    StrokeThickness="1"
+                    Background="{DynamicResource ClassicOuterShellBrush}"
+                    Padding="8"
+                    HorizontalOptions="Fill"
+                    VerticalOptions="Fill">
             <Border.StrokeShape>
                 <RoundRectangle CornerRadius="{DynamicResource CalculatorOuterCornerRadius}" />
             </Border.StrokeShape>
@@ -904,7 +935,109 @@
                 </Grid>
                 </Grid>
             </Border>
-        </Border>
+            </Border>
+
+            <Border x:Name="LargeScreenSidePanel"
+                    Grid.Column="1"
+                    IsVisible="False"
+                    Stroke="{DynamicResource ClassicInnerShellStroke}"
+                    StrokeThickness="1.5"
+                    Background="{DynamicResource ClassicInnerShellBrush}"
+                    Padding="12"
+                    MaximumWidthRequest="200"
+                    HorizontalOptions="Fill"
+                    VerticalOptions="Fill">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="{DynamicResource CalculatorInnerCornerRadius}" />
+                </Border.StrokeShape>
+                <Grid RowDefinitions="Auto,Auto,*,Auto,Auto"
+                      RowSpacing="12">
+                    <Label AutomationId="LargePanel_HistoryTitle"
+                           Text="{loc:Translate Toolbar_Hist}"
+                           TextColor="{DynamicResource PrimaryText}"
+                           FontFamily="{StaticResource KeyLabelFont}"
+                           FontSize="16"
+                           FontAttributes="Bold" />
+                    <VerticalStackLayout Grid.Row="1"
+                                         Spacing="2">
+                        <Label Text="{Binding MiniHistoryLine1}"
+                               TextColor="{DynamicResource MutedText}"
+                               FontFamily="{StaticResource KeyLabelFont}"
+                               FontSize="12"
+                               MaxLines="1"
+                               LineBreakMode="TailTruncation" />
+                        <Label Text="{Binding MiniHistoryLine2}"
+                               TextColor="{DynamicResource MutedText}"
+                               FontFamily="{StaticResource KeyLabelFont}"
+                               FontSize="12"
+                               MaxLines="1"
+                               LineBreakMode="TailTruncation" />
+                        <Label Text="{Binding MiniHistoryLine3}"
+                               TextColor="{DynamicResource MutedText}"
+                               FontFamily="{StaticResource KeyLabelFont}"
+                               FontSize="12"
+                               MaxLines="1"
+                               LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                    <CollectionView AutomationId="LargePanel_RecentHistory"
+                                    Grid.Row="2"
+                                    ItemsSource="{Binding ExpandedHistory}"
+                                    SelectionMode="None">
+                        <CollectionView.EmptyView>
+                            <Label Text="{Binding MiniHistoryLine1}"
+                                   TextColor="{DynamicResource MutedText}"
+                                   FontFamily="{StaticResource KeyLabelFont}"
+                                   FontSize="13"
+                                   LineBreakMode="WordWrap" />
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:HistoryEntryView">
+                                <Grid RowDefinitions="Auto,Auto,Auto"
+                                      Padding="0,6"
+                                      RowSpacing="2">
+                                    <Label Text="{Binding Expression}"
+                                           TextColor="{DynamicResource PrimaryText}"
+                                           FontFamily="{StaticResource KeyLabelFont}"
+                                           FontSize="13"
+                                           MaxLines="1"
+                                           LineBreakMode="TailTruncation" />
+                                    <Label Grid.Row="1"
+                                           Text="{Binding ResultDisplay}"
+                                           TextColor="{DynamicResource DisplayText}"
+                                           FontFamily="{StaticResource LcdResultFont}"
+                                           FontSize="15"
+                                           MaxLines="1"
+                                           LineBreakMode="TailTruncation" />
+                                    <Label Grid.Row="2"
+                                           Text="{Binding Note}"
+                                           IsVisible="{Binding HasNote}"
+                                           TextColor="{DynamicResource MutedText}"
+                                           FontFamily="{StaticResource KeyLabelFont}"
+                                           FontSize="12"
+                                           MaxLines="1"
+                                           LineBreakMode="TailTruncation" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                    <Label AutomationId="LargePanel_MemoTitle"
+                           Grid.Row="3"
+                           Text="{loc:Translate Toolbar_Memo}"
+                           TextColor="{DynamicResource PrimaryText}"
+                           FontFamily="{StaticResource KeyLabelFont}"
+                           FontSize="16"
+                           FontAttributes="Bold" />
+                    <Label AutomationId="LargePanel_CurrentMemo"
+                           Grid.Row="4"
+                           Text="{Binding CurrentMemo}"
+                           TextColor="{DynamicResource MutedText}"
+                           FontFamily="{StaticResource KeyLabelFont}"
+                           FontSize="13"
+                           MaxLines="4"
+                           LineBreakMode="WordWrap" />
+                </Grid>
+            </Border>
+        </Grid>
 
         <Grid x:Name="OverlayHost"
               ZIndex="10" />

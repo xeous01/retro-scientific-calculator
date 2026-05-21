@@ -589,10 +589,10 @@ function Invoke-Capture([string]$serial, [string]$kind) {
         try {
             & $AdbPath -s $serial shell settings put system accelerometer_rotation 0 | Out-Null
             & $AdbPath -s $serial shell settings put system user_rotation 0 | Out-Null
-            Start-Sleep -Milliseconds 600
+            Start-Sleep -Milliseconds 1800
             $captures += (Save-Capture $serial $kind 'portrait')
             & $AdbPath -s $serial shell settings put system user_rotation 1 | Out-Null
-            Start-Sleep -Milliseconds 600
+            Start-Sleep -Milliseconds 1800
             $captures += (Save-Capture $serial $kind 'landscape')
         }
         finally {
