@@ -1,0 +1,44 @@
+{
+  "slug": "zfold7-outer-narrow-basic",
+  "orientation": "portrait",
+  "density": 411,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 578,
+    "Top": 755,
+    "Right": 730,
+    "Bottom": 878,
+    "Width": 152,
+    "Height": 123
+  },
+  "historyBtnBoundsPx": {
+    "Left": 410,
+    "Top": 755,
+    "Right": 562,
+    "Bottom": 878,
+    "Width": 152,
+    "Height": 123
+  },
+  "key5BoundsPx": {
+    "Left": 283,
+    "Top": 1670,
+    "Right": 481,
+    "Bottom": 1852,
+    "Width": 198,
+    "Height": 182
+  },
+  "keyEqualsBoundsPx": {
+    "Left": 699,
+    "Top": 1863,
+    "Right": 897,
+    "Bottom": 2238,
+    "Width": 198,
+    "Height": 375
+  },
+  "displayPanelHeightPx": 755,
+  "displayPanelHeightDp": 293.9,
+  "key5HeightPx": 182,
+  "key5HeightDp": 70.9,
+  "keyEqualsBottomPx": 2238
+}

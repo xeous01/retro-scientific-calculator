@@ -1,0 +1,44 @@
+{
+  "slug": "zflip6-cover-square-sci",
+  "orientation": "portrait",
+  "density": 305,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 265,
+    "Top": 390,
+    "Right": 319,
+    "Bottom": 433,
+    "Width": 54,
+    "Height": 43
+  },
+  "historyBtnBoundsPx": {
+    "Left": 195,
+    "Top": 390,
+    "Right": 250,
+    "Bottom": 433,
+    "Width": 55,
+    "Height": 43
+  },
+  "key5BoundsPx": {
+    "Left": 134,
+    "Top": 551,
+    "Right": 197,
+    "Bottom": 593,
+    "Width": 63,
+    "Height": 42
+  },
+  "keyEqualsBoundsPx": {
+    "Left": 605,
+    "Top": 604,
+    "Right": 668,
+    "Bottom": 646,
+    "Width": 63,
+    "Height": 42
+  },
+  "displayPanelHeightPx": 390,
+  "displayPanelHeightDp": 204.6,
+  "key5HeightPx": 42,
+  "key5HeightDp": 22.0,
+  "keyEqualsBottomPx": 646
+}

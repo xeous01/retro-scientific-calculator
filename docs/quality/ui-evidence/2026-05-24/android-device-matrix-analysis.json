@@ -1,0 +1,108 @@
+{
+  "generated": "2026-05-24T04:27:40.3599045+09:00",
+  "runlog": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-05-24\\android-device-matrix-runlog.json",
+  "overall": "FAIL",
+  "counts": {
+    "pass": 0,
+    "warn": 2,
+    "fail": 2
+  },
+  "captures": [
+    {
+      "slug": "galaxy_s22_ultra_user",
+      "mode": "basic",
+      "orientation": "portrait",
+      "overall": "WARN",
+      "lcd": "PASS",
+      "buttons": "WARN",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.704,
+        "lcdMinInkPaddingDp": 8.0,
+        "keyMinWidthDp": 85.7,
+        "keyMinHeightDp": 61.7,
+        "keyMinGapDp": 3.8,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 27,
+        "sciKeyCount": null
+      },
+      "issues": [
+        "키 간격이 좁습니다: 3.8dp."
+      ]
+    },
+    {
+      "slug": "galaxy_s22_ultra_user",
+      "mode": "sci",
+      "orientation": "portrait",
+      "overall": "WARN",
+      "lcd": "PASS",
+      "buttons": "WARN",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.704,
+        "lcdMinInkPaddingDp": 8.0,
+        "keyMinWidthDp": 67.8,
+        "keyMinHeightDp": 44.2,
+        "keyMinGapDp": 3.8,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 37,
+        "sciKeyCount": 7
+      },
+      "issues": [
+        "키 최소 크기가 권장 48dp 미만입니다: 가로=67.8dp 세로=44.2dp.",
+        "키 간격이 좁습니다: 3.8dp."
+      ]
+    },
+    {
+      "slug": "galaxy_s22_ultra_user",
+      "mode": "basic",
+      "orientation": "landscape",
+      "overall": "FAIL",
+      "lcd": "FAIL",
+      "buttons": "FAIL",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.644,
+        "lcdMinInkPaddingDp": 1.9,
+        "keyMinWidthDp": 77.0,
+        "keyMinHeightDp": 34.7,
+        "keyMinGapDp": 4.2,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 27,
+        "sciKeyCount": null
+      },
+      "issues": [
+        "LCD 결과 텍스트가 크롭 모서리에 너무 가깝습니다: 패딩=1.9dp.",
+        "키 최소 크기가 44dp 미만입니다: 가로=77dp 세로=34.7dp."
+      ]
+    },
+    {
+      "slug": "galaxy_s22_ultra_user",
+      "mode": "sci",
+      "orientation": "landscape",
+      "overall": "FAIL",
+      "lcd": "FAIL",
+      "buttons": "FAIL",
+      "overlap": "PASS",
+      "sciVisible": "FAIL",
+      "metrics": {
+        "lcdInkHeightRatio": 0.644,
+        "lcdMinInkPaddingDp": 1.9,
+        "keyMinWidthDp": 73.5,
+        "keyMinHeightDp": 35.0,
+        "keyMinGapDp": 5.7,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 37,
+        "sciKeyCount": 0
+      },
+      "issues": [
+        "LCD 결과 텍스트가 크롭 모서리에 너무 가깝습니다: 패딩=1.9dp.",
+        "키 최소 크기가 44dp 미만입니다: 가로=73.5dp 세로=35dp.",
+        "SCI+ 캡쳐에서 과학 키가 너무 적게 보입니다: 0개."
+      ]
+    }
+  ]
+}

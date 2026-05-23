@@ -1,0 +1,44 @@
+{
+  "slug": "tab-s9-tablet-sci",
+  "orientation": "portrait",
+  "density": 274,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 481,
+    "Top": 624,
+    "Right": 614,
+    "Bottom": 706,
+    "Width": 133,
+    "Height": 82
+  },
+  "historyBtnBoundsPx": {
+    "Left": 337,
+    "Top": 624,
+    "Right": 471,
+    "Bottom": 706,
+    "Width": 134,
+    "Height": 82
+  },
+  "key5BoundsPx": {
+    "Left": 229,
+    "Top": 1675,
+    "Right": 401,
+    "Bottom": 1906,
+    "Width": 172,
+    "Height": 231
+  },
+  "keyEqualsBoundsPx": {
+    "Left": 586,
+    "Top": 1913,
+    "Right": 757,
+    "Bottom": 2382,
+    "Width": 171,
+    "Height": 469
+  },
+  "displayPanelHeightPx": 624,
+  "displayPanelHeightDp": 364.4,
+  "key5HeightPx": 231,
+  "key5HeightDp": 134.9,
+  "keyEqualsBottomPx": 2382
+}

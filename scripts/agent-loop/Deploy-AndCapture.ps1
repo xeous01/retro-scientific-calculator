@@ -50,6 +50,7 @@ $EvidenceRoot  = Join-Path $RepoRoot 'docs\quality\ui-evidence'
 
 $ApkRelArm64   = 'src\ScientificCalculator.Mobile\bin\Release\net9.0-android\android-arm64\com.seongji.retroscicalc-Signed.apk'
 $ApkRelUniversal = 'src\ScientificCalculator.Mobile\bin\Release\net9.0-android\com.seongji.retroscicalc-Signed.apk'
+$ApkDebugArm64 = 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-arm64\com.seongji.retroscicalc-Signed.apk'
 $ApkDebugMulti = 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\com.seongji.retroscicalc-Signed.apk'
 $ApkDebugX64   = 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-x64\com.seongji.retroscicalc-Signed.apk'
 
@@ -112,14 +113,17 @@ function Get-Devices {
 function Resolve-ConfigForKind([string]$kind) {
     if ($Configuration -ne 'auto') { return $Configuration }
     if ($Action -eq 'run') { return 'Debug' }
-    if ($kind -eq 'galaxy') { return 'Release' } else { return 'Debug' }
+    return 'Debug'
 }
 
 function Resolve-ApkForKind([string]$kind) {
     $cfg = Resolve-ConfigForKind $kind
-    if ($kind -eq 'galaxy') { return (Join-Path $RepoRoot $ApkRelArm64) }
+    if ($kind -eq 'galaxy') {
+        if ($cfg -eq 'Release') { return (Join-Path $RepoRoot $ApkRelArm64) }
+        return (Join-Path $RepoRoot $ApkDebugArm64)
+    }
     if ($cfg -eq 'Release') { return (Join-Path $RepoRoot $ApkRelUniversal) }
-    if ($kind -eq 'emulator' -and $Action -eq 'run') { return (Join-Path $RepoRoot $ApkDebugX64) }
+    if ($kind -eq 'emulator') { return (Join-Path $RepoRoot $ApkDebugX64) }
     return (Join-Path $RepoRoot $ApkDebugMulti)
 }
 
@@ -215,7 +219,7 @@ function Invoke-Build([string]$kind, [string]$deployMode) {
     if ($kind -eq 'galaxy') {
         $dotnetArgs += @('-p:RuntimeIdentifier=android-arm64', '-p:AndroidPackageFormat=apk')
     }
-    elseif ($Action -eq 'run' -and $cfg -eq 'Debug' -and $deployMode -eq 'Embedded') {
+    elseif ($kind -eq 'emulator' -and $cfg -eq 'Debug' -and $deployMode -eq 'Embedded') {
         $dotnetArgs += @('-p:RuntimeIdentifier=android-x64', '-p:EmbedAssembliesIntoApk=true', '-p:AndroidPackageFormat=apk')
     }
     elseif ($Action -eq 'run' -and $cfg -eq 'Debug' -and $deployMode -eq 'FastDeployment') {
@@ -592,11 +596,6 @@ function Invoke-EmulatorOrientationUnlocked([string]$serial, [string]$kind) {
 }
 
 function Invoke-EmulatorDeviceState([string]$serial, [string]$kind) {
-    if ($kind -ne 'emulator') {
-        Write-Error 'device-state is only allowed on emulator targets.'
-        return 4
-    }
-
     if (-not $DeviceState) {
         Write-Error '-DeviceState is required. Use fold, unfold, print, reset, or a numeric state id from print.'
         return 4
@@ -604,8 +603,22 @@ function Invoke-EmulatorDeviceState([string]$serial, [string]$kind) {
 
     Write-Step "Device state [$kind $serial]"
     if ($DryRun) { return 0 }
+    if ($kind -ne 'emulator') {
+        if ($DeviceState -eq 'print') {
+            & $AdbPath -s $serial shell wm size | Out-Host
+            $exit = $LASTEXITCODE
+            & $AdbPath -s $serial shell wm density | Out-Host
+            & $AdbPath -s $serial shell getprop ro.product.model | Out-Host
+            return $exit
+        }
+        Write-Error 'device-state changes are only allowed on emulator targets. Physical devices only support -DeviceState print.'
+        return 4
+    }
+
     if ($DeviceState -eq 'print') {
         & $AdbPath -s $serial shell cmd device_state print-states | Out-Host
+        & $AdbPath -s $serial shell wm size | Out-Host
+        & $AdbPath -s $serial shell wm density | Out-Host
         return $LASTEXITCODE
     }
 
@@ -690,8 +703,29 @@ function Invoke-Capture([string]$serial, [string]$kind) {
     $captures = @()
 
     if ($Both -and $kind -eq 'galaxy') {
-        Write-Warn2 'Ignoring -Both on Galaxy (user controls physical rotation).'
-        $captures += (Save-Capture $serial $kind (Get-CurrentOrientation $serial))
+        Write-Step "Capture both orientations [$kind $serial]"
+        if ($DryRun) {
+            $captures += (Save-Capture $serial $kind 'portrait')
+            $captures += (Save-Capture $serial $kind 'landscape')
+            return $captures
+        }
+        $origAuto = (& $AdbPath -s $serial shell settings get system accelerometer_rotation).Trim()
+        $origUser = (& $AdbPath -s $serial shell settings get system user_rotation).Trim()
+        try {
+            & $AdbPath -s $serial shell settings put system accelerometer_rotation 0 | Out-Null
+            & $AdbPath -s $serial shell settings put system user_rotation 0 | Out-Null
+            Start-Sleep -Milliseconds 900
+            $captures += (Save-Capture $serial $kind 'portrait')
+
+            & $AdbPath -s $serial shell settings put system user_rotation 1 | Out-Null
+            Start-Sleep -Milliseconds 900
+            $captures += (Save-Capture $serial $kind 'landscape')
+        }
+        finally {
+            if ($origAuto -match '^\d+$') { & $AdbPath -s $serial shell settings put system accelerometer_rotation $origAuto | Out-Null }
+            if ($origUser -match '^\d+$') { & $AdbPath -s $serial shell settings put system user_rotation $origUser | Out-Null }
+            Start-Sleep -Milliseconds 500
+        }
     }
     elseif ($Both) {
         # emulator: lock rotation, capture both, then force the normal interactive state back.
@@ -833,7 +867,7 @@ foreach ($p in $picks) {
     }
 
     if ($Action -eq 'run' -and $kind -ne 'emulator') {
-        Write-Error 'Fast run is emulator-only. Use -Action install -Target galaxy -Configuration Release for phones.'
+        Write-Error 'Fast run is emulator-only. Use -Action install -Target galaxy -Configuration Debug for quick phone checks, or -Configuration Release for store/compatibility checks.'
         if (2 -gt $worstExit) { $worstExit = 2 }
         $results += [pscustomobject]$row
         continue

@@ -2,7 +2,7 @@ using ScientificCalculator.Mobile.Resources.Themes;
 
 namespace ScientificCalculator.Mobile.Services;
 
-public sealed class ThemeService : IThemeService
+public sealed partial class ThemeService : IThemeService
 {
     private const string ThemePreferenceKey = "settings.theme";
     private const string ThemeDictionaryNameKey = "ThemeDictionaryName";
@@ -11,6 +11,7 @@ public sealed class ThemeService : IThemeService
     {
         CurrentTheme = ReadSavedTheme();
         EnsureThemeApplied(CurrentTheme);
+        ApplyPlatformSystemBars(CurrentTheme);
     }
 
     public CalculatorTheme CurrentTheme { get; private set; }
@@ -27,11 +28,17 @@ public sealed class ThemeService : IThemeService
 
     public event EventHandler<ThemeChangedEventArgs>? ThemeChanged;
 
+    public static void ApplyCurrentPlatformSystemBars()
+    {
+        ApplyPlatformSystemBars(ReadSavedTheme());
+    }
+
     public void ApplyTheme(CalculatorTheme theme)
     {
         CurrentTheme = theme;
         Preferences.Default.Set(ThemePreferenceKey, theme.ToString());
         EnsureThemeApplied(theme, forceReplace: true);
+        ApplyPlatformSystemBars(theme);
 
         ThemeChanged?.Invoke(this, new ThemeChangedEventArgs(theme));
     }
@@ -92,4 +99,6 @@ public sealed class ThemeService : IThemeService
             _ => new ClassicGreen()
         };
     }
+
+    static partial void ApplyPlatformSystemBars(CalculatorTheme theme);
 }

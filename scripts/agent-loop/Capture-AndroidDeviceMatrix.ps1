@@ -12,7 +12,8 @@ param(
 # -> capture -> kill), so the GUI is not needed. Use `-Headed` to override for debugging — that
 # brings the standard windowed emulator back for the run.
 
-# Orchestrate matrix capture across all AVDs defined in the manifest.
+# Orchestrate matrix capture across all selected AVDs defined in the manifest.
+# Use -Slugs for subset runs such as Galaxy S22 -> pixel_7a_compact.
 # For each AVD:
 #   - kill any running emulator
 #   - cold-boot target AVD (no-snapshot-load)
@@ -23,6 +24,7 @@ param(
 #   - record dp size from `wm size` / `wm density`
 #   - kill emulator
 # Writes per-AVD results to android-device-matrix-runlog.json under today's evidence folder.
+# Once preflight has passed, per-AVD failures are recorded and the script continues to the next AVD.
 
 $ErrorActionPreference = 'Stop'
 
@@ -108,6 +110,57 @@ function Get-Focus([string]$adb, [string]$serial) {
     $line = ((& $adb -s $serial shell dumpsys window) | Select-String 'mCurrentFocus' | Select-Object -First 1)
     if ($line) { return $line.ToString() }
     return ''
+}
+
+function Test-SurfaceFlingerReady([string]$adb, [string]$serial) {
+    $sfOut = (& $adb -s $serial shell dumpsys SurfaceFlinger 2>&1 | Out-String)
+    return ($sfOut -match 'GLES:')
+}
+
+function Wait-SystemStable {
+    param(
+        [Parameter(Mandatory)] [string]$adb,
+        [Parameter(Mandatory)] [string]$serial,
+        [string]$Phase = 'pre-capture',
+        [switch]$RequireAppFocus,
+        [int]$CleanSamples = 3,
+        [int]$TimeoutSec = 120
+    )
+
+    $deadline = (Get-Date).AddSeconds($TimeoutSec)
+    $clean = 0
+    while ((Get-Date) -lt $deadline) {
+        $focus = Get-Focus $adb $serial
+        if ($focus -match 'Application Not Responding|systemui') {
+            Write-Host "      stability gate [$Phase]: ANR focus detected; waiting for recovery"
+            Handle-SystemUiAnr $adb $serial | Out-Null
+            $clean = 0
+            Start-Sleep -Seconds 3
+            continue
+        }
+        if (-not (Test-SurfaceFlingerReady $adb $serial)) {
+            Write-Host "      stability gate [$Phase]: SurfaceFlinger not ready"
+            $clean = 0
+            Start-Sleep -Seconds 5
+            continue
+        }
+        if ($RequireAppFocus -and $focus -notmatch 'com\.seongji\.retroscicalc') {
+            Write-Host "      stability gate [$Phase]: waiting for app focus: $focus"
+            $clean = 0
+            Start-Sleep -Seconds 3
+            continue
+        }
+
+        $clean++
+        if ($clean -ge $CleanSamples) {
+            Write-Host "      stability gate [$Phase]: clean for $CleanSamples samples"
+            return $true
+        }
+        Start-Sleep -Seconds 3
+    }
+
+    Write-Host "      WARNING: stability gate [$Phase] did not reach $CleanSamples clean samples within ${TimeoutSec}s"
+    return $false
 }
 
 function Handle-SystemUiAnr([string]$adb, [string]$serial) {
@@ -236,6 +289,15 @@ function Force-Rotation([string]$adb, [string]$serial, [int]$rotation) {
     & $adb -s $serial shell settings put system accelerometer_rotation 0 2>$null | Out-Null
     & $adb -s $serial shell settings put system user_rotation $rotation 2>$null | Out-Null
     Start-Sleep -Seconds 3
+}
+
+function Enable-ThreeButtonNavigation([string]$adb, [string]$serial) {
+    # Match Deploy-AndCapture's emulator baseline so matrix captures use the same
+    # navigation/inset model as interactive emulator checks and Galaxy comparison runs.
+    & $adb -s $serial shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton 2>$null | Out-Null
+    & $adb -s $serial shell cmd overlay enable com.android.internal.systemui.navbar.threebutton 2>$null | Out-Null
+    & $adb -s $serial shell settings put secure navigation_mode 0 2>$null | Out-Null
+    Start-Sleep -Seconds 2
 }
 
 function Parse-Bounds([string]$boundsText) {
@@ -447,6 +509,9 @@ foreach ($entry in $manifest) {
         Start-Sleep -Seconds 22
         $row.bootSeconds = [math]::Round(((Get-Date) - $bootStart).TotalSeconds, 1)
 
+        Write-Host '    enabling emulator 3-button navigation...'
+        Enable-ThreeButtonNavigation $Adb $serial
+
         # Read dp size.
         $wmSize = ((& $Adb -s $serial shell wm size) -join '').Trim()
         $wmDensity = ((& $Adb -s $serial shell wm density) -join '').Trim()
@@ -486,6 +551,7 @@ foreach ($entry in $manifest) {
 
         # Pre-install ANR guard: if System UI has already ANR'd at this point, wait it out (no taps).
         Handle-SystemUiAnr $Adb $serial | Out-Null
+        Wait-SystemStable -adb $Adb -serial $serial -Phase 'post-boot/pre-install' -CleanSamples 3 -TimeoutSec 120 | Out-Null
 
         # Install APK with retry on broken-pipe / package-service failures.
         $installSuccess = $false
@@ -566,6 +632,7 @@ foreach ($entry in $manifest) {
             Start-Sleep -Seconds 3
         }
         if (-not $launchOk) { throw 'app did not gain focus after 3 attempts.' }
+        Wait-SystemStable -adb $Adb -serial $serial -Phase 'post-launch/pre-capture-sequence' -RequireAppFocus -CleanSamples 3 -TimeoutSec 120 | Out-Null
 
         # Label uses kebab-case (Deploy-AndCapture enforces lower/digits/dash only).
         $slugKebab = $slug.Replace('_','-')
@@ -578,7 +645,31 @@ foreach ($entry in $manifest) {
             $prev = $ErrorActionPreference
             $ErrorActionPreference = 'Continue'
             try {
+                Handle-SystemUiAnr $Adb $serial | Out-Null
+                Wait-SystemStable -adb $Adb -serial $serial -Phase "pre-capture/$label" -RequireAppFocus -CleanSamples 3 -TimeoutSec 120 | Out-Null
                 & powershell -NoProfile -ExecutionPolicy Bypass -File $script -Action capture -Target emulator -Label $label *>&1 | Where-Object { $_ -match 'docs/quality|portrait|landscape|->' } | ForEach-Object { Write-Host "      $_" }
+                $focusAfterCapture = Get-Focus $Adb $serial
+                if ($focusAfterCapture -match 'Application Not Responding') {
+                    Write-Host "      ANR appeared during capture; waiting and recapturing $label"
+                    $badCapture = Get-ChildItem $evidenceDir -Filter ("$label-*.png") -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+                    if ($badCapture) {
+                        Write-Host "      deleting ANR-contaminated capture: $($badCapture.Name)"
+                        Remove-Item -LiteralPath $badCapture.FullName -Force
+                    }
+                    if (Handle-SystemUiAnr $Adb $serial) {
+                        Wait-SystemStable -adb $Adb -serial $serial -Phase "pre-recapture/$label" -RequireAppFocus -CleanSamples 3 -TimeoutSec 120 | Out-Null
+                        & powershell -NoProfile -ExecutionPolicy Bypass -File $script -Action capture -Target emulator -Label $label *>&1 | Where-Object { $_ -match 'docs/quality|portrait|landscape|->' } | ForEach-Object { Write-Host "      $_" }
+                        $focusAfterRetry = Get-Focus $Adb $serial
+                        if ($focusAfterRetry -match 'Application Not Responding') {
+                            $retryCapture = Get-ChildItem $evidenceDir -Filter ("$label-*.png") -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+                            if ($retryCapture) {
+                                Write-Host "      deleting retry capture because ANR is still present: $($retryCapture.Name)"
+                                Remove-Item -LiteralPath $retryCapture.FullName -Force
+                            }
+                            throw "ANR still present after recapture for $label"
+                        }
+                    }
+                }
             }
             finally {
                 $ErrorActionPreference = $prev
@@ -686,6 +777,20 @@ foreach ($entry in $manifest) {
 $runEnd = Get-Date
 $totalMin = [math]::Round(($runEnd - $runStart).TotalMinutes, 1)
 
+if ($DryRun) {
+    Write-Host '==> Matrix dry run complete'
+    Write-Host "    Total: $totalMin min"
+    Write-Host "    Results: $($results.Count) entries"
+    Write-Host '    No runlog/report/evidence files were written in DryRun mode.'
+    $leafOrBlank = { param($path) if ($path) { Split-Path $path -Leaf } else { '' } }
+    $results | ForEach-Object {
+        "{0,-32} {1,-8} pB={2} pS={3} lB={4} lS={5}" -f $_.slug, $_.status,
+            (& $leafOrBlank $_.portraitBasic), (& $leafOrBlank $_.portraitSci),
+            (& $leafOrBlank $_.landscapeBasic), (& $leafOrBlank $_.landscapeSci)
+    } | Write-Host
+    return
+}
+
 $mergedResults = New-Object System.Collections.Generic.List[object]
 if ($Slugs -and $Slugs.Count -gt 0 -and (Test-Path $runlogPath)) {
     try {
@@ -708,7 +813,16 @@ $runlog = [ordered]@{
 }
 $runlog | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $runlogPath -Encoding UTF8
 
-# --- Auto-generate android-device-matrix-report.md from runlog (SSOT 9.7 obligation) ---
+$analysisScript = Join-Path $PSScriptRoot 'Analyze-AndroidDeviceMatrix.ps1'
+if (Test-Path -LiteralPath $analysisScript) {
+    try {
+        & pwsh -NoProfile -File $analysisScript -EvidenceDir $evidenceDir -RunlogPath $runlogPath | Write-Host
+    } catch {
+        Write-Warning "Matrix numeric analysis failed: $($_.Exception.Message)"
+    }
+}
+
+# --- Auto-generate android-device-matrix-report.md from runlog (SSOT 9.8 obligation) ---
 function New-MatrixReport {
     param(
         [Parameter(Mandatory)] [object]$RunLog,
@@ -719,7 +833,11 @@ function New-MatrixReport {
     $verdictForCapture = {
         param([string]$capPath)
         if (-not $capPath) { return 'MISSING' }
-        $full = if ([System.IO.Path]::IsPathRooted($capPath)) { $capPath } else { Join-Path $EvidenceDir ([System.IO.Path]::GetFileName($capPath)) }
+        if ([System.IO.Path]::IsPathRooted($capPath)) {
+            $full = $capPath
+        } else {
+            $full = Join-Path $EvidenceDir ([System.IO.Path]::GetFileName($capPath))
+        }
         if (Test-Path -LiteralPath $full) {
             $info = Get-Item -LiteralPath $full
             if ($info.Length -gt 1024) { return 'OK' } else { return 'EMPTY' }
@@ -729,12 +847,15 @@ function New-MatrixReport {
 
     $emojiFor = { param($v) switch ($v) { 'OK' { 'OK' } 'EMPTY' { 'WARN' } 'MISSING' { 'FAIL' } default { 'UNK' } } }
 
-    $lines = New-Object System.Collections.Generic.List[string]
+    $lines = New-Object 'System.Collections.Generic.List[object]'
     $today = Get-Date -Format 'yyyy-MM-dd'
     $lines.Add("# Android Device Matrix Report — $today")
     $lines.Add('')
     $lines.Add("**Generated:** " + (Get-Date).ToString('o'))
     $lines.Add("**Runlog:** [android-device-matrix-runlog.json](android-device-matrix-runlog.json)")
+    if (Test-Path -LiteralPath (Join-Path $EvidenceDir 'android-device-matrix-analysis.md')) {
+        $lines.Add("**Numeric analysis:** [android-device-matrix-analysis.md](android-device-matrix-analysis.md)")
+    }
     if ($RunLog.apk) { $lines.Add("**APK:** ``$($RunLog.apk)``") }
     if ($RunLog.totalMinutes) { $lines.Add("**Total run:** $($RunLog.totalMinutes) min") }
     $lines.Add('')
@@ -765,7 +886,11 @@ function New-MatrixReport {
             }
         }
         if ($r.status -eq 'failed') { $failCount++ }
-        $dumpNote = if ($null -ne $r.dumpCalls -and $r.dumpCalls -gt 7) { "$($r.dumpCalls) HIGH" } else { "$($r.dumpCalls)" }
+        if ($null -ne $r.dumpCalls -and $r.dumpCalls -gt 7) {
+            $dumpNote = "$($r.dumpCalls) HIGH"
+        } else {
+            $dumpNote = "$($r.dumpCalls)"
+        }
         if ($null -ne $r.dumpCalls -and $r.dumpCalls -gt 7) { $highDumpCount++ }
         $lines.Add("| $($r.slug) | $($r.status) | $(& $emojiFor $pB) | $(& $emojiFor $pS) | $(& $emojiFor $lB) | $(& $emojiFor $lS) | $($r.bootSeconds) | $($r.captureSeconds) | $dumpNote |")
     }
@@ -792,19 +917,21 @@ function New-MatrixReport {
 
     $lines.Add('## Notes')
     $lines.Add('')
-    $lines.Add('- This report is auto-generated by `Capture-AndroidDeviceMatrix.ps1` (SSOT 9.7).')
-    $lines.Add('- Visual verification (SCI vs SCI+ key presence, cropping, overlap) requires a human pass over the PNGs in this directory.')
+    $lines.Add('- This report is auto-generated by `Capture-AndroidDeviceMatrix.ps1` (SSOT 9.8).')
+    $lines.Add('- Numeric gates in `android-device-matrix-analysis.md` are a severity floor: FAIL/WARN must not be described as OK by a later visual review.')
+    $lines.Add('- Visual verification should add explanation and priority on top of the numeric gates, not replace them.')
     $lines.Add('- For per-model notes see `android-device-matrix-runlog.json` field `notes[]`.')
 
-    [System.IO.File]::WriteAllLines($ReportPath, $lines, [System.Text.UTF8Encoding]::new($false))
+    $lines | Set-Content -LiteralPath $ReportPath -Encoding utf8NoBOM
 }
 
 $reportPath = Join-Path $evidenceDir 'android-device-matrix-report.md'
 try {
-    New-MatrixReport -RunLog $runlog -EvidenceDir $evidenceDir -ReportPath $reportPath
+    $reportRunLog = Get-Content -LiteralPath $runlogPath -Raw | ConvertFrom-Json
+    New-MatrixReport -RunLog $reportRunLog -EvidenceDir $evidenceDir -ReportPath $reportPath
     Write-Host "    Report: $reportPath"
 } catch {
-    Write-Warning "Matrix report generation failed: $($_.Exception.Message)"
+    Write-Warning "Matrix report generation failed: $($_.Exception.Message) at line $($_.InvocationInfo.ScriptLineNumber): $($_.InvocationInfo.Line)"
 }
 
 Write-Host '==> Matrix complete'

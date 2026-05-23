@@ -120,7 +120,6 @@ public partial class MainPage : ContentPage
         // taller than the calculator's intrinsic content height. dp values come from OnSizeAllocated.
         const double FoldVerticalMargin = 100.0; // status bar + nav bar + page padding allowance
         const double FoldDisplayRatio = 0.30;    // LCD takes ~30% of calc column
-        const double FoldKeypadRatio = 0.54;     // 6-row keypad takes ~54%
         const double FoldLandscapeDisplayRatio = 0.30;
         const double FoldLandscapeMargin = 40.0;
 
@@ -217,11 +216,11 @@ public partial class MainPage : ContentPage
         CalculatorShell.VerticalOptions = LayoutOptions.Fill;
         if (isLandscape)
         {
-            DisplayPanel.HeightRequest = smallLandscape ? 76 : 96;
-            LandscapeFunctionPanel.HeightRequest = smallLandscape ? 24 : 32;
+            DisplayPanel.HeightRequest = smallLandscape ? 76 : 120;
+            LandscapeFunctionPanel.HeightRequest = smallLandscape ? 24 : 36;
             ExpressionEntry.FontSize = smallLandscape ? 16 : 22;
-            SetLandscapeFunctionButtonsHeight(smallLandscape ? 24 : 32);
-            SetLandscapeKeypadKeysMinHeight(smallLandscape ? 28 : 36);
+            SetLandscapeFunctionButtonsHeight(smallLandscape ? 24 : 36);
+            SetLandscapeKeypadKeysMinHeight(smallLandscape ? 28 : 42);
             LandscapeBasicKeypadGrid.RowSpacing = smallLandscape ? 4 : 6;
             LandscapeScientificKeypadGrid.RowSpacing = smallLandscape ? 4 : 6;
         }

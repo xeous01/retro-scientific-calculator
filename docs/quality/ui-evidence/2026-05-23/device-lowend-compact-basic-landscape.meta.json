@@ -1,0 +1,44 @@
+{
+  "slug": "lowend-compact-basic",
+  "orientation": "landscape",
+  "density": 320,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 646,
+    "Top": 328,
+    "Right": 789,
+    "Bottom": 368,
+    "Width": 143,
+    "Height": 40
+  },
+  "historyBtnBoundsPx": {
+    "Left": 495,
+    "Top": 328,
+    "Right": 638,
+    "Bottom": 368,
+    "Width": 143,
+    "Height": 40
+  },
+  "key5BoundsPx": {
+    "Left": 420,
+    "Top": 450,
+    "Right": 632,
+    "Bottom": 496,
+    "Width": 212,
+    "Height": 46
+  },
+  "keyEqualsBoundsPx": {
+    "Left": 1332,
+    "Top": 508,
+    "Right": 1544,
+    "Bottom": 612,
+    "Width": 212,
+    "Height": 104
+  },
+  "displayPanelHeightPx": 328,
+  "displayPanelHeightDp": 164.0,
+  "key5HeightPx": 46,
+  "key5HeightDp": 23.0,
+  "keyEqualsBottomPx": 612
+}

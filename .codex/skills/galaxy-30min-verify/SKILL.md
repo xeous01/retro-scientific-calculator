@@ -4,12 +4,16 @@
 
 ## 언제 사용
 
-- 갤럭시(또는 임의의 arm64-v8a Android 13+) 실기기에 Release ARM64 Signed APK를 설치한 뒤, 약 30분간 손으로 도는 회귀 확인.
+- 갤럭시(또는 임의의 arm64-v8a Android 13+) 실기기에 ARM64 Signed APK를 설치한 뒤, 약 30분간 손으로 도는 회귀 확인. 빠른 확인은 Debug ARM64가 기본이고, 사용자가 "Release", "배포용", "스토어용", "최종 호환성 확인"을 명시한 경우에만 Release ARM64를 쓴다.
 - 매트릭스(에뮬레이터 9 AVD)는 레이아웃 회귀만 본다. 실기기 동작/성능/그래프 렌더/공유/접근성은 이 SKILL이 본다.
 
 ## 사전 조건
 
-- Release ARM64 signed APK가 빌드돼 있어야 함:
+- 빠른 확인은 Debug ARM64 signed APK가 빌드돼 있으면 재사용한다:
+  ```powershell
+  .\scripts\agent-loop\Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Debug -SkipBuild
+  ```
+- Release/배포/스토어/최종 호환성 확인은 Release ARM64 signed APK가 빌드돼 있어야 함:
   ```powershell
   dotnet publish src\ScientificCalculator.Mobile\ScientificCalculator.Mobile.csproj `
     -f net9.0-android -c Release `
@@ -17,7 +21,10 @@
   ```
   산출물: `src\ScientificCalculator.Mobile\bin\Release\net9.0-android\android-arm64\com.seongji.retroscicalc-Signed.apk`.
 - 사용자가 폰을 USB 또는 무선으로 연결, `adb devices`에 잡힘.
-- 설치는 SSOT 절차: `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Release` (또는 사용자가 명시한 다른 경로).
+- 설치는 SSOT 절차: 빠른 확인은 `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Debug`, 기존 Debug ARM64 APK 재사용은 `-SkipBuild`. Release/배포/스토어/최종 호환성 확인은 `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Release`.
+- 시스템 설정 변경 금지: 내비게이션 모드, density/해상도 override, 개발자 옵션성 설정은 에이전트가 바꾸지 않는다.
+- 회전은 예외적으로 허용: UI 검증을 위해 에이전트가 세로/가로 전환을 수행할 수 있다. `capture -Both -Target galaxy`처럼 임시 회전 설정을 바꾸면 캡처 후 원래 회전 설정을 복구한다.
+- 앱 내부 조작은 허용: SCI/과학 버튼 탭, 앱 내부 화면 전환, 현재 화면 캡처는 가능하다.
 
 ## 테스트 세션 정보 (기록할 항목)
 
@@ -96,6 +103,6 @@
 
 ## 글로벌 룰과의 관계
 
-- 갤럭시 설치는 항상 Release ARM64 Signed APK (사용자 글로벌 룰).
-- 회전/조작은 사용자 직접 수행 (이 SKILL은 체크 가이드, 자동화 아님).
+- 갤럭시 빠른 확인 설치는 이 프로젝트 로컬 룰에 따라 Debug ARM64 Signed APK가 기본이다. Release ARM64 Signed APK는 사용자가 Release/배포/스토어/최종 호환성 확인을 명시한 경우에만 사용한다.
+- 회전/조작은 사용자 또는 에이전트가 수행할 수 있다. 에이전트가 실기기 회전 설정을 임시로 바꾸면 캡처 후 원래 설정을 복구한다.
 - SSOT `docs/agents/emulator-loop.md`의 단일 AVD 절차와 헷갈리지 말 것: 이 SKILL은 **실기기** 한정, SSOT 매트릭스는 **에뮬레이터 9 AVD** 자동화.

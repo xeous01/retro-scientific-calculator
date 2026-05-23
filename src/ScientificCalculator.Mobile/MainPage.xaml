@@ -19,7 +19,7 @@
         </Style>
     </ContentPage.Resources>
 
-    <Grid Padding="6,6,6,8">
+    <Grid Padding="0">
         <Grid x:Name="LargeScreenHost"
               ColumnDefinitions="*,0"
               RowDefinitions="*"
@@ -125,20 +125,20 @@
                     Stroke="{DynamicResource ClassicOuterShellStroke}"
                     StrokeThickness="1"
                     Background="{DynamicResource ClassicOuterShellBrush}"
-                    Padding="8"
+                    Padding="3"
                     HorizontalOptions="Fill"
                     VerticalOptions="Fill">
             <Border.StrokeShape>
                 <RoundRectangle CornerRadius="{DynamicResource CalculatorOuterCornerRadius}" />
             </Border.StrokeShape>
             <Border.Shadow>
-                <Shadow Brush="{DynamicResource ClassicOuterShadowBrush}" Offset="0,7" Radius="11" Opacity="0.35" />
+                <Shadow Brush="{DynamicResource ClassicOuterShadowBrush}" Offset="0,3" Radius="5" Opacity="0.22" />
             </Border.Shadow>
 
             <Border Stroke="{DynamicResource ClassicInnerShellStroke}"
                     StrokeThickness="3"
                     Background="{DynamicResource ClassicInnerShellBrush}"
-                    Padding="10"
+                    Padding="5"
                     HorizontalOptions="Fill"
                     VerticalOptions="Fill">
                 <Border.StrokeShape>
@@ -202,13 +202,13 @@
                                     <StateTrigger IsActive="{Binding IsLandscape}" />
                                 </VisualState.StateTriggers>
                                 <VisualState.Setters>
-                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="96,32,*" />
+                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="120,36,*" />
                                     <Setter TargetName="CalculatorContent" Property="ColumnDefinitions" Value="*" />
                                     <Setter TargetName="DisplayPanel" Property="Grid.Row" Value="0" />
                                     <Setter TargetName="DisplayPanel" Property="Grid.Column" Value="0" />
                                     <Setter TargetName="DisplayPanel" Property="Grid.RowSpan" Value="1" />
                                     <Setter TargetName="DisplayPanel" Property="WidthRequest" Value="-1" />
-                                    <Setter TargetName="DisplayPanel" Property="HeightRequest" Value="96" />
+                                    <Setter TargetName="DisplayPanel" Property="HeightRequest" Value="120" />
                                     <Setter TargetName="DisplayPanel" Property="HorizontalOptions" Value="Fill" />
                                     <Setter TargetName="LandscapeFunctionPanel" Property="Grid.Row" Value="1" />
                                     <Setter TargetName="LandscapeFunctionPanel" Property="Grid.Column" Value="0" />
@@ -328,7 +328,7 @@
                                     <StateTrigger IsActive="{Binding IsLandscape}" />
                                 </VisualState.StateTriggers>
                                 <VisualState.Setters>
-                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="96,32,*" />
+                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="120,36,*" />
                                 </VisualState.Setters>
                             </VisualState>
                         </VisualStateGroup>
@@ -670,22 +670,22 @@
                     <Grid x:Name="LandscapeFunctionPanel"
                           Grid.Row="1"
                           IsVisible="{Binding IsLandscape}"
-                          RowDefinitions="32"
+                          RowDefinitions="36"
                           VerticalOptions="Center"
                           Margin="0">
                         <Grid x:Name="LandscapeBasicFunctionPanel"
                               IsVisible="{Binding IsLandscapeBasicMode}"
                               ColumnDefinitions="*,*,*,*,*,*,*,*,*"
                               ColumnSpacing="4">
-                            <Button AutomationId="Toolbar_Sci_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Sci}" Text="{Binding ScientificModeText}" Grid.Column="0" Command="{Binding ToggleScientificCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="32" HeightRequest="32" />
-                            <Button AutomationId="Toolbar_Deg_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Angle}" Text="{Binding AngleModeText}" Grid.Column="1" Command="{Binding ToggleAngleCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="32" HeightRequest="32" />
-                            <Button AutomationId="Toolbar_Hist_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Hist}" Text="{loc:Translate Toolbar_Hist}" Grid.Column="2" Command="{Binding OpenHistoryCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="32" HeightRequest="32" />
-                            <Button AutomationId="Toolbar_Memo_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Memo}" Text="{loc:Translate Toolbar_Memo}" Grid.Column="3" Command="{Binding EditMemoCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="32" HeightRequest="32" />
-                            <Button AutomationId="Toolbar_Set_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Set}" Text="{loc:Translate Toolbar_Set}" Grid.Column="4" Command="{Binding OpenSettingsCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="32" HeightRequest="32" />
-                            <Button AutomationId="Key_Parentheses_TopBasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_Parentheses}" Text="()" Grid.Column="5" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="()" FontSize="17" MinimumHeightRequest="32" HeightRequest="32"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                            <Button AutomationId="Key_Power_TopBasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_Power}" Text="xʸ" Grid.Column="6" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="^" FontSize="17" MinimumHeightRequest="32" HeightRequest="32"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                            <Button AutomationId="Key_Sqrt_TopBasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_Sqrt}" Text="√" Grid.Column="7" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="√" FontSize="17" MinimumHeightRequest="32" HeightRequest="32"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                            <Button AutomationId="Key_Pi_TopBasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_Pi}" Text="π" Grid.Column="8" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="π" FontSize="17" MinimumHeightRequest="32" HeightRequest="32"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                            <Button AutomationId="Toolbar_Sci_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Sci}" Text="{Binding ScientificModeText}" Grid.Column="0" Command="{Binding ToggleScientificCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="36" HeightRequest="36" />
+                            <Button AutomationId="Toolbar_Deg_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Angle}" Text="{Binding AngleModeText}" Grid.Column="1" Command="{Binding ToggleAngleCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="36" HeightRequest="36" />
+                            <Button AutomationId="Toolbar_Hist_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Hist}" Text="{loc:Translate Toolbar_Hist}" Grid.Column="2" Command="{Binding OpenHistoryCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="36" HeightRequest="36" />
+                            <Button AutomationId="Toolbar_Memo_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Memo}" Text="{loc:Translate Toolbar_Memo}" Grid.Column="3" Command="{Binding EditMemoCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="36" HeightRequest="36" />
+                            <Button AutomationId="Toolbar_Set_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Set}" Text="{loc:Translate Toolbar_Set}" Grid.Column="4" Command="{Binding OpenSettingsCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="36" HeightRequest="36" />
+                            <Button AutomationId="Key_Parentheses_TopBasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_Parentheses}" Text="()" Grid.Column="5" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="()" FontSize="17" MinimumHeightRequest="36" HeightRequest="36"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                            <Button AutomationId="Key_Power_TopBasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_Power}" Text="xʸ" Grid.Column="6" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="^" FontSize="17" MinimumHeightRequest="36" HeightRequest="36"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                            <Button AutomationId="Key_Sqrt_TopBasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_Sqrt}" Text="√" Grid.Column="7" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="√" FontSize="17" MinimumHeightRequest="36" HeightRequest="36"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                            <Button AutomationId="Key_Pi_TopBasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_Pi}" Text="π" Grid.Column="8" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="π" FontSize="17" MinimumHeightRequest="36" HeightRequest="36"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                         </Grid>
                     </Grid>
 
@@ -1091,4 +1091,3 @@
               ZIndex="10" />
     </Grid>
 </ContentPage>
-

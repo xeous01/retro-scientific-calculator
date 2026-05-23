@@ -45,6 +45,21 @@
     "bucket": "Standard"
   },
   {
+    "slug": "galaxy_s22_ultra_user",
+    "label": "Galaxy S22 Ultra user profile (SM-S908N @ 1080x2316 / 420dpi)",
+    "representativePhones": ["SM-S908N", "Galaxy S22 Ultra user current density"],
+    "lcdWidth": 1080,
+    "lcdHeight": 2316,
+    "density": 420,
+    "ramMb": 4096,
+    "heapMb": 768,
+    "ncore": 6,
+    "systemImage": "system-images;android-36;google_apis_playstore;x86_64",
+    "deviceProfile": "pixel_5",
+    "avdName": "DeviceMatrix_galaxy_s22_ultra_user",
+    "bucket": "User device anchor (411x882dp)"
+  },
+  {
     "slug": "samsung_s24_ultra_dense",
     "label": "Galaxy S24/S25 Ultra (dense)",
     "representativePhones": ["Galaxy S24 Ultra", "Galaxy S25 Ultra", "Galaxy Note Ultra class"],

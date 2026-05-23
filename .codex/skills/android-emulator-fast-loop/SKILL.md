@@ -1,25 +1,56 @@
 ---
 name: android-emulator-fast-loop
-description: Use for this MAUI Android project when the user asks to build, install, run, launch, verify, capture, or quickly check the app on the Android emulator. Triggers include Korean/English requests such as "에뮬레이터에 올려줘", "확인해줘", "빌드하고 실행해줘", "빠르게 봐줘", "run on emulator", "capture", or requests to report build/install/launch timings.
+description: Use for this MAUI Android project when the user asks to verify, capture, analyze, build, install, run, launch, or quickly check the Android app. Triggers include "확인해줘", "캡처", "분석", "전체 폰", "갤럭시 S22 기준", "에뮬레이터에 올려줘", "run on emulator", or build/install timing requests.
 ---
 
-# Android Emulator Fast Loop
+# Android Emulator And Matrix Loop
 
 ## Core Rule
 
-Use only `scripts/agent-loop/Deploy-AndCapture.ps1` for build, install, launch, stop, uninstall, package listing, tap, orientation, navigation, and capture work. Do not call `dotnet publish`, `adb install`, `adb shell`, `adb exec-out`, or `aapt` directly unless the user explicitly asks for a manual command.
+Use `scripts/agent-loop/Capture-AndroidDeviceMatrix.ps1` for Android UI verification/capture/analysis, including single phone-class subset checks. Use `scripts/agent-loop/Deploy-AndCapture.ps1` for visible single-device build, install, launch, stop, uninstall, package listing, tap, orientation, navigation, and one-off interactive capture work. Do not call `adb install`, `adb shell`, `adb exec-out`, or `aapt` directly unless the user explicitly asks for a manual command.
 
 Read `.agent-loop/last-run.json` at the start when timing or previous emulator state matters.
 
-## Development UI Check
+## Build-Skip Rule
 
-For normal development checks on the emulator, prefer the optimized loop:
+If the user asks to put an already-built app on an emulator/phone for confirmation, do not rebuild just out of habit. When no code/resources changed after the last suitable APK was built and the APK matches the target ABI, use `-SkipBuild` and reuse it. Build only when the user asks for a fresh current-code build, when code/resources changed, or when the target APK is missing/stale/wrong ABI.
+
+For emulator confirmation with an existing Debug x64 APK:
+
+```powershell
+.\scripts\agent-loop\Deploy-AndCapture.ps1 -Action install -Target emulator -Configuration Debug -SkipBuild
+```
+
+For Galaxy quick confirmation with an existing Debug ARM64 APK:
+
+```powershell
+.\scripts\agent-loop\Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Debug -SkipBuild
+```
+
+The emulator `android-x64` Debug APK cannot be installed on a Galaxy ARM64 phone; use the Debug ARM64 APK for phones.
+
+## Default UI Check: Unattended Matrix
+
+For Android UI verification, capture, and analysis requests, use the unattended matrix pipeline by default, even when the user asks for a single phone class. Follow `docs/agents/emulator-loop.md` section 9.
+
+- "전체 폰", "모든 포맷", "9개 폰 다" -> run the full matrix.
+- "갤럭시 S22 기준", "Pixel 7a", "작은 일반 폰" -> `-Slugs pixel_7a_compact`.
+- "갤럭시 S24" -> `-Slugs pixel_8_standard`.
+- "S24 Ultra/S25 Ultra" -> `-Slugs samsung_s24_ultra_dense`.
+- "Fold 접은/외부" -> `-Slugs zfold7_outer_narrow`; "Fold 펼친/내부" -> `-Slugs zfold7_inner_split`.
+- "태블릿/Galaxy Tab" -> `-Slugs tab_s9_tablet`.
+
+The matrix is headless by default, saves screenshots/meta/runlog/report under `docs/quality/ui-evidence/<date>/`, and generates `android-device-matrix-report.md`. Once preflight has passed, do not stop midway because one AVD fails. Let the script record `status=failed`, continue to the remaining models, then retry failed slugs or report them.
+
+After matrix capture, numeric visual QA must run through `scripts/agent-loop/Analyze-AndroidDeviceMatrix.ps1`. Its `FAIL`/`WARN` verdicts are a severity floor; do not describe those captures as OK.
+
+Use the visible single-AVD loop only when the user explicitly wants to interact with the emulator window, asks only to relaunch/stop/uninstall/list packages, or when a non-UI fast deploy timing check is the actual task:
 
 ```powershell
 .\scripts\agent-loop\Deploy-AndCapture.ps1 -Action run -Target emulator -DebugDeployMode FastDeployment
 ```
 
-This mode is only for Debug emulator `run`. It records `buildSeconds`, `installSeconds`, `installSkipped`, `syncSeconds`, `fastDeployCacheHit`, `launchSeconds`, `androidTotalTimeMs`, `androidWaitTimeMs`, `fallbackUsed`, and `fallbackReason`.
+The visible fast mode is only for Debug emulator `run`. It records `buildSeconds`, `installSeconds`, `installSkipped`, `syncSeconds`, `fastDeployCacheHit`, `launchSeconds`, `androidTotalTimeMs`, `androidWaitTimeMs`, `fallbackUsed`, and `fallbackReason`.
 
 FastDeployment keeps `.agent-loop-apk.sha256` and `.agent-loop-fastdeploy.sha256` markers in the app data. When the local APK hash matches, the script skips install and records `installSkipped=true`. When the local asset manifest matches, the script skips the expensive `.__override__` push/copy step and records `fastDeployCacheHit=true`. Treat a cache-hit `syncSeconds` of roughly 1-3 seconds as the expected optimized range; the 2026-05-20 verified baseline was `37.9s` for the first full push and `1.7s` for the next cached run. If `syncSeconds` remains high, check whether the manifest is changing every run before increasing timeouts.
 
@@ -43,7 +74,7 @@ Use the stable embedded loop when FastDeployment is not appropriate:
 
 The emulator Debug APK must be built with `RuntimeIdentifier=android-x64`. If the app immediately closes and logcat shows `libmonosgen-2.0.so not found`, treat it as an emulator ABI packaging/deploy-loop failure, not an app UI failure.
 
-For this project, emulator app/APK checks default to Debug fast loop even when the user says "APK 올려줘" or "최종 확인" without explicitly asking for Release. Use Release only when the user explicitly says "Release", "배포용", "스토어용", or asks for Galaxy/phone installation.
+For this project, emulator app/APK checks default to Debug fast loop even when the user says "APK 올려줘" or "최종 확인" without explicitly asking for Release. Galaxy/phone quick checks also default to Debug ARM64. Use Release only when the user explicitly says "Release", "배포용", "스토어용", or "최종 호환성 확인".
 
 Use Release universal APK on the emulator only for explicit Release verification:
 
@@ -51,19 +82,19 @@ Use Release universal APK on the emulator only for explicit Release verification
 .\scripts\agent-loop\Deploy-AndCapture.ps1 -Action all -Target emulator -Configuration Release
 ```
 
-Never use FastDeployment for Galaxy, explicit Release, store, phone-install, or compatibility verification.
+Never use FastDeployment for Galaxy, explicit Release, store, phone-install, or compatibility verification. For Galaxy quick checks, use Debug ARM64 APK install/reinstall, preferably with `-SkipBuild` when the existing APK is suitable.
 
 ## Capture Verification
 
-After UI-affecting work, capture the relevant screen:
+After UI-affecting work, prefer a matrix or matrix-subset capture. Use direct `Deploy-AndCapture.ps1 -Action capture` only for a visible emulator session the user explicitly asked to keep interactive:
 
 ```powershell
 .\scripts\agent-loop\Deploy-AndCapture.ps1 -Action capture -Target emulator -Label <kebab-case>
 ```
 
-For this calculator, verify the home screen and, when history or startup/lazy UI is relevant, open `HIST` via the script's `tap` action and capture the history overlay too.
+For this calculator, matrix captures cover Basic and SCI+ in portrait and landscape. When history/settings/graph-specific screens are relevant and the matrix script does not navigate there yet, note that limitation in the report and use a targeted visible-loop capture only if needed.
 
-Avoid `capture -Both` unless both orientations are genuinely required; it changes emulator rotation.
+Avoid `capture -Both` unless both orientations are genuinely required. On emulators it restores the normal portrait interactive state afterward. On Galaxy physical devices it may temporarily set portrait/landscape rotation for capture, then must restore the original rotation settings.
 
 ## Startup Optimization Loop
 
@@ -93,16 +124,21 @@ Report:
 - Capture paths.
 - Remaining bottleneck or risk.
 
-## Android Device Matrix (광범위 UI 회귀 검증)
+## Android Device Matrix
 
-이 SKILL은 **단일 AVD** 빠른 루프용이다. 사용자가 "전 매트릭스 돌려줘", "모든 폰 캡처", "버킷 검증", "9개 폰 다 확인" 같이 9개 AVD를 한꺼번에 도는 광범위 검증을 요청하면 이 SKILL이 아니라 **SSOT**를 따른다.
+이 SKILL의 기본 UI 검증 경로는 매트릭스다. 사용자가 "확인해줘", "캡처", "분석", "전체 폰", "버킷 검증", "갤럭시 S22 기준"처럼 Android UI 확인을 요청하면 **SSOT**의 매트릭스 절차를 따른다.
 
 → `docs/agents/emulator-loop.md` "9. Android 디바이스 매트릭스 사용법" + "10. 무인 매트릭스 ANR 회귀 방지".
 
 핵심 규칙 (SSOT의 요약):
 - 매트릭스 실행은 `scripts/agent-loop/Capture-AndroidDeviceMatrix.ps1`만 호출. 직접 `adb install` / `emulator -avd` / `adb shell input tap`으로 흉내내지 않는다. 무인 가드(install 재시도, ANR 30초 대기, uiautomator dump 8초 간격 캡)가 빠진다.
-- **매트릭스는 기본 헤드리스(`-no-window`)** 라서 사용자 데스크탑에 emulator GUI 창이 안 뜬다. 이 SKILL의 단일 AVD 절차(`Deploy-AndCapture.ps1`)는 GUI 유지 그대로. 두 흐름을 헷갈리지 말 것. 매트릭스 디버깅용으로 GUI를 보고 싶을 때만 `-Headed` 플래그.
+- **매트릭스는 기본 헤드리스(`-no-window`)** 라서 사용자 데스크탑에 emulator GUI 창이 안 뜬다. 매트릭스 디버깅용으로 GUI를 보고 싶을 때만 `-Headed` 플래그.
 - 매트릭스 실행 후 사용자가 별도 요청 없어도 항상 `docs/quality/ui-evidence/<날짜>/android-device-matrix-report.md`를 시각 검증과 함께 자동 작성한다 (SCI/SCI+ 구분, 키 표시, 잘림 0, runlog의 dump 호출 카운트 포함).
+- 한 AVD가 실패해도 중간 중단하지 않는다. 실패는 runlog/report에 남기고 다음 AVD로 계속 간다. 전체 종료 후 실패 슬러그만 `-Slugs`로 재시도한다.
+- `Analyze-AndroidDeviceMatrix.ps1` 숫자 게이트 결과를 먼저 읽는다. LCD clipping, key min size, overlap, SCI+ visible 중 `FAIL`/`WARN`이 있으면 "문제없음"이라고 쓰지 않는다.
+- 매트릭스는 캡처 전 안정화 게이트를 반드시 통과해야 한다. 각 캡처 직전에 `SurfaceFlinger` 응답, ANR focus 부재, 앱 focus 유지(`com.seongji.retroscicalc`)를 3회 연속 확인한 뒤에만 PNG를 저장한다. post-boot/pre-install, post-launch/pre-capture-sequence, pre-capture, pre-recapture 단계에서 이 게이트를 생략하지 않는다.
+- 캡처 이미지에 `System UI isn't responding`, `<앱 이름> isn't responding`, `Application Not Responding` 팝업이 보이면 그 PNG는 즉시 무효다. 비교/분석/보고에 쓰지 말고, 스크립트가 해당 파일을 삭제한 뒤 ANR을 `Wait` 처리하고 같은 라벨로 다시 캡처해야 한다. ANR 오염 캡처를 증거 폴더에 남겨서 사용자가 다시 보게 만들지 않는다.
+- 매트릭스 AVD는 캡처 전 항상 3-button navigation을 적용해 실기기 Galaxy의 오른쪽 내비게이션/inset 비교와 맞춘다. 제스처 바가 아래에 남아 있는 캡처는 실제 폰 비교용으로 쓰지 않는다.
 - 매트릭스 무인 실행 중 사용자가 "System UI isn't responding" 스크린샷이나 진행 정지를 보고하면 즉시 매트릭스 kill이나 'Wait' 탭이나 에뮬레이터 강제 재시작 같은 외부 개입을 하지 않는다. 먼저 매트릭스 로그를 tail해 어느 단계인지 확인하고, 무인 가드가 자동 복구 중일 수 있으니 30초 추가 대기를 권유한 뒤 그래도 진행 안 되면 사용자에게 보고하고 결정 받는다.
 - AVD `config.ini` 직접 편집 금지. 변경은 `scripts/agent-loop/Patch-AvdConfigs.ps1`을 통해서만 (`-DryRun`/`-Restore` 지원, `.bak` 자동 백업). Fold/태블릿/고밀도 AVD는 `ramMb=4096`, `heapMb=768`, `ncore=6` 필수.
 - 일부 모델만 재시도는 `-Slugs slug1,slug2`. "이전 거 다 지우고 다시"는 산출물 4종 (`*.png`, `*.meta.json`, `*-uidump.xml`, `*runlog.json`) + 리포트 md를 함께 삭제 후 매트릭스 재실행.

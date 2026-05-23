@@ -10,15 +10,17 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 
 ## 0. 절대 규칙
 
-- 디바이스/에뮬레이터/빌드/설치/실행/앱 종료/앱 삭제/캡처와 관련된 모든 호출은 [scripts/agent-loop/Deploy-AndCapture.ps1](../../scripts/agent-loop/Deploy-AndCapture.ps1)을 통해서만 한다.
-- `dotnet publish`, `adb install`, `adb shell`, `adb exec-out`, `aapt dump badging`을 **직접 호출하지 않는다**. 사용자가 명시적으로 "수동으로 adb …" 같이 요청했을 때만 예외.
+- 단일 디바이스/visible 루프의 빌드/설치/실행/앱 종료/앱 삭제/캡처 호출은 [scripts/agent-loop/Deploy-AndCapture.ps1](../../scripts/agent-loop/Deploy-AndCapture.ps1)을 통해서만 한다. Android UI 확인/캡처/분석은 기본적으로 [scripts/agent-loop/Capture-AndroidDeviceMatrix.ps1](../../scripts/agent-loop/Capture-AndroidDeviceMatrix.ps1) 매트릭스 또는 `-Slugs` subset을 사용한다.
+- `adb install`, `adb shell`, `adb exec-out`, `aapt dump badging`을 에이전트가 직접 호출해 루프를 흉내내지 않는다. 사용자가 명시적으로 "수동으로 adb …" 같이 요청했을 때만 예외. 매트릭스용 APK 빌드와 스크립트 내부 호출은 이 문서의 절차를 따른다.
 - 헤드리스 에뮬레이터(`-no-window`)는 **단일 AVD 개발 루프(`Deploy-AndCapture.ps1`)에서는 사용하지 않는다**. 사용자가 마우스로 직접 컨트롤하는 GUI 창을 항상 띄워둔다. 반대로 **무인 매트릭스(`Capture-AndroidDeviceMatrix.ps1`)는 기본 `-no-window`로 부팅**해 사용자 데스크탑을 가리지 않는다. 매트릭스 디버깅이 필요해 GUI를 보고 싶으면 `-Headed` 플래그로 override.
-- **에뮬레이터 타깃 작업(`-Target emulator`, 자동 라우팅으로 에뮬레이터가 필요한 `all`/`install`/`launch`/`capture` 포함)을 수행해야 하는데 `adb devices`에 에뮬레이터가 없으면, 에이전트가 직접 `emulator.exe -avd <AVD> -netdelay none -netspeed full`로 일반 창모드 부팅을 시작한다.** 부팅은 백그라운드 프로세스로 띄우고, `emulator-*` 시리얼이 잡힌 뒤 `adb -s <serial> shell getprop sys.boot_completed`이 `1`이 될 때까지 최대 5분 폴링한다. 타임아웃이면 사용자에게 보고하고 중단. AVD 선택은 `emulator -list-avds` 결과의 첫 번째를 기본으로 하되, 사용자가 특정 AVD를 지정했으면 그것을 쓴다. **사용자에게 부팅을 떠넘기지 않는다.**
+- visible 단일 에뮬레이터 작업(`Deploy-AndCapture.ps1 -Target emulator`)을 수행해야 하는데 `adb devices`에 에뮬레이터가 없으면, 에이전트가 직접 `emulator.exe -avd <AVD> -netdelay none -netspeed full`로 일반 창모드 부팅을 시작한다. 매트릭스 작업은 `Capture-AndroidDeviceMatrix.ps1`가 대상 AVD를 직접 cold-boot한다. **사용자에게 부팅을 떠넘기지 않는다.**
 - 에뮬레이터는 사용자가 항상 마우스로 **회전, 이전(Back), 홈(Home), 최근 앱(Recents)** 을 조작할 수 있는 상태여야 한다. 앱 설치/실행/재실행을 수행할 때는 `Deploy-AndCapture.ps1`이 먼저 `nav3` 상태를 적용해 화면 하단에 큰 `△ ○ □` 3-button navigation bar가 보이게 한다. 오른쪽 툴바의 작은 `△ ○ □`만 믿지 않는다.
 - 에뮬레이터 회전이 꼬여서 가로/세로가 옆으로 누워 보이거나, 세로 화면이 가로 방향으로 보이면 **회전 잠금 상태를 즉시 풀고 portrait 기준으로 복구**한다. `Deploy-AndCapture.ps1`은 에뮬레이터 `install`/`launch`/`run`/`all` 전에 `nav3`와 함께 `orientation` 복구를 자동 적용한다. 수동 복구가 필요하면 `Deploy-AndCapture.ps1 -Action orientation -Target emulator`를 사용한다. 이 동작은 갤럭시 실기기에는 적용하지 않는다.
-- 사용자가 "확인해줘", "에뮬레이터에서 봐줘", "수정 후 빠르게 띄워줘", "APK 올려줘", "최종 확인"처럼 에뮬레이터 확인을 요청하면 기본적으로 **Debug fast loop**를 사용한다: `Deploy-AndCapture.ps1 -Action run -Target emulator -DebugDeployMode FastDeployment`. 이 모드는 에뮬레이터 Debug run에서만 허용되며, `.__override__` 동기화나 launch 검증이 실패하면 스크립트가 embedded 안정 루프로 1회 fallback한다.
-- 안정성 재확인이나 FastDeployment가 부적합한 경우에는 `Deploy-AndCapture.ps1 -Action run -Target emulator` 기본 Embedded 루프를 사용한다. 기본 `DebugDeployMode=Embedded`는 Debug APK에 어셈블리와 에뮬레이터 x86_64 native runtime을 포함해 설치/실행하므로 Release AOT/trim 시간을 피하면서 `No assemblies found` 또는 `libmonosgen-2.0.so not found` 회귀를 막는다.
+- 사용자가 "확인해줘", "에뮬레이터에서 봐줘", "수정 후 봐줘", "최종 확인"처럼 Android UI 확인/캡처/분석을 요청하면 기본적으로 **무인 매트릭스 또는 `-Slugs` subset**을 사용한다. `Deploy-AndCapture.ps1 -Action run -Target emulator -DebugDeployMode FastDeployment`는 사용자가 visible 에뮬레이터 상호작용, 빠른 재실행, 또는 deploy timing 확인을 명시한 경우의 예외 경로다.
+- visible 단일 AVD 안정성 재확인이나 FastDeployment가 부적합한 경우에는 `Deploy-AndCapture.ps1 -Action run -Target emulator` 기본 Embedded 루프를 사용한다. 기본 `DebugDeployMode=Embedded`는 Debug APK에 어셈블리와 에뮬레이터 x86_64 native runtime을 포함해 설치/실행하므로 Release AOT/trim 시간을 피하면서 `No assemblies found` 또는 `libmonosgen-2.0.so not found` 회귀를 막는다.
+- 빌드가 필요 없으면 빌드하지 않는다. 사용자가 "에뮬레이터에 올려줘", "폰에 넣어줘", "확인용으로 올려줘"처럼 기존 빌드 산출물을 실행/설치해 확인하려는 요청을 했고, 직전 코드 변경 이후 이미 맞는 ABI의 APK가 만들어져 있으면 새 빌드를 하지 말고 `-SkipBuild`로 그 APK를 재사용한다. "현재 코드로 새로 빌드해서" 또는 코드/리소스 변경 직후 확인이면 빌드한다.
 - 코드 변경 없이 현재 설치된 앱을 다시 전면으로 띄워 화면만 확인할 때는 더 빠른 warm launch를 쓴다: `Deploy-AndCapture.ps1 -Action launch -Target emulator -WarmLaunch`. 이 모드는 앱 프로세스를 `force-stop`하지 않고, 에뮬레이터 `nav3/orientation` 사전 복구도 생략하므로 콜드 스타트나 회전 복구 검증에는 쓰지 않는다.
+- visible 에뮬레이터 실행 속도 우선순위: ① 이미 설치된 앱 화면만 볼 때 `launch -WarmLaunch`, ② 기존 APK 재설치만 필요하면 `install -SkipBuild`, ③ 코드/리소스가 바뀐 빠른 개발 확인이면 Debug `run -DebugDeployMode FastDeployment`, ④ FastDeployment가 부적합하거나 안정성 재확인이 필요할 때만 Debug Embedded `run`. 에뮬레이터가 이미 떠 있으면 계속 재사용하고, stale snapshot/ANR 반복/명시 요청이 아니면 불필요한 cold boot를 하지 않는다.
 - 빠른 에뮬레이터 루프가 느려졌을 때는 타임아웃만 늘리지 않는다. 먼저 `last-run.json`과 콘솔의 `deployMode`, `fallbackUsed`, `build/install/sync/launch`, `buildSeconds`, `installSeconds`, `syncSeconds`, `launchSeconds`, `androidTotalTimeMs`, `androidWaitTimeMs`를 보고 느린 단계를 분리한다. FastDeployment의 `syncSeconds`가 계속 크면 `.agent-loop-fastdeploy.sha256` marker가 유지되는지, asset manifest가 매번 바뀌는지 확인한 뒤, 잔류 `MSBuild.dll /nodemode` 또는 `VBCSCompiler.dll` 프로세스가 원인인지 확인한다.
 - 캡처에 `System UI isn't responding`가 보이거나 `androidWaitTimeMs`/`launchSeconds`가 반복적으로 15초 이상이면 앱 크래시/앱 ANR로 단정하지 말고 AVD 성능 설정부터 확인한다. `CalcPreview_Pixel6Pro` 기준 검증용 권장값은 `hw.gpu.enabled=yes`, `hw.gpu.mode=host`, `hw.ramSize=3072M` 이상, `vm.heapSize=512M` 이상, `hw.lcd.width=1080`, `hw.lcd.height=2340`, `hw.lcd.density=420` 수준이다. 예전 `1440x3120`/`560dpi`, RAM `1536M`, GPU off 조합은 System UI ANR과 16초 이상 런치를 만들 수 있다. 설정 변경 전 `config.ini`를 백업하고, 변경 후 에뮬레이터를 일반 창모드로 재부팅한 다음 `Deploy-AndCapture.ps1 -Action launch -Target emulator`와 `capture`로 팝업이 사라졌는지 확인한다.
 - AVD config가 정상(RAM 3072M+, GPU host)인데도 `System UI isn't responding` 팝업이 반복되거나 launch가 15초 근처에 머무르면 **AVD 스냅샷이 stale일 가능성이 가장 크다**. 이 경우 에뮬레이터를 `adb -s <serial> emu kill`로 종료한 뒤 `emulator.exe -avd <AVD> -no-snapshot-load -no-boot-anim`으로 cold-boot한다. cold-boot 후에는 system UI가 안정될 때까지 최소 20~25초 추가 대기한 다음 앱을 띄운다. 이 절차는 `CalcPreview_Fold7_6` 같은 Fold class AVD에서 특히 자주 필요하다. cold-boot으로도 launch가 15초를 넘으면 AVD config나 호스트 자원 문제이므로 그때 config.ini를 검토한다.
@@ -26,11 +28,15 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 - FastDeployment가 스크립트 내부 fallback 없이 비정상 종료한 경우에는 곧바로 Embedded `run`을 재시도하지 않는다. 특히 `FastDeployment assets missing for ABI ...`, `INSTALL_FAILED_INSUFFICIENT_STORAGE`, 설치 위치 override 실패처럼 빌드/설치/동기화 인프라가 깨진 증상은 안정 루프로 덮지 말고 즉시 멈춰 `last-run.json`, 콘솔 오류, 에뮬레이터 저장공간/빌드 산출물 상태를 진단한다. 사용자가 단순 화면 확인을 요청했더라도 이 경우에는 "확인 실패, 원인은 FastDeployment/설치 인프라"로 보고하고, 필요한 정리(예: stale `obj/bin` 재생성, 에뮬레이터 저장공간 확보, 앱 삭제 후 재설치)는 별도 조치로 수행한다.
 - `Deploy-AndCapture.ps1`의 모든 `dotnet build/publish` 호출은 MSBuild 노드 재사용과 공유 컴파일 서버를 끈다: `/nr:false`, `-p:UseSharedCompilation=false`. 에이전트 타임아웃 뒤 남은 MSBuild/VBCSCompiler 프로세스가 다음 실행 속도를 떨어뜨리는 회귀를 막기 위한 필수 옵션이다.
 - 모든 APK 설치는 Android incremental install을 끄고 실행한다: `adb install --no-incremental -r <apk>`. Incremental install은 에뮬레이터에서 앱이 표시된 뒤 포커스 이벤트 처리 중 ANR을 만들 수 있으므로, `Deploy-AndCapture.ps1`의 설치 경로는 항상 `--no-incremental`을 포함해야 한다.
-- 에뮬레이터에서는 사용자가 "Release", "배포용", "스토어용", "갤럭시 설치용"이라고 명시한 경우에만 Release universal APK를 빌드/설치/실행한다: `Deploy-AndCapture.ps1 -Action all -Target emulator -Configuration Release`. 단순히 "APK 올려줘", "최종 확인", "에뮬레이터에 설치해서 띄워줘"라고 한 경우에는 위 Debug fast loop를 쓴다. 갤럭시/실기기 설치 요청은 사용자 글로벌 룰대로 Release ARM64 Signed APK를 유지한다.
-- 코드가 바뀌지 않았고 기존 APK를 다시 설치/실행만 하면 되는 경우 `-SkipBuild`를 붙여 publish를 생략한다. 예: `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Release -SkipBuild`.
+- 에뮬레이터 visible 루프에서는 사용자가 "Release", "배포용", "스토어용"이라고 명시한 경우에만 Release universal APK를 빌드/설치/실행한다: `Deploy-AndCapture.ps1 -Action all -Target emulator -Configuration Release`. 단순 UI 확인은 매트릭스/subset 또는 Debug visible 루프를 쓴다.
+- 갤럭시/실기기 설치 요청도 이 프로젝트에서는 빠른 확인이 기본이다. 사용자가 "Release", "배포용", "스토어용", "최종 호환성 확인"이라고 명시하지 않으면 Release ARM64를 새로 만들지 말고 Debug ARM64 APK를 설치한다: `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Debug`. 기존 Debug ARM64 APK가 있고 코드/리소스가 바뀌지 않았으면 `-SkipBuild`를 붙인다. 단, 에뮬레이터용 `android-x64` Debug APK는 ARM64 갤럭시에 설치할 수 없으므로 그대로 재사용하지 않는다.
+- 코드가 바뀌지 않았고 기존 APK를 다시 설치/실행만 하면 되는 경우 `-SkipBuild`를 붙여 publish/build를 생략한다. 예: `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Debug -SkipBuild`, `Deploy-AndCapture.ps1 -Action install -Target emulator -Configuration Debug -SkipBuild`.
 - 캡처는 사용자가 화면을 회전 중일 수 있으므로 **기본적으로 회전을 건드리지 않는다**. 양방향 비교가 꼭 필요할 때만 `-Both` 플래그를 사용한다.
-- `-Both`는 에뮬레이터의 `user_rotation`/`accelerometer_rotation`을 강제로 바꾸는 고위험 캡처 모드다. 에이전트가 `-Both`를 사용했다면 그 작업의 마지막 상태로 반드시 portrait 기준 interactive 상태를 복구해야 한다. 스크립트는 `-Both` 종료 시 `orientation` 복구를 자동 실행하며, 에이전트는 사용자가 이어서 직접 조작할 세션에서 `-Both`를 반복 사용하지 않는다. 가로 UI 확인은 가능하면 사용자가 에뮬레이터 창에서 직접 회전한 현재 화면을 `capture`로 찍는다.
-- 갤럭시(실기기)에서는 회전 강제 자체를 거부한다. 사용자가 폰을 손으로 돌리고 있을 수 있다.
+- `-Both`는 `user_rotation`/`accelerometer_rotation`을 임시로 바꾸는 캡처 모드다. 에이전트가 `-Both`를 사용했다면 작업 마지막 상태를 복구해야 한다. 에뮬레이터는 portrait 기준 interactive 상태로 복구하고, 갤럭시 실기기는 캡처 전 회전 설정값을 저장했다가 그대로 복구한다. 사용자가 이어서 직접 조작할 세션에서는 `-Both`를 반복 사용하지 않는다.
+- 갤럭시(실기기)에서는 density/해상도 override 변경, 내비게이션 모드 변경, emulator-only fold/unfold 상태 변경을 거부한다. 허용: UI 검증 목적의 세로/가로 전환, 현재 화면 캡처, 앱 내부 버튼 탭(예: SCI/과학 버튼), 앱 내부 화면 상태 변경 후 캡처. 즉 실기기 검증은 "필요한 방향으로 전환 → 현재 화면 캡처 → 필요 시 앱 안 SCI 버튼 탭 → 다시 캡처" 흐름으로 진행한다.
+- 매트릭스 AVD 캡처는 실기기 Galaxy 비교와 같은 inset 조건을 만들기 위해 캡처 전 3-button navigation을 적용한다. 아래 제스처 바가 남아 있거나 오른쪽 내비게이션 바/inset이 맞지 않는 캡처는 Galaxy 실기기 비교 증거로 쓰지 않는다.
+- 매트릭스는 캡처 전 안정화 게이트를 반드시 통과한다. post-boot/pre-install, post-launch/pre-capture-sequence, pre-capture, pre-recapture 단계에서 `SurfaceFlinger` 응답, ANR focus 부재, 앱 focus 유지(`com.seongji.retroscicalc`, 캡처 직전 단계)를 3회 연속 확인한다. 이 게이트가 통과되지 않은 상태에서 PNG를 비교 증거로 저장하지 않는다.
+- 캡처 PNG에 `System UI isn't responding`, `<앱 이름> isn't responding`, `Application Not Responding` 팝업이 보이면 해당 파일은 즉시 무효다. 스크립트는 오염 PNG를 삭제하고 ANR을 `Wait` 처리한 뒤 같은 라벨로 다시 캡처해야 하며, 에이전트는 그런 PNG를 비교/분석/최종 보고에 사용하지 않는다.
 
 ## 1. 디바이스 라우팅
 
@@ -38,15 +44,15 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 
 | Action | 양쪽 다 연결 | 갤럭시만 | 에뮬만 | 0대 |
 |---|---|---|---|---|
-| `build` | 양쪽 APK 모두 빌드 | Release ARM64 | 에뮬레이터 기본은 Debug 확인 루프. 명시적 Release 요청이면 Release universal | 종료코드 2 |
-| `install` / `launch` / `all` | **양쪽 동시 install** (각각 적합한 APK) | 갤럭시만 | 에뮬만. 명시적 Release 요청이 아니면 Debug run 우선 | 종료코드 2 |
+| `build` | 양쪽 APK 모두 빌드 | Debug ARM64 기본. 명시적 Release 요청이면 Release ARM64 | 에뮬레이터 기본은 Debug 확인 루프. 명시적 Release 요청이면 Release universal | 종료코드 2 |
+| `install` / `launch` / `all` | **양쪽 동시 install** (각각 적합한 APK) | Debug ARM64 기본. 명시적 Release 요청이면 Release ARM64 | 에뮬만. 명시적 Release 요청이 아니면 Debug run 우선 | 종료코드 2 |
 | `run` | 에뮬레이터만 사용 | 지원 안 함 | 기본 Debug embedded APK 빌드/설치/실행. 명시 시 Fast Deployment 실험 + embedded fallback | 종료코드 2 |
 | `stop` | 양쪽 앱 종료 | 갤럭시 앱 종료 | 에뮬레이터 앱 종료 | 종료코드 2 |
 | `uninstall` | 양쪽 앱 삭제 | 갤럭시 앱 삭제 | 에뮬레이터 앱 삭제 | 종료코드 2 |
 | `packages` | 사용자 설치 패키지 목록 | 갤럭시 패키지 목록 | 에뮬레이터 패키지 목록 | 종료코드 2 |
 | `nav3` | 지원 안 함 | 지원 안 함 | 3-button navigation 적용 | 종료코드 2 |
 | `orientation` | 지원 안 함 | 지원 안 함 | 자동 회전 잠금 해제 + portrait 기준 복구 | 종료코드 2 |
-| `capture` | **에뮬레이터 우선** 1대만 | 갤럭시 (회전 옵션 거부) | 에뮬만 | 종료코드 2 |
+| `capture` | **에뮬레이터 우선** 1대만 | 갤럭시 (`-Both`는 임시 회전 후 원복) | 에뮬만 | 종료코드 2 |
 
 `-Target emulator|galaxy|both` 명시는 자동 라우팅을 override 한다.
 
@@ -54,7 +60,8 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 
 | 디바이스 | 컨피그 | publish 인자 | 산출물 경로 |
 |---|---|---|---|
-| galaxy (실기기) | Release | `-c Release -p:RuntimeIdentifier=android-arm64 -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false` | `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/android-arm64/com.seongji.retroscicalc-Signed.apk` |
+| galaxy (실기기) | Debug 빠른 확인 기본값 | `-c Debug -p:RuntimeIdentifier=android-arm64 -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false` | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-arm64/com.seongji.retroscicalc-Signed.apk` |
+| galaxy (실기기) | Release (배포/스토어/최종 호환성 확인) | `-c Release -p:RuntimeIdentifier=android-arm64 -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false` | `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/android-arm64/com.seongji.retroscicalc-Signed.apk` |
 | emulator | Release (명시적 Release/배포용 확인) | `-c Release -p:UseSharedCompilation=false /nr:false` (universal, x86_64 포함) | `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/com.seongji.retroscicalc-Signed.apk` |
 | emulator | Debug run 기본값: Embedded (개발 중 UI 확인) | `dotnet build -c Debug -p:RuntimeIdentifier=android-x64 -p:EmbedAssembliesIntoApk=true -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false` | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-x64/com.seongji.retroscicalc-Signed.apk` |
 | emulator | Debug run 실험: FastDeployment | `dotnet build -c Debug -p:RuntimeIdentifier=android-x64 -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false`, 설치 후 `files/.__override__` 동기화, 실패 시 Embedded fallback | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-x64/com.seongji.retroscicalc-Signed.apk` |
@@ -69,8 +76,8 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 
 ## 3. 캡처 정책
 
-- 기본은 안 찍는다. UI 변경 직후처럼 시각 검증이 필요할 때만 1회.
-- 호출: `Deploy-AndCapture.ps1 -Action capture -Label <kebab-case>`
+- Android UI 시각 검증은 기본적으로 매트릭스/subset이 캡처, 저장, 리포트를 함께 만든다.
+- visible 단일 에뮬레이터 세션에서 사용자가 직접 조작 중인 현재 화면만 찍어야 할 때만 호출: `Deploy-AndCapture.ps1 -Action capture -Label <kebab-case>`
 - 양방향 비교가 꼭 필요할 때만 `-Both`. 갤럭시 타깃에서는 무시된다.
 - `-Both`는 회전을 강제로 바꾸기 때문에 일반 UI 확인 중 반복 사용하지 않는다. 꼭 사용했다면 스크립트가 자동 복구하더라도 마지막에 `Deploy-AndCapture.ps1 -Action orientation -Target emulator` 또는 `run`/`launch` 루프를 통해 사용자가 마우스로 조작 가능한 정상 portrait 기준 상태인지 확인한다.
 - `adb shell screencap`은 디바이스 framebuffer를 직접 읽으므로, **에뮬레이터 윈도우가 다른 앱에 덮여 있거나 최소화돼 있어도 정상 캡처된다**. 호스트 데스크탑 z-order와 무관.
@@ -109,7 +116,7 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 # 진단 — adb/dotnet/aapt 경로, 디바이스 목록, 부팅 완료/잠금 상태
 .\scripts\agent-loop\Deploy-AndCapture.ps1 -Action doctor
 
-# 에뮬레이터 기본 확인 / APK 올려줘 / 최종 확인 — Release AOT/trim 생략
+# visible 에뮬레이터 빠른 재실행 / deploy timing 확인 — UI 분석 기본 경로는 9장 매트릭스
 .\scripts\agent-loop\Deploy-AndCapture.ps1 -Action run -Target emulator -DebugDeployMode FastDeployment
 
 # 안정성 재확인이 필요할 때 — Debug embedded
@@ -152,8 +159,8 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 .\scripts\agent-loop\Deploy-AndCapture.ps1 -Action install -Target galaxy
 .\scripts\agent-loop\Deploy-AndCapture.ps1 -Action capture -Target emulator -Label smoke
 
-# 코드 변경 없이 기존 APK 재설치 — publish 생략
-.\scripts\agent-loop\Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Release -SkipBuild
+# 코드 변경 없이 기존 APK 재설치 — build/publish 생략
+.\scripts\agent-loop\Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Debug -SkipBuild
 ```
 
 ## 6. 실패 시 진단 순서
@@ -182,7 +189,7 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 
 ## 8. 글로벌 룰과의 관계
 
-사용자 글로벌 룰의 "갤럭시=Release ARM64 Signed APK 우선, `*-Signed.apk` 정확 경로 보고"는 갤럭시 타깃에서 그대로 유지한다. 에뮬레이터 확인은 기본적으로 Debug fast loop를 사용하고, 사용자가 "Release/배포용/스토어용"이라고 명시한 경우에만 Release universal APK를 사용한다. Debug 다중ABI APK를 Fast Deployment 파일 동기화 없이 APK만 직접 설치하지 않는다. 두 디바이스 동시 install 시 두 *-Signed.apk 경로를 모두 보고한다.
+이 프로젝트의 로컬 룰은 갤럭시 실기기 빠른 확인에서 글로벌 기본값(Release ARM64 우선)을 덮어쓴다. 사용자가 "Release/배포용/스토어용/최종 호환성 확인"을 명시하지 않으면 갤럭시도 Debug ARM64 `*-Signed.apk`를 우선 설치하고, 기존 APK가 있으면 `-SkipBuild`로 재사용한다. Android UI 확인/캡처/분석은 기본적으로 무인 매트릭스 또는 `-Slugs` subset을 사용한다. visible 에뮬레이터 루프에서 사용자가 "Release/배포용/스토어용"이라고 명시한 경우에만 Release universal APK를 사용한다. Debug 다중ABI APK를 Fast Deployment 파일 동기화 없이 APK만 직접 설치하지 않는다. 두 디바이스 동시 install 시 두 *-Signed.apk 경로를 모두 보고한다.
 
 PowerShell 호출 시 사용자 글로벌의 안전 룰 준수: `Where-Object`에 명령 호출과 boolean 연산자를 섞을 때는 각 표현식을 괄호로 감싼다. 상태를 바꾸는 작업과 검증은 분리한다.
 
@@ -190,9 +197,27 @@ PowerShell 호출 시 사용자 글로벌의 안전 룰 준수: `Where-Object`�
 
 ## 9. Android 디바이스 매트릭스 사용법
 
-사용자가 "전 매트릭스 돌려줘", "모든 폰 캡처", "버킷 검증", "9개 폰 다 확인" 같이 광범위 UI 회귀 검증을 요구하면 이 절차를 따른다. 단일 AVD에서 확인할 때는 1~8 섹션의 `Deploy-AndCapture.ps1` 절차를 사용하고, 본 매트릭스 절차로 대체하지 않는다.
+Android UI 확인/캡처/분석 요청은 기본적으로 이 매트릭스 절차를 따른다. "전체 폰", "모든 포맷", "9개 폰 다 확인"이면 전체 9개 AVD를 실행하고, "갤럭시 S22 기준", "Fold 펼침", "태블릿만"처럼 특정 기준이 있으면 아래 대표 폰 매핑에서 해당 슬러그만 `-Slugs`로 실행한다.
 
-### 9.0 9 dp 버킷 매트릭스 (대표 폰 매핑)
+기존 `Deploy-AndCapture.ps1` 단일 AVD visible 루프는 예외적으로만 사용한다: 사용자가 "창 띄워서 내가 직접 볼게", "앱만 빠르게 재실행", "실기기/갤럭시 설치", "앱 종료/삭제", "패키지 목록"처럼 무인 캡처 리포트가 목적이 아닌 작업을 명시한 경우다.
+
+매트릭스는 **중간에 한 모델이 실패해도 멈추지 않는다**. `Capture-AndroidDeviceMatrix.ps1`는 각 AVD를 독립 `try/catch`로 처리하고, 실패한 모델은 runlog에 `status=failed`와 `notes[]`를 기록한 뒤 다음 모델로 계속 진행한다. 에이전트는 중간 실패를 이유로 전체 작업을 임의 중단하지 말고, 끝까지 실행한 뒤 실패 슬러그만 `-Slugs`로 재시도하거나 리포트에서 별도 조치로 남긴다. 단, Android SDK/APK/매니페스트가 없어서 시작 자체가 불가능한 사전조건 오류는 먼저 해결하거나 사용자에게 보고한다.
+
+### 9.0 요청어 → 매트릭스 범위
+
+| 사용자 표현 | 실행 범위 |
+|---|---|
+| "전체 폰", "모든 포맷", "전 매트릭스", "9개 폰 다" | 전체 매트릭스: `Capture-AndroidDeviceMatrix.ps1` |
+| "갤럭시 S22", "Pixel 7a", "작은 일반 폰" | `-Slugs pixel_7a_compact` |
+| "갤럭시 S24", "Pixel 8", "일반 플래그쉽" | `-Slugs pixel_8_standard` |
+| "S24 Ultra", "S25 Ultra", "큰 고밀도 폰" | `-Slugs samsung_s24_ultra_dense` |
+| "긴 폰", "21:9" | `-Slugs xperia_1v_long_21x9` |
+| "Flip 커버", "정사각 커버 화면" | `-Slugs zflip6_cover_square` |
+| "Fold 접은 화면", "Fold 외부" | `-Slugs zfold7_outer_narrow` |
+| "Fold 펼친 화면", "Fold 내부" | `-Slugs zfold7_inner_split` |
+| "태블릿", "Galaxy Tab" | `-Slugs tab_s9_tablet` |
+
+### 9.1 9 dp 버킷 매트릭스 (대표 폰 매핑)
 
 레이아웃 결정 요소는 OEM 브랜드가 아니라 **dp 치수와 폼팩터**. 같은 dp 폭/높이를 가진 Pixel 8과 Galaxy S24는 본 앱 레이아웃에서 동일. 9개 대표 dp 버킷으로 현역 안드로이드 폰 대부분을 커버.
 
@@ -201,6 +226,7 @@ PowerShell 호출 시 사용자 글로벌의 안전 룰 준수: `Where-Object`�
 | `lowend_compact` | Small | 720×1600 | 320 | 360×800 | Xiaomi Redmi 9 / Galaxy A03~A04 / Realme C30 | 저가/구형 보급폰. LCD 208dp + 키패드가 좁은 화면에 들어가는지. |
 | `pixel_7a_compact` | Compact Standard | 1080×2400 | 480 | 360×800 | Pixel 7a / OnePlus Nord 3 / Galaxy S22 | 한 손 그립 폰. 고밀도지만 dp는 small과 같다. |
 | `pixel_8_standard` | Standard | 1080×2400 | 420 | 411×914 | Pixel 8 / Galaxy S24 / Xiaomi 14 / OnePlus 12 | 메인스트림 플래그쉽. |
+| `galaxy_s22_ultra_user` | User device anchor | 1080×2316 | 420 | 411×882 | SM-S908N / 사용자 Galaxy S22 Ultra 현재 density | 실제 연결 폰 기준. `pixel_8_standard`보다 32dp 낮아 세로 압축 회귀를 잡는다. |
 | `samsung_s24_ultra_dense` | Tall (dense) | 1440×3120 | 505 | 456×988 | Galaxy S24/S25 Ultra | 고밀도 대형 플래그쉽. dpi가 변칙적이지만 dp가 크다. |
 | `xperia_1v_long_21x9` | Tall | 1080×2520 | 420 | 411×960 | Sony Xperia 1 V / Motorola Edge 50 Pro | 21:9 시네마 비율 롱 폰. LCD 위/아래 여백. |
 | `zflip6_cover_square` | Very small / square | 720×748 | 305 | 378×392 | Galaxy Z Flip 6 / Motorola Razr 50 cover | Flip 외부 커버. 정사각 근접 화면 — LCD + 키패드 한계. |
@@ -210,11 +236,11 @@ PowerShell 호출 시 사용자 글로벌의 안전 룰 준수: `Where-Object`�
 
 **한계**:
 - SDK skin은 generic — Samsung One UI, Xiaomi MIUI, ColorOS 같은 OEM 외관/베젤은 재현되지 않음. dp 치수만 일치. 매트릭스는 **레이아웃 회귀 검증** 목적이며 OEM 외관 검증은 별도.
-- ABI는 x86_64 emulator — 실기기는 ARM64. native 코드 실행 환경은 다름. 실기기 검증은 별도 흐름(Release ARM64 Signed APK + 갤럭시 30분 검증 스킬).
+- ABI는 x86_64 emulator — 실기기는 ARM64. native 코드 실행 환경은 다름. 실기기 빠른 확인은 Debug ARM64 APK를 쓰고, 사용자가 배포/스토어/최종 호환성 확인을 명시한 경우에만 Release ARM64 APK와 갤럭시 30분 검증 스킬을 쓴다.
 - API 36 Google APIs Play Store 시스템 이미지만 사용.
 - **`zflip6_cover_square` 정사각 근접 화면(378×392dp)** 은 Welcome coachmark + 계산기 본 UI가 들어가지 않아 미지원. 별도 작업으로만 검토.
 
-### 9.1 사전 조건
+### 9.2 사전 조건
 
 - AVD 9개가 `e:\workspace\TEST\.android-device-matrix\` 아래 생성돼 있어야 한다. 없으면 먼저 한 번 생성:
   ```powershell
@@ -223,7 +249,7 @@ PowerShell 호출 시 사용자 글로벌의 안전 룰 준수: `Where-Object`�
   Idempotent. 기존 AVD가 있으면 `config.ini`만 patch한다.
 - AVD 스펙은 [scripts/agent-loop/android-device-matrix.json](../../scripts/agent-loop/android-device-matrix.json) 매니페스트가 단일 진실. Fold/태블릿/고밀도(`samsung_s24_ultra_dense`, `zfold7_outer_narrow`, `zfold7_inner_split`, `tab_s9_tablet`)는 `ramMb=4096`, `heapMb=768`, `ncore=6`. 나머지 Compact는 `ramMb=3072`, `heapMb=512`, `ncore=4`. 매니페스트가 바뀌면 [Patch-AvdConfigs.ps1](../../scripts/agent-loop/Patch-AvdConfigs.ps1)로 기존 AVD에 반영.
 
-### 9.2 APK 빌드
+### 9.3 APK 빌드
 
 매트릭스는 self-contained Debug APK를 사용한다(에뮬레이터 x86_64 동일성 + `.__override__` 동기화 의존 없음). 코드 변경 후 또는 APK가 없으면:
 
@@ -236,7 +262,7 @@ dotnet publish src\ScientificCalculator.Mobile\ScientificCalculator.Mobile.cspro
 
 산출물: `src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-x64\com.seongji.retroscicalc-Signed.apk`.
 
-### 9.3 전 매트릭스 실행 (9 모델 × 4 캡처 = 36장)
+### 9.4 전 매트릭스 실행 (9 모델 × 4 캡처 = 36장)
 
 ```powershell
 pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
@@ -257,7 +283,7 @@ pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1 2>&1 
 pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1 -Headed
 ```
 
-### 9.4 일부 모델만 재실행
+### 9.5 일부 모델만 실행/재실행
 
 특정 슬러그만 재시도하려면 `-Slugs` 필터를 쓴다. 쉼표 구분 단일 문자열 가능. 기존 runlog와 자동 merge.
 
@@ -266,7 +292,14 @@ pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1 `
   -Slugs samsung_s24_ultra_dense,zfold7_outer_narrow
 ```
 
-### 9.5 이전 캡처 전체 삭제 후 새로 받기
+특정 폰 기준 요청도 이 방식을 쓴다. 예를 들어 "갤럭시 S22 기준으로 봐줘"는:
+
+```powershell
+pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1 `
+  -Slugs pixel_7a_compact
+```
+
+### 9.6 이전 캡처 전체 삭제 후 새로 받기
 
 사용자가 "이전 거 다 지우고 다시" 요청 시. 산출물 4종 + 리포트 md를 같이 삭제하고 매트릭스 재실행:
 
@@ -279,7 +312,7 @@ rm -Force docs\quality\ui-evidence\<YYYY-MM-DD>\*.png `
 pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
 ```
 
-### 9.6 산출물 위치
+### 9.7 산출물 위치
 
 `docs\quality\ui-evidence\<YYYY-MM-DD>\` 아래:
 
@@ -290,7 +323,7 @@ pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
 - `android-device-matrix-runlog.json` — 모델별 status, 캡처 경로, 부팅/캡처 시간, dump 호출 카운트 등
 - `android-device-matrix-report.md` — Claude가 작성하는 시각 검증 리포트 (아래)
 
-### 9.7 리포트 자동 작성 의무
+### 9.8 리포트 자동 작성 의무
 
 매트릭스 실행이 끝나면 사용자가 별도 요청하지 않아도 **Claude는 항상** `android-device-matrix-report.md`를 작성한다. 리포트에 포함할 항목:
 
@@ -301,11 +334,18 @@ pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
 - 이전 매트릭스(가능하면 직전 날짜)와 비교한 변화 (Phase 진행 시).
 - 다음 액션 권장 (commit할 핵심 캡처, 별도 작업 필요 항목 등).
 
-### 9.8 회전 / orientation 주의
+매트릭스 실행 후에는 [scripts/agent-loop/Analyze-AndroidDeviceMatrix.ps1](../../scripts/agent-loop/Analyze-AndroidDeviceMatrix.ps1) 숫자 게이트도 실행한다. 산출물:
+
+- `android-device-matrix-analysis.json`
+- `android-device-matrix-analysis.md`
+
+숫자 게이트 verdict는 최소 심각도다. 이후 LLM/사람 시각 검토가 더 심각하게 올릴 수는 있지만, `FAIL`/`WARN`을 `OK`로 낮춰 말하면 안 된다.
+
+### 9.9 회전 / orientation 주의
 
 매트릭스 자체는 portrait → landscape 순으로 회전하며 끝에 portrait + auto rotation enabled 상태로 복귀시킨다. 매트릭스가 끝난 직후 사용자가 에뮬레이터로 단일 AVD 작업을 이어가려 하면 회전이 자유로운 상태인지 한 번 확인한다. 필요하면 `Deploy-AndCapture.ps1 -Action orientation -Target emulator`로 명시 복구.
 
-### 9.9 본 매트릭스 절차 우회 금지
+### 9.10 본 매트릭스 절차 우회 금지
 
 - `adb install` 직접 호출, `emulator -avd` 직접 실행, `adb shell input tap` 직접 호출로 매트릭스를 흉내내지 않는다. 무인 가드(install retry, ANR 30s 대기, dump cap)가 모두 빠진다.
 - AVD `config.ini` 직접 편집 금지. [Patch-AvdConfigs.ps1](../../scripts/agent-loop/Patch-AvdConfigs.ps1)을 통해서만 변경. `.bak` 자동 백업되고 `-DryRun`/`-Restore`로 검증 가능.
@@ -338,6 +378,37 @@ pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
 ### 10.4 AVD 메모리/CPU 스펙
 
 - Fold/태블릿/고밀도(short edge ≥ 1400px 또는 density ≥ 500dpi) AVD: `hw.ramSize=4096M`, `vm.heapSize=768M`, `hw.cpu.ncore=6` **필수**.
+
+---
+
+## 11. Galaxy S22 기준 비례 레이아웃 / 숫자 게이트
+
+Galaxy S22에 해당하는 `pixel_7a_compact` 버킷을 기준 도면으로 삼는다. 기준 상태는 4개다:
+
+- portrait Basic
+- landscape Basic
+- portrait SCI+
+- landscape SCI+
+
+다른 Android 버킷은 이 4개 기준 도면의 가로/세로 비율과 구성 비율을 유지해 파생한다. LCD, LCD 안의 텍스트, 버튼, 버튼 텍스트, 버튼 간격이 서로 따로 찌그러지거나 과하게 줄어드는 변경은 실패로 본다. Fold/Tablet처럼 분할 레이아웃이 필요한 버킷도 이 원칙을 버리지 않고, 분할된 각 영역 안에서 기준 비율과 최소값을 지킨다.
+
+분석은 2단계다:
+
+1. 스크립트가 숫자로 먼저 판정한다: `Analyze-AndroidDeviceMatrix.ps1`
+2. LLM/사람은 스크린샷을 보고 설명과 우선순위를 붙인다.
+
+LLM/사람 시각 검토는 숫자 판정을 낮출 수 없다. 즉 `android-device-matrix-analysis.md`에서 `FAIL` 또는 `WARN`이면 최종 설명에서 "문제없음", "OK", "통과"라고 쓰지 않는다.
+
+숫자 게이트:
+
+| 게이트 | WARN | FAIL |
+|---|---|---|
+| LCD result text clipping | 텍스트 ink padding `< 4dp` 또는 result 영역 높이의 `> 80%` 사용 | 텍스트 ink padding `< 2dp` 또는 result 영역 높이의 `> 90%` 사용 |
+| 버튼 최소 크기 | key width/height `44dp 이상 48dp 미만` | key width/height `< 44dp` |
+| 버튼 간격/겹침 | key gap `2dp 이상 4dp 미만` | key gap `< 2dp` 또는 key overlap |
+| SCI+ 표시 | - | SCI+ 캡처에서 과학 키가 충분히 보이지 않음 |
+
+프로젝트 로컬 스킬 [.codex/skills/android-ui-visual-qa/SKILL.md](../../.codex/skills/android-ui-visual-qa/SKILL.md) / [.claude/skills/android-ui-visual-qa/SKILL.md](../../.claude/skills/android-ui-visual-qa/SKILL.md)는 이 숫자 게이트를 먼저 읽고 설명하도록 강제한다.
 - 나머지 Compact: `hw.ramSize=3072M`, `vm.heapSize=512M`, `hw.cpu.ncore=4`.
 - 모든 AVD: `hw.gpu.enabled=yes`, `hw.gpu.mode=host`.
 - 매니페스트가 단일 진실. 변경은 [Patch-AvdConfigs.ps1](../../scripts/agent-loop/Patch-AvdConfigs.ps1) 통해서만.

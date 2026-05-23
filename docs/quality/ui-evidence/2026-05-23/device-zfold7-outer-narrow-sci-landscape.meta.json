@@ -1,0 +1,44 @@
+{
+  "slug": "zfold7-outer-narrow-sci",
+  "orientation": "landscape",
+  "density": 411,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 916,
+    "Top": 404,
+    "Right": 1130,
+    "Bottom": 478,
+    "Width": 214,
+    "Height": 74
+  },
+  "historyBtnBoundsPx": {
+    "Left": 681,
+    "Top": 404,
+    "Right": 895,
+    "Bottom": 478,
+    "Width": 214,
+    "Height": 74
+  },
+  "key5BoundsPx": {
+    "Left": 475,
+    "Top": 670,
+    "Right": 719,
+    "Bottom": 742,
+    "Width": 244,
+    "Height": 72
+  },
+  "keyEqualsBoundsPx": {
+    "Left": 2062,
+    "Top": 758,
+    "Right": 2305,
+    "Bottom": 830,
+    "Width": 243,
+    "Height": 72
+  },
+  "displayPanelHeightPx": 404,
+  "displayPanelHeightDp": 157.3,
+  "key5HeightPx": 72,
+  "key5HeightDp": 28.0,
+  "keyEqualsBottomPx": 830
+}

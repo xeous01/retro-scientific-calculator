@@ -1,0 +1,27 @@
+{
+  "slug": "zflip6-cover-square-sci",
+  "orientation": "landscape",
+  "density": 305,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 501,
+    "Top": 506,
+    "Right": 593,
+    "Bottom": 597,
+    "Width": 92,
+    "Height": 91
+  },
+  "historyBtnBoundsPx": {
+    "Left": 398,
+    "Top": 506,
+    "Right": 490,
+    "Bottom": 597,
+    "Width": 92,
+    "Height": 91
+  },
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": null,
+  "displayPanelHeightPx": 506,
+  "displayPanelHeightDp": 265.4
+}

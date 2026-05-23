@@ -17,7 +17,8 @@
 
 | 사용자 요청 | 스킬 |
 |---|---|
-| "에뮬레이터에 올려줘", "확인해줘", "빠르게 봐줘" — 단일 AVD Debug 빠른 루프 | [.claude/skills/android-emulator-fast-loop/SKILL.md](.claude/skills/android-emulator-fast-loop/SKILL.md) |
+| "에뮬레이터에 올려줘", "확인해줘", "빠르게 봐줘", "갤럭시 S22 기준", "전체 폰 캡처" — Android UI 확인/캡처/분석 | [.claude/skills/android-emulator-fast-loop/SKILL.md](.claude/skills/android-emulator-fast-loop/SKILL.md) |
+| Android 캡처 판정, LCD 잘림, 버튼 과밀/협소, “문제없음?” 확인 | [.claude/skills/android-ui-visual-qa/SKILL.md](.claude/skills/android-ui-visual-qa/SKILL.md) |
 | "출시 가능?", "출시 전 점검", "앱 평가" | [.claude/skills/app-release-readiness-review/SKILL.md](.claude/skills/app-release-readiness-review/SKILL.md) |
 | 갤럭시(또는 임의 실기기) 30분 검증 | [.claude/skills/galaxy-30min-verify/SKILL.md](.claude/skills/galaxy-30min-verify/SKILL.md) |
 
@@ -26,8 +27,11 @@
 이 항목들은 라우팅과 무관하게 본 파일에 유지한다 — 다른 SSOT에 자연스럽게 들어가지 않는 프로젝트 단위 안전 규칙이다.
 
 - 사용자 글로벌 룰(`~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`)을 항상 함께 적용한다. 이 파일에는 이 프로젝트 전용 예외와 SSOT만 둔다.
-- `dotnet publish`, `adb install`, `adb shell`, `adb exec-out`, `aapt dump badging`을 **직접 호출하지 않는다**. 모든 호출은 [scripts/agent-loop/Deploy-AndCapture.ps1](scripts/agent-loop/Deploy-AndCapture.ps1)을 통해서만 한다. 사용자가 명시적으로 "수동으로 adb …"라고 했을 때만 예외.
-- 갤럭시 실기기에 앱/APK를 넣으라는 요청은 Release ARM64 signed APK 설치로 처리한다. 기본 경로는 `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Release`이며, 사용자가 디버깅용/Debug APK/universal APK를 명시하지 않는 한 갤럭시에는 Debug APK나 multi-ABI APK를 안내하지 않는다. 설치 APK는 `bin\Release\<tfm>\android-arm64\*-Signed.apk`를 우선 보고한다.
+- 단일 디바이스/visible 루프는 [scripts/agent-loop/Deploy-AndCapture.ps1](scripts/agent-loop/Deploy-AndCapture.ps1)을 통해서만 하고, Android UI 확인/캡처/분석은 기본적으로 [scripts/agent-loop/Capture-AndroidDeviceMatrix.ps1](scripts/agent-loop/Capture-AndroidDeviceMatrix.ps1) 매트릭스/subset을 사용한다. visible 에뮬레이터 빠른 재실행이나 deploy timing 확인을 명시한 경우에만 `Deploy-AndCapture.ps1 -Action run -Target emulator -DebugDeployMode FastDeployment`를 쓴다. 느린 루프는 `fallbackUsed`, `syncSeconds`를 포함한 `last-run.json` timing으로 분리한다. `adb`/`aapt`를 직접 호출해 루프를 흉내내지 않는다. 사용자가 명시적으로 "수동으로 adb …"라고 했을 때만 예외.
+- 확인용으로 에뮬레이터/폰에 올리는 요청에서 이미 맞는 ABI의 APK가 있고 코드/리소스가 바뀌지 않았다면 새 빌드를 하지 말고 `-SkipBuild`로 기존 APK를 재사용한다. 사용자가 "현재 코드로 새로 빌드"를 요구했거나 APK가 없거나 stale/wrong ABI이면 빌드한다.
+- 매트릭스 캡처는 SSOT의 안정화 게이트를 통과해야 한다. `SurfaceFlinger` 응답, ANR focus 부재, 앱 focus 유지(캡처 직전)를 3회 연속 확인하지 못한 PNG는 비교 증거로 쓰지 않는다.
+- 갤럭시 실기기에 앱/APK를 넣으라는 빠른 확인 요청은 Debug ARM64 signed APK 설치로 처리한다. 기본 경로는 `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Debug`이며, 기존 Debug ARM64 APK가 있고 코드/리소스가 바뀌지 않았으면 `-SkipBuild`를 붙인다. 사용자가 "Release", "배포용", "스토어용", "최종 호환성 확인"을 명시한 경우에만 Release ARM64 signed APK를 만든다. 에뮬레이터용 `android-x64` Debug APK는 갤럭시 ARM64에 설치할 수 없다.
+- 갤럭시 실기기 검증에서 density/해상도 override, 내비게이션 모드 변경, 개발자 옵션성 설정 변경은 금지한다. 다만 UI 검증에 필요한 세로/가로 전환은 사용자가 허용한 작업으로 보고 에이전트가 수행해도 된다. `capture -Both -Target galaxy`처럼 회전 설정을 임시로 바꾸는 경우에는 캡처 후 원래 회전 설정을 복구한다. 앱 내부 버튼 탭(SCI/과학 버튼 등)은 허용한다.
 - 매 호출 결과는 [.agent-loop/last-run.json](.agent-loop/)에 기록된다. 새 세션 시작 시 이 파일을 먼저 읽어서 직전 상태를 파악한다.
 - `docs/quality/ui-evidence/<날짜>/` 아래 매트릭스 산출물(PNG, meta, uidump, runlog, report)은 시점 검증 자료이므로 함부로 수정하지 않는다.
 
