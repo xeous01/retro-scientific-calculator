@@ -12,15 +12,17 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 
 - 디바이스/에뮬레이터/빌드/설치/실행/앱 종료/앱 삭제/캡처와 관련된 모든 호출은 [scripts/agent-loop/Deploy-AndCapture.ps1](../../scripts/agent-loop/Deploy-AndCapture.ps1)을 통해서만 한다.
 - `dotnet publish`, `adb install`, `adb shell`, `adb exec-out`, `aapt dump badging`을 **직접 호출하지 않는다**. 사용자가 명시적으로 "수동으로 adb …" 같이 요청했을 때만 예외.
-- 헤드리스 에뮬레이터(`-no-window`)는 **사용하지 않는다**. 사용자가 마우스로 직접 컨트롤하는 GUI 창을 항상 띄워둔다.
+- 헤드리스 에뮬레이터(`-no-window`)는 **단일 AVD 개발 루프(`Deploy-AndCapture.ps1`)에서는 사용하지 않는다**. 사용자가 마우스로 직접 컨트롤하는 GUI 창을 항상 띄워둔다. 반대로 **무인 매트릭스(`Capture-AndroidDeviceMatrix.ps1`)는 기본 `-no-window`로 부팅**해 사용자 데스크탑을 가리지 않는다. 매트릭스 디버깅이 필요해 GUI를 보고 싶으면 `-Headed` 플래그로 override.
 - **에뮬레이터 타깃 작업(`-Target emulator`, 자동 라우팅으로 에뮬레이터가 필요한 `all`/`install`/`launch`/`capture` 포함)을 수행해야 하는데 `adb devices`에 에뮬레이터가 없으면, 에이전트가 직접 `emulator.exe -avd <AVD> -netdelay none -netspeed full`로 일반 창모드 부팅을 시작한다.** 부팅은 백그라운드 프로세스로 띄우고, `emulator-*` 시리얼이 잡힌 뒤 `adb -s <serial> shell getprop sys.boot_completed`이 `1`이 될 때까지 최대 5분 폴링한다. 타임아웃이면 사용자에게 보고하고 중단. AVD 선택은 `emulator -list-avds` 결과의 첫 번째를 기본으로 하되, 사용자가 특정 AVD를 지정했으면 그것을 쓴다. **사용자에게 부팅을 떠넘기지 않는다.**
 - 에뮬레이터는 사용자가 항상 마우스로 **회전, 이전(Back), 홈(Home), 최근 앱(Recents)** 을 조작할 수 있는 상태여야 한다. 앱 설치/실행/재실행을 수행할 때는 `Deploy-AndCapture.ps1`이 먼저 `nav3` 상태를 적용해 화면 하단에 큰 `△ ○ □` 3-button navigation bar가 보이게 한다. 오른쪽 툴바의 작은 `△ ○ □`만 믿지 않는다.
 - 에뮬레이터 회전이 꼬여서 가로/세로가 옆으로 누워 보이거나, 세로 화면이 가로 방향으로 보이면 **회전 잠금 상태를 즉시 풀고 portrait 기준으로 복구**한다. `Deploy-AndCapture.ps1`은 에뮬레이터 `install`/`launch`/`run`/`all` 전에 `nav3`와 함께 `orientation` 복구를 자동 적용한다. 수동 복구가 필요하면 `Deploy-AndCapture.ps1 -Action orientation -Target emulator`를 사용한다. 이 동작은 갤럭시 실기기에는 적용하지 않는다.
 - 사용자가 "확인해줘", "에뮬레이터에서 봐줘", "수정 후 빠르게 띄워줘", "APK 올려줘", "최종 확인"처럼 에뮬레이터 확인을 요청하면 기본적으로 **Debug fast loop**를 사용한다: `Deploy-AndCapture.ps1 -Action run -Target emulator -DebugDeployMode FastDeployment`. 이 모드는 에뮬레이터 Debug run에서만 허용되며, `.__override__` 동기화나 launch 검증이 실패하면 스크립트가 embedded 안정 루프로 1회 fallback한다.
-- 안정성 재확인이나 FastDeployment가 부적합한 경우에는 `Deploy-AndCapture.ps1 -Action run -Target emulator` 기본 Embedded 루프를 사용한다. 기본 `DebugDeployMode=Embedded`는 Debug APK에 어셈블리를 포함해 설치/실행하므로 Release AOT/trim 시간을 피하면서 `No assemblies found` 회귀를 막는다.
+- 안정성 재확인이나 FastDeployment가 부적합한 경우에는 `Deploy-AndCapture.ps1 -Action run -Target emulator` 기본 Embedded 루프를 사용한다. 기본 `DebugDeployMode=Embedded`는 Debug APK에 어셈블리와 에뮬레이터 x86_64 native runtime을 포함해 설치/실행하므로 Release AOT/trim 시간을 피하면서 `No assemblies found` 또는 `libmonosgen-2.0.so not found` 회귀를 막는다.
 - 코드 변경 없이 현재 설치된 앱을 다시 전면으로 띄워 화면만 확인할 때는 더 빠른 warm launch를 쓴다: `Deploy-AndCapture.ps1 -Action launch -Target emulator -WarmLaunch`. 이 모드는 앱 프로세스를 `force-stop`하지 않고, 에뮬레이터 `nav3/orientation` 사전 복구도 생략하므로 콜드 스타트나 회전 복구 검증에는 쓰지 않는다.
 - 빠른 에뮬레이터 루프가 느려졌을 때는 타임아웃만 늘리지 않는다. 먼저 `last-run.json`과 콘솔의 `deployMode`, `fallbackUsed`, `build/install/sync/launch`, `buildSeconds`, `installSeconds`, `syncSeconds`, `launchSeconds`, `androidTotalTimeMs`, `androidWaitTimeMs`를 보고 느린 단계를 분리한다. FastDeployment의 `syncSeconds`가 계속 크면 `.agent-loop-fastdeploy.sha256` marker가 유지되는지, asset manifest가 매번 바뀌는지 확인한 뒤, 잔류 `MSBuild.dll /nodemode` 또는 `VBCSCompiler.dll` 프로세스가 원인인지 확인한다.
 - 캡처에 `System UI isn't responding`가 보이거나 `androidWaitTimeMs`/`launchSeconds`가 반복적으로 15초 이상이면 앱 크래시/앱 ANR로 단정하지 말고 AVD 성능 설정부터 확인한다. `CalcPreview_Pixel6Pro` 기준 검증용 권장값은 `hw.gpu.enabled=yes`, `hw.gpu.mode=host`, `hw.ramSize=3072M` 이상, `vm.heapSize=512M` 이상, `hw.lcd.width=1080`, `hw.lcd.height=2340`, `hw.lcd.density=420` 수준이다. 예전 `1440x3120`/`560dpi`, RAM `1536M`, GPU off 조합은 System UI ANR과 16초 이상 런치를 만들 수 있다. 설정 변경 전 `config.ini`를 백업하고, 변경 후 에뮬레이터를 일반 창모드로 재부팅한 다음 `Deploy-AndCapture.ps1 -Action launch -Target emulator`와 `capture`로 팝업이 사라졌는지 확인한다.
+- AVD config가 정상(RAM 3072M+, GPU host)인데도 `System UI isn't responding` 팝업이 반복되거나 launch가 15초 근처에 머무르면 **AVD 스냅샷이 stale일 가능성이 가장 크다**. 이 경우 에뮬레이터를 `adb -s <serial> emu kill`로 종료한 뒤 `emulator.exe -avd <AVD> -no-snapshot-load -no-boot-anim`으로 cold-boot한다. cold-boot 후에는 system UI가 안정될 때까지 최소 20~25초 추가 대기한 다음 앱을 띄운다. 이 절차는 `CalcPreview_Fold7_6` 같은 Fold class AVD에서 특히 자주 필요하다. cold-boot으로도 launch가 15초를 넘으면 AVD config나 호스트 자원 문제이므로 그때 config.ini를 검토한다.
+- `Deploy-AndCapture.ps1`의 FastDeployment 경로는 PowerShell `$ErrorActionPreference='Stop'` 하에서 첫 install 단계의 `run-as` 마커 읽기가 stderr를 내보내며 스크립트를 조기 종료시키는 알려진 회귀가 있다. **앱이 디바이스에 없는 상태에서 FastDeployment를 처음 시도하면** "run-as: unknown package" 또는 "cat: ... No such file or directory" 오류로 멈춘다. 회복 절차: ① `dotnet publish` 또는 `dotnet build`로 `-p:EmbedAssembliesIntoApk=true -p:RuntimeIdentifier=android-x64 -p:AndroidPackageFormat=apk -c Debug` 임베디드 APK를 만들고, ② `adb install --no-incremental -r <apk>`로 수동 설치, ③ 이후부터는 `Deploy-AndCapture.ps1 -Action run -Target emulator -DebugDeployMode FastDeployment`가 정상 동작한다. 이미 설치된 상태로 마커만 비어 있어 같은 증상이 보이면 마찬가지로 위 임베디드 APK 재설치 1회로 우회한다. 스크립트의 `Action all` 자체는 Debug 모드에서 `EmbedAssembliesIntoApk=true`를 추가하지 않으므로, `Action all -Target emulator`로 생성된 Debug APK는 설치 후 `No assemblies found in '/data/user/0/<pkg>/files/.__override__/<abi>'` 메시지로 즉시 SIGABRT한다. `Action all`은 Release 검증에만 쓰고, Debug 확인은 `Action run` (Embedded 기본) 또는 위 임베디드 publish 우회를 쓴다.
 - FastDeployment가 스크립트 내부 fallback 없이 비정상 종료한 경우에는 곧바로 Embedded `run`을 재시도하지 않는다. 특히 `FastDeployment assets missing for ABI ...`, `INSTALL_FAILED_INSUFFICIENT_STORAGE`, 설치 위치 override 실패처럼 빌드/설치/동기화 인프라가 깨진 증상은 안정 루프로 덮지 말고 즉시 멈춰 `last-run.json`, 콘솔 오류, 에뮬레이터 저장공간/빌드 산출물 상태를 진단한다. 사용자가 단순 화면 확인을 요청했더라도 이 경우에는 "확인 실패, 원인은 FastDeployment/설치 인프라"로 보고하고, 필요한 정리(예: stale `obj/bin` 재생성, 에뮬레이터 저장공간 확보, 앱 삭제 후 재설치)는 별도 조치로 수행한다.
 - `Deploy-AndCapture.ps1`의 모든 `dotnet build/publish` 호출은 MSBuild 노드 재사용과 공유 컴파일 서버를 끈다: `/nr:false`, `-p:UseSharedCompilation=false`. 에이전트 타임아웃 뒤 남은 MSBuild/VBCSCompiler 프로세스가 다음 실행 속도를 떨어뜨리는 회귀를 막기 위한 필수 옵션이다.
 - 모든 APK 설치는 Android incremental install을 끄고 실행한다: `adb install --no-incremental -r <apk>`. Incremental install은 에뮬레이터에서 앱이 표시된 뒤 포커스 이벤트 처리 중 ANR을 만들 수 있으므로, `Deploy-AndCapture.ps1`의 설치 경로는 항상 `--no-incremental`을 포함해야 한다.
@@ -54,10 +56,10 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 |---|---|---|---|
 | galaxy (실기기) | Release | `-c Release -p:RuntimeIdentifier=android-arm64 -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false` | `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/android-arm64/com.seongji.retroscicalc-Signed.apk` |
 | emulator | Release (명시적 Release/배포용 확인) | `-c Release -p:UseSharedCompilation=false /nr:false` (universal, x86_64 포함) | `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/com.seongji.retroscicalc-Signed.apk` |
-| emulator | Debug run 기본값: Embedded (개발 중 UI 확인) | `dotnet build -c Debug -p:EmbedAssembliesIntoApk=true -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false` | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/com.seongji.retroscicalc-Signed.apk` |
-| emulator | Debug run 실험: FastDeployment | `dotnet build -c Debug -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false`, 설치 후 `files/.__override__` 동기화, 실패 시 Embedded fallback | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/com.seongji.retroscicalc-Signed.apk` |
+| emulator | Debug run 기본값: Embedded (개발 중 UI 확인) | `dotnet build -c Debug -p:RuntimeIdentifier=android-x64 -p:EmbedAssembliesIntoApk=true -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false` | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-x64/com.seongji.retroscicalc-Signed.apk` |
+| emulator | Debug run 실험: FastDeployment | `dotnet build -c Debug -p:RuntimeIdentifier=android-x64 -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false`, 설치 후 `files/.__override__` 동기화, 실패 시 Embedded fallback | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-x64/com.seongji.retroscicalc-Signed.apk` |
 
-에뮬레이터에서 Debug APK를 직접 설치한 뒤 앱이 뜨다가 바로 내려가고 로그에 `No assemblies found in '/data/user/0/com.seongji.retroscicalc/files/.__override__/...'`가 나오면 앱 코드 문제가 아니라 잘못된 설치 방식이다. 개발/에뮬레이터 확인 루프라면 기본 embedded `run`으로 돌아가고, 명시적 Release 확인이라면 Release universal APK로 다시 실행한다:
+에뮬레이터에서 Debug APK를 직접 설치한 뒤 앱이 뜨다가 바로 내려가고 로그에 `No assemblies found in '/data/user/0/com.seongji.retroscicalc/files/.__override__/...'` 또는 `libmonosgen-2.0.so not found`가 나오면 앱 코드 문제가 아니라 잘못된 설치 방식 또는 에뮬레이터 ABI native runtime 누락이다. 개발/에뮬레이터 확인 루프라면 기본 embedded `run`으로 돌아가고, 명시적 Release 확인이라면 Release universal APK로 다시 실행한다:
 
 ```powershell
 .\scripts\agent-loop\Deploy-AndCapture.ps1 -Action all -Target emulator -Configuration Release
@@ -183,3 +185,170 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 사용자 글로벌 룰의 "갤럭시=Release ARM64 Signed APK 우선, `*-Signed.apk` 정확 경로 보고"는 갤럭시 타깃에서 그대로 유지한다. 에뮬레이터 확인은 기본적으로 Debug fast loop를 사용하고, 사용자가 "Release/배포용/스토어용"이라고 명시한 경우에만 Release universal APK를 사용한다. Debug 다중ABI APK를 Fast Deployment 파일 동기화 없이 APK만 직접 설치하지 않는다. 두 디바이스 동시 install 시 두 *-Signed.apk 경로를 모두 보고한다.
 
 PowerShell 호출 시 사용자 글로벌의 안전 룰 준수: `Where-Object`에 명령 호출과 boolean 연산자를 섞을 때는 각 표현식을 괄호로 감싼다. 상태를 바꾸는 작업과 검증은 분리한다.
+
+---
+
+## 9. Android 디바이스 매트릭스 사용법
+
+사용자가 "전 매트릭스 돌려줘", "모든 폰 캡처", "버킷 검증", "9개 폰 다 확인" 같이 광범위 UI 회귀 검증을 요구하면 이 절차를 따른다. 단일 AVD에서 확인할 때는 1~8 섹션의 `Deploy-AndCapture.ps1` 절차를 사용하고, 본 매트릭스 절차로 대체하지 않는다.
+
+### 9.0 9 dp 버킷 매트릭스 (대표 폰 매핑)
+
+레이아웃 결정 요소는 OEM 브랜드가 아니라 **dp 치수와 폼팩터**. 같은 dp 폭/높이를 가진 Pixel 8과 Galaxy S24는 본 앱 레이아웃에서 동일. 9개 대표 dp 버킷으로 현역 안드로이드 폰 대부분을 커버.
+
+| 슬러그 | LCD 버킷 | 해상도(px) | dpi | dp (Portrait) | 대표 폰 라인업 | 검증 의도 |
+|---|---|---|---|---|---|---|
+| `lowend_compact` | Small | 720×1600 | 320 | 360×800 | Xiaomi Redmi 9 / Galaxy A03~A04 / Realme C30 | 저가/구형 보급폰. LCD 208dp + 키패드가 좁은 화면에 들어가는지. |
+| `pixel_7a_compact` | Compact Standard | 1080×2400 | 480 | 360×800 | Pixel 7a / OnePlus Nord 3 / Galaxy S22 | 한 손 그립 폰. 고밀도지만 dp는 small과 같다. |
+| `pixel_8_standard` | Standard | 1080×2400 | 420 | 411×914 | Pixel 8 / Galaxy S24 / Xiaomi 14 / OnePlus 12 | 메인스트림 플래그쉽. |
+| `samsung_s24_ultra_dense` | Tall (dense) | 1440×3120 | 505 | 456×988 | Galaxy S24/S25 Ultra | 고밀도 대형 플래그쉽. dpi가 변칙적이지만 dp가 크다. |
+| `xperia_1v_long_21x9` | Tall | 1080×2520 | 420 | 411×960 | Sony Xperia 1 V / Motorola Edge 50 Pro | 21:9 시네마 비율 롱 폰. LCD 위/아래 여백. |
+| `zflip6_cover_square` | Very small / square | 720×748 | 305 | 378×392 | Galaxy Z Flip 6 / Motorola Razr 50 cover | Flip 외부 커버. 정사각 근접 화면 — LCD + 키패드 한계. |
+| `zfold7_outer_narrow` | Standard (narrow) | 968×2376 | 411 | 376×924 | Galaxy Z Fold 7 / Pixel Fold 접힘 외부 | Fold 외부 화면(접힘). 일반 폰과 동일 동작. |
+| `zfold7_inner_split` | Fold split (50:50) | 1968×2184 | 374 | 842×934 | Galaxy Z Fold 7 / Pixel Fold 펼침 내부 | Fold 펼침 내부. 좌 50%(계산기) : 우 50%(HIST) 분할. |
+| `tab_s9_tablet` | Tablet (Fold-like split) | 1600×2560 | 274 | 934×1495 | Galaxy Tab S9 / Pixel Tablet / Xiaomi Pad 6 | 9인치급 태블릿. `IsFoldClassViewport` 트리거 발동 → 분할 레이아웃. |
+
+**한계**:
+- SDK skin은 generic — Samsung One UI, Xiaomi MIUI, ColorOS 같은 OEM 외관/베젤은 재현되지 않음. dp 치수만 일치. 매트릭스는 **레이아웃 회귀 검증** 목적이며 OEM 외관 검증은 별도.
+- ABI는 x86_64 emulator — 실기기는 ARM64. native 코드 실행 환경은 다름. 실기기 검증은 별도 흐름(Release ARM64 Signed APK + 갤럭시 30분 검증 스킬).
+- API 36 Google APIs Play Store 시스템 이미지만 사용.
+- **`zflip6_cover_square` 정사각 근접 화면(378×392dp)** 은 Welcome coachmark + 계산기 본 UI가 들어가지 않아 미지원. 별도 작업으로만 검토.
+
+### 9.1 사전 조건
+
+- AVD 9개가 `e:\workspace\TEST\.android-device-matrix\` 아래 생성돼 있어야 한다. 없으면 먼저 한 번 생성:
+  ```powershell
+  pwsh -NoProfile -File .\scripts\agent-loop\Create-AndroidDeviceMatrix.ps1
+  ```
+  Idempotent. 기존 AVD가 있으면 `config.ini`만 patch한다.
+- AVD 스펙은 [scripts/agent-loop/android-device-matrix.json](../../scripts/agent-loop/android-device-matrix.json) 매니페스트가 단일 진실. Fold/태블릿/고밀도(`samsung_s24_ultra_dense`, `zfold7_outer_narrow`, `zfold7_inner_split`, `tab_s9_tablet`)는 `ramMb=4096`, `heapMb=768`, `ncore=6`. 나머지 Compact는 `ramMb=3072`, `heapMb=512`, `ncore=4`. 매니페스트가 바뀌면 [Patch-AvdConfigs.ps1](../../scripts/agent-loop/Patch-AvdConfigs.ps1)로 기존 AVD에 반영.
+
+### 9.2 APK 빌드
+
+매트릭스는 self-contained Debug APK를 사용한다(에뮬레이터 x86_64 동일성 + `.__override__` 동기화 의존 없음). 코드 변경 후 또는 APK가 없으면:
+
+```powershell
+dotnet publish src\ScientificCalculator.Mobile\ScientificCalculator.Mobile.csproj `
+  -f net9.0-android -c Debug `
+  -p:RuntimeIdentifier=android-x64 -p:EmbedAssembliesIntoApk=true `
+  -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false --nologo
+```
+
+산출물: `src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-x64\com.seongji.retroscicalc-Signed.apk`.
+
+### 9.3 전 매트릭스 실행 (9 모델 × 4 캡처 = 36장)
+
+```powershell
+pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
+```
+
+각 AVD마다 cold-boot → install → launch → portrait Basic 캡처 → SCI 토글 → portrait SCI+ 캡처 → landscape 회전 → landscape SCI+ 캡처 → SCI 토글 → landscape Basic 캡처 → 에뮬레이터 종료. 예상 시간: 모델당 ~5~7분, 총 약 45~60분.
+
+백그라운드 실행 (사용자가 다른 작업 동시 진행 시):
+
+```powershell
+# Claude/Codex bash 도구의 run_in_background=true 옵션 사용.
+pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1 2>&1 | tee .agent-loop\matrix-2026-05-23.log
+```
+
+**헤드리스가 기본**: 매트릭스는 `-no-window`로 부팅돼 사용자 데스크탑에 emulator GUI 창을 띄우지 않는다. screencap은 정상 동작(Android 내부 frame buffer에서 가져옴 → 캡처 품질·내용 동일). 사용자가 매트릭스가 도는 동안 다른 작업을 자유롭게 할 수 있다. 디버깅 목적으로 부팅 진행을 화면으로 보고 싶을 때만 `-Headed` 플래그:
+
+```powershell
+pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1 -Headed
+```
+
+### 9.4 일부 모델만 재실행
+
+특정 슬러그만 재시도하려면 `-Slugs` 필터를 쓴다. 쉼표 구분 단일 문자열 가능. 기존 runlog와 자동 merge.
+
+```powershell
+pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1 `
+  -Slugs samsung_s24_ultra_dense,zfold7_outer_narrow
+```
+
+### 9.5 이전 캡처 전체 삭제 후 새로 받기
+
+사용자가 "이전 거 다 지우고 다시" 요청 시. 산출물 4종 + 리포트 md를 같이 삭제하고 매트릭스 재실행:
+
+```powershell
+rm -Force docs\quality\ui-evidence\<YYYY-MM-DD>\*.png `
+          docs\quality\ui-evidence\<YYYY-MM-DD>\*.meta.json `
+          docs\quality\ui-evidence\<YYYY-MM-DD>\*-uidump.xml `
+          docs\quality\ui-evidence\<YYYY-MM-DD>\android-device-matrix-runlog.json `
+          docs\quality\ui-evidence\<YYYY-MM-DD>\android-device-matrix-report.md
+pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
+```
+
+### 9.6 산출물 위치
+
+`docs\quality\ui-evidence\<YYYY-MM-DD>\` 아래:
+
+- `device-<slug>-basic-<HHMMSS>-portrait.png` / `-landscape.png` — Basic 모드 캡처
+- `device-<slug>-sci-<HHMMSS>-portrait.png` / `-landscape.png` — SCI+ 모드 캡처
+- `device-<slug>-{basic|sci}-{portrait|landscape}-uidump.xml` — uiautomator UI 트리
+- `device-<slug>-{basic|sci}-{portrait|landscape}.meta.json` — DisplayPanel/key 픽셀/dp 정보
+- `android-device-matrix-runlog.json` — 모델별 status, 캡처 경로, 부팅/캡처 시간, dump 호출 카운트 등
+- `android-device-matrix-report.md` — Claude가 작성하는 시각 검증 리포트 (아래)
+
+### 9.7 리포트 자동 작성 의무
+
+매트릭스 실행이 끝나면 사용자가 별도 요청하지 않아도 **Claude는 항상** `android-device-matrix-report.md`를 작성한다. 리포트에 포함할 항목:
+
+- 매트릭스 표: 9 모델 × 4 캡처 verdict (Basic/SCI+ × portrait/landscape 각각 ✅/⚠️/❌).
+- SCI/SCI+ 구분: SCI+ 캡처에 추가 함수 키가 실제로 표시되는지 시각 검증.
+- 핵심 fit 검증: LCD 가독성, 키패드 4행 모두 표시, 잘림/숨김/중첩 0.
+- runlog에서 추출한 안정성 메트릭: 모델별 부팅 시간, 캡처 시간, **uiautomator dump 호출 카운트(AVD당 7회 이하 목표)**.
+- 이전 매트릭스(가능하면 직전 날짜)와 비교한 변화 (Phase 진행 시).
+- 다음 액션 권장 (commit할 핵심 캡처, 별도 작업 필요 항목 등).
+
+### 9.8 회전 / orientation 주의
+
+매트릭스 자체는 portrait → landscape 순으로 회전하며 끝에 portrait + auto rotation enabled 상태로 복귀시킨다. 매트릭스가 끝난 직후 사용자가 에뮬레이터로 단일 AVD 작업을 이어가려 하면 회전이 자유로운 상태인지 한 번 확인한다. 필요하면 `Deploy-AndCapture.ps1 -Action orientation -Target emulator`로 명시 복구.
+
+### 9.9 본 매트릭스 절차 우회 금지
+
+- `adb install` 직접 호출, `emulator -avd` 직접 실행, `adb shell input tap` 직접 호출로 매트릭스를 흉내내지 않는다. 무인 가드(install retry, ANR 30s 대기, dump cap)가 모두 빠진다.
+- AVD `config.ini` 직접 편집 금지. [Patch-AvdConfigs.ps1](../../scripts/agent-loop/Patch-AvdConfigs.ps1)을 통해서만 변경. `.bak` 자동 백업되고 `-DryRun`/`-Restore`로 검증 가능.
+- 매트릭스 실행 중 사용자가 ANR 스크린샷을 보내거나 진행 정지를 보고하면, 즉시 매트릭스 kill이나 'Wait' 탭이나 에뮬레이터 강제 재시작 같은 외부 개입을 하지 않는다. 먼저 매트릭스 로그를 tail로 확인해 어느 단계인지 본다. 무인 가드가 자동 복구 중일 수 있다. 30초 추가 대기 권유 후, 그래도 진행 안 되면 사용자에게 보고하고 결정을 받는다.
+
+---
+
+## 10. 무인 매트릭스 ANR 회귀 방지
+
+`Capture-AndroidDeviceMatrix.ps1`은 다음 가드를 내장한다. 가드를 우회/약화시키는 임시 패치는 금지한다.
+
+### 10.1 uiautomator dump 호출 간격 캡 (8초)
+
+- 같은 serial에 대한 uiautomator dump 호출은 헬퍼 `Get-UiDump`가 8초 미만 간격이면 캐시된 XML을 그대로 반환한다.
+- AVD당 dump 호출 7회 이하가 목표. 매트릭스 runlog의 `dumpCalls` 필드로 확인.
+- 이유: dump 1회가 1~3초 CPU 점유. 고밀도 AVD에서 dump를 반복하면 SystemUI 스레드를 starvation 상태로 몰아 ANR을 재유발하는 feedback loop가 생긴다. 과거(2026-05-23 1차 매트릭스) AVD당 15~20회 dump가 4/9 AVD launch 실패를 만들었다.
+
+### 10.2 System UI ANR 처리: 30초 대기 우선, 'Wait' 탭은 마지막
+
+- ANR 다이얼로그('System UI isn't responding', 'Application Not Responding') 감지 시 헬퍼 `Handle-SystemUiAnr`이 **먼저 30초 sleep**한다. 이 동안 dump/탭/dismiss 호출을 일절 하지 않는다. SystemUI 스레드가 백로그를 해소할 시간을 준다.
+- 30초 후에도 ANR이면 그제서야 'Wait' 탭을 시도한다. 'Wait' 탭은 SystemUI ANR 다이얼로그를 5초 grace로 미루는 것일 뿐 스레드 안정화를 보장하지 않으므로 **마지막 수단**으로만 쓴다.
+- 최대 2 라운드 (총 60초 대기 + 최대 2회 탭). 그래도 안 풀리면 매트릭스가 해당 AVD를 failed로 기록하고 다음으로 넘어간다.
+
+### 10.3 install 전 SurfaceFlinger 검증
+
+- `sys.boot_completed=1` 이후에도 SurfaceFlinger(SystemUI 렌더 파이프라인)가 GLES 초기화를 못 끝낸 상태로 진입하면 install 도중 System UI가 ANR한다.
+- 가드: `dumpsys SurfaceFlinger` 출력에 `GLES:` 라인이 나올 때까지 최대 20초 폴링. 통과 후 5초 추가 settle. 통과 못 해도 추가 20초 대기 후 강행.
+- `dumpsys SurfaceFlinger`는 uiautomator dump가 아니므로 8초 캡과 무관, 부담 없음.
+
+### 10.4 AVD 메모리/CPU 스펙
+
+- Fold/태블릿/고밀도(short edge ≥ 1400px 또는 density ≥ 500dpi) AVD: `hw.ramSize=4096M`, `vm.heapSize=768M`, `hw.cpu.ncore=6` **필수**.
+- 나머지 Compact: `hw.ramSize=3072M`, `vm.heapSize=512M`, `hw.cpu.ncore=4`.
+- 모든 AVD: `hw.gpu.enabled=yes`, `hw.gpu.mode=host`.
+- 매니페스트가 단일 진실. 변경은 [Patch-AvdConfigs.ps1](../../scripts/agent-loop/Patch-AvdConfigs.ps1) 통해서만.
+- `hw.cpu.ncore=6`은 호스트 CPU 코어 ≥ 8이어야 안전. 호스트가 그보다 적으면 매니페스트의 `ncore` 값을 일괄 4로 낮추고 별도로 SSOT를 갱신한다.
+
+### 10.5 install 재시도
+
+- `adb install` broken-pipe(`cmd: Failure calling service package: Broken pipe (32)`) 또는 `NullPointerException`은 SystemUI ANR로 PackageManager가 일시 죽었을 가능성이 가장 크다.
+- 가드: install 3회 재시도. 재시도 전마다 `Handle-SystemUiAnr`(30초 대기) → `pm path android` 재폴링 → install 재시도.
+
+### 10.6 매트릭스 절차를 어긴 임시 패치 금지
+
+- 위 가드를 우회하기 위해 스크립트 안에 별도 매트릭스 흐름(예: dump 빈도 캡 무시, ANR 즉시 탭)을 추가하지 않는다.
+- 필요하다고 판단되면 본 SSOT를 갱신한 다음 스크립트를 같이 갱신한다. 두 곳이 항상 같은 의미를 유지하도록 한다.
