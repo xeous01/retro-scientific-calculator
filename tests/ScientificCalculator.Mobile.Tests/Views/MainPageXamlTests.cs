@@ -9,11 +9,11 @@ public sealed class MainPageXamlTests
     {
         var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
 
-        AssertVisualStateSetter(document, "Landscape", "CalculatorContent", "RowDefinitions", "120,36,*");
+        AssertVisualStateSetter(document, "Landscape", "CalculatorContent", "RowDefinitions", "96,32,*");
         AssertVisualStateSetter(document, "Landscape", "CalculatorContent", "ColumnDefinitions", "*");
         AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "Grid.Column", "0");
         AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "WidthRequest", "-1");
-        AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "HeightRequest", "120");
+        AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "HeightRequest", "96");
         AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "HorizontalOptions", "Fill");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdContent", "RowDefinitions", "*,1,1.15*");
         AssertVisualStateSetter(document, "LcdLandscape", "ExpressionEntry", "Grid.Row", "0");
@@ -43,7 +43,7 @@ public sealed class MainPageXamlTests
         var landscapeFunctionPanel = FindNamedElement(document, "LandscapeFunctionPanel");
         var basicFunctionPanel = FindNamedElement(document, "LandscapeBasicFunctionPanel");
         var scientificTopRows = FindNamedElement(document, "LandscapeScientificTopRows");
-        Assert.Equal("36", GetAttribute(landscapeFunctionPanel, "RowDefinitions"));
+        Assert.Equal("32", GetAttribute(landscapeFunctionPanel, "RowDefinitions"));
         Assert.Equal("{Binding IsLandscapeBasicMode}", GetAttribute(basicFunctionPanel, "IsVisible"));
         Assert.Equal(9, GetAttribute(basicFunctionPanel, "ColumnDefinitions").Split(',').Length);
         Assert.Equal("*,*", GetAttribute(scientificTopRows, "RowDefinitions"));
@@ -84,7 +84,7 @@ public sealed class MainPageXamlTests
     }
 
     [Fact]
-    public void PhoneLandscapeKeepsSingleCalculatorLayout()
+    public void CompactLandscapeKeepsSingleCalculatorLayout()
     {
         var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
 
@@ -92,12 +92,14 @@ public sealed class MainPageXamlTests
         AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "Grid.Column", "0");
         AssertVisualStateSetter(document, "Landscape", "LandscapeBasicKeypadGrid", "Grid.Column", "0");
         AssertVisualStateSetter(document, "Landscape", "LandscapeScientificKeypadGrid", "Grid.Column", "0");
-        AssertVisualStateSetter(document, "PhoneScreen", "LargeScreenHost", "ColumnDefinitions", "*,0");
-        AssertVisualStateSetter(document, "PhoneScreen", "LargeScreenSidePanel", "IsVisible", "False");
+        AssertVisualStateContainsStateTrigger(document, "CompactLandscape", "{Binding IsCompactLandscape}");
+        AssertVisualStateSetter(document, "CompactLandscape", "LargeScreenHost", "ColumnDefinitions", "*");
+        AssertVisualStateSetter(document, "CompactLandscape", "LargeScreenHost", "RowDefinitions", "*");
+        AssertVisualStateSetter(document, "CompactLandscape", "LargeScreenSidePanel", "IsVisible", "False");
     }
 
     [Fact]
-    public void LargeLandscapeUsesBoundedCalculatorWithSidePanel()
+    public void FoldPortraitSplitUsesLeftCalculatorAndRightHistory()
     {
         var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
 
@@ -111,14 +113,84 @@ public sealed class MainPageXamlTests
         Assert.Equal("*,0", GetAttribute(host, "ColumnDefinitions"));
         Assert.Equal("1", GetAttribute(sidePanel, "Grid.Column"));
         Assert.Equal("False", GetAttribute(sidePanel, "IsVisible"));
-        AssertVisualStateContainsStateTrigger(document, "LargeLandscape", "{Binding IsLargeLandscape}");
-        AssertVisualStateSetter(document, "LargeScreen", "LargeScreenHost", "ColumnDefinitions", "Auto,0");
-        AssertVisualStateSetter(document, "LargeScreen", "LargeScreenSidePanel", "IsVisible", "False");
-        AssertVisualStateSetter(document, "LargeLandscape", "LargeScreenHost", "ColumnDefinitions", "600,200");
-        AssertVisualStateSetter(document, "LargeLandscape", "LargeScreenHost", "ColumnSpacing", "8");
-        AssertVisualStateSetter(document, "LargeLandscape", "LargeScreenSidePanel", "IsVisible", "True");
-        AssertVisualStateSetter(document, "LargeLandscape", "CalculatorShell", "MaximumWidthRequest", "600");
-        AssertVisualStateSetter(document, "LargeLandscape", "CalculatorShell", "WidthRequest", "600");
+        AssertVisualStateContainsStateTrigger(document, "CompactPortrait", "{Binding IsCompactPortrait}");
+        AssertVisualStateSetter(document, "CompactPortrait", "LargeScreenHost", "ColumnDefinitions", "*,0");
+        AssertVisualStateSetter(document, "CompactPortrait", "LargeScreenHost", "RowDefinitions", "*");
+        AssertVisualStateSetter(document, "CompactPortrait", "LargeScreenSidePanel", "IsVisible", "False");
+        AssertVisualStateContainsStateTrigger(document, "FoldPortraitSplit", "{Binding IsFoldPortraitSplit}");
+        AssertVisualStateSetter(document, "FoldPortraitSplit", "LargeScreenHost", "ColumnDefinitions", "*,*");
+        AssertVisualStateSetter(document, "FoldPortraitSplit", "LargeScreenHost", "RowDefinitions", "*");
+        AssertVisualStateSetter(document, "FoldPortraitSplit", "LargeScreenHost", "ColumnSpacing", "8");
+        AssertVisualStateSetter(document, "FoldPortraitSplit", "CalculatorShell", "Grid.Row", "0");
+        AssertVisualStateSetter(document, "FoldPortraitSplit", "CalculatorShell", "Grid.Column", "0");
+        AssertVisualStateSetter(document, "FoldPortraitSplit", "CalculatorShell", "MaximumWidthRequest", "10000");
+        AssertVisualStateSetter(document, "FoldPortraitSplit", "CalculatorShell", "WidthRequest", "-1");
+        AssertVisualStateSetter(document, "FoldPortraitSplit", "CalculatorShell", "HorizontalOptions", "Fill");
+        AssertVisualStateSetter(document, "FoldPortraitSplit", "LargeScreenSidePanel", "Grid.Row", "0");
+        AssertVisualStateSetter(document, "FoldPortraitSplit", "LargeScreenSidePanel", "Grid.Column", "1");
+        AssertVisualStateSetter(document, "FoldPortraitSplit", "LargeScreenSidePanel", "MaximumWidthRequest", "10000");
+        AssertVisualStateSetter(document, "FoldPortraitSplit", "LargeScreenSidePanel", "IsVisible", "True");
+    }
+
+    [Fact]
+    public void FoldLandscapeSplitUsesTopCalculatorAndBottomHistory()
+    {
+        var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
+
+        AssertVisualStateContainsStateTrigger(document, "FoldLandscapeSplit", "{Binding IsFoldLandscapeSplit}");
+        AssertVisualStateSetter(document, "FoldLandscapeSplit", "LargeScreenHost", "ColumnDefinitions", "*");
+        AssertVisualStateSetter(document, "FoldLandscapeSplit", "LargeScreenHost", "RowDefinitions", "*,*");
+        AssertVisualStateSetter(document, "FoldLandscapeSplit", "LargeScreenHost", "RowSpacing", "8");
+        AssertVisualStateSetter(document, "FoldLandscapeSplit", "CalculatorShell", "Grid.Row", "0");
+        AssertVisualStateSetter(document, "FoldLandscapeSplit", "CalculatorShell", "Grid.Column", "0");
+        AssertVisualStateSetter(document, "FoldLandscapeSplit", "CalculatorShell", "MaximumWidthRequest", "10000");
+        AssertVisualStateSetter(document, "FoldLandscapeSplit", "CalculatorShell", "WidthRequest", "-1");
+        AssertVisualStateSetter(document, "FoldLandscapeSplit", "LargeScreenSidePanel", "Grid.Row", "1");
+        AssertVisualStateSetter(document, "FoldLandscapeSplit", "LargeScreenSidePanel", "Grid.Column", "0");
+        AssertVisualStateSetter(document, "FoldLandscapeSplit", "LargeScreenSidePanel", "MaximumWidthRequest", "10000");
+        AssertVisualStateSetter(document, "FoldLandscapeSplit", "LargeScreenSidePanel", "HeightRequest", "-1");
+        AssertVisualStateSetter(document, "FoldLandscapeSplit", "LargeScreenSidePanel", "IsVisible", "True");
+    }
+
+    [Fact]
+    public void FoldPortraitSplitFillsBothColumnsEqually()
+    {
+        var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
+
+        AssertVisualStateSetter(document, "FoldPortraitSplit", "LargeScreenHost", "ColumnDefinitions", "*,*");
+        AssertVisualStateSetter(document, "FoldPortraitSplit", "CalculatorShell", "MaximumWidthRequest", "10000");
+        AssertVisualStateSetter(document, "FoldPortraitSplit", "CalculatorShell", "HorizontalOptions", "Fill");
+        AssertVisualStateSetter(document, "FoldPortraitSplit", "LargeScreenSidePanel", "MaximumWidthRequest", "10000");
+    }
+
+    [Fact]
+    public void FoldLandscapeSplitFillsBothRowsEqually()
+    {
+        var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
+
+        AssertVisualStateSetter(document, "FoldLandscapeSplit", "LargeScreenHost", "RowDefinitions", "*,*");
+        AssertVisualStateSetter(document, "FoldLandscapeSplit", "CalculatorShell", "MaximumWidthRequest", "10000");
+        AssertVisualStateSetter(document, "FoldLandscapeSplit", "LargeScreenSidePanel", "HeightRequest", "-1");
+        AssertVisualStateSetter(document, "FoldLandscapeSplit", "LargeScreenSidePanel", "MaximumWidthRequest", "10000");
+    }
+
+    [Fact]
+    public void CalculatorContentCompactRowsUseFixedDpAndFoldOverrideUsesStars()
+    {
+        var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
+        var calculatorContent = FindNamedElement(document, "CalculatorContent");
+
+        Assert.Equal("188,48,Auto,*", GetAttribute(calculatorContent, "RowDefinitions"));
+
+        AssertVisualStateSetter(document, "Portrait", "CalculatorContent", "RowDefinitions", "208,48,40,Auto,*");
+        AssertVisualStateSetter(document, "Landscape", "CalculatorContent", "RowDefinitions", "96,32,*");
+        AssertVisualStateSetter(document, "Portrait", "DisplayPanel", "HeightRequest", "208");
+        AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "HeightRequest", "96");
+
+        // Fold/large-screen sizing is now driven by code-behind ApplyFoldLayout(width, height),
+        // not by VSM. Only verify the Compact baseline + default MaximumHeightRequest clamp here.
+        var displayPanel = FindNamedElement(document, "DisplayPanel");
+        Assert.Equal("280", GetAttribute(displayPanel, "MaximumHeightRequest"));
     }
 
     [Fact]
@@ -332,7 +404,7 @@ public sealed class MainPageXamlTests
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "PortraitMemoryPanel", "ColumnSpacing", "4");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "PortraitScientificPanel", "RowSpacing", "4");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "PortraitScientificPanel", "ColumnSpacing", "4");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsLandscapeReset", "CalculatorContent", "RowDefinitions", "120,36,*");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsLandscapeReset", "CalculatorContent", "RowDefinitions", "96,32,*");
 
         foreach (var automationId in new[] { "Key_MR", "Key_MAdd", "Key_MSub", "Key_MC" })
         {

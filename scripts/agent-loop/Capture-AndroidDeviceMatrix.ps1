@@ -1,0 +1,823 @@
+[CmdletBinding()]
+param(
+    [string]$ManifestPath,
+    [string]$Apk,
+    [string[]]$Slugs,
+    [switch]$DryRun,
+    [switch]$Headed
+)
+
+# By default the matrix runs each AVD HEADLESS (`-no-window`) so it does not pop GUI windows
+# over the user's desktop. The matrix is a fully unattended pipeline (boot -> install -> launch
+# -> capture -> kill), so the GUI is not needed. Use `-Headed` to override for debugging — that
+# brings the standard windowed emulator back for the run.
+
+# Orchestrate matrix capture across all AVDs defined in the manifest.
+# For each AVD:
+#   - kill any running emulator
+#   - cold-boot target AVD (no-snapshot-load)
+#   - wait sys.boot_completed=1 + 22s system-UI settle
+#   - install APK, launch app, dismiss ANR/coachmark
+#   - capture portrait + landscape via Deploy-AndCapture.ps1 -Both
+#   - dump UI tree + extract DisplayPanel / key bounds → meta.json
+#   - record dp size from `wm size` / `wm density`
+#   - kill emulator
+# Writes per-AVD results to android-device-matrix-runlog.json under today's evidence folder.
+
+$ErrorActionPreference = 'Stop'
+
+# ---- helpers ----
+
+function Find-SdkRoot {
+    if ($env:ANDROID_HOME -and (Test-Path $env:ANDROID_HOME)) { return $env:ANDROID_HOME }
+    if ($env:ANDROID_SDK_ROOT -and (Test-Path $env:ANDROID_SDK_ROOT)) { return $env:ANDROID_SDK_ROOT }
+    $candidate = Join-Path $env:LOCALAPPDATA 'Android\Sdk'
+    if (Test-Path $candidate) { return $candidate }
+    throw 'Android SDK not found.'
+}
+
+function Get-SdkTool([string]$sdkRoot, [string[]]$relatives) {
+    foreach ($rel in $relatives) {
+        $candidate = Join-Path $sdkRoot $rel
+        if (Test-Path $candidate) { return $candidate }
+    }
+    return $null
+}
+
+function Wait-Boot([string]$adb, [string]$serial, [int]$timeoutSec = 300) {
+    $deadline = (Get-Date).AddSeconds($timeoutSec)
+    while ((Get-Date) -lt $deadline) {
+        $val = (& $adb -s $serial shell getprop sys.boot_completed 2>$null)
+        if ($val) { $val = $val.Trim() }
+        if ($val -eq '1') { return $true }
+        Start-Sleep -Seconds 5
+    }
+    return $false
+}
+
+function Dismiss-Anr([string]$adb, [string]$serial) {
+    # Wait button is approximately at center horizontally, slightly below middle vertically.
+    # Try multiple plausible coordinates because layout depends on screen size.
+    & $adb -s $serial shell input tap 540 1170 2>$null | Out-Null
+    Start-Sleep -Milliseconds 800
+    & $adb -s $serial shell input tap 540 760 2>$null | Out-Null
+    Start-Sleep -Milliseconds 800
+    & $adb -s $serial shell input keyevent KEYCODE_BACK 2>$null | Out-Null
+}
+
+# --- uiautomator dump cache (A1 from plan: limit dump frequency to avoid SystemUI ANR feedback loop) ---
+$script:LastDumpTimestamp = @{}   # serial -> [datetime] last dump
+$script:LastDumpPath = @{}        # serial -> [string] cached XML path
+$script:DumpCallCount = @{}       # serial -> [int] running tally (for diagnostic)
+
+function Get-UiDump([string]$adb, [string]$serial, [int]$minIntervalSec = 8, [switch]$Force) {
+    # Returns a path to the latest UI dump XML for $serial. If the last dump was within
+    # $minIntervalSec, the cached file path is returned without doing a fresh dump.
+    # Use -Force when you must have a fresh dump (e.g. immediately after a tap to confirm state).
+    $now = Get-Date
+    $tmpXml = Join-Path $env:TEMP "ui-cache-$serial.xml"
+    $last = $script:LastDumpTimestamp[$serial]
+    $cacheValid = ($null -ne $last) -and ((($now - $last).TotalSeconds) -lt $minIntervalSec) -and (Test-Path $tmpXml)
+    if ($cacheValid -and -not $Force) {
+        return $tmpXml
+    }
+    $prevEAP = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        try { & $adb -s $serial shell uiautomator dump /sdcard/agent-loop-uicache.xml *>$null } catch {}
+        try { & $adb -s $serial pull /sdcard/agent-loop-uicache.xml $tmpXml *>$null } catch {}
+    }
+    finally { $ErrorActionPreference = $prevEAP }
+    $script:LastDumpTimestamp[$serial] = $now
+    $script:LastDumpPath[$serial] = $tmpXml
+    if (-not $script:DumpCallCount.ContainsKey($serial)) { $script:DumpCallCount[$serial] = 0 }
+    $script:DumpCallCount[$serial]++
+    if (Test-Path $tmpXml) { return $tmpXml }
+    return $null
+}
+
+function Reset-UiDumpCache([string]$serial) {
+    # Called between AVDs so stale paths from a killed emulator don't bleed over.
+    $script:LastDumpTimestamp.Remove($serial) | Out-Null
+    $script:LastDumpPath.Remove($serial) | Out-Null
+    $script:DumpCallCount.Remove($serial) | Out-Null
+}
+
+function Get-Focus([string]$adb, [string]$serial) {
+    # Cheap window focus check (no uiautomator dump). Returns the mCurrentFocus line text.
+    $line = ((& $adb -s $serial shell dumpsys window) | Select-String 'mCurrentFocus' | Select-Object -First 1)
+    if ($line) { return $line.ToString() }
+    return ''
+}
+
+function Handle-SystemUiAnr([string]$adb, [string]$serial) {
+    # A2 from plan: when System UI ANR is detected, WAIT first (give SystemUI thread time to recover)
+    # before tapping 'Wait'. The 'Wait' tap only buys a 5s grace and triggers the dialog to re-appear,
+    # creating a dismiss→ANR→dismiss feedback loop. A 30s pause without dump/tap usually lets the
+    # underlying backlog clear and the dialog auto-dismiss.
+    $focus = Get-Focus $adb $serial
+    if ($focus -notmatch 'Application Not Responding|systemui' -and $focus -notmatch 'launcher\.NexusLauncher') {
+        return $true
+    }
+    for ($round = 1; $round -le 2; $round++) {
+        Write-Host ("      ANR detected (round {0}); waiting 30s without tapping…" -f $round)
+        Start-Sleep -Seconds 30
+        $focus = Get-Focus $adb $serial
+        if ($focus -notmatch 'Application Not Responding') {
+            Write-Host ("      ANR cleared after wait (round {0})" -f $round)
+            return $true
+        }
+        Write-Host ("      ANR still present after wait; tapping 'Wait' as last resort (round {0})" -f $round)
+        # Fresh dump justified here (we waited 30s and need current bounds).
+        $xmlPath = Get-UiDump $adb $serial -Force
+        if ($xmlPath -and (Test-Path $xmlPath)) {
+            try { [xml]$xml = Get-Content $xmlPath -Raw } catch { $xml = $null }
+            if ($xml) {
+                foreach ($node in $xml.SelectNodes('//node')) {
+                    if ($node.GetAttribute('clickable') -ne 'true') { continue }
+                    $label = $node.GetAttribute('text'); if (-not $label) { $label = $node.GetAttribute('content-desc') }
+                    if ($label -notmatch '^(Wait|WAIT)$') { continue }
+                    $bounds = $node.GetAttribute('bounds')
+                    if ($bounds -match '^\[(\d+),(\d+)\]\[(\d+),(\d+)\]$') {
+                        $cx = [int](([int]$matches[1] + [int]$matches[3]) / 2)
+                        $cy = [int](([int]$matches[2] + [int]$matches[4]) / 2)
+                        Write-Host ("      tap 'Wait' at $cx,$cy")
+                        try { & $adb -s $serial shell input tap $cx $cy *>$null } catch {}
+                        Start-Sleep -Seconds 3
+                        break
+                    }
+                }
+            }
+        }
+    }
+    $focus = Get-Focus $adb $serial
+    if ($focus -match 'Application Not Responding') {
+        Write-Host '      WARNING: ANR persists after 2 wait rounds + 2 Wait taps.'
+        return $false
+    }
+    return $true
+}
+
+function Dismiss-SystemDialogs([string]$adb, [string]$serial) {
+    # Tap permission / coachmark dialogs using the dump cache. Avoids the previous 3-pass loop
+    # that re-dumped every iteration and could itself trigger SystemUI ANR.
+    $prevEAP = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $patterns = @(
+            '^Allow$', '^ALLOW$', '^OK$', '^Ok$',
+            'Always allow', 'Got it', 'GOT IT',
+            "Don't ask again",
+            'Continue', 'CONTINUE',
+            'Done', 'DONE'
+        )
+        # Note: 'Wait' is intentionally removed from this list. SystemUI-ANR Wait taps are
+        # handled by Handle-SystemUiAnr (with 30s settle), not by this dialog dismiss path.
+        $xmlPath = Get-UiDump $adb $serial
+        if (-not $xmlPath) { return }
+        try { [xml]$xml = Get-Content $xmlPath -Raw } catch { return }
+        foreach ($node in $xml.SelectNodes('//node')) {
+            $text = $node.GetAttribute('text')
+            $desc = $node.GetAttribute('content-desc')
+            $clickable = $node.GetAttribute('clickable')
+            if ($clickable -ne 'true') { continue }
+            $label = if ($text) { $text } else { $desc }
+            if (-not $label) { continue }
+            $matched = $false
+            foreach ($p in $patterns) { if ($label -match $p) { $matched = $true; break } }
+            if (-not $matched) { continue }
+            $bounds = $node.GetAttribute('bounds')
+            if ($bounds -match '^\[(\d+),(\d+)\]\[(\d+),(\d+)\]$') {
+                $cx = [int](([int]$matches[1] + [int]$matches[3]) / 2)
+                $cy = [int](([int]$matches[2] + [int]$matches[4]) / 2)
+                Write-Host ("      dismiss: tap '$label' at $cx,$cy")
+                try { & $adb -s $serial shell input tap $cx $cy *>$null } catch {}
+                Start-Sleep -Milliseconds 500
+            }
+        }
+    }
+    finally {
+        $ErrorActionPreference = $prevEAP
+    }
+}
+
+function Tap-SciToggle([string]$adb, [string]$serial) {
+    # Find SCI toggle button via uiautomator dump using its stable content-desc
+    # ("Toggle scientific functions"). Force a fresh dump since SCI button bounds change
+    # between portrait/landscape orientations.
+    $xmlPath = Get-UiDump $adb $serial -Force
+    if (-not $xmlPath) { return $false }
+    try { [xml]$xml = Get-Content $xmlPath -Raw } catch { return $false }
+    foreach ($node in $xml.SelectNodes('//node')) {
+        if ($node.GetAttribute('clickable') -ne 'true') { continue }
+        if ($node.GetAttribute('content-desc') -ne 'Toggle scientific functions') { continue }
+        $bounds = $node.GetAttribute('bounds')
+        if ($bounds -match '^\[(\d+),(\d+)\]\[(\d+),(\d+)\]$') {
+            $cx = [int](([int]$matches[1] + [int]$matches[3]) / 2)
+            $cy = [int](([int]$matches[2] + [int]$matches[4]) / 2)
+            Write-Host "      sci toggle: tap $cx,$cy"
+            try { & $adb -s $serial shell input tap $cx $cy *>$null } catch {}
+            Start-Sleep -Milliseconds 800
+            return $true
+        }
+    }
+    return $false
+}
+
+function Dismiss-Coachmark([string]$adb, [string]$serial) {
+    # Coachmark "Got it" button bottom-right of welcome dialog.
+    & $adb -s $serial shell input tap 540 1500 2>$null | Out-Null
+    Start-Sleep -Milliseconds 500
+    & $adb -s $serial shell input tap 800 1500 2>$null | Out-Null
+}
+
+function Force-Rotation([string]$adb, [string]$serial, [int]$rotation) {
+    # rotation 0 = portrait, 1 = landscape
+    & $adb -s $serial shell settings put system accelerometer_rotation 0 2>$null | Out-Null
+    & $adb -s $serial shell settings put system user_rotation $rotation 2>$null | Out-Null
+    Start-Sleep -Seconds 3
+}
+
+function Parse-Bounds([string]$boundsText) {
+    if (-not $boundsText) { return $null }
+    if ($boundsText -match '^\[(\d+),(\d+)\]\[(\d+),(\d+)\]$') {
+        return [pscustomobject]@{
+            Left   = [int]$matches[1]
+            Top    = [int]$matches[2]
+            Right  = [int]$matches[3]
+            Bottom = [int]$matches[4]
+            Width  = [int]$matches[3] - [int]$matches[1]
+            Height = [int]$matches[4] - [int]$matches[2]
+        }
+    }
+    return $null
+}
+
+function Extract-Meta([string]$adb, [string]$serial, [string]$slug, [string]$orientation, [string]$evidenceDir, [int]$density) {
+    $prevEAP = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $dumpPath = Join-Path $evidenceDir ("device-$slug-$orientation-uidump.xml")
+        # Force fresh dump (post-capture state must reflect what was just captured) then copy
+        # the cache file to the per-orientation evidence path for archival.
+        $cachedPath = Get-UiDump $adb $serial -Force
+        if ($cachedPath -and (Test-Path $cachedPath)) {
+            try { Copy-Item -LiteralPath $cachedPath -Destination $dumpPath -Force } catch {}
+        }
+        if (-not (Test-Path $dumpPath)) { return $null }
+
+        [xml]$xml = Get-Content $dumpPath -Raw
+        $nodes = $xml.SelectNodes('//node')
+
+    # Locate the calculator-screen content. We look for known content-descs / resource-ids.
+    # Display panel: descend from CalculatorShell; we don't have explicit resource-id but the result label
+    # has content-desc "결과 0" or similar. We use the bounds of the LCD region by finding the toolbar buttons
+    # (e.g., "Open history") and assuming everything above is the display panel.
+    $resultBounds = $null
+    $historyBtnBounds = $null
+    $key5Bounds = $null
+    $keyEqualsBounds = $null
+    $welcomePresent = $false
+    $anrPresent = $false
+
+    foreach ($n in $nodes) {
+        $desc = $n.GetAttribute('content-desc')
+        $text = $n.GetAttribute('text')
+        $b = $n.GetAttribute('bounds')
+        if ($desc -match '결과|Result') { $resultBounds = Parse-Bounds $b }
+        elseif ($desc -match 'Open history') { $historyBtnBounds = Parse-Bounds $b }
+        elseif ($desc -match '^Five$|Five key|숫자 5|^Five $') { $key5Bounds = Parse-Bounds $b }
+        elseif ($desc -match 'equal|Equals|=' -or $text -eq '=') {
+            if (-not $keyEqualsBounds) { $keyEqualsBounds = Parse-Bounds $b }
+        }
+        if ($text -match 'Welcome' -or $desc -match 'Welcome') { $welcomePresent = $true }
+        if ($text -match 'Application Not Responding' -or $text -match "isn't responding") { $anrPresent = $true }
+    }
+
+    # Convert pixel measurements to dp using density.
+    $pxToDp = { param($v) if ($null -eq $v -or $density -le 0) { $null } else { [math]::Round($v * 160.0 / $density, 1) } }
+
+    $meta = [ordered]@{
+        slug             = $slug
+        orientation      = $orientation
+        density          = $density
+        anrPresent       = $anrPresent
+        welcomePresent   = $welcomePresent
+        resultBoundsPx   = $resultBounds
+        historyBtnBoundsPx = $historyBtnBounds
+        key5BoundsPx     = $key5Bounds
+        keyEqualsBoundsPx = $keyEqualsBounds
+    }
+    if ($historyBtnBounds) {
+        $displayPanelHeightPx = $historyBtnBounds.Top
+        $meta['displayPanelHeightPx'] = $displayPanelHeightPx
+        $meta['displayPanelHeightDp'] = (& $pxToDp $displayPanelHeightPx)
+    }
+    if ($key5Bounds) {
+        $meta['key5HeightPx'] = $key5Bounds.Height
+        $meta['key5HeightDp'] = (& $pxToDp $key5Bounds.Height)
+    }
+    if ($keyEqualsBounds) {
+        $meta['keyEqualsBottomPx'] = $keyEqualsBounds.Bottom
+    }
+
+        $metaPath = Join-Path $evidenceDir ("device-$slug-$orientation.meta.json")
+        $meta | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $metaPath -Encoding UTF8
+        return [pscustomobject]$meta
+    }
+    finally {
+        $ErrorActionPreference = $prevEAP
+    }
+}
+
+# ---- main ----
+
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+if (-not $ManifestPath) { $ManifestPath = Join-Path $PSScriptRoot 'android-device-matrix.json' }
+if (-not (Test-Path $ManifestPath)) { throw "Manifest not found: $ManifestPath" }
+
+$AvdHome = Join-Path $RepoRoot '.android-device-matrix'
+$env:ANDROID_AVD_HOME = $AvdHome
+Write-Host "ANDROID_AVD_HOME = $AvdHome"
+
+$SdkRoot = Find-SdkRoot
+$Adb = Get-SdkTool $SdkRoot @('platform-tools\adb.exe')
+$Emulator = Get-SdkTool $SdkRoot @('emulator\emulator.exe')
+$DeployScript = Join-Path $PSScriptRoot 'Deploy-AndCapture.ps1'
+if (-not $Adb -or -not $Emulator) { throw 'adb or emulator not found.' }
+if (-not (Test-Path $DeployScript)) { throw "Deploy-AndCapture.ps1 missing at $DeployScript." }
+Write-Host "adb       = $Adb"
+Write-Host "emulator  = $Emulator"
+
+if (-not $Apk) {
+    $Apk = Join-Path $RepoRoot 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-x64\com.seongji.retroscicalc-Signed.apk'
+}
+if (-not (Test-Path $Apk)) {
+    throw "APK not found at $Apk. Build first: dotnet publish ... -p:EmbedAssembliesIntoApk=true -p:RuntimeIdentifier=android-x64 -p:AndroidPackageFormat=apk -c Debug"
+}
+Write-Host "apk       = $Apk"
+
+$manifest = Get-Content $ManifestPath -Raw | ConvertFrom-Json
+if ($Slugs -and $Slugs.Count -gt 0) {
+    # Accept either "-Slugs a,b,c" (single comma-joined string from bash) or a real array.
+    $slugSet = @($Slugs | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $manifest = @($manifest | Where-Object { $slugSet -contains $_.slug })
+    Write-Host "Slug filter: $($slugSet -join ', ')  -> $($manifest.Count) entries"
+}
+$today = Get-Date -Format 'yyyy-MM-dd'
+$evidenceDir = Join-Path $RepoRoot ("docs\quality\ui-evidence\$today")
+if (-not (Test-Path $evidenceDir)) { New-Item -ItemType Directory -Path $evidenceDir | Out-Null }
+$runlogPath = Join-Path $evidenceDir 'android-device-matrix-runlog.json'
+Write-Host "evidence  = $evidenceDir"
+Write-Host ''
+
+$runStart = Get-Date
+$results = New-Object System.Collections.Generic.List[object]
+
+foreach ($entry in $manifest) {
+    $slug = $entry.slug
+    $avd = $entry.avdName
+    $row = [ordered]@{
+        slug        = $slug
+        avdName     = $avd
+        label       = $entry.label
+        startTime   = (Get-Date).ToString('o')
+        status      = 'started'
+        portraitBasic = $null
+        portraitSci   = $null
+        landscapeBasic = $null
+        landscapeSci   = $null
+        portraitBasicMeta  = $null
+        portraitSciMeta    = $null
+        landscapeBasicMeta = $null
+        landscapeSciMeta   = $null
+        bootSeconds = $null
+        captureSeconds = $null
+        totalSeconds = $null
+        dumpCalls   = $null
+        notes       = @()
+    }
+
+    $modelStart = Get-Date
+    Write-Host "==> $slug ($avd)"
+
+    if ($DryRun) {
+        Write-Host '    DryRun: would boot, capture portrait+landscape, kill.'
+        $row.status = 'dryrun'
+        $results.Add([pscustomobject]$row)
+        continue
+    }
+
+    try {
+        # Kill any running emulator.
+        & $Adb devices 2>$null | Out-Null
+        $existing = (& $Adb devices) | Where-Object { $_ -match '^emulator-\d+\s' }
+        foreach ($line in $existing) {
+            $serial = ($line -split '\s+')[0]
+            Write-Host "    killing existing emulator $serial"
+            & $Adb -s $serial emu kill 2>$null | Out-Null
+        }
+        Start-Sleep -Seconds 6
+
+        # Boot target AVD. -skip-adb-auth bypasses the "Allow USB debugging?" dialog entirely.
+        # Default is headless (-no-window) so the matrix does not pop GUI windows on the user's
+        # desktop. Use -Headed to override (debugging only).
+        $bootMode = if ($Headed) { 'headed' } else { 'headless' }
+        Write-Host "    booting $avd (no-snapshot-load, skip-adb-auth, $bootMode)"
+        $bootStart = Get-Date
+        $emuArgs = @('-avd', $avd, '-no-snapshot-load', '-no-boot-anim', '-skip-adb-auth')
+        if (-not $Headed) { $emuArgs += '-no-window' }
+        $emuProc = Start-Process -FilePath $Emulator -ArgumentList $emuArgs -PassThru
+        # Wait until adb sees a device.
+        $deadline = (Get-Date).AddMinutes(5)
+        $serial = $null
+        while ((Get-Date) -lt $deadline) {
+            Start-Sleep -Seconds 4
+            $devLines = @((& $Adb devices) | Where-Object { $_ -match '^emulator-\d+\s+device' })
+            if ($devLines.Count -gt 0) {
+                $serial = ($devLines[0] -split '\s+')[0]
+                break
+            }
+        }
+        if (-not $serial) { throw 'emulator did not connect within 5 minutes.' }
+        Write-Host "    serial: $serial"
+
+        if (-not (Wait-Boot $Adb $serial 300)) { throw 'sys.boot_completed did not reach 1 within 5 minutes.' }
+        Write-Host '    boot complete; settling system UI 22s...'
+        Start-Sleep -Seconds 22
+        $row.bootSeconds = [math]::Round(((Get-Date) - $bootStart).TotalSeconds, 1)
+
+        # Read dp size.
+        $wmSize = ((& $Adb -s $serial shell wm size) -join '').Trim()
+        $wmDensity = ((& $Adb -s $serial shell wm density) -join '').Trim()
+        $row.wmSize = $wmSize
+        $row.wmDensity = $wmDensity
+        Write-Host "    $wmSize | $wmDensity"
+
+        $densityMatch = if ($wmDensity -match '(\d+)\s*$') { [int]$matches[1] } else { 0 }
+
+        # Wait for PackageManager to actually be ready — `sys.boot_completed=1` only signals init,
+        # not that the package service is accepting installs. Without this, `adb install` races and
+        # dies with "Failure calling service package: Broken pipe (32)" especially when the System UI
+        # ANRs during the settle window.
+        $pmReady = $false
+        for ($pmAttempt = 1; $pmAttempt -le 30 -and -not $pmReady; $pmAttempt++) {
+            $pmCheck = (& $Adb -s $serial shell pm path android 2>&1 | Out-String).Trim()
+            if ($pmCheck -match '^package:') { $pmReady = $true; break }
+            Start-Sleep -Seconds 2
+        }
+        if (-not $pmReady) {
+            Write-Host "    WARNING: pm path android never returned a package after 60s; proceeding anyway"
+        } else {
+            Write-Host "    package manager ready"
+        }
+
+        # A3 from plan: confirm SurfaceFlinger (SystemUI render pipeline) is alive before install.
+        # If render thread is wedged we'll hit System UI ANR mid-install. `dumpsys SurfaceFlinger`
+        # is cheap (no uiautomator dump) and the presence of a "GLES" line means GPU init succeeded.
+        $sfReady = $false
+        for ($sfAttempt = 1; $sfAttempt -le 5 -and -not $sfReady; $sfAttempt++) {
+            $sfOut = (& $Adb -s $serial shell dumpsys SurfaceFlinger 2>&1 | Out-String)
+            if ($sfOut -match 'GLES:') { $sfReady = $true; break }
+            Start-Sleep -Seconds 4
+        }
+        if ($sfReady) { Write-Host '    SurfaceFlinger ready' } else { Write-Host '    WARNING: SurfaceFlinger never reported GLES; proceeding with extra settle' ; Start-Sleep -Seconds 20 }
+        Start-Sleep -Seconds 5
+
+        # Pre-install ANR guard: if System UI has already ANR'd at this point, wait it out (no taps).
+        Handle-SystemUiAnr $Adb $serial | Out-Null
+
+        # Install APK with retry on broken-pipe / package-service failures.
+        $installSuccess = $false
+        for ($installAttempt = 1; $installAttempt -le 3 -and -not $installSuccess; $installAttempt++) {
+            $installOut = & $Adb -s $serial install --no-incremental -r $Apk 2>&1
+            $installJoined = ($installOut | Out-String).Trim()
+            if ($installJoined -match 'Success') {
+                $installSuccess = $true
+                break
+            }
+            Write-Host ("    install attempt {0} failed: {1}" -f $installAttempt, $installJoined)
+            if ($installAttempt -lt 3) {
+                # Broken pipe / package-service failure → System UI may have ANR'd. Wait it out first
+                # (Handle-SystemUiAnr does a 30s settle), THEN re-poll PackageManager, then retry.
+                Handle-SystemUiAnr $Adb $serial | Out-Null
+                for ($recheck = 1; $recheck -le 15; $recheck++) {
+                    $pmCheck = (& $Adb -s $serial shell pm path android 2>&1 | Out-String).Trim()
+                    if ($pmCheck -match '^package:') { break }
+                    Start-Sleep -Seconds 2
+                }
+            }
+        }
+        if (-not $installSuccess) {
+            Write-Host "    install failed after 3 attempts: $installJoined"
+            throw 'install failed'
+        }
+        Write-Host '    apk installed'
+
+        # Launch app — simple linear flow that mirrors what works manually.
+        # Large/Fold-class AVDs frequently throw a "System UI isn't responding" ANR right after
+        # launch, which steals focus back from our app. Tapping 'Wait' usually clears it but the
+        # dialog can re-appear before our focus re-check. Loop more aggressively: per launch
+        # attempt, poll focus up to 8 times, dismissing any ANR between polls and waiting longer
+        # each iteration so the System UI thread can settle.
+        $captureStart = Get-Date
+        $launchOk = $false
+        for ($attempt = 1; $attempt -le 3 -and -not $launchOk; $attempt++) {
+            & $Adb -s $serial shell am force-stop com.seongji.retroscicalc 2>$null | Out-Null
+            Start-Sleep -Seconds 2
+            # Pre-empt any lingering System UI ANR before re-launching (30s settle, no immediate tap).
+            Handle-SystemUiAnr $Adb $serial | Out-Null
+            $launch = & $Adb -s $serial shell am start -W -n 'com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity' 2>&1
+            $launchSummary = (($launch | Select-String 'Status|TotalTime|WaitTime') -join ' ')
+            Write-Host ("    launch attempt {0}: {1}" -f $attempt, $launchSummary)
+
+            $focusOnApp = $false
+            for ($poll = 1; $poll -le 8 -and -not $focusOnApp; $poll++) {
+                Start-Sleep -Seconds 5
+                $focusText = Get-Focus $Adb $serial
+                if ($focusText -match 'com\.seongji\.retroscicalc') {
+                    Write-Host ("    focus on app (poll {0}): {1}" -f $poll, $focusText)
+                    $focusOnApp = $true
+                    break
+                }
+                Write-Host ("    poll {0} focus: {1}" -f $poll, $focusText)
+                if ($focusText -match 'Application Not Responding|systemui') {
+                    # System UI ANR — wait 30s for SystemUI to recover before tapping (A2 guard).
+                    Handle-SystemUiAnr $Adb $serial | Out-Null
+                    # Re-foreground our app once the ANR clears.
+                    & $Adb -s $serial shell am start -n 'com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity' 2>$null | Out-Null
+                } elseif ($focusText -match 'launcher\.NexusLauncher') {
+                    # Launcher came up — just re-foreground the app, no need to dump UI.
+                    & $Adb -s $serial shell am start -n 'com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity' 2>$null | Out-Null
+                }
+            }
+
+            if ($focusOnApp) {
+                # Dismiss welcome coachmark via uiautomator (cache-aware; only taps Got it / Allow etc).
+                Dismiss-SystemDialogs $Adb $serial
+                Start-Sleep -Seconds 2
+                $focusText2 = Get-Focus $Adb $serial
+                if ($focusText2 -match 'com\.seongji\.retroscicalc') {
+                    $launchOk = $true
+                    break
+                }
+                Write-Host "    focus lost after dismiss: $focusText2"
+            }
+            Start-Sleep -Seconds 3
+        }
+        if (-not $launchOk) { throw 'app did not gain focus after 3 attempts.' }
+
+        # Label uses kebab-case (Deploy-AndCapture enforces lower/digits/dash only).
+        $slugKebab = $slug.Replace('_','-')
+        $labelBasic = "device-$slugKebab-basic"
+        $labelSci   = "device-$slugKebab-sci"
+
+        # Helper: invoke Deploy-AndCapture without letting its adb-pull stderr propagate as fatal here.
+        $invokeCapture = {
+            param($script, $label)
+            $prev = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+            try {
+                & powershell -NoProfile -ExecutionPolicy Bypass -File $script -Action capture -Target emulator -Label $label *>&1 | Where-Object { $_ -match 'docs/quality|portrait|landscape|->' } | ForEach-Object { Write-Host "      $_" }
+            }
+            finally {
+                $ErrorActionPreference = $prev
+            }
+        }
+
+        # Helper: locate the just-written capture by label and orientation suffix.
+        $findCapture = {
+            param($prefix, $orientation)
+            $hit = (Get-ChildItem $evidenceDir -Filter ("$prefix-*-$orientation.png") -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1)
+            if (-not $hit) {
+                $hit = (Get-ChildItem $evidenceDir -Filter ("$prefix-*-current.png") -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1)
+            }
+            return $hit
+        }
+
+        # Capture sequence: portrait basic → portrait SCI+ → landscape SCI+ → landscape basic.
+        # Toggle SCI twice and rotate once (rotation is expensive; this minimises both).
+
+        # 1) Portrait, Basic mode.
+        Write-Host '    capturing portrait (Basic)...'
+        Force-Rotation $Adb $serial 0
+        Start-Sleep -Seconds 3
+        & $invokeCapture $DeployScript $labelBasic
+        $hit = & $findCapture $labelBasic 'portrait'
+        if ($hit) { $row.portraitBasic = $hit.FullName }
+        try { $row.portraitBasicMeta = Extract-Meta $Adb $serial "$slugKebab-basic" 'portrait' $evidenceDir $densityMatch } catch { Write-Host "    portrait-basic meta extract warning: $_" }
+
+        # 2) Toggle SCI on → portrait SCI+ capture.
+        Write-Host '    toggling SCI on...'
+        if (-not (Tap-SciToggle $Adb $serial)) { Write-Host "    WARNING: SCI toggle button not found in portrait" }
+        Start-Sleep -Seconds 2
+        Write-Host '    capturing portrait (SCI+)...'
+        & $invokeCapture $DeployScript $labelSci
+        $hit = & $findCapture $labelSci 'portrait'
+        if ($hit) { $row.portraitSci = $hit.FullName }
+        try { $row.portraitSciMeta = Extract-Meta $Adb $serial "$slugKebab-sci" 'portrait' $evidenceDir $densityMatch } catch { Write-Host "    portrait-sci meta extract warning: $_" }
+
+        # 3) Rotate to landscape (still in SCI+ mode) → landscape SCI+ capture.
+        Write-Host '    capturing landscape (SCI+)...'
+        Force-Rotation $Adb $serial 1
+        Start-Sleep -Seconds 4
+        & $invokeCapture $DeployScript $labelSci
+        $hit = & $findCapture $labelSci 'landscape'
+        if ($hit) { $row.landscapeSci = $hit.FullName }
+        try { $row.landscapeSciMeta = Extract-Meta $Adb $serial "$slugKebab-sci" 'landscape' $evidenceDir $densityMatch } catch { Write-Host "    landscape-sci meta extract warning: $_" }
+
+        # 4) Toggle SCI off → landscape basic capture.
+        Write-Host '    toggling SCI off...'
+        if (-not (Tap-SciToggle $Adb $serial)) { Write-Host "    WARNING: SCI toggle button not found in landscape" }
+        Start-Sleep -Seconds 2
+        Write-Host '    capturing landscape (Basic)...'
+        & $invokeCapture $DeployScript $labelBasic
+        $hit = & $findCapture $labelBasic 'landscape'
+        if ($hit) { $row.landscapeBasic = $hit.FullName }
+        try { $row.landscapeBasicMeta = Extract-Meta $Adb $serial "$slugKebab-basic" 'landscape' $evidenceDir $densityMatch } catch { Write-Host "    landscape-basic meta extract warning: $_" }
+
+        # Restore portrait + auto rotation for next AVD cleanliness.
+        Force-Rotation $Adb $serial 0
+        & $Adb -s $serial shell settings put system accelerometer_rotation 1 2>$null | Out-Null
+
+        $row.captureSeconds = [math]::Round(((Get-Date) - $captureStart).TotalSeconds, 1)
+        $row.status = 'ok'
+    }
+    catch {
+        Write-Host "    FAILED: $_"
+        $row.status = 'failed'
+        $row.notes += $_.ToString()
+    }
+    finally {
+        # Record uiautomator dump count for this serial (diagnostic for plan's "<=7 dumps/AVD" goal).
+        if ($serial -and $script:DumpCallCount.ContainsKey($serial)) {
+            $row.dumpCalls = $script:DumpCallCount[$serial]
+            Write-Host ("    uiautomator dump calls this AVD: {0}" -f $row.dumpCalls)
+        }
+        if ($serial) { Reset-UiDumpCache $serial }
+        # Kill emulator before next: try graceful adb emu kill, then process kill, then any stray emulator.exe.
+        Write-Host '    killing emulator...'
+        try {
+            $devLines = @((& $Adb devices) | Where-Object { $_ -match '^emulator-\d+\s+device' })
+            foreach ($line in $devLines) {
+                $s = ($line -split '\s+')[0]
+                & $Adb -s $s emu kill 2>$null | Out-Null
+            }
+        } catch {}
+        Start-Sleep -Seconds 2
+        if ($emuProc -and -not $emuProc.HasExited) {
+            try { $emuProc.Kill() } catch {}
+        }
+        # Last resort: any stray emulator.exe process still around (e.g., from boot timeout).
+        Get-Process -Name 'emulator','qemu-system-x86_64' -ErrorAction SilentlyContinue | ForEach-Object {
+            try { $_.Kill() } catch {}
+        }
+        Start-Sleep -Seconds 5
+        $row.totalSeconds = [math]::Round(((Get-Date) - $modelStart).TotalSeconds, 1)
+        $results.Add([pscustomobject]$row)
+        Write-Host "    done in $($row.totalSeconds)s (status=$($row.status))"
+        Write-Host ''
+        # Reset per-model vars.
+        $serial = $null
+        $emuProc = $null
+    }
+}
+
+$runEnd = Get-Date
+$totalMin = [math]::Round(($runEnd - $runStart).TotalMinutes, 1)
+
+$mergedResults = New-Object System.Collections.Generic.List[object]
+if ($Slugs -and $Slugs.Count -gt 0 -and (Test-Path $runlogPath)) {
+    try {
+        $prior = Get-Content $runlogPath -Raw | ConvertFrom-Json
+        $newSlugs = $results | ForEach-Object { $_.slug }
+        foreach ($p in $prior.results) {
+            if ($newSlugs -notcontains $p.slug) { $mergedResults.Add($p) }
+        }
+    } catch {}
+}
+foreach ($r in $results) { $mergedResults.Add($r) }
+
+$runlog = [ordered]@{
+    apk         = $Apk
+    runStart    = $runStart.ToString('o')
+    runEnd      = $runEnd.ToString('o')
+    totalMinutes = $totalMin
+    avdHome     = $AvdHome
+    results     = $mergedResults
+}
+$runlog | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $runlogPath -Encoding UTF8
+
+# --- Auto-generate android-device-matrix-report.md from runlog (SSOT 9.7 obligation) ---
+function New-MatrixReport {
+    param(
+        [Parameter(Mandatory)] [object]$RunLog,
+        [Parameter(Mandatory)] [string]$EvidenceDir,
+        [Parameter(Mandatory)] [string]$ReportPath
+    )
+
+    $verdictForCapture = {
+        param([string]$capPath)
+        if (-not $capPath) { return 'MISSING' }
+        $full = if ([System.IO.Path]::IsPathRooted($capPath)) { $capPath } else { Join-Path $EvidenceDir ([System.IO.Path]::GetFileName($capPath)) }
+        if (Test-Path -LiteralPath $full) {
+            $info = Get-Item -LiteralPath $full
+            if ($info.Length -gt 1024) { return 'OK' } else { return 'EMPTY' }
+        }
+        return 'MISSING'
+    }
+
+    $emojiFor = { param($v) switch ($v) { 'OK' { 'OK' } 'EMPTY' { 'WARN' } 'MISSING' { 'FAIL' } default { 'UNK' } } }
+
+    $lines = New-Object System.Collections.Generic.List[string]
+    $today = Get-Date -Format 'yyyy-MM-dd'
+    $lines.Add("# Android Device Matrix Report — $today")
+    $lines.Add('')
+    $lines.Add("**Generated:** " + (Get-Date).ToString('o'))
+    $lines.Add("**Runlog:** [android-device-matrix-runlog.json](android-device-matrix-runlog.json)")
+    if ($RunLog.apk) { $lines.Add("**APK:** ``$($RunLog.apk)``") }
+    if ($RunLog.totalMinutes) { $lines.Add("**Total run:** $($RunLog.totalMinutes) min") }
+    $lines.Add('')
+
+    $okCount = 0
+    $failCount = 0
+    $warnCount = 0
+    $missingCount = 0
+    $highDumpCount = 0
+    $models = @($RunLog.results)
+
+    $lines.Add('## Per-model verdict')
+    $lines.Add('')
+    $lines.Add('| Slug | Status | Portrait Basic | Portrait SCI+ | Landscape Basic | Landscape SCI+ | Boot s | Capture s | Dump calls |')
+    $lines.Add('|---|---|---|---|---|---|---|---|---|')
+
+    foreach ($r in $models) {
+        $pB = & $verdictForCapture $r.portraitBasic
+        $pS = & $verdictForCapture $r.portraitSci
+        $lB = & $verdictForCapture $r.landscapeBasic
+        $lS = & $verdictForCapture $r.landscapeSci
+        foreach ($v in @($pB, $pS, $lB, $lS)) {
+            switch ($v) {
+                'OK' { $okCount++ }
+                'WARN' { $warnCount++ }
+                'EMPTY' { $warnCount++ }
+                'MISSING' { $missingCount++ }
+            }
+        }
+        if ($r.status -eq 'failed') { $failCount++ }
+        $dumpNote = if ($null -ne $r.dumpCalls -and $r.dumpCalls -gt 7) { "$($r.dumpCalls) HIGH" } else { "$($r.dumpCalls)" }
+        if ($null -ne $r.dumpCalls -and $r.dumpCalls -gt 7) { $highDumpCount++ }
+        $lines.Add("| $($r.slug) | $($r.status) | $(& $emojiFor $pB) | $(& $emojiFor $pS) | $(& $emojiFor $lB) | $(& $emojiFor $lS) | $($r.bootSeconds) | $($r.captureSeconds) | $dumpNote |")
+    }
+
+    $lines.Add('')
+    $lines.Add('## Aggregate')
+    $lines.Add('')
+    $lines.Add("- Captures OK: $okCount")
+    $lines.Add("- Captures with WARN (empty/small file): $warnCount")
+    $lines.Add("- Captures MISSING: $missingCount")
+    $lines.Add("- Failed model rows: $failCount")
+    $lines.Add("- Models exceeding 7 uiautomator dumps (SSOT 10.1 target): $highDumpCount")
+    $lines.Add('')
+
+    $failedSlugs = @($models | Where-Object { $_.status -eq 'failed' } | ForEach-Object { $_.slug })
+    if ($failedSlugs.Count -gt 0) {
+        $lines.Add('## Failed models — retry candidates')
+        $lines.Add('')
+        $lines.Add('```powershell')
+        $lines.Add("pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1 -Slugs $($failedSlugs -join ',')")
+        $lines.Add('```')
+        $lines.Add('')
+    }
+
+    $lines.Add('## Notes')
+    $lines.Add('')
+    $lines.Add('- This report is auto-generated by `Capture-AndroidDeviceMatrix.ps1` (SSOT 9.7).')
+    $lines.Add('- Visual verification (SCI vs SCI+ key presence, cropping, overlap) requires a human pass over the PNGs in this directory.')
+    $lines.Add('- For per-model notes see `android-device-matrix-runlog.json` field `notes[]`.')
+
+    [System.IO.File]::WriteAllLines($ReportPath, $lines, [System.Text.UTF8Encoding]::new($false))
+}
+
+$reportPath = Join-Path $evidenceDir 'android-device-matrix-report.md'
+try {
+    New-MatrixReport -RunLog $runlog -EvidenceDir $evidenceDir -ReportPath $reportPath
+    Write-Host "    Report: $reportPath"
+} catch {
+    Write-Warning "Matrix report generation failed: $($_.Exception.Message)"
+}
+
+Write-Host '==> Matrix complete'
+Write-Host "    Total: $totalMin min"
+Write-Host "    Results: $($results.Count) entries"
+Write-Host ("    OK: {0} | Failed: {1}" -f (($results | Where-Object status -eq 'ok').Count), (($results | Where-Object status -eq 'failed').Count))
+Write-Host "    Runlog: $runlogPath"
+
+# Print compact table.
+$results | ForEach-Object {
+    "{0,-32} {1,-8} pB={2} pS={3} lB={4} lS={5}" -f $_.slug, $_.status,
+        ([System.IO.Path]::GetFileName($_.portraitBasic)),
+        ([System.IO.Path]::GetFileName($_.portraitSci)),
+        ([System.IO.Path]::GetFileName($_.landscapeBasic)),
+        ([System.IO.Path]::GetFileName($_.landscapeSci))
+} | ForEach-Object { Write-Host "    $_" }

@@ -31,17 +31,17 @@ public sealed class ThemeService : IThemeService
     {
         CurrentTheme = theme;
         Preferences.Default.Set(ThemePreferenceKey, theme.ToString());
-        EnsureThemeApplied(theme);
+        EnsureThemeApplied(theme, forceReplace: true);
 
         ThemeChanged?.Invoke(this, new ThemeChangedEventArgs(theme));
     }
 
-    private static void EnsureThemeApplied(CalculatorTheme theme)
+    private static void EnsureThemeApplied(CalculatorTheme theme, bool forceReplace = false)
     {
         var resources = Application.Current?.Resources;
         if (resources is not null)
         {
-            ReplaceThemeDictionary(resources, theme);
+            ReplaceThemeDictionary(resources, theme, forceReplace);
         }
     }
 
@@ -53,9 +53,9 @@ public sealed class ThemeService : IThemeService
             : CalculatorTheme.ClassicGreen;
     }
 
-    private static void ReplaceThemeDictionary(ResourceDictionary resources, CalculatorTheme theme)
+    private static void ReplaceThemeDictionary(ResourceDictionary resources, CalculatorTheme theme, bool forceReplace)
     {
-        if (HasThemeDictionary(resources, theme))
+        if (!forceReplace && HasThemeDictionary(resources, theme))
         {
             return;
         }

@@ -21,6 +21,15 @@ public sealed class ThemeServiceStartupTests
         Assert.Contains("ThemeDictionaryNameKey", source, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void UserThemeSelectionForcesDictionaryReplacementEvenWhenThemeIsAlreadyMerged()
+    {
+        var source = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/Services/ThemeService.cs"));
+
+        Assert.Contains("EnsureThemeApplied(theme, forceReplace: true)", source, StringComparison.Ordinal);
+        Assert.Contains("if (!forceReplace && HasThemeDictionary(resources, theme))", source, StringComparison.Ordinal);
+    }
+
     private static string FindRepoFile(string relativePath)
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);

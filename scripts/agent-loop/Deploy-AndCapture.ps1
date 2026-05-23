@@ -9,7 +9,7 @@ script by calling dotnet publish / adb / aapt directly.
 
 [CmdletBinding()]
 param(
-    [ValidateSet('doctor','build','install','launch','run','stop','uninstall','packages','nav3','orientation','tap','capture','all')]
+    [ValidateSet('doctor','build','install','launch','run','stop','uninstall','packages','nav3','orientation','tap','capture','device-state','logcat','all')]
     [string]$Action = 'all',
 
     [ValidateSet('auto','emulator','galaxy','both')]
@@ -22,6 +22,8 @@ param(
     [int]$TapX = -1,
     [int]$TapY = -1,
     [string]$PackageId,
+    [string]$DeviceState,
+    [int]$LogcatLines = 400,
     [switch]$Both,
     [switch]$WarmLaunch,
     [switch]$SkipBuild,
@@ -49,6 +51,7 @@ $EvidenceRoot  = Join-Path $RepoRoot 'docs\quality\ui-evidence'
 $ApkRelArm64   = 'src\ScientificCalculator.Mobile\bin\Release\net9.0-android\android-arm64\com.seongji.retroscicalc-Signed.apk'
 $ApkRelUniversal = 'src\ScientificCalculator.Mobile\bin\Release\net9.0-android\com.seongji.retroscicalc-Signed.apk'
 $ApkDebugMulti = 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\com.seongji.retroscicalc-Signed.apk'
+$ApkDebugX64   = 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-x64\com.seongji.retroscicalc-Signed.apk'
 
 # --- Helpers ---------------------------------------------------------------
 
@@ -116,6 +119,7 @@ function Resolve-ApkForKind([string]$kind) {
     $cfg = Resolve-ConfigForKind $kind
     if ($kind -eq 'galaxy') { return (Join-Path $RepoRoot $ApkRelArm64) }
     if ($cfg -eq 'Release') { return (Join-Path $RepoRoot $ApkRelUniversal) }
+    if ($kind -eq 'emulator' -and $Action -eq 'run') { return (Join-Path $RepoRoot $ApkDebugX64) }
     return (Join-Path $RepoRoot $ApkDebugMulti)
 }
 
@@ -212,10 +216,10 @@ function Invoke-Build([string]$kind, [string]$deployMode) {
         $dotnetArgs += @('-p:RuntimeIdentifier=android-arm64', '-p:AndroidPackageFormat=apk')
     }
     elseif ($Action -eq 'run' -and $cfg -eq 'Debug' -and $deployMode -eq 'Embedded') {
-        $dotnetArgs += @('-p:EmbedAssembliesIntoApk=true', '-p:AndroidPackageFormat=apk')
+        $dotnetArgs += @('-p:RuntimeIdentifier=android-x64', '-p:EmbedAssembliesIntoApk=true', '-p:AndroidPackageFormat=apk')
     }
     elseif ($Action -eq 'run' -and $cfg -eq 'Debug' -and $deployMode -eq 'FastDeployment') {
-        $dotnetArgs += @('-p:AndroidPackageFormat=apk')
+        $dotnetArgs += @('-p:RuntimeIdentifier=android-x64', '-p:AndroidPackageFormat=apk')
     }
     Write-Step "Build [$kind / $cfg]"
     Write-Info "deploy mode: $deployMode"
@@ -234,6 +238,71 @@ function Invoke-Install([string]$serial, [string]$kind) {
     Write-Info "apk: $apk"
     if ($DryRun) { return 0 }
     return Invoke-TimedProcess { & $AdbPath -s $serial install --no-incremental -r $apk }
+}
+
+function Test-PackageInstalled([string]$serial) {
+    $result = & $AdbPath -s $serial shell pm list packages $Package 2>$null
+    if ($null -eq $result) { return $false }
+    $joined = ($result -join "`n").Trim()
+    return ($joined -match ("(?m)^package:" + [regex]::Escape($Package) + '\s*$'))
+}
+
+function Get-EmulatorAvdName([string]$serial) {
+    $out = & $AdbPath -s $serial emu avd name 2>$null
+    if ($null -eq $out) { return $null }
+    $lines = @($out)
+    foreach ($line in $lines) {
+        $text = ($line -as [string]).Trim()
+        if (-not $text) { continue }
+        if ($text -eq 'OK' -or $text -match '^OK$') { continue }
+        return $text
+    }
+    return $null
+}
+
+function Invoke-EmuColdBoot([string]$serial) {
+    $avd = Get-EmulatorAvdName $serial
+    if (-not $avd) {
+        Write-Warn2 "stale-snapshot: could not resolve AVD name for $serial; skipping cold-boot."
+        return $false
+    }
+    Write-Warn2 "stale-snapshot recovery: cold-booting AVD '$avd' (no-snapshot-load)."
+    $emuPath = $null
+    $sdkRoots = @($env:ANDROID_SDK_ROOT, $env:ANDROID_HOME, (Join-Path $env:LOCALAPPDATA 'Android\Sdk')) | Where-Object { $_ }
+    foreach ($root in $sdkRoots) {
+        $candidate = Join-Path $root 'emulator\emulator.exe'
+        if (Test-Path $candidate) { $emuPath = $candidate; break }
+    }
+    if (-not $emuPath) {
+        Write-Warn2 'stale-snapshot: emulator.exe not found in ANDROID_SDK_ROOT/ANDROID_HOME/LOCALAPPDATA; aborting cold-boot.'
+        return $false
+    }
+    & $AdbPath -s $serial emu kill 2>$null | Out-Null
+    Start-Sleep -Seconds 5
+    Start-Process -FilePath $emuPath -ArgumentList @('-avd', $avd, '-no-snapshot-load', '-no-boot-anim') -PassThru | Out-Null
+    $deadline = (Get-Date).AddMinutes(5)
+    $newSerial = $null
+    while ((Get-Date) -lt $deadline) {
+        Start-Sleep -Seconds 4
+        $devLines = @((& $AdbPath devices) | Where-Object { $_ -match '^emulator-\d+\s+device' })
+        if ($devLines.Count -gt 0) {
+            $newSerial = ($devLines[0] -split '\s+')[0]
+            break
+        }
+    }
+    if (-not $newSerial) {
+        Write-Warn2 'stale-snapshot: emulator did not reconnect within 5 minutes.'
+        return $false
+    }
+    $bootDeadline = (Get-Date).AddMinutes(5)
+    while ((Get-Date) -lt $bootDeadline) {
+        $bc = ((& $AdbPath -s $newSerial shell getprop sys.boot_completed 2>$null) -join '').Trim()
+        if ($bc -eq '1') { break }
+        Start-Sleep -Seconds 3
+    }
+    Write-Info 'stale-snapshot: cold-boot complete; settling system UI 22s before relaunch.'
+    Start-Sleep -Seconds 22
+    return $true
 }
 
 function Get-RemoteFastDeploymentApkHash([string]$serial) {
@@ -522,6 +591,50 @@ function Invoke-EmulatorOrientationUnlocked([string]$serial, [string]$kind) {
     return $exit
 }
 
+function Invoke-EmulatorDeviceState([string]$serial, [string]$kind) {
+    if ($kind -ne 'emulator') {
+        Write-Error 'device-state is only allowed on emulator targets.'
+        return 4
+    }
+
+    if (-not $DeviceState) {
+        Write-Error '-DeviceState is required. Use fold, unfold, print, reset, or a numeric state id from print.'
+        return 4
+    }
+
+    Write-Step "Device state [$kind $serial]"
+    if ($DryRun) { return 0 }
+    if ($DeviceState -eq 'print') {
+        & $AdbPath -s $serial shell cmd device_state print-states | Out-Host
+        return $LASTEXITCODE
+    }
+
+    if ($DeviceState -eq 'fold' -or $DeviceState -eq 'unfold') {
+        & $AdbPath -s $serial emu $DeviceState | Out-Host
+        return $LASTEXITCODE
+    }
+
+    if ($DeviceState -eq 'reset') {
+        & $AdbPath -s $serial shell cmd device_state state reset | Out-Host
+        return $LASTEXITCODE
+    }
+
+    if ($DeviceState -notmatch '^\d+$') {
+        Write-Error "-DeviceState must be fold, unfold, print, reset, or a numeric state id. Got: $DeviceState"
+        return 4
+    }
+
+    & $AdbPath -s $serial shell cmd device_state state $DeviceState | Out-Host
+    return $LASTEXITCODE
+}
+
+function Invoke-Logcat([string]$serial, [string]$kind) {
+    Write-Step "Logcat [$kind $serial]"
+    if ($DryRun) { return 0 }
+    & $AdbPath -s $serial logcat -d -t $LogcatLines AndroidRuntime:E mono-rt:E DOTNET:E monodroid:E ActivityTaskManager:I ActivityManager:I *:S | Out-Host
+    return $LASTEXITCODE
+}
+
 function Invoke-Tap([string]$serial, [string]$kind) {
     if ($TapX -lt 0 -or $TapY -lt 0) {
         Write-Error '-TapX and -TapY are required for -Action tap.'
@@ -679,6 +792,8 @@ foreach ($p in $picks) {
         packagesExit  = $null
         nav3Exit      = $null
         orientationExit = $null
+        deviceStateExit = $null
+        logcatExit    = $null
         tapExit       = $null
         captureExit   = $null
         buildSeconds  = $null
@@ -694,6 +809,20 @@ foreach ($p in $picks) {
         fallbackInstallSeconds = $null
         fallbackSyncSeconds = $null
         fallbackLaunchSeconds = $null
+        staleSnapshotRecovered = $false
+    }
+
+    if ($Action -eq 'run' -and $kind -eq 'emulator' -and $deployMode -eq 'FastDeployment' -and -not $DryRun) {
+        if (-not (Test-PackageInstalled $serial)) {
+            Write-Warn2 "$Package not installed; auto-falling back to Embedded for first install (FastDeployment first-install guard)."
+            $deployMode = 'Embedded'
+            $row.deployMode = 'Embedded'
+            $row.fallbackUsed = $true
+            $row.fallbackReason = 'FastDeployment first-install fallback: package not present on device.'
+            $row.fastDeployCacheHit = $false
+            $apk = Resolve-ApkForKind $kind
+            $row.apk = (Resolve-Path -Path $apk -ErrorAction SilentlyContinue | ForEach-Object Path) -as [string]
+        }
     }
 
     $modeExit = Assert-DebugDeployModeAllowed $kind
@@ -783,6 +912,19 @@ foreach ($p in $picks) {
             $row.launchSeconds = $script:LastStepSeconds
             $row.androidTotalTimeMs = $script:LastAndroidTotalTimeMs
             $row.androidWaitTimeMs = $script:LastAndroidWaitTimeMs
+            if ($kind -eq 'emulator' -and -not $row.staleSnapshotRecovered -and ($row.launchSeconds -ne $null) -and ($row.launchSeconds -gt 20)) {
+                Write-Warn2 ("Launch took {0:n1}s (>20s); suspected stale snapshot. Attempting cold-boot recovery (1x)." -f $row.launchSeconds)
+                if (Invoke-EmuColdBoot $serial) {
+                    $row.staleSnapshotRecovered = $true
+                    if ($Action -in 'install','run','all') {
+                        & $AdbPath -s $serial install --no-incremental -r $apk | Out-Null
+                    }
+                    $row.launchExit = Invoke-Launch $serial $kind
+                    $row.launchSeconds = $script:LastStepSeconds
+                    $row.androidTotalTimeMs = $script:LastAndroidTotalTimeMs
+                    $row.androidWaitTimeMs = $script:LastAndroidWaitTimeMs
+                }
+            }
             if ($Action -eq 'run' -and $deployMode -eq 'FastDeployment') {
                 $failureReason = Test-LaunchFailure $serial
                 if ($failureReason) {
@@ -822,6 +964,14 @@ foreach ($p in $picks) {
         $row.orientationExit = Invoke-EmulatorOrientationUnlocked $serial $kind
         if ($row.orientationExit -ne 0) { if (4 -gt $worstExit) { $worstExit = 4 } }
     }
+    elseif ($Action -eq 'device-state') {
+        $row.deviceStateExit = Invoke-EmulatorDeviceState $serial $kind
+        if ($row.deviceStateExit -ne 0) { if (4 -gt $worstExit) { $worstExit = 4 } }
+    }
+    elseif ($Action -eq 'logcat') {
+        $row.logcatExit = Invoke-Logcat $serial $kind
+        if ($row.logcatExit -ne 0) { if (4 -gt $worstExit) { $worstExit = 4 } }
+    }
     elseif ($Action -eq 'tap') {
         $row.tapExit = Invoke-Tap $serial $kind
         if ($row.tapExit -ne 0) { if (5 -gt $worstExit) { $worstExit = 5 } }
@@ -841,8 +991,8 @@ Save-LastRun $Action $results $captures
 Write-Host ''
 Write-Step 'Summary'
 foreach ($r in $results) {
-    Write-Host ("    {0,-9} {1,-18} cfg={2,-7} mode={3,-14} build={4} install={5} launch={6} stop={7} uninstall={8} packages={9} nav3={10} orientation={11} tap={12} capture={13}" -f `
-        $r.target, $r.serial, $r.configuration, $r.deployMode, $r.buildExit, $r.installExit, $r.launchExit, $r.stopExit, $r.uninstallExit, $r.packagesExit, $r.nav3Exit, $r.orientationExit, $r.tapExit, $r.captureExit)
+    Write-Host ("    {0,-9} {1,-18} cfg={2,-7} mode={3,-14} build={4} install={5} launch={6} stop={7} uninstall={8} packages={9} nav3={10} orientation={11} deviceState={12} logcat={13} tap={14} capture={15}" -f `
+        $r.target, $r.serial, $r.configuration, $r.deployMode, $r.buildExit, $r.installExit, $r.launchExit, $r.stopExit, $r.uninstallExit, $r.packagesExit, $r.nav3Exit, $r.orientationExit, $r.deviceStateExit, $r.logcatExit, $r.tapExit, $r.captureExit)
     if ($null -ne $r.buildSeconds -or $null -ne $r.installSeconds -or $null -ne $r.syncSeconds -or $null -ne $r.launchSeconds) {
         Write-Host ("      timing: build={0} install={1} sync={2} launch={3}" -f (Format-StepSeconds $r.buildSeconds), (Format-StepSeconds $r.installSeconds), (Format-StepSeconds $r.syncSeconds), (Format-StepSeconds $r.launchSeconds)) -ForegroundColor DarkGray
     }

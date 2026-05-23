@@ -25,3 +25,6 @@ coverage-report/
 # Agent loop runtime state (keep the directory via .gitkeep)
 .agent-loop/*
 !.agent-loop/.gitkeep
+
+# Android device matrix AVDs (~58GB; stored in project per user request)
+.android-device-matrix/

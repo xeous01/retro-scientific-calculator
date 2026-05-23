@@ -22,50 +22,98 @@
     <Grid Padding="6,6,6,8">
         <Grid x:Name="LargeScreenHost"
               ColumnDefinitions="*,0"
+              RowDefinitions="*"
               ColumnSpacing="0"
+              RowSpacing="0"
               HorizontalOptions="Fill"
               VerticalOptions="Fill">
             <VisualStateManager.VisualStateGroups>
                 <VisualStateGroup x:Name="ScreenSize">
-                    <VisualState x:Name="PhoneScreen">
+                    <VisualState x:Name="CompactPortrait">
                         <VisualState.StateTriggers>
-                            <StateTrigger IsActive="{Binding IsLargeScreen, Converter={StaticResource InvertedBoolConverter}}" />
+                            <StateTrigger IsActive="{Binding IsCompactPortrait}" />
                         </VisualState.StateTriggers>
                         <VisualState.Setters>
                             <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="*,0" />
+                            <Setter TargetName="LargeScreenHost" Property="RowDefinitions" Value="*" />
                             <Setter TargetName="LargeScreenHost" Property="ColumnSpacing" Value="0" />
+                            <Setter TargetName="LargeScreenHost" Property="RowSpacing" Value="0" />
                             <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Fill" />
+                            <Setter TargetName="CalculatorShell" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="CalculatorShell" Property="Grid.Column" Value="0" />
                             <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="10000" />
                             <Setter TargetName="CalculatorShell" Property="WidthRequest" Value="-1" />
                             <Setter TargetName="CalculatorShell" Property="HorizontalOptions" Value="Fill" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="Grid.Column" Value="1" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="MaximumWidthRequest" Value="200" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="HeightRequest" Value="-1" />
                             <Setter TargetName="LargeScreenSidePanel" Property="IsVisible" Value="False" />
                         </VisualState.Setters>
                     </VisualState>
-                    <VisualState x:Name="LargeScreen">
+                    <VisualState x:Name="FoldPortraitSplit">
                         <VisualState.StateTriggers>
-                            <StateTrigger IsActive="{Binding IsLargePortrait}" />
+                            <StateTrigger IsActive="{Binding IsFoldPortraitSplit}" />
                         </VisualState.StateTriggers>
                         <VisualState.Setters>
-                            <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="Auto,0" />
-                            <Setter TargetName="LargeScreenHost" Property="ColumnSpacing" Value="0" />
-                            <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Center" />
-                            <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="720" />
-                            <Setter TargetName="CalculatorShell" Property="WidthRequest" Value="-1" />
-                            <Setter TargetName="CalculatorShell" Property="HorizontalOptions" Value="Center" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="IsVisible" Value="False" />
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="LargeLandscape">
-                        <VisualState.StateTriggers>
-                            <StateTrigger IsActive="{Binding IsLargeLandscape}" />
-                        </VisualState.StateTriggers>
-                        <VisualState.Setters>
-                            <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="600,200" />
+                            <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="*,*" />
+                            <Setter TargetName="LargeScreenHost" Property="RowDefinitions" Value="*" />
                             <Setter TargetName="LargeScreenHost" Property="ColumnSpacing" Value="8" />
-                            <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Center" />
-                            <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="600" />
-                            <Setter TargetName="CalculatorShell" Property="WidthRequest" Value="600" />
+                            <Setter TargetName="LargeScreenHost" Property="RowSpacing" Value="0" />
+                            <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Fill" />
+                            <Setter TargetName="CalculatorShell" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="CalculatorShell" Property="Grid.Column" Value="0" />
+                            <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="10000" />
+                            <Setter TargetName="CalculatorShell" Property="WidthRequest" Value="-1" />
                             <Setter TargetName="CalculatorShell" Property="HorizontalOptions" Value="Fill" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="Grid.Column" Value="1" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="MaximumWidthRequest" Value="10000" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="HeightRequest" Value="-1" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="IsVisible" Value="True" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="CompactLandscape">
+                        <VisualState.StateTriggers>
+                            <StateTrigger IsActive="{Binding IsCompactLandscape}" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="*" />
+                            <Setter TargetName="LargeScreenHost" Property="RowDefinitions" Value="*" />
+                            <Setter TargetName="LargeScreenHost" Property="ColumnSpacing" Value="0" />
+                            <Setter TargetName="LargeScreenHost" Property="RowSpacing" Value="0" />
+                            <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Fill" />
+                            <Setter TargetName="CalculatorShell" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="CalculatorShell" Property="Grid.Column" Value="0" />
+                            <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="10000" />
+                            <Setter TargetName="CalculatorShell" Property="WidthRequest" Value="-1" />
+                            <Setter TargetName="CalculatorShell" Property="HorizontalOptions" Value="Fill" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="Grid.Column" Value="0" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="MaximumWidthRequest" Value="10000" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="HeightRequest" Value="-1" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="IsVisible" Value="False" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="FoldLandscapeSplit">
+                        <VisualState.StateTriggers>
+                            <StateTrigger IsActive="{Binding IsFoldLandscapeSplit}" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="*" />
+                            <Setter TargetName="LargeScreenHost" Property="RowDefinitions" Value="*,*" />
+                            <Setter TargetName="LargeScreenHost" Property="ColumnSpacing" Value="0" />
+                            <Setter TargetName="LargeScreenHost" Property="RowSpacing" Value="8" />
+                            <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Fill" />
+                            <Setter TargetName="CalculatorShell" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="CalculatorShell" Property="Grid.Column" Value="0" />
+                            <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="10000" />
+                            <Setter TargetName="CalculatorShell" Property="WidthRequest" Value="-1" />
+                            <Setter TargetName="CalculatorShell" Property="HorizontalOptions" Value="Fill" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="Grid.Column" Value="0" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="MaximumWidthRequest" Value="10000" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="HeightRequest" Value="-1" />
                             <Setter TargetName="LargeScreenSidePanel" Property="IsVisible" Value="True" />
                         </VisualState.Setters>
                     </VisualState>
@@ -154,13 +202,13 @@
                                     <StateTrigger IsActive="{Binding IsLandscape}" />
                                 </VisualState.StateTriggers>
                                 <VisualState.Setters>
-                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="120,36,*" />
+                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="96,32,*" />
                                     <Setter TargetName="CalculatorContent" Property="ColumnDefinitions" Value="*" />
                                     <Setter TargetName="DisplayPanel" Property="Grid.Row" Value="0" />
                                     <Setter TargetName="DisplayPanel" Property="Grid.Column" Value="0" />
                                     <Setter TargetName="DisplayPanel" Property="Grid.RowSpan" Value="1" />
                                     <Setter TargetName="DisplayPanel" Property="WidthRequest" Value="-1" />
-                                    <Setter TargetName="DisplayPanel" Property="HeightRequest" Value="120" />
+                                    <Setter TargetName="DisplayPanel" Property="HeightRequest" Value="96" />
                                     <Setter TargetName="DisplayPanel" Property="HorizontalOptions" Value="Fill" />
                                     <Setter TargetName="LandscapeFunctionPanel" Property="Grid.Row" Value="1" />
                                     <Setter TargetName="LandscapeFunctionPanel" Property="Grid.Column" Value="0" />
@@ -280,7 +328,7 @@
                                     <StateTrigger IsActive="{Binding IsLandscape}" />
                                 </VisualState.StateTriggers>
                                 <VisualState.Setters>
-                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="120,36,*" />
+                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="96,32,*" />
                                 </VisualState.Setters>
                             </VisualState>
                         </VisualStateGroup>
@@ -323,6 +371,7 @@
                             Stroke="{DynamicResource ClassicDisplayFrameStroke}"
                             StrokeThickness="8"
                             Padding="8"
+                            MaximumHeightRequest="280"
                             BackgroundColor="{DynamicResource ClassicDisplayFrame}">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="{DynamicResource CalculatorDisplayFrameCornerRadius}" />
@@ -621,22 +670,22 @@
                     <Grid x:Name="LandscapeFunctionPanel"
                           Grid.Row="1"
                           IsVisible="{Binding IsLandscape}"
-                          RowDefinitions="36"
+                          RowDefinitions="32"
                           VerticalOptions="Center"
                           Margin="0">
                         <Grid x:Name="LandscapeBasicFunctionPanel"
                               IsVisible="{Binding IsLandscapeBasicMode}"
                               ColumnDefinitions="*,*,*,*,*,*,*,*,*"
                               ColumnSpacing="4">
-                            <Button AutomationId="Toolbar_Sci_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Sci}" Text="{Binding ScientificModeText}" Grid.Column="0" Command="{Binding ToggleScientificCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="36" HeightRequest="36" />
-                            <Button AutomationId="Toolbar_Deg_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Angle}" Text="{Binding AngleModeText}" Grid.Column="1" Command="{Binding ToggleAngleCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="36" HeightRequest="36" />
-                            <Button AutomationId="Toolbar_Hist_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Hist}" Text="{loc:Translate Toolbar_Hist}" Grid.Column="2" Command="{Binding OpenHistoryCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="36" HeightRequest="36" />
-                            <Button AutomationId="Toolbar_Memo_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Memo}" Text="{loc:Translate Toolbar_Memo}" Grid.Column="3" Command="{Binding EditMemoCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="36" HeightRequest="36" />
-                            <Button AutomationId="Toolbar_Set_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Set}" Text="{loc:Translate Toolbar_Set}" Grid.Column="4" Command="{Binding OpenSettingsCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="36" HeightRequest="36" />
-                            <Button AutomationId="Key_Parentheses_TopBasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_Parentheses}" Text="()" Grid.Column="5" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="()" FontSize="17" MinimumHeightRequest="36" HeightRequest="36"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                            <Button AutomationId="Key_Power_TopBasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_Power}" Text="xʸ" Grid.Column="6" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="^" FontSize="17" MinimumHeightRequest="36" HeightRequest="36"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                            <Button AutomationId="Key_Sqrt_TopBasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_Sqrt}" Text="√" Grid.Column="7" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="√" FontSize="17" MinimumHeightRequest="36" HeightRequest="36"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                            <Button AutomationId="Key_Pi_TopBasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_Pi}" Text="π" Grid.Column="8" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="π" FontSize="17" MinimumHeightRequest="36" HeightRequest="36"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                            <Button AutomationId="Toolbar_Sci_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Sci}" Text="{Binding ScientificModeText}" Grid.Column="0" Command="{Binding ToggleScientificCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="32" HeightRequest="32" />
+                            <Button AutomationId="Toolbar_Deg_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Angle}" Text="{Binding AngleModeText}" Grid.Column="1" Command="{Binding ToggleAngleCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="32" HeightRequest="32" />
+                            <Button AutomationId="Toolbar_Hist_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Hist}" Text="{loc:Translate Toolbar_Hist}" Grid.Column="2" Command="{Binding OpenHistoryCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="32" HeightRequest="32" />
+                            <Button AutomationId="Toolbar_Memo_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Memo}" Text="{loc:Translate Toolbar_Memo}" Grid.Column="3" Command="{Binding EditMemoCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="32" HeightRequest="32" />
+                            <Button AutomationId="Toolbar_Set_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Set}" Text="{loc:Translate Toolbar_Set}" Grid.Column="4" Command="{Binding OpenSettingsCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="13" MinimumHeightRequest="32" HeightRequest="32" />
+                            <Button AutomationId="Key_Parentheses_TopBasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_Parentheses}" Text="()" Grid.Column="5" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="()" FontSize="17" MinimumHeightRequest="32" HeightRequest="32"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                            <Button AutomationId="Key_Power_TopBasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_Power}" Text="xʸ" Grid.Column="6" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="^" FontSize="17" MinimumHeightRequest="32" HeightRequest="32"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                            <Button AutomationId="Key_Sqrt_TopBasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_Sqrt}" Text="√" Grid.Column="7" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="√" FontSize="17" MinimumHeightRequest="32" HeightRequest="32"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                            <Button AutomationId="Key_Pi_TopBasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_Pi}" Text="π" Grid.Column="8" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="π" FontSize="17" MinimumHeightRequest="32" HeightRequest="32"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                         </Grid>
                     </Grid>
 
@@ -944,7 +993,6 @@
                     StrokeThickness="1.5"
                     Background="{DynamicResource ClassicInnerShellBrush}"
                     Padding="12"
-                    MaximumWidthRequest="200"
                     HorizontalOptions="Fill"
                     VerticalOptions="Fill">
                 <Border.StrokeShape>

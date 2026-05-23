@@ -129,12 +129,23 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsLandscapeBasicMode))]
     [NotifyPropertyChangedFor(nameof(IsLargeLandscape))]
     [NotifyPropertyChangedFor(nameof(IsLargePortrait))]
+    [NotifyPropertyChangedFor(nameof(IsFoldPortraitSplit))]
+    [NotifyPropertyChangedFor(nameof(IsFoldLandscapeSplit))]
+    [NotifyPropertyChangedFor(nameof(IsCompactPortrait))]
+    [NotifyPropertyChangedFor(nameof(IsCompactLandscape))]
     private bool isLandscape;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsLargeLandscape))]
     [NotifyPropertyChangedFor(nameof(IsLargePortrait))]
+    [NotifyPropertyChangedFor(nameof(IsFoldPortraitSplit))]
+    [NotifyPropertyChangedFor(nameof(IsFoldLandscapeSplit))]
+    [NotifyPropertyChangedFor(nameof(IsCompactPortrait))]
+    [NotifyPropertyChangedFor(nameof(IsCompactLandscape))]
     private bool isLargeScreen;
+
+    [ObservableProperty]
+    private bool isCompactSmallLandscape;
 
     [ObservableProperty]
     private bool isHistoryExpanded;
@@ -216,6 +227,14 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool IsLargePortrait => IsLargeScreen && !IsLandscape;
 
+    public bool IsFoldPortraitSplit => IsLargeScreen && !IsLandscape;
+
+    public bool IsFoldLandscapeSplit => IsLargeScreen && IsLandscape;
+
+    public bool IsCompactPortrait => !IsLargeScreen && !IsLandscape;
+
+    public bool IsCompactLandscape => !IsLargeScreen && IsLandscape;
+
     public ObservableCollection<HistoryEntryView> ExpandedHistory { get; } = [];
 
     public IReadOnlyList<HistoryEntryView> FilteredHistory
@@ -258,6 +277,17 @@ public sealed partial class MainViewModel : ObservableObject
     public void SetIsLargeScreen(bool value)
     {
         IsLargeScreen = value;
+    }
+
+    public void SetIsCompactSmallLandscape(bool value)
+    {
+        if (IsCompactSmallLandscape == value)
+        {
+            return;
+        }
+
+        IsCompactSmallLandscape = value;
+        UpdateDisplay();
     }
 
     [RelayCommand]
@@ -823,7 +853,12 @@ public sealed partial class MainViewModel : ObservableObject
             IsError = false;
             ErrorMessageKey = string.Empty;
         }
-        DisplayFontSize = displayFormatter.GetResultFontSize(Display, IsLandscape);
+        var fontSize = displayFormatter.GetResultFontSize(Display, IsLandscape);
+        if (IsCompactSmallLandscape && fontSize > 16)
+        {
+            fontSize = 16;
+        }
+        DisplayFontSize = fontSize;
         RefreshHistory();
     }
 

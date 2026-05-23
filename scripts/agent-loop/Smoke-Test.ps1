@@ -17,7 +17,8 @@
 
 [CmdletBinding()]
 param(
-    [string]$Target = 'emulator'
+    [string]$Target = 'emulator',
+    [string]$ReportPath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -25,6 +26,45 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $adb = Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
 $serial = 'emulator-5554'
 $deploy = Join-Path $PSScriptRoot 'Deploy-AndCapture.ps1'
+
+$smokeResults = New-Object System.Collections.Generic.List[object]
+$smokeStart = Get-Date
+
+function Record([string]$step, [string]$status, [string]$detail) {
+    $smokeResults.Add([pscustomobject]@{
+        step = $step
+        status = $status
+        detail = $detail
+        at = (Get-Date).ToString('o')
+    })
+}
+
+function Write-Report([string]$verdict) {
+    if (-not $ReportPath) { return }
+    $dir = Split-Path -Parent $ReportPath
+    if ($dir -and -not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    $lines = New-Object System.Collections.Generic.List[string]
+    $lines.Add("# Smoke Test Report")
+    $lines.Add('')
+    $lines.Add("**Verdict:** $verdict")
+    $lines.Add("**Started:** $($smokeStart.ToString('o'))")
+    $lines.Add("**Finished:** " + (Get-Date).ToString('o'))
+    $lines.Add('')
+    $lines.Add('| Step | Status | Detail |')
+    $lines.Add('|---|---|---|')
+    foreach ($r in $smokeResults) {
+        $lines.Add("| $($r.step) | $($r.status) | $($r.detail) |")
+    }
+    [System.IO.File]::WriteAllLines($ReportPath, $lines, [System.Text.UTF8Encoding]::new($false))
+    Write-Host "Report: $ReportPath"
+}
+
+function Fail-Smoke([string]$step, [string]$detail) {
+    Record $step 'FAIL' $detail
+    Write-Report 'FAIL'
+    Write-Error "[smoke FAIL] $step : $detail"
+    exit 1
+}
 
 function Tap([int]$x, [int]$y) {
     & $adb -s $serial shell input tap $x $y | Out-Null
@@ -43,9 +83,9 @@ function Dump() {
 
 function AssertUiContains([string]$xml, [string]$pattern, [string]$label) {
     if ($xml -notmatch [regex]::Escape($pattern)) {
-        Write-Error "[smoke FAIL] $label : pattern '$pattern' not found in UI dump"
-        exit 1
+        Fail-Smoke $label "pattern '$pattern' not found in UI dump"
     }
+    Record $label 'OK' "pattern '$pattern' found"
     Write-Host "[smoke OK] $label"
 }
 
@@ -77,8 +117,7 @@ if ($xml -match 'text="MS"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"') {
     $xml = Dump
     AssertUiContains $xml 'MEM' 'memory indicator on LCD'
 } else {
-    Write-Error '[smoke FAIL] MS key not found on SCI panel'
-    exit 1
+    Fail-Smoke 'memory store MS key' 'MS key not found on SCI panel UI dump'
 }
 
 Write-Host "==> Smoke 4/7: open History sheet via HIST"
@@ -132,12 +171,13 @@ if ($xml -match 'text="SET"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"') {
         AssertUiContains $xml 'HEX' 'Programmer HEX label'
         AssertUiContains $xml 'BIN' 'Programmer BIN label'
     } else {
-        Write-Error '[smoke FAIL] Programmer button not found on Settings page'
-        exit 1
+        Fail-Smoke 'programmer button' 'Programmer button not found on Settings page UI dump'
     }
 }
 
 & $adb -s $serial shell settings put system accelerometer_rotation 1 | Out-Null
 
+Record 'final' 'OK' '7-step golden path complete'
+Write-Report 'PASS'
 Write-Host "==> SMOKE PASSED"
 exit 0

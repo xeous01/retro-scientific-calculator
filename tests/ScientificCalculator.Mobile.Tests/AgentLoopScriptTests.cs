@@ -21,6 +21,8 @@ public sealed class AgentLoopScriptTests
 
         Assert.Contains("[ValidateSet('Embedded','FastDeployment')]", script, StringComparison.Ordinal);
         Assert.Contains("[string]$DebugDeployMode = 'Embedded'", script, StringComparison.Ordinal);
+        Assert.Contains("RuntimeIdentifier=android-x64", script, StringComparison.Ordinal);
+        Assert.Contains("ApkDebugX64", script, StringComparison.Ordinal);
         Assert.Contains("-p:EmbedAssembliesIntoApk=true", script, StringComparison.Ordinal);
         Assert.Contains("Get-EffectiveDeployMode", script, StringComparison.Ordinal);
     }

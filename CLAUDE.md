@@ -25,8 +25,9 @@
 
 이 항목들은 라우팅과 무관하게 본 파일에 유지한다 — 다른 SSOT에 자연스럽게 들어가지 않는 프로젝트 단위 안전 규칙이다.
 
-- 사용자 글로벌 룰(`~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`)을 항상 함께 적용한다. 특히 "갤럭시 폰용 Android APK는 Release ARM64 Signed APK 우선", PowerShell 안전 룰, C++Builder 빌드 금지 규칙, Windows Python은 `py` 런처 사용.
+- 사용자 글로벌 룰(`~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`)을 항상 함께 적용한다. 이 파일에는 이 프로젝트 전용 예외와 SSOT만 둔다.
 - `dotnet publish`, `adb install`, `adb shell`, `adb exec-out`, `aapt dump badging`을 **직접 호출하지 않는다**. 모든 호출은 [scripts/agent-loop/Deploy-AndCapture.ps1](scripts/agent-loop/Deploy-AndCapture.ps1)을 통해서만 한다. 사용자가 명시적으로 "수동으로 adb …"라고 했을 때만 예외.
+- 갤럭시 실기기에 앱/APK를 넣으라는 요청은 Release ARM64 signed APK 설치로 처리한다. 기본 경로는 `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Release`이며, 사용자가 디버깅용/Debug APK/universal APK를 명시하지 않는 한 갤럭시에는 Debug APK나 multi-ABI APK를 안내하지 않는다. 설치 APK는 `bin\Release\<tfm>\android-arm64\*-Signed.apk`를 우선 보고한다.
 - 매 호출 결과는 [.agent-loop/last-run.json](.agent-loop/)에 기록된다. 새 세션 시작 시 이 파일을 먼저 읽어서 직전 상태를 파악한다.
 - `docs/quality/ui-evidence/<날짜>/` 아래 매트릭스 산출물(PNG, meta, uidump, runlog, report)은 시점 검증 자료이므로 함부로 수정하지 않는다.
 
