@@ -21,26 +21,32 @@ For emulator confirmation with an existing Debug x64 APK:
 .\scripts\agent-loop\Deploy-AndCapture.ps1 -Action install -Target emulator -Configuration Debug -SkipBuild
 ```
 
-For Galaxy quick confirmation with an existing Debug ARM64 APK:
+For Galaxy quick confirmation with an existing Debug ARM64 embedded APK:
 
 ```powershell
 .\scripts\agent-loop\Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Debug -SkipBuild
 ```
 
-The emulator `android-x64` Debug APK cannot be installed on a Galaxy ARM64 phone; use the Debug ARM64 APK for phones.
+The emulator `android-x64` Debug APK cannot be installed on a Galaxy ARM64 phone; use the Debug ARM64 embedded APK for phones. Debug ARM64 builds must include `-p:EmbedAssembliesIntoApk=true`; otherwise the phone can crash with `No assemblies found in '/data/user/0/com.seongji.retroscicalc/files/.__override__/arm64-v8a'`.
 
 ## Default UI Check: Unattended Matrix
 
 For Android UI verification, capture, and analysis requests, use the unattended matrix pipeline by default, even when the user asks for a single phone class. Follow `docs/agents/emulator-loop.md` section 9.
 
-- "전체 폰", "모든 포맷", "9개 폰 다" -> run the full matrix.
-- "갤럭시 S22 기준", "Pixel 7a", "작은 일반 폰" -> `-Slugs pixel_7a_compact`.
+- "전체 폰", "모든 포맷", "9개 폰 다" -> run all supported devices and include an S22 Ultra current-code comparison capture, but do not overwrite protected S22 baseline evidence.
+- "갤럭시 S22 Ultra", "SM-S908N", "사용자 울트라 기준" -> capture current code separately and compare against existing baseline evidence; do not overwrite the baseline.
+- "S22 기준 원본 갱신", "S22 baseline refresh" -> only then refresh protected baseline evidence.
+- "갤럭시 S22", "Pixel 7a", "작은 일반 폰" -> `-Slugs pixel_7a_compact`.
 - "갤럭시 S24" -> `-Slugs pixel_8_standard`.
 - "S24 Ultra/S25 Ultra" -> `-Slugs samsung_s24_ultra_dense`.
-- "Fold 접은/외부" -> `-Slugs zfold7_outer_narrow`; "Fold 펼친/내부" -> `-Slugs zfold7_inner_split`.
+- "Z Flip 접힘/커버" -> 앱 실행/캡처 금지, `unsupported_by_policy`로 보고.
+- "Fold 접은/외부" -> `-Slugs zfold7_outer_narrow`, portrait 세로 계산기 단일 화면만. landscape 가로는 미지원/skip.
+- "Fold 펼친/내부" -> `-Slugs zfold7_inner_split`, portrait 세로 계산기 단일 화면만. landscape 가로는 미지원/skip.
 - "태블릿/Galaxy Tab" -> `-Slugs tab_s9_tablet`.
 
 The matrix is headless by default, saves screenshots/meta/runlog/report under `docs/quality/ui-evidence/<date>/`, and generates `android-device-matrix-report.md`. Once preflight has passed, do not stop midway because one AVD fails. Let the script record `status=failed`, continue to the remaining models, then retry failed slugs or report them.
+
+Android size policy is fixed by `docs/agents/emulator-loop.md` section 11: `galaxy_s22_ultra_user` / SM-S908N / commit `fef64ce` is the immutable baseline. Protect baseline evidence from overwrite, but include S22 current-code comparison captures in all-size verification so regressions are visible. Other supported screens must use non-uniform `scaleX`/`scaleY` for layout boxes only: coordinates, container width/height, padding, and gaps scale, but calculator rounded outer border thickness, LCD/button border thickness, calculator/LCD/button round shape, divider strokes, shadow/radius visual thickness, and text glyph horizontal width must not stretch with `scaleX` or `scaleY`; any optical stroke/radius adjustment must stay limited, and the calculator rounded outer border, LCD border, and button border must each have equal horizontal and vertical stroke thickness within the same model. Calculator outer, LCD window, and button corner radius must remain isotropic, not elliptical. Fonts follow `scaleY`; text containers follow `scaleX`; never use global text `ScaleX > 1`. In landscape, every non-`=` button in the same capture, including `SCI/DEG/HIST/MEMO/SET`, must have the same vertical height. Do not switch to uniform scale. Do not change the S22 baseline to satisfy another device. Do not revive Fold/Tablet calculator+history split.
 
 After matrix capture, numeric visual QA must run through `scripts/agent-loop/Analyze-AndroidDeviceMatrix.ps1`. Its `FAIL`/`WARN` verdicts are a severity floor; do not describe those captures as OK.
 
@@ -74,7 +80,7 @@ Use the stable embedded loop when FastDeployment is not appropriate:
 
 The emulator Debug APK must be built with `RuntimeIdentifier=android-x64`. If the app immediately closes and logcat shows `libmonosgen-2.0.so not found`, treat it as an emulator ABI packaging/deploy-loop failure, not an app UI failure.
 
-For this project, emulator app/APK checks default to Debug fast loop even when the user says "APK 올려줘" or "최종 확인" without explicitly asking for Release. Galaxy/phone quick checks also default to Debug ARM64. Use Release only when the user explicitly says "Release", "배포용", "스토어용", or "최종 호환성 확인".
+For this project, emulator app/APK checks default to Debug fast loop even when the user says "APK 올려줘" or "최종 확인" without explicitly asking for Release. Galaxy/phone quick checks also default to Debug ARM64 embedded APK. Use Release only when the user explicitly says "Release", "배포용", "스토어용", or "최종 호환성 확인".
 
 Use Release universal APK on the emulator only for explicit Release verification:
 
@@ -82,7 +88,7 @@ Use Release universal APK on the emulator only for explicit Release verification
 .\scripts\agent-loop\Deploy-AndCapture.ps1 -Action all -Target emulator -Configuration Release
 ```
 
-Never use FastDeployment for Galaxy, explicit Release, store, phone-install, or compatibility verification. For Galaxy quick checks, use Debug ARM64 APK install/reinstall, preferably with `-SkipBuild` when the existing APK is suitable.
+Never use FastDeployment for Galaxy, explicit Release, store, phone-install, or compatibility verification. For Galaxy quick checks, use Debug ARM64 embedded APK install/reinstall, preferably with `-SkipBuild` when the existing APK is suitable.
 
 ## Capture Verification
 

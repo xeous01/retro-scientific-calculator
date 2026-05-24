@@ -28,6 +28,18 @@ public sealed class AgentLoopScriptTests
     }
 
     [Fact]
+    public void DebugGalaxyBuildEmbedsAssembliesIntoArm64Apk()
+    {
+        var scriptPath = FindRepoFile("scripts/agent-loop/Deploy-AndCapture.ps1");
+        var script = File.ReadAllText(scriptPath);
+
+        Assert.Contains("$kind -eq 'galaxy' -and $cfg -eq 'Debug'", script, StringComparison.Ordinal);
+        Assert.Contains("-p:RuntimeIdentifier=android-arm64", script, StringComparison.Ordinal);
+        Assert.Contains("-p:EmbedAssembliesIntoApk=true", script, StringComparison.Ordinal);
+        Assert.Contains("-p:AndroidPackageFormat=apk", script, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void FastDeploymentIsLimitedToDebugEmulatorRunAndCanFallback()
     {
         var scriptPath = FindRepoFile("scripts/agent-loop/Deploy-AndCapture.ps1");
@@ -113,6 +125,69 @@ public sealed class AgentLoopScriptTests
         Assert.Contains("Deploy-AndCapture.ps1 -Action run -Target emulator -DebugDeployMode FastDeployment", codexSkill, StringComparison.Ordinal);
         Assert.Contains("Never use FastDeployment for Galaxy, explicit Release, store, phone-install, or compatibility verification.", codexSkill, StringComparison.Ordinal);
         Assert.Contains("build/install/sync/launch", codexSkill, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void MatrixCaptureSeparatesUnsupportedPolicyFromFailures()
+    {
+        var captureScript = File.ReadAllText(FindRepoFile("scripts/agent-loop/Capture-AndroidDeviceMatrix.ps1"));
+        var analysisScript = File.ReadAllText(FindRepoFile("scripts/agent-loop/Analyze-AndroidDeviceMatrix.ps1"));
+
+        Assert.Contains("Get-DeviceSupportPolicy", captureScript, StringComparison.Ordinal);
+        Assert.Contains("zflip6_cover_square", captureScript, StringComparison.Ordinal);
+        Assert.Contains("zfold7_outer_narrow", captureScript, StringComparison.Ordinal);
+        Assert.Contains("zfold7_inner_split", captureScript, StringComparison.Ordinal);
+        Assert.Contains("foreach ($capture in @('landscapeBasic', 'landscapeSci'))", captureScript, StringComparison.Ordinal);
+        Assert.Contains("Z Fold landscape captures are intentionally skipped; portrait calculator-only is the supported target.", captureScript, StringComparison.Ordinal);
+        Assert.Contains("unsupported_by_policy", captureScript, StringComparison.Ordinal);
+        Assert.Contains("unsupportedCaptures", captureScript, StringComparison.Ordinal);
+        Assert.Contains("[switch]$IncludeBaseline", captureScript, StringComparison.Ordinal);
+        Assert.Contains("$BaselineSlug = 'galaxy_s22_ultra_user'", captureScript, StringComparison.Ordinal);
+        Assert.Contains("Where-Object { $_.slug -ne $BaselineSlug }", captureScript, StringComparison.Ordinal);
+        Assert.Contains("protected S22 Ultra baseline", captureScript, StringComparison.Ordinal);
+
+        Assert.Contains("UNSUPPORTED", analysisScript, StringComparison.Ordinal);
+        Assert.Contains("unsupportedCaptures", analysisScript, StringComparison.Ordinal);
+        Assert.Contains("unsupported_by_policy", analysisScript, StringComparison.Ordinal);
+        Assert.Contains("if ($rid -like \"*$key*\")", analysisScript, StringComparison.Ordinal);
+        Assert.Contains("Get-Content $uidumpPath -Raw -Encoding UTF8", analysisScript, StringComparison.Ordinal);
+        Assert.Contains("Get-Content $dumpPath -Raw -Encoding UTF8", captureScript, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ProjectRulesProtectS22BaselineButRequireCurrentComparisonCaptures()
+    {
+        var agents = File.ReadAllText(FindRepoFile("AGENTS.md"));
+        var claude = File.ReadAllText(FindRepoFile("CLAUDE.md"));
+        var docs = File.ReadAllText(FindRepoFile("docs/agents/emulator-loop.md"));
+        var codexFastLoop = File.ReadAllText(FindRepoFile(".codex/skills/android-emulator-fast-loop/SKILL.md"));
+        var claudeFastLoop = File.ReadAllText(FindRepoFile(".claude/skills/android-emulator-fast-loop/SKILL.md"));
+        var codexVisualQa = File.ReadAllText(FindRepoFile(".codex/skills/android-ui-visual-qa/SKILL.md"));
+        var claudeVisualQa = File.ReadAllText(FindRepoFile(".claude/skills/android-ui-visual-qa/SKILL.md"));
+
+        foreach (var text in new[] { agents, claude, docs })
+        {
+            Assert.Contains("galaxy_s22_ultra_user", text, StringComparison.Ordinal);
+        }
+
+        Assert.Contains("S22 Ultra **현재 코드 비교 캡처**를 포함", agents, StringComparison.Ordinal);
+        Assert.Contains("S22 Ultra **현재 코드 비교 캡처**를 포함", claude, StringComparison.Ordinal);
+        Assert.Contains("baseline 증거 산출물은 기본 읽기 전용", agents, StringComparison.Ordinal);
+        Assert.Contains("baseline 증거 산출물은 기본 읽기 전용", claude, StringComparison.Ordinal);
+        Assert.Contains("S22 Ultra 현재 코드 비교 캡처를 포함", docs, StringComparison.Ordinal);
+        Assert.Contains("baseline 원본은 덮어쓰지 않음", docs, StringComparison.Ordinal);
+        Assert.Contains("current-code comparison capture", codexFastLoop, StringComparison.Ordinal);
+        Assert.Contains("current-code comparison capture", claudeFastLoop, StringComparison.Ordinal);
+        Assert.Contains("S22 current-code comparison captures", codexVisualQa, StringComparison.Ordinal);
+        Assert.Contains("S22 current-code comparison captures", claudeVisualQa, StringComparison.Ordinal);
+        Assert.Contains("calculator/LCD/button round shape", codexVisualQa, StringComparison.Ordinal);
+        Assert.Contains("calculator/LCD/button round shape", claudeVisualQa, StringComparison.Ordinal);
+        Assert.Contains("must not stretch with `scaleX` or `scaleY`", codexVisualQa, StringComparison.Ordinal);
+        Assert.Contains("must not stretch with `scaleX` or `scaleY`", claudeVisualQa, StringComparison.Ordinal);
+        Assert.Contains("corner radius must remain isotropic, not elliptical", codexVisualQa, StringComparison.Ordinal);
+        Assert.Contains("corner radius must remain isotropic, not elliptical", claudeVisualQa, StringComparison.Ordinal);
+        Assert.Contains("every non-`=` button within the same capture must have the same vertical height", codexVisualQa, StringComparison.Ordinal);
+        Assert.Contains("every non-`=` button within the same capture must have the same vertical height", claudeVisualQa, StringComparison.Ordinal);
     }
 
     [Fact]

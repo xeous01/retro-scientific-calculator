@@ -19,101 +19,53 @@
         </Style>
     </ContentPage.Resources>
 
-    <Grid Padding="0">
+    <Grid Padding="6,6,6,8">
         <Grid x:Name="LargeScreenHost"
               ColumnDefinitions="*,0"
-              RowDefinitions="*"
               ColumnSpacing="0"
-              RowSpacing="0"
               HorizontalOptions="Fill"
               VerticalOptions="Fill">
             <VisualStateManager.VisualStateGroups>
                 <VisualStateGroup x:Name="ScreenSize">
-                    <VisualState x:Name="CompactPortrait">
+                    <VisualState x:Name="PhoneScreen">
                         <VisualState.StateTriggers>
-                            <StateTrigger IsActive="{Binding IsCompactPortrait}" />
+                            <StateTrigger IsActive="{Binding IsLargeScreen, Converter={StaticResource InvertedBoolConverter}}" />
                         </VisualState.StateTriggers>
                         <VisualState.Setters>
                             <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="*,0" />
-                            <Setter TargetName="LargeScreenHost" Property="RowDefinitions" Value="*" />
                             <Setter TargetName="LargeScreenHost" Property="ColumnSpacing" Value="0" />
-                            <Setter TargetName="LargeScreenHost" Property="RowSpacing" Value="0" />
                             <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Fill" />
-                            <Setter TargetName="CalculatorShell" Property="Grid.Row" Value="0" />
-                            <Setter TargetName="CalculatorShell" Property="Grid.Column" Value="0" />
                             <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="10000" />
                             <Setter TargetName="CalculatorShell" Property="WidthRequest" Value="-1" />
                             <Setter TargetName="CalculatorShell" Property="HorizontalOptions" Value="Fill" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="Grid.Row" Value="0" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="Grid.Column" Value="1" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="MaximumWidthRequest" Value="200" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="HeightRequest" Value="-1" />
                             <Setter TargetName="LargeScreenSidePanel" Property="IsVisible" Value="False" />
                         </VisualState.Setters>
                     </VisualState>
-                    <VisualState x:Name="FoldPortraitSplit">
+                    <VisualState x:Name="LargeScreen">
                         <VisualState.StateTriggers>
-                            <StateTrigger IsActive="{Binding IsFoldPortraitSplit}" />
+                            <StateTrigger IsActive="{Binding IsLargePortrait}" />
                         </VisualState.StateTriggers>
                         <VisualState.Setters>
-                            <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="*,*" />
-                            <Setter TargetName="LargeScreenHost" Property="RowDefinitions" Value="*" />
+                            <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="Auto,0" />
+                            <Setter TargetName="LargeScreenHost" Property="ColumnSpacing" Value="0" />
+                            <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Center" />
+                            <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="720" />
+                            <Setter TargetName="CalculatorShell" Property="WidthRequest" Value="-1" />
+                            <Setter TargetName="CalculatorShell" Property="HorizontalOptions" Value="Center" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="IsVisible" Value="False" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="LargeLandscape">
+                        <VisualState.StateTriggers>
+                            <StateTrigger IsActive="{Binding IsLargeLandscape}" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="600,200" />
                             <Setter TargetName="LargeScreenHost" Property="ColumnSpacing" Value="8" />
-                            <Setter TargetName="LargeScreenHost" Property="RowSpacing" Value="0" />
-                            <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Fill" />
-                            <Setter TargetName="CalculatorShell" Property="Grid.Row" Value="0" />
-                            <Setter TargetName="CalculatorShell" Property="Grid.Column" Value="0" />
-                            <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="10000" />
-                            <Setter TargetName="CalculatorShell" Property="WidthRequest" Value="-1" />
+                            <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Center" />
+                            <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="600" />
+                            <Setter TargetName="CalculatorShell" Property="WidthRequest" Value="600" />
                             <Setter TargetName="CalculatorShell" Property="HorizontalOptions" Value="Fill" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="Grid.Row" Value="0" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="Grid.Column" Value="1" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="MaximumWidthRequest" Value="10000" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="HeightRequest" Value="-1" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="IsVisible" Value="True" />
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="CompactLandscape">
-                        <VisualState.StateTriggers>
-                            <StateTrigger IsActive="{Binding IsCompactLandscape}" />
-                        </VisualState.StateTriggers>
-                        <VisualState.Setters>
-                            <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="*" />
-                            <Setter TargetName="LargeScreenHost" Property="RowDefinitions" Value="*" />
-                            <Setter TargetName="LargeScreenHost" Property="ColumnSpacing" Value="0" />
-                            <Setter TargetName="LargeScreenHost" Property="RowSpacing" Value="0" />
-                            <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Fill" />
-                            <Setter TargetName="CalculatorShell" Property="Grid.Row" Value="0" />
-                            <Setter TargetName="CalculatorShell" Property="Grid.Column" Value="0" />
-                            <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="10000" />
-                            <Setter TargetName="CalculatorShell" Property="WidthRequest" Value="-1" />
-                            <Setter TargetName="CalculatorShell" Property="HorizontalOptions" Value="Fill" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="Grid.Row" Value="1" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="Grid.Column" Value="0" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="MaximumWidthRequest" Value="10000" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="HeightRequest" Value="-1" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="IsVisible" Value="False" />
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="FoldLandscapeSplit">
-                        <VisualState.StateTriggers>
-                            <StateTrigger IsActive="{Binding IsFoldLandscapeSplit}" />
-                        </VisualState.StateTriggers>
-                        <VisualState.Setters>
-                            <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="*" />
-                            <Setter TargetName="LargeScreenHost" Property="RowDefinitions" Value="*,*" />
-                            <Setter TargetName="LargeScreenHost" Property="ColumnSpacing" Value="0" />
-                            <Setter TargetName="LargeScreenHost" Property="RowSpacing" Value="8" />
-                            <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Fill" />
-                            <Setter TargetName="CalculatorShell" Property="Grid.Row" Value="0" />
-                            <Setter TargetName="CalculatorShell" Property="Grid.Column" Value="0" />
-                            <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="10000" />
-                            <Setter TargetName="CalculatorShell" Property="WidthRequest" Value="-1" />
-                            <Setter TargetName="CalculatorShell" Property="HorizontalOptions" Value="Fill" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="Grid.Row" Value="1" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="Grid.Column" Value="0" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="MaximumWidthRequest" Value="10000" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="HeightRequest" Value="-1" />
                             <Setter TargetName="LargeScreenSidePanel" Property="IsVisible" Value="True" />
                         </VisualState.Setters>
                     </VisualState>
@@ -125,20 +77,20 @@
                     Stroke="{DynamicResource ClassicOuterShellStroke}"
                     StrokeThickness="1"
                     Background="{DynamicResource ClassicOuterShellBrush}"
-                    Padding="3"
+                    Padding="8"
                     HorizontalOptions="Fill"
                     VerticalOptions="Fill">
             <Border.StrokeShape>
                 <RoundRectangle CornerRadius="{DynamicResource CalculatorOuterCornerRadius}" />
             </Border.StrokeShape>
             <Border.Shadow>
-                <Shadow Brush="{DynamicResource ClassicOuterShadowBrush}" Offset="0,3" Radius="5" Opacity="0.22" />
+                <Shadow Brush="{DynamicResource ClassicOuterShadowBrush}" Offset="0,7" Radius="11" Opacity="0.35" />
             </Border.Shadow>
 
             <Border Stroke="{DynamicResource ClassicInnerShellStroke}"
                     StrokeThickness="3"
                     Background="{DynamicResource ClassicInnerShellBrush}"
-                    Padding="5"
+                    Padding="10"
                     HorizontalOptions="Fill"
                     VerticalOptions="Fill">
                 <Border.StrokeShape>
@@ -371,7 +323,6 @@
                             Stroke="{DynamicResource ClassicDisplayFrameStroke}"
                             StrokeThickness="8"
                             Padding="8"
-                            MaximumHeightRequest="280"
                             BackgroundColor="{DynamicResource ClassicDisplayFrame}">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="{DynamicResource CalculatorDisplayFrameCornerRadius}" />
@@ -993,6 +944,7 @@
                     StrokeThickness="1.5"
                     Background="{DynamicResource ClassicInnerShellBrush}"
                     Padding="12"
+                    MaximumWidthRequest="200"
                     HorizontalOptions="Fill"
                     VerticalOptions="Fill">
                 <Border.StrokeShape>
@@ -1091,3 +1043,4 @@
               ZIndex="10" />
     </Grid>
 </ContentPage>
+

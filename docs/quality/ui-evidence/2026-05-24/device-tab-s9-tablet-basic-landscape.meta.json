@@ -1,0 +1,44 @@
+{
+  "slug": "tab-s9-tablet-basic",
+  "orientation": "landscape",
+  "density": 274,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 225,
+    "Top": 160,
+    "Right": 2475,
+    "Bottom": 201,
+    "Width": 2250,
+    "Height": 41
+  },
+  "historyBtnBoundsPx": {
+    "Left": 694,
+    "Top": 264,
+    "Right": 951,
+    "Bottom": 326,
+    "Width": 257,
+    "Height": 62
+  },
+  "key5BoundsPx": {
+    "Left": 565,
+    "Top": 738,
+    "Right": 941,
+    "Bottom": 888,
+    "Width": 376,
+    "Height": 150
+  },
+  "keyEqualsBoundsPx": {
+    "Left": 2156,
+    "Top": 951,
+    "Right": 2531,
+    "Bottom": 1469,
+    "Width": 375,
+    "Height": 518
+  },
+  "displayPanelHeightPx": 264,
+  "displayPanelHeightDp": 154.2,
+  "key5HeightPx": 150,
+  "key5HeightDp": 87.6,
+  "keyEqualsBottomPx": 1469
+}

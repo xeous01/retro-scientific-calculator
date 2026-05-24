@@ -1,38 +1,136 @@
 {
-  "generated": "2026-05-24T04:27:40.3599045+09:00",
+  "generated": "2026-05-24T17:21:37.5726380+09:00",
   "runlog": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-05-24\\android-device-matrix-runlog.json",
   "overall": "FAIL",
   "counts": {
     "pass": 0,
-    "warn": 2,
-    "fail": 2
+    "warn": 5,
+    "fail": 23,
+    "unsupported": 8
   },
   "captures": [
     {
-      "slug": "galaxy_s22_ultra_user",
+      "slug": "pixel_7a_compact",
       "mode": "basic",
       "orientation": "portrait",
-      "overall": "WARN",
-      "lcd": "PASS",
-      "buttons": "WARN",
+      "overall": "FAIL",
+      "lcd": "FAIL",
+      "buttons": "FAIL",
       "overlap": "PASS",
       "sciVisible": "PASS",
       "metrics": {
-        "lcdInkHeightRatio": 0.704,
+        "lcdInkHeightRatio": 0.864,
+        "lcdMinInkPaddingDp": 0.0,
+        "keyMinWidthDp": 81.7,
+        "keyMinHeightDp": 32.0,
+        "keyMinGapDp": 4.0,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 27,
+        "sciKeyCount": null
+      },
+      "issues": [
+        "LCD 결과 텍스트가 크롭 모서리에 너무 가깝습니다: 패딩=0dp.",
+        "LCD 결과 텍스트가 결과 영역 높이의 80%를 초과합니다: 0.864.",
+        "키 최소 크기가 44dp 미만입니다: 가로=81.7dp 세로=32dp."
+      ]
+    },
+    {
+      "slug": "pixel_7a_compact",
+      "mode": "sci",
+      "orientation": "portrait",
+      "overall": "FAIL",
+      "lcd": "PASS",
+      "buttons": "FAIL",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.644,
         "lcdMinInkPaddingDp": 8.0,
-        "keyMinWidthDp": 85.7,
-        "keyMinHeightDp": 61.7,
+        "keyMinWidthDp": 64.3,
+        "keyMinHeightDp": 43.0,
+        "keyMinGapDp": 4.0,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 37,
+        "sciKeyCount": 7
+      },
+      "issues": [
+        "키 최소 크기가 44dp 미만입니다: 가로=64.3dp 세로=43dp."
+      ]
+    },
+    {
+      "slug": "pixel_7a_compact",
+      "mode": "basic",
+      "orientation": "landscape",
+      "overall": "FAIL",
+      "lcd": "WARN",
+      "buttons": "FAIL",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.606,
+        "lcdMinInkPaddingDp": 2.0,
+        "keyMinWidthDp": 72.7,
+        "keyMinHeightDp": 26.3,
+        "keyMinGapDp": 4.0,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 27,
+        "sciKeyCount": null
+      },
+      "issues": [
+        "LCD 결과 텍스트 패딩이 좁습니다: 2dp.",
+        "키 최소 크기가 44dp 미만입니다: 가로=72.7dp 세로=26.3dp."
+      ]
+    },
+    {
+      "slug": "pixel_7a_compact",
+      "mode": "sci",
+      "orientation": "landscape",
+      "overall": "FAIL",
+      "lcd": "WARN",
+      "buttons": "FAIL",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.606,
+        "lcdMinInkPaddingDp": 2.0,
+        "keyMinWidthDp": 70.3,
+        "keyMinHeightDp": 37.7,
+        "keyMinGapDp": 4.7,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 37,
+        "sciKeyCount": 7
+      },
+      "issues": [
+        "LCD 결과 텍스트 패딩이 좁습니다: 2dp.",
+        "키 최소 크기가 44dp 미만입니다: 가로=70.3dp 세로=37.7dp."
+      ]
+    },
+    {
+      "slug": "samsung_s24_ultra_dense",
+      "mode": "basic",
+      "orientation": "portrait",
+      "overall": "FAIL",
+      "lcd": "PASS",
+      "buttons": "FAIL",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.727,
+        "lcdMinInkPaddingDp": 6.0,
+        "keyMinWidthDp": 104.6,
+        "keyMinHeightDp": 40.6,
         "keyMinGapDp": 3.8,
         "keyOverlapCount": 0,
         "keyButtonCount": 27,
         "sciKeyCount": null
       },
       "issues": [
+        "키 최소 크기가 44dp 미만입니다: 가로=104.6dp 세로=40.6dp.",
         "키 간격이 좁습니다: 3.8dp."
       ]
     },
     {
-      "slug": "galaxy_s22_ultra_user",
+      "slug": "samsung_s24_ultra_dense",
       "mode": "sci",
       "orientation": "portrait",
       "overall": "WARN",
@@ -41,9 +139,105 @@
       "overlap": "PASS",
       "sciVisible": "PASS",
       "metrics": {
-        "lcdInkHeightRatio": 0.704,
+        "lcdInkHeightRatio": 0.727,
+        "lcdMinInkPaddingDp": 6.0,
+        "keyMinWidthDp": 82.7,
+        "keyMinHeightDp": 44.0,
+        "keyMinGapDp": 3.8,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 37,
+        "sciKeyCount": 7
+      },
+      "issues": [
+        "키 최소 크기가 권장 48dp 미만입니다: 가로=82.7dp 세로=44dp.",
+        "키 간격이 좁습니다: 3.8dp."
+      ]
+    },
+    {
+      "slug": "samsung_s24_ultra_dense",
+      "mode": "basic",
+      "orientation": "landscape",
+      "overall": "FAIL",
+      "lcd": "FAIL",
+      "buttons": "FAIL",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.657,
+        "lcdMinInkPaddingDp": 1.9,
+        "keyMinWidthDp": 93.5,
+        "keyMinHeightDp": 36.1,
+        "keyMinGapDp": 3.8,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 27,
+        "sciKeyCount": null
+      },
+      "issues": [
+        "LCD 결과 텍스트가 크롭 모서리에 너무 가깝습니다: 패딩=1.9dp.",
+        "키 최소 크기가 44dp 미만입니다: 가로=93.5dp 세로=36.1dp.",
+        "키 간격이 좁습니다: 3.8dp."
+      ]
+    },
+    {
+      "slug": "samsung_s24_ultra_dense",
+      "mode": "sci",
+      "orientation": "landscape",
+      "overall": "FAIL",
+      "lcd": "FAIL",
+      "buttons": "PASS",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.657,
+        "lcdMinInkPaddingDp": 1.9,
+        "keyMinWidthDp": 89.7,
+        "keyMinHeightDp": 49.1,
+        "keyMinGapDp": 6.0,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 37,
+        "sciKeyCount": 7
+      },
+      "issues": [
+        "LCD 결과 텍스트가 크롭 모서리에 너무 가깝습니다: 패딩=1.9dp."
+      ]
+    },
+    {
+      "slug": "xperia_1v_long_21x9",
+      "mode": "basic",
+      "orientation": "portrait",
+      "overall": "FAIL",
+      "lcd": "PASS",
+      "buttons": "FAIL",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.699,
         "lcdMinInkPaddingDp": 8.0,
-        "keyMinWidthDp": 67.8,
+        "keyMinWidthDp": 93.7,
+        "keyMinHeightDp": 38.9,
+        "keyMinGapDp": 3.8,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 27,
+        "sciKeyCount": null
+      },
+      "issues": [
+        "키 최소 크기가 44dp 미만입니다: 가로=93.7dp 세로=38.9dp.",
+        "키 간격이 좁습니다: 3.8dp."
+      ]
+    },
+    {
+      "slug": "xperia_1v_long_21x9",
+      "mode": "sci",
+      "orientation": "portrait",
+      "overall": "WARN",
+      "lcd": "PASS",
+      "buttons": "WARN",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.699,
+        "lcdMinInkPaddingDp": 8.0,
+        "keyMinWidthDp": 74.3,
         "keyMinHeightDp": 44.2,
         "keyMinGapDp": 3.8,
         "keyOverlapCount": 0,
@@ -51,12 +245,12 @@
         "sciKeyCount": 7
       },
       "issues": [
-        "키 최소 크기가 권장 48dp 미만입니다: 가로=67.8dp 세로=44.2dp.",
+        "키 최소 크기가 권장 48dp 미만입니다: 가로=74.3dp 세로=44.2dp.",
         "키 간격이 좁습니다: 3.8dp."
       ]
     },
     {
-      "slug": "galaxy_s22_ultra_user",
+      "slug": "xperia_1v_long_21x9",
       "mode": "basic",
       "orientation": "landscape",
       "overall": "FAIL",
@@ -65,43 +259,544 @@
       "overlap": "PASS",
       "sciVisible": "PASS",
       "metrics": {
-        "lcdInkHeightRatio": 0.644,
+        "lcdInkHeightRatio": 0.624,
         "lcdMinInkPaddingDp": 1.9,
-        "keyMinWidthDp": 77.0,
-        "keyMinHeightDp": 34.7,
-        "keyMinGapDp": 4.2,
+        "keyMinWidthDp": 89.1,
+        "keyMinHeightDp": 33.1,
+        "keyMinGapDp": 3.8,
         "keyOverlapCount": 0,
         "keyButtonCount": 27,
         "sciKeyCount": null
       },
       "issues": [
         "LCD 결과 텍스트가 크롭 모서리에 너무 가깝습니다: 패딩=1.9dp.",
-        "키 최소 크기가 44dp 미만입니다: 가로=77dp 세로=34.7dp."
+        "키 최소 크기가 44dp 미만입니다: 가로=89.1dp 세로=33.1dp.",
+        "키 간격이 좁습니다: 3.8dp."
       ]
     },
     {
-      "slug": "galaxy_s22_ultra_user",
+      "slug": "xperia_1v_long_21x9",
+      "mode": "sci",
+      "orientation": "landscape",
+      "overall": "FAIL",
+      "lcd": "FAIL",
+      "buttons": "WARN",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.624,
+        "lcdMinInkPaddingDp": 1.9,
+        "keyMinWidthDp": 85.7,
+        "keyMinHeightDp": 44.2,
+        "keyMinGapDp": 5.3,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 37,
+        "sciKeyCount": 7
+      },
+      "issues": [
+        "LCD 결과 텍스트가 크롭 모서리에 너무 가깝습니다: 패딩=1.9dp.",
+        "키 최소 크기가 권장 48dp 미만입니다: 가로=85.7dp 세로=44.2dp."
+      ]
+    },
+    {
+      "slug": "zflip6_cover_square",
+      "mode": "basic",
+      "orientation": "portrait",
+      "overall": "UNSUPPORTED",
+      "lcd": "UNSUPPORTED",
+      "buttons": "UNSUPPORTED",
+      "overlap": "UNSUPPORTED",
+      "sciVisible": "UNSUPPORTED",
+      "metrics": {},
+      "issues": [
+        "unsupported_by_policy: Z Flip cover screen is not a supported app target; skipped without launch."
+      ]
+    },
+    {
+      "slug": "zflip6_cover_square",
+      "mode": "sci",
+      "orientation": "portrait",
+      "overall": "UNSUPPORTED",
+      "lcd": "UNSUPPORTED",
+      "buttons": "UNSUPPORTED",
+      "overlap": "UNSUPPORTED",
+      "sciVisible": "UNSUPPORTED",
+      "metrics": {},
+      "issues": [
+        "unsupported_by_policy: Z Flip cover screen is not a supported app target; skipped without launch."
+      ]
+    },
+    {
+      "slug": "zflip6_cover_square",
+      "mode": "basic",
+      "orientation": "landscape",
+      "overall": "UNSUPPORTED",
+      "lcd": "UNSUPPORTED",
+      "buttons": "UNSUPPORTED",
+      "overlap": "UNSUPPORTED",
+      "sciVisible": "UNSUPPORTED",
+      "metrics": {},
+      "issues": [
+        "unsupported_by_policy: Z Flip cover screen is not a supported app target; skipped without launch."
+      ]
+    },
+    {
+      "slug": "zflip6_cover_square",
+      "mode": "sci",
+      "orientation": "landscape",
+      "overall": "UNSUPPORTED",
+      "lcd": "UNSUPPORTED",
+      "buttons": "UNSUPPORTED",
+      "overlap": "UNSUPPORTED",
+      "sciVisible": "UNSUPPORTED",
+      "metrics": {},
+      "issues": [
+        "unsupported_by_policy: Z Flip cover screen is not a supported app target; skipped without launch."
+      ]
+    },
+    {
+      "slug": "zfold7_outer_narrow",
+      "mode": "basic",
+      "orientation": "portrait",
+      "overall": "FAIL",
+      "lcd": "PASS",
+      "buttons": "FAIL",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.681,
+        "lcdMinInkPaddingDp": 8.2,
+        "keyMinWidthDp": 85.6,
+        "keyMinHeightDp": 37.4,
+        "keyMinGapDp": 3.9,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 27,
+        "sciKeyCount": null
+      },
+      "issues": [
+        "키 최소 크기가 44dp 미만입니다: 가로=85.6dp 세로=37.4dp.",
+        "키 간격이 좁습니다: 3.9dp."
+      ]
+    },
+    {
+      "slug": "zfold7_outer_narrow",
+      "mode": "sci",
+      "orientation": "portrait",
+      "overall": "WARN",
+      "lcd": "PASS",
+      "buttons": "WARN",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.681,
+        "lcdMinInkPaddingDp": 8.2,
+        "keyMinWidthDp": 67.7,
+        "keyMinHeightDp": 44.0,
+        "keyMinGapDp": 3.9,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 37,
+        "sciKeyCount": 7
+      },
+      "issues": [
+        "키 최소 크기가 권장 48dp 미만입니다: 가로=67.7dp 세로=44dp.",
+        "키 간격이 좁습니다: 3.9dp."
+      ]
+    },
+    {
+      "slug": "zfold7_outer_narrow",
+      "mode": "basic",
+      "orientation": "landscape",
+      "overall": "UNSUPPORTED",
+      "lcd": "UNSUPPORTED",
+      "buttons": "UNSUPPORTED",
+      "overlap": "UNSUPPORTED",
+      "sciVisible": "UNSUPPORTED",
+      "metrics": {},
+      "issues": [
+        "unsupported_by_policy: Z Fold landscape captures are intentionally skipped; portrait calculator-only is the supported target."
+      ]
+    },
+    {
+      "slug": "zfold7_outer_narrow",
+      "mode": "sci",
+      "orientation": "landscape",
+      "overall": "UNSUPPORTED",
+      "lcd": "UNSUPPORTED",
+      "buttons": "UNSUPPORTED",
+      "overlap": "UNSUPPORTED",
+      "sciVisible": "UNSUPPORTED",
+      "metrics": {},
+      "issues": [
+        "unsupported_by_policy: Z Fold landscape captures are intentionally skipped; portrait calculator-only is the supported target."
+      ]
+    },
+    {
+      "slug": "zfold7_inner_split",
+      "mode": "basic",
+      "orientation": "portrait",
+      "overall": "FAIL",
+      "lcd": "PASS",
+      "buttons": "FAIL",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.706,
+        "lcdMinInkPaddingDp": 7.7,
+        "keyMinWidthDp": 196.8,
+        "keyMinHeightDp": 37.2,
+        "keyMinGapDp": 3.9,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 27,
+        "sciKeyCount": null
+      },
+      "issues": [
+        "키 최소 크기가 44dp 미만입니다: 가로=196.8dp 세로=37.2dp.",
+        "키 간격이 좁습니다: 3.9dp."
+      ]
+    },
+    {
+      "slug": "zfold7_inner_split",
+      "mode": "sci",
+      "orientation": "portrait",
+      "overall": "FAIL",
+      "lcd": "PASS",
+      "buttons": "FAIL",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.706,
+        "lcdMinInkPaddingDp": 7.7,
+        "keyMinWidthDp": 156.6,
+        "keyMinHeightDp": 43.6,
+        "keyMinGapDp": 3.9,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 37,
+        "sciKeyCount": 7
+      },
+      "issues": [
+        "키 최소 크기가 44dp 미만입니다: 가로=156.6dp 세로=43.6dp.",
+        "키 간격이 좁습니다: 3.9dp."
+      ]
+    },
+    {
+      "slug": "zfold7_inner_split",
+      "mode": "basic",
+      "orientation": "landscape",
+      "overall": "UNSUPPORTED",
+      "lcd": "UNSUPPORTED",
+      "buttons": "UNSUPPORTED",
+      "overlap": "UNSUPPORTED",
+      "sciVisible": "UNSUPPORTED",
+      "metrics": {},
+      "issues": [
+        "unsupported_by_policy: Z Fold landscape captures are intentionally skipped; portrait calculator-only is the supported target."
+      ]
+    },
+    {
+      "slug": "zfold7_inner_split",
+      "mode": "sci",
+      "orientation": "landscape",
+      "overall": "UNSUPPORTED",
+      "lcd": "UNSUPPORTED",
+      "buttons": "UNSUPPORTED",
+      "overlap": "UNSUPPORTED",
+      "sciVisible": "UNSUPPORTED",
+      "metrics": {},
+      "issues": [
+        "unsupported_by_policy: Z Fold landscape captures are intentionally skipped; portrait calculator-only is the supported target."
+      ]
+    },
+    {
+      "slug": "lowend_compact",
+      "mode": "basic",
+      "orientation": "portrait",
+      "overall": "FAIL",
+      "lcd": "FAIL",
+      "buttons": "WARN",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.867,
+        "lcdMinInkPaddingDp": 0.0,
+        "keyMinWidthDp": 81.5,
+        "keyMinHeightDp": 44.0,
+        "keyMinGapDp": 4.0,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 27,
+        "sciKeyCount": null
+      },
+      "issues": [
+        "LCD 결과 텍스트가 크롭 모서리에 너무 가깝습니다: 패딩=0dp.",
+        "LCD 결과 텍스트가 결과 영역 높이의 80%를 초과합니다: 0.867.",
+        "키 최소 크기가 권장 48dp 미만입니다: 가로=81.5dp 세로=44dp."
+      ]
+    },
+    {
+      "slug": "lowend_compact",
+      "mode": "sci",
+      "orientation": "portrait",
+      "overall": "FAIL",
+      "lcd": "PASS",
+      "buttons": "FAIL",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.633,
+        "lcdMinInkPaddingDp": 8.0,
+        "keyMinWidthDp": 64.0,
+        "keyMinHeightDp": 39.0,
+        "keyMinGapDp": 4.0,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 37,
+        "sciKeyCount": 7
+      },
+      "issues": [
+        "키 최소 크기가 44dp 미만입니다: 가로=64dp 세로=39dp."
+      ]
+    },
+    {
+      "slug": "lowend_compact",
+      "mode": "basic",
+      "orientation": "landscape",
+      "overall": "FAIL",
+      "lcd": "FAIL",
+      "buttons": "FAIL",
+      "overlap": "FAIL",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.438,
+        "lcdMinInkPaddingDp": 1.5,
+        "keyMinWidthDp": 70.0,
+        "keyMinHeightDp": 36.0,
+        "keyMinGapDp": 2.5,
+        "keyOverlapCount": 16,
+        "keyButtonCount": 27,
+        "sciKeyCount": null
+      },
+      "issues": [
+        "LCD 결과 텍스트가 크롭 모서리에 너무 가깝습니다: 패딩=1.5dp.",
+        "키 최소 크기가 44dp 미만입니다: 가로=70dp 세로=36dp.",
+        "계산기 키 버튼이 겹칩니다: 16쌍.",
+        "키 간격이 좁습니다: 2.5dp."
+      ]
+    },
+    {
+      "slug": "lowend_compact",
       "mode": "sci",
       "orientation": "landscape",
       "overall": "FAIL",
       "lcd": "FAIL",
       "buttons": "FAIL",
       "overlap": "PASS",
-      "sciVisible": "FAIL",
+      "sciVisible": "PASS",
       "metrics": {
-        "lcdInkHeightRatio": 0.644,
-        "lcdMinInkPaddingDp": 1.9,
-        "keyMinWidthDp": 73.5,
-        "keyMinHeightDp": 35.0,
-        "keyMinGapDp": 5.7,
+        "lcdInkHeightRatio": 0.438,
+        "lcdMinInkPaddingDp": 1.5,
+        "keyMinWidthDp": 68.0,
+        "keyMinHeightDp": 39.0,
+        "keyMinGapDp": 2.5,
         "keyOverlapCount": 0,
         "keyButtonCount": 37,
-        "sciKeyCount": 0
+        "sciKeyCount": 7
       },
       "issues": [
-        "LCD 결과 텍스트가 크롭 모서리에 너무 가깝습니다: 패딩=1.9dp.",
-        "키 최소 크기가 44dp 미만입니다: 가로=73.5dp 세로=35dp.",
-        "SCI+ 캡쳐에서 과학 키가 너무 적게 보입니다: 0개."
+        "LCD 결과 텍스트가 크롭 모서리에 너무 가깝습니다: 패딩=1.5dp.",
+        "키 최소 크기가 44dp 미만입니다: 가로=68dp 세로=39dp.",
+        "키 간격이 좁습니다: 2.5dp."
+      ]
+    },
+    {
+      "slug": "pixel_8_standard",
+      "mode": "basic",
+      "orientation": "portrait",
+      "overall": "WARN",
+      "lcd": "PASS",
+      "buttons": "WARN",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.68,
+        "lcdMinInkPaddingDp": 8.0,
+        "keyMinWidthDp": 93.7,
+        "keyMinHeightDp": 44.2,
+        "keyMinGapDp": 3.8,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 27,
+        "sciKeyCount": null
+      },
+      "issues": [
+        "키 최소 크기가 권장 48dp 미만입니다: 가로=93.7dp 세로=44.2dp.",
+        "키 간격이 좁습니다: 3.8dp."
+      ]
+    },
+    {
+      "slug": "pixel_8_standard",
+      "mode": "sci",
+      "orientation": "portrait",
+      "overall": "WARN",
+      "lcd": "PASS",
+      "buttons": "WARN",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.68,
+        "lcdMinInkPaddingDp": 8.0,
+        "keyMinWidthDp": 74.3,
+        "keyMinHeightDp": 44.2,
+        "keyMinGapDp": 3.8,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 37,
+        "sciKeyCount": 7
+      },
+      "issues": [
+        "키 최소 크기가 권장 48dp 미만입니다: 가로=74.3dp 세로=44.2dp.",
+        "키 간격이 좁습니다: 3.8dp."
+      ]
+    },
+    {
+      "slug": "pixel_8_standard",
+      "mode": "basic",
+      "orientation": "landscape",
+      "overall": "FAIL",
+      "lcd": "FAIL",
+      "buttons": "FAIL",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.452,
+        "lcdMinInkPaddingDp": 1.1,
+        "keyMinWidthDp": 84.2,
+        "keyMinHeightDp": 36.2,
+        "keyMinGapDp": 3.8,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 27,
+        "sciKeyCount": null
+      },
+      "issues": [
+        "LCD 결과 텍스트가 크롭 모서리에 너무 가깝습니다: 패딩=1.1dp.",
+        "키 최소 크기가 44dp 미만입니다: 가로=84.2dp 세로=36.2dp.",
+        "키 간격이 좁습니다: 3.8dp."
+      ]
+    },
+    {
+      "slug": "pixel_8_standard",
+      "mode": "sci",
+      "orientation": "landscape",
+      "overall": "FAIL",
+      "lcd": "FAIL",
+      "buttons": "WARN",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.452,
+        "lcdMinInkPaddingDp": 1.1,
+        "keyMinWidthDp": 81.1,
+        "keyMinHeightDp": 44.2,
+        "keyMinGapDp": 7.2,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 37,
+        "sciKeyCount": 7
+      },
+      "issues": [
+        "LCD 결과 텍스트가 크롭 모서리에 너무 가깝습니다: 패딩=1.1dp.",
+        "키 최소 크기가 권장 48dp 미만입니다: 가로=81.1dp 세로=44.2dp."
+      ]
+    },
+    {
+      "slug": "tab_s9_tablet",
+      "mode": "basic",
+      "orientation": "portrait",
+      "overall": "FAIL",
+      "lcd": "FAIL",
+      "buttons": "WARN",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.797,
+        "lcdMinInkPaddingDp": 0.0,
+        "keyMinWidthDp": 219.0,
+        "keyMinHeightDp": 54.3,
+        "keyMinGapDp": 3.5,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 27,
+        "sciKeyCount": null
+      },
+      "issues": [
+        "LCD 결과 텍스트가 크롭 모서리에 너무 가깝습니다: 패딩=0dp.",
+        "키 간격이 좁습니다: 3.5dp."
+      ]
+    },
+    {
+      "slug": "tab_s9_tablet",
+      "mode": "sci",
+      "orientation": "portrait",
+      "overall": "FAIL",
+      "lcd": "FAIL",
+      "buttons": "FAIL",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.797,
+        "lcdMinInkPaddingDp": 0.0,
+        "keyMinWidthDp": 174.0,
+        "keyMinHeightDp": 43.8,
+        "keyMinGapDp": 3.5,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 37,
+        "sciKeyCount": 7
+      },
+      "issues": [
+        "LCD 결과 텍스트가 크롭 모서리에 너무 가깝습니다: 패딩=0dp.",
+        "키 최소 크기가 44dp 미만입니다: 가로=174dp 세로=43.8dp.",
+        "키 간격이 좁습니다: 3.5dp."
+      ]
+    },
+    {
+      "slug": "tab_s9_tablet",
+      "mode": "basic",
+      "orientation": "landscape",
+      "overall": "FAIL",
+      "lcd": "FAIL",
+      "buttons": "FAIL",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.659,
+        "lcdMinInkPaddingDp": 1.2,
+        "keyMinWidthDp": 149.5,
+        "keyMinHeightDp": 36.2,
+        "keyMinGapDp": 3.5,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 27,
+        "sciKeyCount": null
+      },
+      "issues": [
+        "LCD 결과 텍스트가 크롭 모서리에 너무 가깝습니다: 패딩=1.2dp.",
+        "키 최소 크기가 44dp 미만입니다: 가로=149.5dp 세로=36.2dp.",
+        "키 간격이 좁습니다: 3.5dp."
+      ]
+    },
+    {
+      "slug": "tab_s9_tablet",
+      "mode": "sci",
+      "orientation": "landscape",
+      "overall": "FAIL",
+      "lcd": "FAIL",
+      "buttons": "PASS",
+      "overlap": "PASS",
+      "sciVisible": "PASS",
+      "metrics": {
+        "lcdInkHeightRatio": 0.659,
+        "lcdMinInkPaddingDp": 1.2,
+        "keyMinWidthDp": 141.9,
+        "keyMinHeightDp": 87.6,
+        "keyMinGapDp": 12.3,
+        "keyOverlapCount": 0,
+        "keyButtonCount": 37,
+        "sciKeyCount": 7
+      },
+      "issues": [
+        "LCD 결과 텍스트가 크롭 모서리에 너무 가깝습니다: 패딩=1.2dp."
       ]
     }
   ]

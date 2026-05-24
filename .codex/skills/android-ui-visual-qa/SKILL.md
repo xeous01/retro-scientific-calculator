@@ -22,7 +22,15 @@ The numeric verdict is a floor. A human/LLM visual pass may raise severity, but 
 - Calculator key buttons below 44dp width or height are `FAIL`; 44-48dp is `WARN`.
 - Key overlap or gaps below 2dp are `FAIL`; tight 2-4dp gaps are `WARN`.
 - SCI+ captures must visibly contain scientific keys.
-- Galaxy S22 / `pixel_7a_compact` is the baseline shape for portrait, landscape, portrait SCI+, and landscape SCI+.
+- Galaxy S22 Ultra / `galaxy_s22_ultra_user` / commit `fef64ce` is the immutable baseline shape for portrait, landscape, portrait SCI+, and landscape SCI+.
+- Treat protected S22 baseline evidence as read-only, but require S22 current-code comparison captures in all-size QA so the user can see whether current code broke S22.
+- Other supported device sizes must be judged against S22 Ultra using non-uniform `scaleX` and `scaleY` for layout boxes: coordinates, area width/height, padding, and gaps scale.
+- Box areas may stretch, but calculator rounded outer border thickness, LCD/button border thickness, calculator/LCD/button round shape, divider strokes, shadow/radius visual thickness, and text glyph dimensions must not stretch with `scaleX` or `scaleY`; any optical stroke/radius adjustment must stay limited, and the calculator rounded outer border, LCD border, and button border must each have equal horizontal and vertical stroke thickness within the same model. Calculator outer, LCD window, and button corner radius must remain isotropic, not elliptical.
+- Fonts follow `scaleY` by default. Text containers, horizontal padding, and available width follow `scaleX`. Glyph shape remains unwarped; never call horizontally stretched text OK.
+- In landscape, every non-`=` button within the same capture must have the same vertical height. This includes `SCI/DEG/HIST/MEMO/SET`, memory keys, function keys, numeric keys, and operators. Model-to-model height differences are allowed.
+- Only use text inverse `ScaleX = 1 / parentScaleX` as a temporary second-stage correction when a parent render transform cannot yet be removed; do not recommend global text `ScaleX > 1`.
+- Do not recommend uniform scaling, letterboxing, or S22 Ultra baseline edits when the user is working on Android all-size support.
+- Z Flip cover is unsupported and should be reported as `unsupported_by_policy`, not failed. Z Fold outer/inner support portrait only; Z Fold landscape is unsupported. Fold/Tablet must never show calculator+history split.
 
 ## Review Language
 

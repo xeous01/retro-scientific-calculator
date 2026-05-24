@@ -11,6 +11,8 @@ $ErrorActionPreference = 'Stop'
 function Join-Verdict([string[]]$Verdicts) {
     if ($Verdicts -contains 'FAIL') { return 'FAIL' }
     if ($Verdicts -contains 'WARN') { return 'WARN' }
+    if ($Verdicts -contains 'PASS') { return 'PASS' }
+    if ($Verdicts -contains 'UNSUPPORTED') { return 'UNSUPPORTED' }
     return 'PASS'
 }
 
@@ -221,7 +223,7 @@ function Test-SciVisible([xml]$Xml, [string]$Mode) {
     foreach ($node in $Xml.SelectNodes('//node')) {
         $rid = $node.GetAttribute('resource-id')
         foreach ($key in $keys) {
-            if ($rid -like "*$key") { $count++; break }
+            if ($rid -like "*$key*") { $count++; break }
         }
     }
     if ($count -lt 3) {
@@ -241,6 +243,18 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
         'landscape-basic' { 'landscapeBasic' }
         'landscape-sci' { 'landscapeSci' }
     }
+    if (@($Row.unsupportedCaptures) -contains $capProperty) {
+        $reason = 'unsupported_by_policy'
+        if ($Row.notes) {
+            $policyNote = @($Row.notes | Where-Object { $_ -like 'unsupported_by_policy:*' } | Select-Object -First 1)
+            if ($policyNote.Count -gt 0) { $reason = $policyNote[0] }
+        }
+        return [pscustomobject]@{
+            slug = $Row.slug; mode = $Mode; orientation = $Orientation
+            overall = 'UNSUPPORTED'; lcd = 'UNSUPPORTED'; buttons = 'UNSUPPORTED'; overlap = 'UNSUPPORTED'; sciVisible = 'UNSUPPORTED'
+            metrics = [ordered]@{}; issues = @($reason)
+        }
+    }
     $imagePath = $Row.$capProperty
     $issues = New-Object System.Collections.Generic.List[string]
     $verdicts = New-Object System.Collections.Generic.List[string]
@@ -248,9 +262,6 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
 
     if (-not $imagePath -or -not (Test-Path -LiteralPath $imagePath)) {
         $verdicts.Add('FAIL'); $issues.Add('스크린샷 파일이 없습니다.')
-    }
-    if (-not (Test-Path -LiteralPath $metaPath)) {
-        $verdicts.Add('FAIL'); $issues.Add("메타 파일이 없습니다: $([System.IO.Path]::GetFileName($metaPath))")
     }
     if (-not (Test-Path -LiteralPath $uidumpPath)) {
         $verdicts.Add('FAIL'); $issues.Add("UI 덤프가 없습니다: $([System.IO.Path]::GetFileName($uidumpPath))")
@@ -263,11 +274,32 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
         }
     }
 
-    $meta = Get-Content $metaPath -Raw | ConvertFrom-Json
-    [xml]$xml = Get-Content $uidumpPath -Raw
-    $density = [int]$meta.density
+    $meta = $null
+    if (Test-Path -LiteralPath $metaPath) {
+        $meta = Get-Content $metaPath -Raw | ConvertFrom-Json
+    } else {
+        $verdicts.Add('WARN')
+        $issues.Add("메타 파일이 없어 runlog/uidump fallback으로 분석했습니다: $([System.IO.Path]::GetFileName($metaPath))")
+    }
+    [xml]$xml = Get-Content $uidumpPath -Raw -Encoding UTF8
+    $density = if ($meta -and $meta.density) {
+        [int]$meta.density
+    } elseif ($Row.wmDensity -match '(\d+)\s*$') {
+        [int]$matches[1]
+    } else {
+        0
+    }
+    if ($density -le 0) {
+        $verdicts.Add('FAIL')
+        $issues.Add('밀도 정보를 찾지 못해 dp 기준 분석을 할 수 없습니다.')
+        return [pscustomobject]@{
+            slug = $Row.slug; mode = $Mode; orientation = $Orientation
+            overall = 'FAIL'; lcd = 'FAIL'; buttons = 'FAIL'; overlap = 'FAIL'; sciVisible = if ($Mode -eq 'sci') { 'FAIL' } else { 'PASS' }
+            metrics = [ordered]@{}; issues = @($issues)
+        }
+    }
     $resultBounds = Get-NodeBounds $xml ':id/Lcd_Result'
-    if (-not $resultBounds -and $meta.resultBoundsPx) { $resultBounds = $meta.resultBoundsPx }
+    if (-not $resultBounds -and $meta -and $meta.resultBoundsPx) { $resultBounds = $meta.resultBoundsPx }
 
     $lcd = Test-LcdClipping $imagePath $resultBounds $density
     $buttons = Get-KeyButtons $xml
@@ -330,6 +362,7 @@ $summary = [ordered]@{
         pass = @($captures | Where-Object overall -eq 'PASS').Count
         warn = @($captures | Where-Object overall -eq 'WARN').Count
         fail = @($captures | Where-Object overall -eq 'FAIL').Count
+        unsupported = @($captures | Where-Object overall -eq 'UNSUPPORTED').Count
     }
     captures = $captures
 }

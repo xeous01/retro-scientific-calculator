@@ -1,0 +1,44 @@
+{
+  "slug": "samsung-s24-ultra-dense-basic",
+  "orientation": "landscape",
+  "density": 505,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 264,
+    "Top": 319,
+    "Right": 2844,
+    "Bottom": 424,
+    "Width": 2580,
+    "Height": 105
+  },
+  "historyBtnBoundsPx": {
+    "Left": 791,
+    "Top": 542,
+    "Right": 1086,
+    "Bottom": 656,
+    "Width": 295,
+    "Height": 114
+  },
+  "key5BoundsPx": {
+    "Left": 639,
+    "Top": 871,
+    "Right": 1077,
+    "Bottom": 1036,
+    "Width": 438,
+    "Height": 165
+  },
+  "keyEqualsBoundsPx": {
+    "Left": 2494,
+    "Top": 1054,
+    "Right": 2931,
+    "Bottom": 1401,
+    "Width": 437,
+    "Height": 347
+  },
+  "displayPanelHeightPx": 542,
+  "displayPanelHeightDp": 171.7,
+  "key5HeightPx": 165,
+  "key5HeightDp": 52.3,
+  "keyEqualsBottomPx": 1401
+}

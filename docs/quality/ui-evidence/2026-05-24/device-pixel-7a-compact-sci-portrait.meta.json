@@ -1,0 +1,44 @@
+{
+  "slug": "pixel-7a-compact-sci",
+  "orientation": "portrait",
+  "density": 480,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 111,
+    "Top": 546,
+    "Right": 973,
+    "Bottom": 723,
+    "Width": 862,
+    "Height": 177
+  },
+  "historyBtnBoundsPx": {
+    "Left": 446,
+    "Top": 803,
+    "Right": 637,
+    "Bottom": 947,
+    "Width": 191,
+    "Height": 144
+  },
+  "key5BoundsPx": {
+    "Left": 290,
+    "Top": 1815,
+    "Right": 535,
+    "Bottom": 1945,
+    "Width": 245,
+    "Height": 130
+  },
+  "keyEqualsBoundsPx": {
+    "Left": 804,
+    "Top": 1957,
+    "Right": 1049,
+    "Bottom": 2227,
+    "Width": 245,
+    "Height": 270
+  },
+  "displayPanelHeightPx": 803,
+  "displayPanelHeightDp": 267.7,
+  "key5HeightPx": 130,
+  "key5HeightDp": 43.3,
+  "keyEqualsBottomPx": 2227
+}

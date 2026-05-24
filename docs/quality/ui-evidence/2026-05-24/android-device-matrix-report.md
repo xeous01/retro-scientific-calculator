@@ -1,24 +1,33 @@
 # Android Device Matrix Report — 2026-05-24
 
-**Generated:** 2026-05-24T04:27:40.8341020+09:00
+**Generated:** 2026-05-24T17:21:37.6805819+09:00
 **Runlog:** [android-device-matrix-runlog.json](android-device-matrix-runlog.json)
 **Numeric analysis:** [android-device-matrix-analysis.md](android-device-matrix-analysis.md)
-**APK:** `src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-x64\com.seongji.retroscicalc-Signed.apk`
-**Total run:** 4.3 min
+**APK:** `E:\workspace\TEST\src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-x64\com.seongji.retroscicalc-Signed.apk`
+**Total run:** 19.1 min
 
 ## Per-model verdict
 
 | Slug | Status | Portrait Basic | Portrait SCI+ | Landscape Basic | Landscape SCI+ | Boot s | Capture s | Dump calls |
 |---|---|---|---|---|---|---|---|---|
-| galaxy_s22_ultra_user | ok | OK | OK | OK | OK | 64.8 | 128.3 | 7 |
+| pixel_7a_compact | ok | OK | OK | OK | OK | 65.4 | 119.7 | 7 |
+| samsung_s24_ultra_dense | ok | OK | OK | OK | OK | 60.8 | 119.7 | 7 |
+| xperia_1v_long_21x9 | ok | OK | OK | OK | OK | 60.7 | 139.6 | 7 |
+| zflip6_cover_square | unsupported_by_policy | N/A policy | N/A policy | N/A policy | N/A policy |  |  |  |
+| zfold7_outer_narrow | ok | OK | OK | N/A policy | N/A policy | 76 | 104.8 | 4 |
+| zfold7_inner_split | ok | OK | OK | N/A policy | N/A policy | 74.9 | 114 | 4 |
+| lowend_compact | ok | OK | OK | OK | OK | 69.9 | 189.6 | 7 |
+| pixel_8_standard | ok | OK | OK | OK | OK | 83 | 131.8 | 8 HIGH |
+| tab_s9_tablet | ok | OK | OK | OK | OK | 91.2 | 133.3 | 8 HIGH |
 
 ## Aggregate
 
-- Captures OK: 4
+- Captures OK: 28
 - Captures with WARN (empty/small file): 0
 - Captures MISSING: 0
+- Captures unsupported by policy: 8
 - Failed model rows: 0
-- Models exceeding 7 uiautomator dumps (SSOT 10.1 target): 0
+- Models exceeding 7 uiautomator dumps (SSOT 10.1 target): 2
 
 ## Notes
 

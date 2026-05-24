@@ -2,7 +2,7 @@ using ScientificCalculator.Mobile.Resources.Themes;
 
 namespace ScientificCalculator.Mobile.Services;
 
-public sealed partial class ThemeService : IThemeService
+public sealed class ThemeService : IThemeService
 {
     private const string ThemePreferenceKey = "settings.theme";
     private const string ThemeDictionaryNameKey = "ThemeDictionaryName";
@@ -11,7 +11,6 @@ public sealed partial class ThemeService : IThemeService
     {
         CurrentTheme = ReadSavedTheme();
         EnsureThemeApplied(CurrentTheme);
-        ApplyPlatformSystemBars(CurrentTheme);
     }
 
     public CalculatorTheme CurrentTheme { get; private set; }
@@ -28,27 +27,21 @@ public sealed partial class ThemeService : IThemeService
 
     public event EventHandler<ThemeChangedEventArgs>? ThemeChanged;
 
-    public static void ApplyCurrentPlatformSystemBars()
-    {
-        ApplyPlatformSystemBars(ReadSavedTheme());
-    }
-
     public void ApplyTheme(CalculatorTheme theme)
     {
         CurrentTheme = theme;
         Preferences.Default.Set(ThemePreferenceKey, theme.ToString());
-        EnsureThemeApplied(theme, forceReplace: true);
-        ApplyPlatformSystemBars(theme);
+        EnsureThemeApplied(theme);
 
         ThemeChanged?.Invoke(this, new ThemeChangedEventArgs(theme));
     }
 
-    private static void EnsureThemeApplied(CalculatorTheme theme, bool forceReplace = false)
+    private static void EnsureThemeApplied(CalculatorTheme theme)
     {
         var resources = Application.Current?.Resources;
         if (resources is not null)
         {
-            ReplaceThemeDictionary(resources, theme, forceReplace);
+            ReplaceThemeDictionary(resources, theme);
         }
     }
 
@@ -60,9 +53,9 @@ public sealed partial class ThemeService : IThemeService
             : CalculatorTheme.ClassicGreen;
     }
 
-    private static void ReplaceThemeDictionary(ResourceDictionary resources, CalculatorTheme theme, bool forceReplace)
+    private static void ReplaceThemeDictionary(ResourceDictionary resources, CalculatorTheme theme)
     {
-        if (!forceReplace && HasThemeDictionary(resources, theme))
+        if (HasThemeDictionary(resources, theme))
         {
             return;
         }
@@ -99,6 +92,4 @@ public sealed partial class ThemeService : IThemeService
             _ => new ClassicGreen()
         };
     }
-
-    static partial void ApplyPlatformSystemBars(CalculatorTheme theme);
 }

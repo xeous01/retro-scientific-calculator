@@ -29,7 +29,7 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 - `Deploy-AndCapture.ps1`의 모든 `dotnet build/publish` 호출은 MSBuild 노드 재사용과 공유 컴파일 서버를 끈다: `/nr:false`, `-p:UseSharedCompilation=false`. 에이전트 타임아웃 뒤 남은 MSBuild/VBCSCompiler 프로세스가 다음 실행 속도를 떨어뜨리는 회귀를 막기 위한 필수 옵션이다.
 - 모든 APK 설치는 Android incremental install을 끄고 실행한다: `adb install --no-incremental -r <apk>`. Incremental install은 에뮬레이터에서 앱이 표시된 뒤 포커스 이벤트 처리 중 ANR을 만들 수 있으므로, `Deploy-AndCapture.ps1`의 설치 경로는 항상 `--no-incremental`을 포함해야 한다.
 - 에뮬레이터 visible 루프에서는 사용자가 "Release", "배포용", "스토어용"이라고 명시한 경우에만 Release universal APK를 빌드/설치/실행한다: `Deploy-AndCapture.ps1 -Action all -Target emulator -Configuration Release`. 단순 UI 확인은 매트릭스/subset 또는 Debug visible 루프를 쓴다.
-- 갤럭시/실기기 설치 요청도 이 프로젝트에서는 빠른 확인이 기본이다. 사용자가 "Release", "배포용", "스토어용", "최종 호환성 확인"이라고 명시하지 않으면 Release ARM64를 새로 만들지 말고 Debug ARM64 APK를 설치한다: `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Debug`. 기존 Debug ARM64 APK가 있고 코드/리소스가 바뀌지 않았으면 `-SkipBuild`를 붙인다. 단, 에뮬레이터용 `android-x64` Debug APK는 ARM64 갤럭시에 설치할 수 없으므로 그대로 재사용하지 않는다.
+- 갤럭시/실기기 설치 요청도 이 프로젝트에서는 빠른 확인이 기본이다. 사용자가 "Release", "배포용", "스토어용", "최종 호환성 확인"이라고 명시하지 않으면 Release ARM64를 새로 만들지 말고 Debug ARM64 embedded APK를 설치한다: `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Debug`. 이 Debug ARM64 빌드는 `-p:EmbedAssembliesIntoApk=true`를 반드시 포함해야 한다. 누락하면 실기기에서 `No assemblies found in '/data/user/0/com.seongji.retroscicalc/files/.__override__/arm64-v8a'`로 즉시 종료된다. 기존 Debug ARM64 APK가 있고 코드/리소스가 바뀌지 않았으면 `-SkipBuild`를 붙인다. 단, 에뮬레이터용 `android-x64` Debug APK는 ARM64 갤럭시에 설치할 수 없으므로 그대로 재사용하지 않는다.
 - 코드가 바뀌지 않았고 기존 APK를 다시 설치/실행만 하면 되는 경우 `-SkipBuild`를 붙여 publish/build를 생략한다. 예: `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Debug -SkipBuild`, `Deploy-AndCapture.ps1 -Action install -Target emulator -Configuration Debug -SkipBuild`.
 - 캡처는 사용자가 화면을 회전 중일 수 있으므로 **기본적으로 회전을 건드리지 않는다**. 양방향 비교가 꼭 필요할 때만 `-Both` 플래그를 사용한다.
 - `-Both`는 `user_rotation`/`accelerometer_rotation`을 임시로 바꾸는 캡처 모드다. 에이전트가 `-Both`를 사용했다면 작업 마지막 상태를 복구해야 한다. 에뮬레이터는 portrait 기준 interactive 상태로 복구하고, 갤럭시 실기기는 캡처 전 회전 설정값을 저장했다가 그대로 복구한다. 사용자가 이어서 직접 조작할 세션에서는 `-Both`를 반복 사용하지 않는다.
@@ -60,7 +60,7 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 
 | 디바이스 | 컨피그 | publish 인자 | 산출물 경로 |
 |---|---|---|---|
-| galaxy (실기기) | Debug 빠른 확인 기본값 | `-c Debug -p:RuntimeIdentifier=android-arm64 -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false` | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-arm64/com.seongji.retroscicalc-Signed.apk` |
+| galaxy (실기기) | Debug 빠른 확인 기본값 | `-c Debug -p:RuntimeIdentifier=android-arm64 -p:EmbedAssembliesIntoApk=true -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false` | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-arm64/com.seongji.retroscicalc-Signed.apk` |
 | galaxy (실기기) | Release (배포/스토어/최종 호환성 확인) | `-c Release -p:RuntimeIdentifier=android-arm64 -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false` | `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/android-arm64/com.seongji.retroscicalc-Signed.apk` |
 | emulator | Release (명시적 Release/배포용 확인) | `-c Release -p:UseSharedCompilation=false /nr:false` (universal, x86_64 포함) | `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/com.seongji.retroscicalc-Signed.apk` |
 | emulator | Debug run 기본값: Embedded (개발 중 UI 확인) | `dotnet build -c Debug -p:RuntimeIdentifier=android-x64 -p:EmbedAssembliesIntoApk=true -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false` | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-x64/com.seongji.retroscicalc-Signed.apk` |
@@ -189,7 +189,7 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 
 ## 8. 글로벌 룰과의 관계
 
-이 프로젝트의 로컬 룰은 갤럭시 실기기 빠른 확인에서 글로벌 기본값(Release ARM64 우선)을 덮어쓴다. 사용자가 "Release/배포용/스토어용/최종 호환성 확인"을 명시하지 않으면 갤럭시도 Debug ARM64 `*-Signed.apk`를 우선 설치하고, 기존 APK가 있으면 `-SkipBuild`로 재사용한다. Android UI 확인/캡처/분석은 기본적으로 무인 매트릭스 또는 `-Slugs` subset을 사용한다. visible 에뮬레이터 루프에서 사용자가 "Release/배포용/스토어용"이라고 명시한 경우에만 Release universal APK를 사용한다. Debug 다중ABI APK를 Fast Deployment 파일 동기화 없이 APK만 직접 설치하지 않는다. 두 디바이스 동시 install 시 두 *-Signed.apk 경로를 모두 보고한다.
+이 프로젝트의 로컬 룰은 갤럭시 실기기 빠른 확인에서 글로벌 기본값(Release ARM64 우선)을 덮어쓴다. 사용자가 "Release/배포용/스토어용/최종 호환성 확인"을 명시하지 않으면 갤럭시도 Debug ARM64 embedded `*-Signed.apk`를 우선 설치하고, 기존 APK가 있으면 `-SkipBuild`로 재사용한다. Android UI 확인/캡처/분석은 기본적으로 무인 매트릭스 또는 `-Slugs` subset을 사용한다. visible 에뮬레이터 루프에서 사용자가 "Release/배포용/스토어용"이라고 명시한 경우에만 Release universal APK를 사용한다. Debug APK를 Fast Deployment 파일 동기화 없이 설치할 때는 해당 ABI의 어셈블리를 APK에 embed해야 하며, 그렇지 않으면 `.__override__` missing crash가 난다. 두 디바이스 동시 install 시 두 *-Signed.apk 경로를 모두 보고한다.
 
 PowerShell 호출 시 사용자 글로벌의 안전 룰 준수: `Where-Object`에 명령 호출과 boolean 연산자를 섞을 때는 각 표현식을 괄호로 감싼다. 상태를 바꾸는 작업과 검증은 분리한다.
 
@@ -197,7 +197,7 @@ PowerShell 호출 시 사용자 글로벌의 안전 룰 준수: `Where-Object`�
 
 ## 9. Android 디바이스 매트릭스 사용법
 
-Android UI 확인/캡처/분석 요청은 기본적으로 이 매트릭스 절차를 따른다. "전체 폰", "모든 포맷", "9개 폰 다 확인"이면 전체 9개 AVD를 실행하고, "갤럭시 S22 기준", "Fold 펼침", "태블릿만"처럼 특정 기준이 있으면 아래 대표 폰 매핑에서 해당 슬러그만 `-Slugs`로 실행한다.
+Android UI 확인/캡처/분석 요청은 기본적으로 이 매트릭스 절차를 따른다. "전체 폰", "모든 포맷", "전 매트릭스"는 일반 기기 전체와 S22 Ultra 현재 코드 비교 캡처를 포함한다. 단, `galaxy_s22_ultra_user`의 **기준 원본 baseline evidence**는 보호 대상이라 일반 수정 루프/전체 매트릭스에서 덮어쓰지 않는다. 사용자가 명시적으로 "S22 기준 원본 갱신", "S22 baseline refresh"처럼 기준 원본 재캡처를 요청한 경우에만 baseline 산출물을 갱신한다.
 
 기존 `Deploy-AndCapture.ps1` 단일 AVD visible 루프는 예외적으로만 사용한다: 사용자가 "창 띄워서 내가 직접 볼게", "앱만 빠르게 재실행", "실기기/갤럭시 설치", "앱 종료/삭제", "패키지 목록"처럼 무인 캡처 리포트가 목적이 아닌 작업을 명시한 경우다.
 
@@ -207,14 +207,17 @@ Android UI 확인/캡처/분석 요청은 기본적으로 이 매트릭스 절�
 
 | 사용자 표현 | 실행 범위 |
 |---|---|
-| "전체 폰", "모든 포맷", "전 매트릭스", "9개 폰 다" | 전체 매트릭스: `Capture-AndroidDeviceMatrix.ps1` |
+| "전체 폰", "모든 포맷", "전 매트릭스", "9개 폰 다" | 일반 기기 전체 + S22 Ultra 현재 코드 비교 캡처. baseline 원본은 덮어쓰지 않음 |
+| "갤럭시 S22 Ultra", "SM-S908N", "사용자 울트라 기준" 확인 | S22 현재 코드 비교 캡처를 찍고 기존 baseline과 비교한다. baseline 원본은 덮어쓰지 않음 |
+| "S22 기준 원본 갱신", "S22 baseline refresh" | 명시 갱신일 때만 baseline evidence 갱신 |
 | "갤럭시 S22", "Pixel 7a", "작은 일반 폰" | `-Slugs pixel_7a_compact` |
 | "갤럭시 S24", "Pixel 8", "일반 플래그쉽" | `-Slugs pixel_8_standard` |
 | "S24 Ultra", "S25 Ultra", "큰 고밀도 폰" | `-Slugs samsung_s24_ultra_dense` |
 | "긴 폰", "21:9" | `-Slugs xperia_1v_long_21x9` |
-| "Flip 커버", "정사각 커버 화면" | `-Slugs zflip6_cover_square` |
-| "Fold 접은 화면", "Fold 외부" | `-Slugs zfold7_outer_narrow` |
-| "Fold 펼친 화면", "Fold 내부" | `-Slugs zfold7_inner_split` |
+| "Flip 커버", "정사각 커버 화면", "Z Flip 접었을 때" | **미지원/실행 금지**. 앱 실행·캡처하지 않고 report에 `unsupported_by_policy`로 기록 |
+| "Flip 펼친 화면" | 펼친 일반 폰 버킷으로만 검증. 커버 화면은 제외 |
+| "Fold 접은 화면", "Fold 외부" | `-Slugs zfold7_outer_narrow`, portrait 세로 계산기 단일 화면만. landscape 가로는 미지원/skip |
+| "Fold 펼친 화면", "Fold 내부" | `-Slugs zfold7_inner_split`, portrait 세로 계산기 단일 화면만. landscape 가로는 미지원/skip |
 | "태블릿", "Galaxy Tab" | `-Slugs tab_s9_tablet` |
 
 ### 9.1 9 dp 버킷 매트릭스 (대표 폰 매핑)
@@ -229,16 +232,19 @@ Android UI 확인/캡처/분석 요청은 기본적으로 이 매트릭스 절�
 | `galaxy_s22_ultra_user` | User device anchor | 1080×2316 | 420 | 411×882 | SM-S908N / 사용자 Galaxy S22 Ultra 현재 density | 실제 연결 폰 기준. `pixel_8_standard`보다 32dp 낮아 세로 압축 회귀를 잡는다. |
 | `samsung_s24_ultra_dense` | Tall (dense) | 1440×3120 | 505 | 456×988 | Galaxy S24/S25 Ultra | 고밀도 대형 플래그쉽. dpi가 변칙적이지만 dp가 크다. |
 | `xperia_1v_long_21x9` | Tall | 1080×2520 | 420 | 411×960 | Sony Xperia 1 V / Motorola Edge 50 Pro | 21:9 시네마 비율 롱 폰. LCD 위/아래 여백. |
-| `zflip6_cover_square` | Very small / square | 720×748 | 305 | 378×392 | Galaxy Z Flip 6 / Motorola Razr 50 cover | Flip 외부 커버. 정사각 근접 화면 — LCD + 키패드 한계. |
-| `zfold7_outer_narrow` | Standard (narrow) | 968×2376 | 411 | 376×924 | Galaxy Z Fold 7 / Pixel Fold 접힘 외부 | Fold 외부 화면(접힘). 일반 폰과 동일 동작. |
-| `zfold7_inner_split` | Fold split (50:50) | 1968×2184 | 374 | 842×934 | Galaxy Z Fold 7 / Pixel Fold 펼침 내부 | Fold 펼침 내부. 좌 50%(계산기) : 우 50%(HIST) 분할. |
-| `tab_s9_tablet` | Tablet (Fold-like split) | 1600×2560 | 274 | 934×1495 | Galaxy Tab S9 / Pixel Tablet / Xiaomi Pad 6 | 9인치급 태블릿. `IsFoldClassViewport` 트리거 발동 → 분할 레이아웃. |
+| `zflip6_cover_square` | Unsupported cover | 720×748 | 305 | 378×392 | Galaxy Z Flip cover | **실행 금지**. 접힌 커버 화면은 앱 지원 대상이 아니다. report에는 `unsupported_by_policy`만 기록. |
+| `zfold7_outer_narrow` | Fold outer portrait-only | 968×2376 | 411 | 376×924 | Galaxy Z Fold 외부 | portrait 세로만 지원. landscape 가로는 미지원, 히스토리 split 금지. |
+| `zfold7_inner_split` | Fold inner portrait-only | 1968×2184 | 374 | 842×934 | Galaxy Z Fold 펼침 내부 | portrait 세로만 지원. landscape 가로는 미지원, 히스토리 split 금지. |
+| `tab_s9_tablet` | Tablet scaled calculator | 1600×2560 | 274 | 934×1495 | Galaxy Tab S9 / Pixel Tablet / Xiaomi Pad 6 | 계산기 단일 화면. Fold/Tablet이라는 이유로 히스토리 split을 만들지 않는다. |
 
 **한계**:
 - SDK skin은 generic — Samsung One UI, Xiaomi MIUI, ColorOS 같은 OEM 외관/베젤은 재현되지 않음. dp 치수만 일치. 매트릭스는 **레이아웃 회귀 검증** 목적이며 OEM 외관 검증은 별도.
-- ABI는 x86_64 emulator — 실기기는 ARM64. native 코드 실행 환경은 다름. 실기기 빠른 확인은 Debug ARM64 APK를 쓰고, 사용자가 배포/스토어/최종 호환성 확인을 명시한 경우에만 Release ARM64 APK와 갤럭시 30분 검증 스킬을 쓴다.
+- ABI는 x86_64 emulator — 실기기는 ARM64. native 코드 실행 환경은 다름. 실기기 빠른 확인은 Debug ARM64 embedded APK를 쓰고, 사용자가 배포/스토어/최종 호환성 확인을 명시한 경우에만 Release ARM64 APK와 갤럭시 30분 검증 스킬을 쓴다.
 - API 36 Google APIs Play Store 시스템 이미지만 사용.
-- **`zflip6_cover_square` 정사각 근접 화면(378×392dp)** 은 Welcome coachmark + 계산기 본 UI가 들어가지 않아 미지원. 별도 작업으로만 검토.
+- **`zflip6_cover_square` 정사각 근접 화면(378×392dp)** 은 미지원이다. 접힌 Z Flip cover에서는 앱을 실행하지 않는다.
+- **Fold landscape는 미지원**이다. Fold 외부/내부는 화면을 돌려도 landscape 대응 대상으로 보지 않는다. 매트릭스/리포트는 landscape를 `unsupported_by_policy`로 기록하고 portrait 세로만 검증한다.
+- **Fold/Tablet split layout 금지**. 펼친 Fold나 태블릿에서도 계산기 + 히스토리 2패널을 보여주지 않는다. 모든 지원 화면은 계산기 단일 화면을 S22 Ultra 기준으로 스케일한다.
+- **S22 Ultra baseline 산출물 보호 + 현재 코드 비교 캡처 필수**. 기준 원본 baseline PNG/meta/uidump/runlog는 기본 읽기 전용으로 취급한다. 하지만 전체 사이즈 수정 루프에서는 S22 Ultra 현재 코드 캡처를 별도 산출물로 찍어야 한다. 그래야 S22 기준이 깨졌는지 사용자가 직접 볼 수 있다. 즉 "baseline을 덮어쓰기"는 금지지만, "current-code S22 comparison capture"는 필수다.
 
 ### 9.2 사전 조건
 
@@ -262,13 +268,19 @@ dotnet publish src\ScientificCalculator.Mobile\ScientificCalculator.Mobile.cspro
 
 산출물: `src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-x64\com.seongji.retroscicalc-Signed.apk`.
 
-### 9.4 전 매트릭스 실행 (9 모델 × 4 캡처 = 36장)
+### 9.4 전 매트릭스 실행 (지원 정책 적용)
 
 ```powershell
 pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
 ```
 
-각 AVD마다 cold-boot → install → launch → portrait Basic 캡처 → SCI 토글 → portrait SCI+ 캡처 → landscape 회전 → landscape SCI+ 캡처 → SCI 토글 → landscape Basic 캡처 → 에뮬레이터 종료. 예상 시간: 모델당 ~5~7분, 총 약 45~60분.
+S22 Ultra 기준 원본을 의도적으로 갱신할 때만 baseline refresh 명령을 사용한다. 일반 검증용 S22 현재 코드 캡처는 baseline과 다른 파일명/폴더로 저장해야 한다:
+
+```powershell
+pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1 -Slugs galaxy_s22_ultra_user -IncludeBaseline
+```
+
+각 AVD는 지원 정책을 먼저 적용한다. 일반 폰은 portrait/landscape Basic/SCI+를 캡처한다. `zflip6_cover_square`는 앱을 실행하지 않고 `unsupported_by_policy`로 남긴다. Fold outer/inner는 landscape를 캡처하지 않고 portrait Basic/SCI+만 검증한다. 예상 시간은 지원 대상 수와 skip 정책에 따라 달라진다.
 
 백그라운드 실행 (사용자가 다른 작업 동시 진행 시):
 
@@ -316,8 +328,8 @@ pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
 
 `docs\quality\ui-evidence\<YYYY-MM-DD>\` 아래:
 
-- `device-<slug>-basic-<HHMMSS>-portrait.png` / `-landscape.png` — Basic 모드 캡처
-- `device-<slug>-sci-<HHMMSS>-portrait.png` / `-landscape.png` — SCI+ 모드 캡처
+- `device-<slug>-basic-<HHMMSS>-portrait.png` / `-landscape.png` — Basic 모드 캡처. 미지원 방향은 생성하지 않는다.
+- `device-<slug>-sci-<HHMMSS>-portrait.png` / `-landscape.png` — SCI+ 모드 캡처. 미지원 방향은 생성하지 않는다.
 - `device-<slug>-{basic|sci}-{portrait|landscape}-uidump.xml` — uiautomator UI 트리
 - `device-<slug>-{basic|sci}-{portrait|landscape}.meta.json` — DisplayPanel/key 픽셀/dp 정보
 - `android-device-matrix-runlog.json` — 모델별 status, 캡처 경로, 부팅/캡처 시간, dump 호출 카운트 등
@@ -327,11 +339,12 @@ pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
 
 매트릭스 실행이 끝나면 사용자가 별도 요청하지 않아도 **Claude는 항상** `android-device-matrix-report.md`를 작성한다. 리포트에 포함할 항목:
 
-- 매트릭스 표: 9 모델 × 4 캡처 verdict (Basic/SCI+ × portrait/landscape 각각 ✅/⚠️/❌).
+- 매트릭스 표: 모델 × 지원 캡처 verdict. 지원하지 않는 폼팩터/방향은 실패가 아니라 `unsupported_by_policy`로 별도 표시한다.
 - SCI/SCI+ 구분: SCI+ 캡처에 추가 함수 키가 실제로 표시되는지 시각 검증.
 - 핵심 fit 검증: LCD 가독성, 키패드 4행 모두 표시, 잘림/숨김/중첩 0.
 - runlog에서 추출한 안정성 메트릭: 모델별 부팅 시간, 캡처 시간, **uiautomator dump 호출 카운트(AVD당 7회 이하 목표)**.
 - 이전 매트릭스(가능하면 직전 날짜)와 비교한 변화 (Phase 진행 시).
+- 기존 Galaxy S22 Ultra baseline 대비 각 지원 캡처의 `scaleX`, `scaleY`, shell/LCD/key 비율 편차. 이 비교를 위해 S22 기준 증거를 새로 캡처하지 않는다.
 - 다음 액션 권장 (commit할 핵심 캡처, 별도 작업 필요 항목 등).
 
 매트릭스 실행 후에는 [scripts/agent-loop/Analyze-AndroidDeviceMatrix.ps1](../../scripts/agent-loop/Analyze-AndroidDeviceMatrix.ps1) 숫자 게이트도 실행한다. 산출물:
@@ -343,7 +356,7 @@ pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
 
 ### 9.9 회전 / orientation 주의
 
-매트릭스 자체는 portrait → landscape 순으로 회전하며 끝에 portrait + auto rotation enabled 상태로 복귀시킨다. 매트릭스가 끝난 직후 사용자가 에뮬레이터로 단일 AVD 작업을 이어가려 하면 회전이 자유로운 상태인지 한 번 확인한다. 필요하면 `Deploy-AndCapture.ps1 -Action orientation -Target emulator`로 명시 복구.
+일반 폰 매트릭스는 portrait → landscape 순으로 회전한다. Fold outer/inner는 landscape 미지원이므로 portrait만 검증한다. `zflip6_cover_square`는 앱 실행 자체를 하지 않는다. 매트릭스가 끝난 직후 사용자가 에뮬레이터로 단일 AVD 작업을 이어가려 하면 회전이 자유로운 상태인지 한 번 확인한다. 필요하면 `Deploy-AndCapture.ps1 -Action orientation -Target emulator`로 명시 복구.
 
 ### 9.10 본 매트릭스 절차 우회 금지
 
@@ -381,16 +394,56 @@ pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
 
 ---
 
-## 11. Galaxy S22 기준 비례 레이아웃 / 숫자 게이트
+## 11. Galaxy S22 Ultra 기준 non-uniform 스케일 / 숫자 게이트
 
-Galaxy S22에 해당하는 `pixel_7a_compact` 버킷을 기준 도면으로 삼는다. 기준 상태는 4개다:
+Galaxy S22 Ultra 사용자 기기 프로필(`galaxy_s22_ultra_user`, SM-S908N, 1080×2316px / 420dpi)을 **절대 기준 원본**으로 삼는다. 기준 상태는 현재 확정 커밋 `fef64ce fix(mobile): lock Galaxy S22 Ultra layout baseline`의 4개 지원 화면이다:
 
-- portrait Basic
-- landscape Basic
-- portrait SCI+
-- landscape SCI+
+- S22 Ultra portrait Basic
+- S22 Ultra landscape Basic
+- S22 Ultra portrait SCI+
+- S22 Ultra landscape SCI+
 
-다른 Android 버킷은 이 4개 기준 도면의 가로/세로 비율과 구성 비율을 유지해 파생한다. LCD, LCD 안의 텍스트, 버튼, 버튼 텍스트, 버튼 간격이 서로 따로 찌그러지거나 과하게 줄어드는 변경은 실패로 본다. Fold/Tablet처럼 분할 레이아웃이 필요한 버킷도 이 원칙을 버리지 않고, 분할된 각 영역 안에서 기준 비율과 최소값을 지킨다.
+**S22 Ultra 기준 화면은 절대 건드리지 않는다.** Android 전체 사이즈 대응 작업 중 S22 Ultra의 shell, LCD, 버튼, 간격, 폰트, 테두리, system inset 기준값이 달라지면 회귀다. S22 Ultra에서는 `scaleX=1`, `scaleY=1`로 보존되어야 한다.
+
+다른 Android 버킷은 S22 Ultra 기준 화면을 하나의 PNG처럼 보고, 화면 가로/세로에 각각 맞춰 독립 변형한다. 단, "PNG처럼"은 **영역/배치의 비율 변형**을 뜻한다. 선 굵기와 글자 glyph까지 가로로 찌그러뜨리라는 뜻이 아니다:
+
+- `scaleX = currentSupportedContentWidth / s22UltraBaselineContentWidth`
+- `scaleY = currentSupportedContentHeight / s22UltraBaselineContentHeight`
+- X 좌표, 영역 width, 좌우 padding, column gap은 `scaleX`를 따른다.
+- Y 좌표, 영역 height, 상하 padding, row gap, 버튼 높이, 폰트 크기는 `scaleY`를 따른다.
+- **박스는 늘리고, 선과 글자는 찌그러뜨리지 않는다.** Z Fold/Tablet처럼 화면이 좌우로 넓어져도 LCD/버튼 영역만 넓어진다. 계산기 라운드 외곽 테두리 굵기, LCD 테두리 굵기, 버튼 테두리 굵기, divider/BoxView 선 굵기, shadow/radius 시각 굵기, 텍스트 glyph의 수평 너비는 `scaleX`나 `scaleY`로 늘어나면 안 된다. 어떤 경우에도 같은 모델 안에서 계산기 라운드 외곽 테두리, LCD 창 테두리, 버튼 테두리는 각각 가로선 굵기와 세로선 굵기가 같아야 하며, 계산기 외곽/LCD 창/버튼의 라운드 형상도 X/Y 한쪽으로 찌그러지면 안 된다.
+- 폰트는 기본적으로 `scaleY`를 따른다. 폰트 크기는 글자 높이이므로 `fontSize = baselineFontSize * scaleY`가 1차 원칙이다. 글자 자체의 가로 폭은 폰트 원형을 유지하고, 컨테이너 폭 증가로 여유를 흡수한다.
+- 텍스트가 들어가는 버튼/LCD/toolbar 컨테이너의 width와 좌우 padding은 `scaleX`를 따른다. 가로 방향 차이는 컨테이너 폭으로 흡수한다.
+- 텍스트 자체를 가로로 늘리는 `ScaleX > 1`은 금지다. 부모 render transform 때문에 글자가 가로로 늘어나는 구조도 금지다. 임시로 부모 transform을 피할 수 없을 때만 텍스트에 역보정 `ScaleX = 1 / parentScaleX`를 적용할 수 있고, 최종 목표는 부모 render scale 제거다.
+- `Border.StrokeThickness`, `Button.BorderWidth`, 계산기 라운드 외곽 border 두께, LCD outer/inner border 두께, 버튼 border 두께, separator `BoxView.HeightRequest`/`WidthRequest` 등 시각 선 굵기는 S22 기준값을 중심으로 제한된 시각 보정만 허용한다. `scaleX`나 `scaleY`를 그대로 곱하지 않으며, 계산기 라운드 외곽 테두리, LCD 창 테두리, 버튼 테두리는 같은 모델 안에서 각각 가로/세로 stroke가 동일한 등방성 두께여야 한다. 계산기 외곽, LCD 창, 버튼의 corner radius/round shape도 같은 모델 안에서 X/Y가 동일한 등방성 형상을 유지해야 한다.
+- 작은 화면에서 읽을 수 없거나 큰 화면에서 잘리는 경우에는 font clamp를 둘 수 있다. clamp가 발생하면 report에 기록하고, S22 Ultra에서는 clamp가 발생하면 안 된다.
+- 화면을 꽉 채우는 것이 우선이다. uniform scale처럼 남는 여백을 허용하는 방향으로 바꾸지 않는다.
+- 같은 모델의 같은 가로 캡처 안에서는 `=` 버튼을 제외한 모든 버튼의 수직 높이가 같아야 한다. 모델 간 버튼 높이 차이는 정상이며, S22 기준 `scaleY` 결과로 달라질 수 있다. `SCI/DEG/HIST/MEMO/SET`, 함수키, 메모리키, 숫자키, 연산자키는 모두 이 동일 높이 규칙에 포함한다.
+- radius/shadow처럼 X/Y를 따로 적용하기 어려운 값은 S22 Ultra 기준값을 중심으로 제한된 시각 보정만 허용한다. `scaleX`나 `scaleY`로 radius/shadow의 시각 굵기를 그대로 키우지 않는다. 계산기 외곽, LCD 창, 버튼 radius는 가로/세로가 같은 단일 값이어야 하며, 타원형 라운드로 찌그러져 보이면 실패다.
+
+폼팩터 지원 정책:
+
+- Z Flip 접힘 cover(`zflip6_cover_square`)에서는 앱을 실행하지 않는다. 캡처/분석/report는 `unsupported_by_policy`.
+- Z Flip 펼침은 일반 폰 버킷으로만 대응한다.
+- Z Fold outer/inner는 landscape를 대응하지 않는다. 매트릭스에서 landscape는 `unsupported_by_policy`.
+- Z Fold outer/inner portrait는 계산기 단일 화면만 보여준다. `계산기 + 히스토리` 2패널 split은 금지한다.
+- Tablet도 Fold라는 이유로 히스토리 split을 만들지 않는다. 지원 대상 화면은 S22 Ultra 기준 계산기 단일 화면을 non-uniform scale한다.
+
+금지:
+
+- S22 Ultra 기준을 맞춘 뒤 다른 사이즈 때문에 S22 Ultra 값을 재조정하는 것.
+- 다른 디바이스에서 LCD만 키우거나 버튼만 줄이는 식의 독립 튜닝.
+- 폰트를 고정 크기로 두어 S22 Ultra 대비 비례 변화에서 빠뜨리는 것.
+- 폰트에 평균 scale 또는 uniform scale을 기본 적용해 `scaleY` 원칙을 흐리는 것.
+- Fold/Tablet에서 부모 `ScaleX`/`ScaleY` 또는 두께/radius 계산식으로 계산기 라운드 외곽 테두리, LCD 테두리, 버튼 테두리, 계산기 외곽/LCD 창/버튼 라운드 형상, divider 선, shadow/radius 시각 굵기, 텍스트 glyph까지 늘리는 것.
+- 같은 모델 안에서 계산기 라운드 외곽 테두리, LCD 창 테두리, 버튼 테두리의 가로선과 세로선 굵기가 다르게 보이는 것.
+- 계산기 외곽, LCD 창, 버튼 corner radius/round shape가 X/Y 한쪽으로 늘어나 타원형처럼 찌그러져 보이는 것.
+- 전역 텍스트 `ScaleX > 1` transform을 적용해 글자 폭, bounds/터치/시각 위치를 어긋나게 만드는 것.
+- landscape에서 `SCI/DEG/HIST/MEMO/SET` 같은 toolbar 버튼만 낮고 숫자/기능 버튼이 더 높은 식으로 같은 화면 내부 버튼 높이가 달라지는 것. `=` 버튼만 예외다.
+- S22를 전혀 캡처하지 않아 현재 코드가 S22 기준을 깨뜨렸는지 사용자가 확인할 수 없게 만드는 것. 금지되는 것은 baseline 덮어쓰기이지 current comparison capture가 아니다.
+- Fold/Tablet에서 히스토리 패널을 자동 표시하는 split 레이아웃 부활.
+- Z Flip cover에서 앱을 억지로 실행하거나 “실패”로 취급하는 것. 이것은 미지원이다.
+- uniform scale을 기본값으로 바꾸는 것. 이 프로젝트의 Android 전체 사이즈 정책은 **non-uniform scale**이다.
 
 분석은 2단계다:
 
@@ -405,8 +458,20 @@ LLM/사람 시각 검토는 숫자 판정을 낮출 수 없다. 즉 `android-dev
 |---|---|---|
 | LCD result text clipping | 텍스트 ink padding `< 4dp` 또는 result 영역 높이의 `> 80%` 사용 | 텍스트 ink padding `< 2dp` 또는 result 영역 높이의 `> 90%` 사용 |
 | 버튼 최소 크기 | key width/height `44dp 이상 48dp 미만` | key width/height `< 44dp` |
+| landscape 버튼 높이 균일성 | 같은 캡처 안에서 `=` 제외 버튼 height 편차 2~4dp | 같은 캡처 안에서 `=` 제외 버튼 height 편차 `> 4dp` |
 | 버튼 간격/겹침 | key gap `2dp 이상 4dp 미만` | key gap `< 2dp` 또는 key overlap |
 | SCI+ 표시 | - | SCI+ 캡처에서 과학 키가 충분히 보이지 않음 |
+
+스케일 게이트:
+
+| 게이트 | WARN | FAIL |
+|---|---|---|
+| S22 Ultra baseline drift | 주요 bounds가 baseline 대비 허용 오차를 넘을 조짐 | `galaxy_s22_ultra_user`에서 shell/LCD/key 기준값 변경 |
+| non-uniform ratio consistency | shell/LCD/key 비율 편차가 작은 범위 초과 | 한 요소만 기준 대비 독립적으로 커지거나 줄어듦 |
+| unsupported policy | report 표기가 누락됨 | Flip cover 실행, Fold landscape 실행, Fold/Tablet split 부활 |
+| font scaling | 일부 텍스트 clamp가 발생했지만 잘림 없음 | S22 Ultra 폰트 drift, 작은 화면 읽기 불가, 버튼/LCD 텍스트 clipping |
+| border/glyph distortion | Fold/Tablet에서 선 굵기나 glyph 폭이 약간 달라 보임 | 계산기 라운드 외곽/LCD/버튼 테두리, 계산기 외곽/LCD 창/버튼 라운드 형상, divider 선, shadow/radius 시각 굵기, 글자 glyph가 `scaleX` 또는 `scaleY`로 명백히 늘어남. 같은 모델 안에서 계산기 라운드 외곽, LCD, 버튼 테두리 가로/세로 굵기가 다르거나 계산기 외곽/LCD/버튼 radius가 타원형으로 찌그러짐 |
+| S22 current comparison coverage | S22 현재 코드 캡처가 리포트에 누락됨 | 전체 사이즈 검증에서 S22 current comparison capture를 생략함 |
 
 프로젝트 로컬 스킬 [.codex/skills/android-ui-visual-qa/SKILL.md](../../.codex/skills/android-ui-visual-qa/SKILL.md) / [.claude/skills/android-ui-visual-qa/SKILL.md](../../.claude/skills/android-ui-visual-qa/SKILL.md)는 이 숫자 게이트를 먼저 읽고 설명하도록 강제한다.
 - 나머지 Compact: `hw.ramSize=3072M`, `vm.heapSize=512M`, `hw.cpu.ncore=4`.

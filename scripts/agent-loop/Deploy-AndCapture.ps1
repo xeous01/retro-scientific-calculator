@@ -216,7 +216,10 @@ function Invoke-Build([string]$kind, [string]$deployMode) {
     if ($BuildPerformanceSummary) {
         $dotnetArgs += '-clp:PerformanceSummary'
     }
-    if ($kind -eq 'galaxy') {
+    if ($kind -eq 'galaxy' -and $cfg -eq 'Debug') {
+        $dotnetArgs += @('-p:RuntimeIdentifier=android-arm64', '-p:EmbedAssembliesIntoApk=true', '-p:AndroidPackageFormat=apk')
+    }
+    elseif ($kind -eq 'galaxy') {
         $dotnetArgs += @('-p:RuntimeIdentifier=android-arm64', '-p:AndroidPackageFormat=apk')
     }
     elseif ($kind -eq 'emulator' -and $cfg -eq 'Debug' -and $deployMode -eq 'Embedded') {

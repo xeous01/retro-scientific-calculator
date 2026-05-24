@@ -1,0 +1,44 @@
+{
+  "slug": "pixel-7a-compact-basic",
+  "orientation": "landscape",
+  "density": 480,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 243,
+    "Top": 254,
+    "Right": 2153,
+    "Bottom": 363,
+    "Width": 1910,
+    "Height": 109
+  },
+  "historyBtnBoundsPx": {
+    "Left": 628,
+    "Top": 428,
+    "Right": 846,
+    "Bottom": 507,
+    "Width": 218,
+    "Height": 79
+  },
+  "key5BoundsPx": {
+    "Left": 514,
+    "Top": 662,
+    "Right": 841,
+    "Bottom": 779,
+    "Width": 327,
+    "Height": 117
+  },
+  "keyEqualsBoundsPx": {
+    "Left": 1900,
+    "Top": 797,
+    "Right": 2227,
+    "Bottom": 1050,
+    "Width": 327,
+    "Height": 253
+  },
+  "displayPanelHeightPx": 428,
+  "displayPanelHeightDp": 142.7,
+  "key5HeightPx": 117,
+  "key5HeightDp": 39.0,
+  "keyEqualsBottomPx": 1050
+}

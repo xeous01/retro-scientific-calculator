@@ -4,7 +4,8 @@ param(
     [string]$Apk,
     [string[]]$Slugs,
     [switch]$DryRun,
-    [switch]$Headed
+    [switch]$Headed,
+    [switch]$IncludeBaseline
 )
 
 # By default the matrix runs each AVD HEADLESS (`-no-window`) so it does not pop GUI windows
@@ -14,6 +15,9 @@ param(
 
 # Orchestrate matrix capture across all selected AVDs defined in the manifest.
 # Use -Slugs for subset runs such as Galaxy S22 -> pixel_7a_compact.
+# The S22 Ultra user profile is a protected baseline and is excluded by default.
+# To intentionally refresh that baseline evidence, pass both:
+#   -Slugs galaxy_s22_ultra_user -IncludeBaseline
 # For each AVD:
 #   - kill any running emulator
 #   - cold-boot target AVD (no-snapshot-load)
@@ -166,14 +170,14 @@ function Wait-SystemStable {
 function Handle-SystemUiAnr([string]$adb, [string]$serial) {
     # A2 from plan: when System UI ANR is detected, WAIT first (give SystemUI thread time to recover)
     # before tapping 'Wait'. The 'Wait' tap only buys a 5s grace and triggers the dialog to re-appear,
-    # creating a dismiss→ANR→dismiss feedback loop. A 30s pause without dump/tap usually lets the
+    # creating a dismiss-ANR-dismiss feedback loop. A 30s pause without dump/tap usually lets the
     # underlying backlog clear and the dialog auto-dismiss.
     $focus = Get-Focus $adb $serial
     if ($focus -notmatch 'Application Not Responding|systemui' -and $focus -notmatch 'launcher\.NexusLauncher') {
         return $true
     }
     for ($round = 1; $round -le 2; $round++) {
-        Write-Host ("      ANR detected (round {0}); waiting 30s without tapping…" -f $round)
+        Write-Host ("      ANR detected (round {0}); waiting 30s without tapping..." -f $round)
         Start-Sleep -Seconds 30
         $focus = Get-Focus $adb $serial
         if ($focus -notmatch 'Application Not Responding') {
@@ -184,7 +188,7 @@ function Handle-SystemUiAnr([string]$adb, [string]$serial) {
         # Fresh dump justified here (we waited 30s and need current bounds).
         $xmlPath = Get-UiDump $adb $serial -Force
         if ($xmlPath -and (Test-Path $xmlPath)) {
-            try { [xml]$xml = Get-Content $xmlPath -Raw } catch { $xml = $null }
+            try { [xml]$xml = Get-Content $xmlPath -Raw -Encoding UTF8 } catch { $xml = $null }
             if ($xml) {
                 foreach ($node in $xml.SelectNodes('//node')) {
                     if ($node.GetAttribute('clickable') -ne 'true') { continue }
@@ -228,7 +232,7 @@ function Dismiss-SystemDialogs([string]$adb, [string]$serial) {
         # handled by Handle-SystemUiAnr (with 30s settle), not by this dialog dismiss path.
         $xmlPath = Get-UiDump $adb $serial
         if (-not $xmlPath) { return }
-        try { [xml]$xml = Get-Content $xmlPath -Raw } catch { return }
+        try { [xml]$xml = Get-Content $xmlPath -Raw -Encoding UTF8 } catch { return }
         foreach ($node in $xml.SelectNodes('//node')) {
             $text = $node.GetAttribute('text')
             $desc = $node.GetAttribute('content-desc')
@@ -260,7 +264,7 @@ function Tap-SciToggle([string]$adb, [string]$serial) {
     # between portrait/landscape orientations.
     $xmlPath = Get-UiDump $adb $serial -Force
     if (-not $xmlPath) { return $false }
-    try { [xml]$xml = Get-Content $xmlPath -Raw } catch { return $false }
+    try { [xml]$xml = Get-Content $xmlPath -Raw -Encoding UTF8 } catch { return $false }
     foreach ($node in $xml.SelectNodes('//node')) {
         if ($node.GetAttribute('clickable') -ne 'true') { continue }
         if ($node.GetAttribute('content-desc') -ne 'Toggle scientific functions') { continue }
@@ -328,7 +332,7 @@ function Extract-Meta([string]$adb, [string]$serial, [string]$slug, [string]$ori
         }
         if (-not (Test-Path $dumpPath)) { return $null }
 
-        [xml]$xml = Get-Content $dumpPath -Raw
+        [xml]$xml = Get-Content $dumpPath -Raw -Encoding UTF8
         $nodes = $xml.SelectNodes('//node')
 
     # Locate the calculator-screen content. We look for known content-descs / resource-ids.
@@ -345,10 +349,11 @@ function Extract-Meta([string]$adb, [string]$serial, [string]$slug, [string]$ori
     foreach ($n in $nodes) {
         $desc = $n.GetAttribute('content-desc')
         $text = $n.GetAttribute('text')
+        $rid = $n.GetAttribute('resource-id')
         $b = $n.GetAttribute('bounds')
-        if ($desc -match '결과|Result') { $resultBounds = Parse-Bounds $b }
+        if ($rid -like '*:id/Lcd_Result' -or $desc -match '^(Result|결과)\b') { $resultBounds = Parse-Bounds $b }
         elseif ($desc -match 'Open history') { $historyBtnBounds = Parse-Bounds $b }
-        elseif ($desc -match '^Five$|Five key|숫자 5|^Five $') { $key5Bounds = Parse-Bounds $b }
+        elseif ($desc -match '^(Five|Five key|Five )$') { $key5Bounds = Parse-Bounds $b }
         elseif ($desc -match 'equal|Equals|=' -or $text -eq '=') {
             if (-not $keyEqualsBounds) { $keyEqualsBounds = Parse-Bounds $b }
         }
@@ -420,12 +425,63 @@ if (-not (Test-Path $Apk)) {
 Write-Host "apk       = $Apk"
 
 $manifest = Get-Content $ManifestPath -Raw | ConvertFrom-Json
+$BaselineSlug = 'galaxy_s22_ultra_user'
 if ($Slugs -and $Slugs.Count -gt 0) {
     # Accept either "-Slugs a,b,c" (single comma-joined string from bash) or a real array.
     $slugSet = @($Slugs | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     $manifest = @($manifest | Where-Object { $slugSet -contains $_.slug })
     Write-Host "Slug filter: $($slugSet -join ', ')  -> $($manifest.Count) entries"
 }
+
+if (-not $IncludeBaseline) {
+    $requestedBaseline = $false
+    if ($Slugs -and $Slugs.Count -gt 0) {
+        $requestedBaseline = @($Slugs | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ -eq $BaselineSlug }).Count -gt 0
+    }
+    $beforeBaselineFilter = @($manifest).Count
+    $manifest = @($manifest | Where-Object { $_.slug -ne $BaselineSlug })
+    if ($beforeBaselineFilter -ne @($manifest).Count) {
+        if ($requestedBaseline) {
+            Write-Warning "$BaselineSlug is a protected S22 Ultra baseline. It was not captured. Re-run with -IncludeBaseline only when intentionally refreshing the baseline."
+        } else {
+            Write-Host "$BaselineSlug excluded by default (protected S22 Ultra baseline)."
+        }
+    }
+}
+else {
+    Write-Warning "$BaselineSlug baseline capture is explicitly enabled by -IncludeBaseline."
+}
+
+function Get-DeviceSupportPolicy([string]$Slug) {
+    $unsupportedCaptures = New-Object System.Collections.Generic.List[string]
+    $notes = New-Object System.Collections.Generic.List[string]
+    $runDevice = $true
+
+    switch ($Slug) {
+        'zflip6_cover_square' {
+            $runDevice = $false
+            foreach ($capture in @('portraitBasic', 'portraitSci', 'landscapeBasic', 'landscapeSci')) {
+                $unsupportedCaptures.Add($capture)
+            }
+            $notes.Add('unsupported_by_policy: Z Flip cover screen is not a supported app target; skipped without launch.')
+            break
+        }
+        { $_ -in @('zfold7_outer_narrow', 'zfold7_inner_split') } {
+            foreach ($capture in @('landscapeBasic', 'landscapeSci')) {
+                $unsupportedCaptures.Add($capture)
+            }
+            $notes.Add('unsupported_by_policy: Z Fold landscape captures are intentionally skipped; portrait calculator-only is the supported target.')
+            break
+        }
+    }
+
+    [pscustomobject]@{
+        runDevice = $runDevice
+        unsupportedCaptures = @($unsupportedCaptures)
+        notes = @($notes)
+    }
+}
+
 $today = Get-Date -Format 'yyyy-MM-dd'
 $evidenceDir = Join-Path $RepoRoot ("docs\quality\ui-evidence\$today")
 if (-not (Test-Path $evidenceDir)) { New-Item -ItemType Directory -Path $evidenceDir | Out-Null }
@@ -439,10 +495,16 @@ $results = New-Object System.Collections.Generic.List[object]
 foreach ($entry in $manifest) {
     $slug = $entry.slug
     $avd = $entry.avdName
+    $supportPolicy = Get-DeviceSupportPolicy $slug
     $row = [ordered]@{
         slug        = $slug
         avdName     = $avd
         label       = $entry.label
+        supportPolicy = [ordered]@{
+            runDevice = $supportPolicy.runDevice
+            unsupportedCaptures = @($supportPolicy.unsupportedCaptures)
+        }
+        unsupportedCaptures = @($supportPolicy.unsupportedCaptures)
         startTime   = (Get-Date).ToString('o')
         status      = 'started'
         portraitBasic = $null
@@ -459,13 +521,30 @@ foreach ($entry in $manifest) {
         dumpCalls   = $null
         notes       = @()
     }
+    foreach ($note in @($supportPolicy.notes)) {
+        $row.notes = @($row.notes + $note)
+    }
 
     $modelStart = Get-Date
     Write-Host "==> $slug ($avd)"
 
     if ($DryRun) {
-        Write-Host '    DryRun: would boot, capture portrait+landscape, kill.'
+        if (-not $supportPolicy.runDevice) {
+            Write-Host '    DryRun: unsupported_by_policy; would skip boot/install/launch/capture.'
+        } elseif (@($supportPolicy.unsupportedCaptures).Count -gt 0) {
+            Write-Host "    DryRun: would boot and capture supported slots only; unsupported=$($supportPolicy.unsupportedCaptures -join ',')."
+        } else {
+            Write-Host '    DryRun: would boot, capture portrait+landscape, kill.'
+        }
         $row.status = 'dryrun'
+        $results.Add([pscustomobject]$row)
+        continue
+    }
+
+    if (-not $supportPolicy.runDevice) {
+        Write-Host '    unsupported_by_policy: skipping boot/install/launch/capture.'
+        $row.status = 'unsupported_by_policy'
+        $row.totalSeconds = 0
         $results.Add([pscustomobject]$row)
         continue
     }
@@ -686,46 +765,72 @@ foreach ($entry in $manifest) {
             return $hit
         }
 
-        # Capture sequence: portrait basic → portrait SCI+ → landscape SCI+ → landscape basic.
-        # Toggle SCI twice and rotate once (rotation is expensive; this minimises both).
+        $unsupportedCaptures = @($row.unsupportedCaptures)
+        $portraitSupported = -not ($unsupportedCaptures -contains 'portraitBasic' -or $unsupportedCaptures -contains 'portraitSci')
+        $landscapeSupported = -not ($unsupportedCaptures -contains 'landscapeBasic' -or $unsupportedCaptures -contains 'landscapeSci')
 
-        # 1) Portrait, Basic mode.
-        Write-Host '    capturing portrait (Basic)...'
-        Force-Rotation $Adb $serial 0
-        Start-Sleep -Seconds 3
-        & $invokeCapture $DeployScript $labelBasic
-        $hit = & $findCapture $labelBasic 'portrait'
-        if ($hit) { $row.portraitBasic = $hit.FullName }
-        try { $row.portraitBasicMeta = Extract-Meta $Adb $serial "$slugKebab-basic" 'portrait' $evidenceDir $densityMatch } catch { Write-Host "    portrait-basic meta extract warning: $_" }
+        if ($portraitSupported) {
+            # Capture sequence: portrait basic -> portrait SCI+. If landscape is supported,
+            # continue with landscape SCI+ -> landscape basic. Unsupported directions are not
+            # captured and are reported as policy N/A, never as missing files.
+            Write-Host '    capturing portrait (Basic)...'
+            Force-Rotation $Adb $serial 0
+            Start-Sleep -Seconds 3
+            & $invokeCapture $DeployScript $labelBasic
+            $hit = & $findCapture $labelBasic 'portrait'
+            if ($hit) { $row.portraitBasic = $hit.FullName }
+            try { $row.portraitBasicMeta = Extract-Meta $Adb $serial "$slugKebab-basic" 'portrait' $evidenceDir $densityMatch } catch { Write-Host "    portrait-basic meta extract warning: $_" }
 
-        # 2) Toggle SCI on → portrait SCI+ capture.
-        Write-Host '    toggling SCI on...'
-        if (-not (Tap-SciToggle $Adb $serial)) { Write-Host "    WARNING: SCI toggle button not found in portrait" }
-        Start-Sleep -Seconds 2
-        Write-Host '    capturing portrait (SCI+)...'
-        & $invokeCapture $DeployScript $labelSci
-        $hit = & $findCapture $labelSci 'portrait'
-        if ($hit) { $row.portraitSci = $hit.FullName }
-        try { $row.portraitSciMeta = Extract-Meta $Adb $serial "$slugKebab-sci" 'portrait' $evidenceDir $densityMatch } catch { Write-Host "    portrait-sci meta extract warning: $_" }
+            Write-Host '    toggling SCI on...'
+            if (-not (Tap-SciToggle $Adb $serial)) { Write-Host "    WARNING: SCI toggle button not found in portrait" }
+            Start-Sleep -Seconds 2
+            Write-Host '    capturing portrait (SCI+)...'
+            & $invokeCapture $DeployScript $labelSci
+            $hit = & $findCapture $labelSci 'portrait'
+            if ($hit) { $row.portraitSci = $hit.FullName }
+            try { $row.portraitSciMeta = Extract-Meta $Adb $serial "$slugKebab-sci" 'portrait' $evidenceDir $densityMatch } catch { Write-Host "    portrait-sci meta extract warning: $_" }
 
-        # 3) Rotate to landscape (still in SCI+ mode) → landscape SCI+ capture.
-        Write-Host '    capturing landscape (SCI+)...'
-        Force-Rotation $Adb $serial 1
-        Start-Sleep -Seconds 4
-        & $invokeCapture $DeployScript $labelSci
-        $hit = & $findCapture $labelSci 'landscape'
-        if ($hit) { $row.landscapeSci = $hit.FullName }
-        try { $row.landscapeSciMeta = Extract-Meta $Adb $serial "$slugKebab-sci" 'landscape' $evidenceDir $densityMatch } catch { Write-Host "    landscape-sci meta extract warning: $_" }
+            if ($landscapeSupported) {
+                Write-Host '    capturing landscape (SCI+)...'
+                Force-Rotation $Adb $serial 1
+                Start-Sleep -Seconds 4
+                & $invokeCapture $DeployScript $labelSci
+                $hit = & $findCapture $labelSci 'landscape'
+                if ($hit) { $row.landscapeSci = $hit.FullName }
+                try { $row.landscapeSciMeta = Extract-Meta $Adb $serial "$slugKebab-sci" 'landscape' $evidenceDir $densityMatch } catch { Write-Host "    landscape-sci meta extract warning: $_" }
 
-        # 4) Toggle SCI off → landscape basic capture.
-        Write-Host '    toggling SCI off...'
-        if (-not (Tap-SciToggle $Adb $serial)) { Write-Host "    WARNING: SCI toggle button not found in landscape" }
-        Start-Sleep -Seconds 2
-        Write-Host '    capturing landscape (Basic)...'
-        & $invokeCapture $DeployScript $labelBasic
-        $hit = & $findCapture $labelBasic 'landscape'
-        if ($hit) { $row.landscapeBasic = $hit.FullName }
-        try { $row.landscapeBasicMeta = Extract-Meta $Adb $serial "$slugKebab-basic" 'landscape' $evidenceDir $densityMatch } catch { Write-Host "    landscape-basic meta extract warning: $_" }
+                Write-Host '    toggling SCI off...'
+                if (-not (Tap-SciToggle $Adb $serial)) { Write-Host "    WARNING: SCI toggle button not found in landscape" }
+                Start-Sleep -Seconds 2
+                Write-Host '    capturing landscape (Basic)...'
+                & $invokeCapture $DeployScript $labelBasic
+                $hit = & $findCapture $labelBasic 'landscape'
+                if ($hit) { $row.landscapeBasic = $hit.FullName }
+                try { $row.landscapeBasicMeta = Extract-Meta $Adb $serial "$slugKebab-basic" 'landscape' $evidenceDir $densityMatch } catch { Write-Host "    landscape-basic meta extract warning: $_" }
+            } else {
+                Write-Host "    skipping landscape captures (unsupported_by_policy): $($unsupportedCaptures -join ',')"
+            }
+        } else {
+            Write-Host "    skipping portrait captures (unsupported_by_policy): $($unsupportedCaptures -join ',')"
+            Write-Host '    rotating to supported landscape before first capture...'
+            Force-Rotation $Adb $serial 1
+            Start-Sleep -Seconds 4
+
+            Write-Host '    capturing landscape (Basic)...'
+            & $invokeCapture $DeployScript $labelBasic
+            $hit = & $findCapture $labelBasic 'landscape'
+            if ($hit) { $row.landscapeBasic = $hit.FullName }
+            try { $row.landscapeBasicMeta = Extract-Meta $Adb $serial "$slugKebab-basic" 'landscape' $evidenceDir $densityMatch } catch { Write-Host "    landscape-basic meta extract warning: $_" }
+
+            Write-Host '    toggling SCI on...'
+            if (-not (Tap-SciToggle $Adb $serial)) { Write-Host "    WARNING: SCI toggle button not found in landscape" }
+            Start-Sleep -Seconds 2
+            Write-Host '    capturing landscape (SCI+)...'
+            & $invokeCapture $DeployScript $labelSci
+            $hit = & $findCapture $labelSci 'landscape'
+            if ($hit) { $row.landscapeSci = $hit.FullName }
+            try { $row.landscapeSciMeta = Extract-Meta $Adb $serial "$slugKebab-sci" 'landscape' $evidenceDir $densityMatch } catch { Write-Host "    landscape-sci meta extract warning: $_" }
+        }
 
         # Restore portrait + auto rotation for next AVD cleanliness.
         Force-Rotation $Adb $serial 0
@@ -831,7 +936,9 @@ function New-MatrixReport {
     )
 
     $verdictForCapture = {
-        param([string]$capPath)
+        param([object]$row, [string]$propertyName)
+        if (@($row.unsupportedCaptures) -contains $propertyName) { return 'UNSUPPORTED' }
+        $capPath = $row.$propertyName
         if (-not $capPath) { return 'MISSING' }
         if ([System.IO.Path]::IsPathRooted($capPath)) {
             $full = $capPath
@@ -845,7 +952,7 @@ function New-MatrixReport {
         return 'MISSING'
     }
 
-    $emojiFor = { param($v) switch ($v) { 'OK' { 'OK' } 'EMPTY' { 'WARN' } 'MISSING' { 'FAIL' } default { 'UNK' } } }
+    $emojiFor = { param($v) switch ($v) { 'OK' { 'OK' } 'EMPTY' { 'WARN' } 'MISSING' { 'FAIL' } 'UNSUPPORTED' { 'N/A policy' } default { 'UNK' } } }
 
     $lines = New-Object 'System.Collections.Generic.List[object]'
     $today = Get-Date -Format 'yyyy-MM-dd'
@@ -864,6 +971,7 @@ function New-MatrixReport {
     $failCount = 0
     $warnCount = 0
     $missingCount = 0
+    $unsupportedCount = 0
     $highDumpCount = 0
     $models = @($RunLog.results)
 
@@ -873,16 +981,17 @@ function New-MatrixReport {
     $lines.Add('|---|---|---|---|---|---|---|---|---|')
 
     foreach ($r in $models) {
-        $pB = & $verdictForCapture $r.portraitBasic
-        $pS = & $verdictForCapture $r.portraitSci
-        $lB = & $verdictForCapture $r.landscapeBasic
-        $lS = & $verdictForCapture $r.landscapeSci
+        $pB = & $verdictForCapture $r 'portraitBasic'
+        $pS = & $verdictForCapture $r 'portraitSci'
+        $lB = & $verdictForCapture $r 'landscapeBasic'
+        $lS = & $verdictForCapture $r 'landscapeSci'
         foreach ($v in @($pB, $pS, $lB, $lS)) {
             switch ($v) {
                 'OK' { $okCount++ }
                 'WARN' { $warnCount++ }
                 'EMPTY' { $warnCount++ }
                 'MISSING' { $missingCount++ }
+                'UNSUPPORTED' { $unsupportedCount++ }
             }
         }
         if ($r.status -eq 'failed') { $failCount++ }
@@ -901,6 +1010,7 @@ function New-MatrixReport {
     $lines.Add("- Captures OK: $okCount")
     $lines.Add("- Captures with WARN (empty/small file): $warnCount")
     $lines.Add("- Captures MISSING: $missingCount")
+    $lines.Add("- Captures unsupported by policy: $unsupportedCount")
     $lines.Add("- Failed model rows: $failCount")
     $lines.Add("- Models exceeding 7 uiautomator dumps (SSOT 10.1 target): $highDumpCount")
     $lines.Add('')
@@ -922,7 +1032,7 @@ function New-MatrixReport {
     $lines.Add('- Visual verification should add explanation and priority on top of the numeric gates, not replace them.')
     $lines.Add('- For per-model notes see `android-device-matrix-runlog.json` field `notes[]`.')
 
-    $lines | Set-Content -LiteralPath $ReportPath -Encoding utf8NoBOM
+    [System.IO.File]::WriteAllLines($ReportPath, $lines.ToArray(), [System.Text.UTF8Encoding]::new($false))
 }
 
 $reportPath = Join-Path $evidenceDir 'android-device-matrix-report.md'
