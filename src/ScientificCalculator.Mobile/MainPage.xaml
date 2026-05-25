@@ -644,7 +644,8 @@
                           Grid.Row="2"
                           IsVisible="{Binding IsLandscape, Converter={StaticResource InvertedBoolConverter}}"
                           ColumnDefinitions="*,*,*,*"
-                          ColumnSpacing="6">
+                          ColumnSpacing="6"
+                          HeightRequest="{Binding ScaledPortraitMemoryRowHeight}">
                         <Button x:Name="Key_MR"
                                 AutomationId="Key_MR"
                                 SemanticProperties.Description="{loc:Translate A11y_Key_MR}"

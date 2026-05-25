@@ -18,11 +18,17 @@ public static class S22UltraSizing
     public const double LandscapeWidthDp = S22UltraBaseline.LandscapeWidthDp;
     public const double LandscapeHeightDp = S22UltraBaseline.LandscapeHeightDp;
 
-    // 단계 2~6에서 다음 형태의 상수가 추가된다 (예시이며, 아직 사용처 없음):
+    // 단계 2.1 (2026-05-25): Portrait 메모리 행(MR/M+/M-/MC) 높이.
+    // MainPage.xaml의 VisualState Portrait.CalculatorContent.RowDefinitions = "208,48,40,Auto,*"
+    // 중 세 번째 토큰 "40"이 여기서 온다. 단계 2~6에서 ViewModel 바인딩으로 옮겨질 때
+    // 옮긴 값이 BaselineSnapshot.json[Portrait.CalculatorContent.RowDefinitions][2]와
+    // 한 글자라도 어긋나면 S22UltraSizingTests가 즉시 실패한다.
+    public const double PortraitMemoryRowHeightDp = 40.0;
+
+    // 이후 단계에서 다음 형태의 상수가 추가된다 (예시이며, 아직 사용처 없음):
     //
     // public const double PortraitScientificDisplayHeightDp = 208.0;
     // public const double PortraitScientificToolbarHeightDp = 48.0;
-    // public const double PortraitScientificMemoryRowHeightDp = 40.0;
     // public const double PortraitMinimumKeyHeightDp = 44.0;
     // public const double LcdResultMinimumPaddingDp = 8.0;
     //
