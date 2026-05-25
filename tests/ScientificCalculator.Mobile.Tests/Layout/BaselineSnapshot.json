@@ -1,0 +1,2152 @@
+{
+  "Version": 1,
+  "Source": "src/ScientificCalculator.Mobile/MainPage.xaml",
+  "S22UltraPortraitWidthDp": 411,
+  "S22UltraPortraitHeightDp": 882,
+  "S22UltraLandscapeWidthDp": 882,
+  "S22UltraLandscapeHeightDp": 411,
+  "InlineSizing": [
+    {
+      "Name": "CalculatorContent",
+      "Property": "ColumnDefinitions",
+      "Value": "*"
+    },
+    {
+      "Name": "CalculatorContent",
+      "Property": "ColumnSpacing",
+      "Value": "8"
+    },
+    {
+      "Name": "CalculatorContent",
+      "Property": "RowDefinitions",
+      "Value": "188,48,Auto,*"
+    },
+    {
+      "Name": "CalculatorContent",
+      "Property": "RowSpacing",
+      "Value": "8"
+    },
+    {
+      "Name": "CalculatorShell",
+      "Property": "Padding",
+      "Value": "8"
+    },
+    {
+      "Name": "CalculatorShell",
+      "Property": "StrokeThickness",
+      "Value": "1"
+    },
+    {
+      "Name": "DisplayPanel",
+      "Property": "Padding",
+      "Value": "8"
+    },
+    {
+      "Name": "DisplayPanel",
+      "Property": "StrokeThickness",
+      "Value": "8"
+    },
+    {
+      "Name": "ExpressionEntry",
+      "Property": "Margin",
+      "Value": "0"
+    },
+    {
+      "Name": "Key_Cos",
+      "Property": "FontSize",
+      "Value": "16"
+    },
+    {
+      "Name": "Key_Cos",
+      "Property": "MinimumHeightRequest",
+      "Value": "44"
+    },
+    {
+      "Name": "Key_Cos_Landscape",
+      "Property": "FontSize",
+      "Value": "15"
+    },
+    {
+      "Name": "Key_Cos_Landscape",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Name": "Key_Ln",
+      "Property": "FontSize",
+      "Value": "16"
+    },
+    {
+      "Name": "Key_Ln",
+      "Property": "MinimumHeightRequest",
+      "Value": "44"
+    },
+    {
+      "Name": "Key_Ln_Landscape",
+      "Property": "FontSize",
+      "Value": "15"
+    },
+    {
+      "Name": "Key_Ln_Landscape",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Name": "Key_Log",
+      "Property": "FontSize",
+      "Value": "16"
+    },
+    {
+      "Name": "Key_Log",
+      "Property": "MinimumHeightRequest",
+      "Value": "44"
+    },
+    {
+      "Name": "Key_Log_Landscape",
+      "Property": "FontSize",
+      "Value": "15"
+    },
+    {
+      "Name": "Key_Log_Landscape",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Name": "Key_MAdd",
+      "Property": "FontSize",
+      "Value": "17"
+    },
+    {
+      "Name": "Key_MAdd",
+      "Property": "MinimumHeightRequest",
+      "Value": "40"
+    },
+    {
+      "Name": "Key_MC",
+      "Property": "FontSize",
+      "Value": "17"
+    },
+    {
+      "Name": "Key_MC",
+      "Property": "MinimumHeightRequest",
+      "Value": "40"
+    },
+    {
+      "Name": "Key_MR",
+      "Property": "FontSize",
+      "Value": "17"
+    },
+    {
+      "Name": "Key_MR",
+      "Property": "MinimumHeightRequest",
+      "Value": "40"
+    },
+    {
+      "Name": "Key_MSub",
+      "Property": "FontSize",
+      "Value": "17"
+    },
+    {
+      "Name": "Key_MSub",
+      "Property": "MinimumHeightRequest",
+      "Value": "40"
+    },
+    {
+      "Name": "Key_Parentheses",
+      "Property": "FontSize",
+      "Value": "24"
+    },
+    {
+      "Name": "Key_Pi",
+      "Property": "FontSize",
+      "Value": "24"
+    },
+    {
+      "Name": "Key_Power",
+      "Property": "FontSize",
+      "Value": "24"
+    },
+    {
+      "Name": "Key_Second",
+      "Property": "BorderWidth",
+      "Value": "1.4"
+    },
+    {
+      "Name": "Key_Second",
+      "Property": "FontSize",
+      "Value": "16"
+    },
+    {
+      "Name": "Key_Second",
+      "Property": "MinimumHeightRequest",
+      "Value": "44"
+    },
+    {
+      "Name": "Key_Second_Landscape",
+      "Property": "BorderWidth",
+      "Value": "1.4"
+    },
+    {
+      "Name": "Key_Second_Landscape",
+      "Property": "FontSize",
+      "Value": "15"
+    },
+    {
+      "Name": "Key_Second_Landscape",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Name": "Key_Sin",
+      "Property": "FontSize",
+      "Value": "16"
+    },
+    {
+      "Name": "Key_Sin",
+      "Property": "MinimumHeightRequest",
+      "Value": "44"
+    },
+    {
+      "Name": "Key_Sin_Landscape",
+      "Property": "FontSize",
+      "Value": "15"
+    },
+    {
+      "Name": "Key_Sin_Landscape",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Name": "Key_Sqrt",
+      "Property": "FontSize",
+      "Value": "24"
+    },
+    {
+      "Name": "Key_Square",
+      "Property": "FontSize",
+      "Value": "16"
+    },
+    {
+      "Name": "Key_Square",
+      "Property": "MinimumHeightRequest",
+      "Value": "44"
+    },
+    {
+      "Name": "Key_Square_Landscape",
+      "Property": "FontSize",
+      "Value": "15"
+    },
+    {
+      "Name": "Key_Square_Landscape",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Name": "Key_Tan",
+      "Property": "FontSize",
+      "Value": "16"
+    },
+    {
+      "Name": "Key_Tan",
+      "Property": "MinimumHeightRequest",
+      "Value": "44"
+    },
+    {
+      "Name": "Key_Tan_Landscape",
+      "Property": "FontSize",
+      "Value": "15"
+    },
+    {
+      "Name": "Key_Tan_Landscape",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Name": "KeypadGrid",
+      "Property": "ColumnDefinitions",
+      "Value": "*,*,*,*"
+    },
+    {
+      "Name": "KeypadGrid",
+      "Property": "ColumnSpacing",
+      "Value": "4"
+    },
+    {
+      "Name": "KeypadGrid",
+      "Property": "RowDefinitions",
+      "Value": "*,*,*,*,*,*"
+    },
+    {
+      "Name": "KeypadGrid",
+      "Property": "RowSpacing",
+      "Value": "4"
+    },
+    {
+      "Name": "LandscapeBasicFunctionPanel",
+      "Property": "ColumnDefinitions",
+      "Value": "*,*,*,*,*,*,*,*,*"
+    },
+    {
+      "Name": "LandscapeBasicFunctionPanel",
+      "Property": "ColumnSpacing",
+      "Value": "4"
+    },
+    {
+      "Name": "LandscapeBasicKeypadGrid",
+      "Property": "ColumnDefinitions",
+      "Value": "*,*,*,*,*,*"
+    },
+    {
+      "Name": "LandscapeBasicKeypadGrid",
+      "Property": "ColumnSpacing",
+      "Value": "8"
+    },
+    {
+      "Name": "LandscapeBasicKeypadGrid",
+      "Property": "RowDefinitions",
+      "Value": "*,*,*,*"
+    },
+    {
+      "Name": "LandscapeBasicKeypadGrid",
+      "Property": "RowSpacing",
+      "Value": "6"
+    },
+    {
+      "Name": "LandscapeFunctionPanel",
+      "Property": "Margin",
+      "Value": "0"
+    },
+    {
+      "Name": "LandscapeFunctionPanel",
+      "Property": "RowDefinitions",
+      "Value": "36"
+    },
+    {
+      "Name": "LandscapeScientificKeypadGrid",
+      "Property": "ColumnSpacing",
+      "Value": "8"
+    },
+    {
+      "Name": "LandscapeScientificKeypadGrid",
+      "Property": "RowDefinitions",
+      "Value": "*,*,*,*,*"
+    },
+    {
+      "Name": "LandscapeScientificKeypadGrid",
+      "Property": "RowSpacing",
+      "Value": "6"
+    },
+    {
+      "Name": "LandscapeScientificMainRows",
+      "Property": "ColumnDefinitions",
+      "Value": "*,*,*,*,*,*,*,*"
+    },
+    {
+      "Name": "LandscapeScientificMainRows",
+      "Property": "ColumnSpacing",
+      "Value": "8"
+    },
+    {
+      "Name": "LandscapeScientificMainRows",
+      "Property": "RowDefinitions",
+      "Value": "*,*,*"
+    },
+    {
+      "Name": "LandscapeScientificMainRows",
+      "Property": "RowSpacing",
+      "Value": "6"
+    },
+    {
+      "Name": "LandscapeScientificTopRows",
+      "Property": "ColumnDefinitions",
+      "Value": "*,*,*,*,*,*,*,*,*"
+    },
+    {
+      "Name": "LandscapeScientificTopRows",
+      "Property": "ColumnSpacing",
+      "Value": "8"
+    },
+    {
+      "Name": "LandscapeScientificTopRows",
+      "Property": "RowDefinitions",
+      "Value": "*,*"
+    },
+    {
+      "Name": "LandscapeScientificTopRows",
+      "Property": "RowSpacing",
+      "Value": "6"
+    },
+    {
+      "Name": "LargeScreenHost",
+      "Property": "ColumnDefinitions",
+      "Value": "*,0"
+    },
+    {
+      "Name": "LargeScreenHost",
+      "Property": "ColumnSpacing",
+      "Value": "0"
+    },
+    {
+      "Name": "LargeScreenSidePanel",
+      "Property": "MaximumWidthRequest",
+      "Value": "200"
+    },
+    {
+      "Name": "LargeScreenSidePanel",
+      "Property": "Padding",
+      "Value": "12"
+    },
+    {
+      "Name": "LargeScreenSidePanel",
+      "Property": "StrokeThickness",
+      "Value": "1.5"
+    },
+    {
+      "Name": "LcdAngleIndicator",
+      "Property": "FontSize",
+      "Value": "10"
+    },
+    {
+      "Name": "LcdContent",
+      "Property": "RowDefinitions",
+      "Value": "58,38,1,*"
+    },
+    {
+      "Name": "LcdContent",
+      "Property": "RowSpacing",
+      "Value": "2"
+    },
+    {
+      "Name": "LcdDivider",
+      "Property": "HeightRequest",
+      "Value": "1"
+    },
+    {
+      "Name": "LcdMemoryIndicator",
+      "Property": "FontSize",
+      "Value": "10"
+    },
+    {
+      "Name": "LcdResultLabel",
+      "Property": "Padding",
+      "Value": "0,0,8,0"
+    },
+    {
+      "Name": "LcdResultLabel",
+      "Property": "TranslationY",
+      "Value": "-2"
+    },
+    {
+      "Name": "LcdStatusStrip",
+      "Property": "ColumnDefinitions",
+      "Value": "*,Auto"
+    },
+    {
+      "Name": "LcdStatusStrip",
+      "Property": "ColumnSpacing",
+      "Value": "6"
+    },
+    {
+      "Name": "LcdStatusStrip",
+      "Property": "RowDefinitions",
+      "Value": "18,18"
+    },
+    {
+      "Name": "LcdToast",
+      "Property": "Margin",
+      "Value": "0,0,0,8"
+    },
+    {
+      "Name": "LcdToast",
+      "Property": "Padding",
+      "Value": "14,6"
+    },
+    {
+      "Name": "LcdToast",
+      "Property": "StrokeThickness",
+      "Value": "1"
+    },
+    {
+      "Name": "MiniHistoryGrid",
+      "Property": "Margin",
+      "Value": "0,0,48,0"
+    },
+    {
+      "Name": "MiniHistoryGrid",
+      "Property": "RowDefinitions",
+      "Value": "16,16,16"
+    },
+    {
+      "Name": "MiniHistoryGrid",
+      "Property": "RowSpacing",
+      "Value": "0"
+    },
+    {
+      "Name": "MiniHistoryLine1Label",
+      "Property": "FontSize",
+      "Value": "13"
+    },
+    {
+      "Name": "MiniHistoryLine2Label",
+      "Property": "FontSize",
+      "Value": "13"
+    },
+    {
+      "Name": "MiniHistoryLine3Label",
+      "Property": "FontSize",
+      "Value": "13"
+    },
+    {
+      "Name": "PortraitMemoryPanel",
+      "Property": "ColumnDefinitions",
+      "Value": "*,*,*,*"
+    },
+    {
+      "Name": "PortraitMemoryPanel",
+      "Property": "ColumnSpacing",
+      "Value": "6"
+    },
+    {
+      "Name": "PortraitScientificPanel",
+      "Property": "ColumnDefinitions",
+      "Value": "*,*,*,*,*"
+    },
+    {
+      "Name": "PortraitScientificPanel",
+      "Property": "ColumnSpacing",
+      "Value": "6"
+    },
+    {
+      "Name": "PortraitScientificPanel",
+      "Property": "RowDefinitions",
+      "Value": "44,44"
+    },
+    {
+      "Name": "PortraitScientificPanel",
+      "Property": "RowSpacing",
+      "Value": "6"
+    },
+    {
+      "Name": "ToolbarPanel",
+      "Property": "ColumnDefinitions",
+      "Value": "*,*,*,*,*"
+    },
+    {
+      "Name": "ToolbarPanel",
+      "Property": "ColumnSpacing",
+      "Value": "6"
+    }
+  ],
+  "VisualStateSetters": [
+    {
+      "Group": "LandscapeSecondModeGroup",
+      "State": "LandscapeSecondOff",
+      "Target": "Key_Cos_Landscape",
+      "Property": "Button.Text",
+      "Value": "cos"
+    },
+    {
+      "Group": "LandscapeSecondModeGroup",
+      "State": "LandscapeSecondOff",
+      "Target": "Key_Ln_Landscape",
+      "Property": "Button.Text",
+      "Value": "ln"
+    },
+    {
+      "Group": "LandscapeSecondModeGroup",
+      "State": "LandscapeSecondOff",
+      "Target": "Key_Log_Landscape",
+      "Property": "Button.Text",
+      "Value": "log"
+    },
+    {
+      "Group": "LandscapeSecondModeGroup",
+      "State": "LandscapeSecondOff",
+      "Target": "Key_Second_Landscape",
+      "Property": "Button.BorderWidth",
+      "Value": "1.4"
+    },
+    {
+      "Group": "LandscapeSecondModeGroup",
+      "State": "LandscapeSecondOff",
+      "Target": "Key_Sin_Landscape",
+      "Property": "Button.Text",
+      "Value": "sin"
+    },
+    {
+      "Group": "LandscapeSecondModeGroup",
+      "State": "LandscapeSecondOff",
+      "Target": "Key_Square_Landscape",
+      "Property": "Button.Text",
+      "Value": "x²"
+    },
+    {
+      "Group": "LandscapeSecondModeGroup",
+      "State": "LandscapeSecondOff",
+      "Target": "Key_Tan_Landscape",
+      "Property": "Button.Text",
+      "Value": "tan"
+    },
+    {
+      "Group": "LandscapeSecondModeGroup",
+      "State": "LandscapeSecondOn",
+      "Target": "Key_Cos_Landscape",
+      "Property": "Button.Text",
+      "Value": "acos"
+    },
+    {
+      "Group": "LandscapeSecondModeGroup",
+      "State": "LandscapeSecondOn",
+      "Target": "Key_Ln_Landscape",
+      "Property": "Button.Text",
+      "Value": "eˣ"
+    },
+    {
+      "Group": "LandscapeSecondModeGroup",
+      "State": "LandscapeSecondOn",
+      "Target": "Key_Log_Landscape",
+      "Property": "Button.Text",
+      "Value": "10ˣ"
+    },
+    {
+      "Group": "LandscapeSecondModeGroup",
+      "State": "LandscapeSecondOn",
+      "Target": "Key_Second_Landscape",
+      "Property": "Button.BorderWidth",
+      "Value": "2.2"
+    },
+    {
+      "Group": "LandscapeSecondModeGroup",
+      "State": "LandscapeSecondOn",
+      "Target": "Key_Sin_Landscape",
+      "Property": "Button.Text",
+      "Value": "asin"
+    },
+    {
+      "Group": "LandscapeSecondModeGroup",
+      "State": "LandscapeSecondOn",
+      "Target": "Key_Square_Landscape",
+      "Property": "Button.Text",
+      "Value": "x³"
+    },
+    {
+      "Group": "LandscapeSecondModeGroup",
+      "State": "LandscapeSecondOn",
+      "Target": "Key_Tan_Landscape",
+      "Property": "Button.Text",
+      "Value": "atan"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "ExpressionEntry",
+      "Property": "Entry.FontSize",
+      "Value": "22"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "ExpressionEntry",
+      "Property": "Entry.Margin",
+      "Value": "0,0,56,0"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "ExpressionEntry",
+      "Property": "Grid.Row",
+      "Value": "0"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "LcdAngleIndicator",
+      "Property": "Grid.Column",
+      "Value": "2"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "LcdAngleIndicator",
+      "Property": "Grid.Row",
+      "Value": "0"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "LcdContent",
+      "Property": "RowDefinitions",
+      "Value": "*,1,1.15*"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "LcdDivider",
+      "Property": "Grid.Row",
+      "Value": "1"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "LcdMemoryIndicator",
+      "Property": "Grid.Column",
+      "Value": "1"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "LcdMemoryIndicator",
+      "Property": "Grid.Row",
+      "Value": "0"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "LcdResultLabel",
+      "Property": "Grid.Row",
+      "Value": "2"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "LcdResultLabel",
+      "Property": "Label.Padding",
+      "Value": "0,6,0,0"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "LcdResultLabel",
+      "Property": "Label.VerticalTextAlignment",
+      "Value": "Start"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "LcdResultLabel",
+      "Property": "TranslationY",
+      "Value": "0"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "LcdStatusStrip",
+      "Property": "ColumnDefinitions",
+      "Value": "*,Auto,Auto"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "LcdStatusStrip",
+      "Property": "RowDefinitions",
+      "Value": "18"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "LcdToast",
+      "Property": "Grid.Row",
+      "Value": "2"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "MiniHistoryGrid",
+      "Property": "IsVisible",
+      "Value": "False"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdPortrait",
+      "Target": "ExpressionEntry",
+      "Property": "Entry.Margin",
+      "Value": "0"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdPortrait",
+      "Target": "ExpressionEntry",
+      "Property": "Grid.Row",
+      "Value": "1"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdPortrait",
+      "Target": "LcdAngleIndicator",
+      "Property": "Grid.Column",
+      "Value": "1"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdPortrait",
+      "Target": "LcdAngleIndicator",
+      "Property": "Grid.Row",
+      "Value": "0"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdPortrait",
+      "Target": "LcdContent",
+      "Property": "RowDefinitions",
+      "Value": "58,38,1,*"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdPortrait",
+      "Target": "LcdDivider",
+      "Property": "Grid.Row",
+      "Value": "2"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdPortrait",
+      "Target": "LcdMemoryIndicator",
+      "Property": "Grid.Column",
+      "Value": "1"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdPortrait",
+      "Target": "LcdMemoryIndicator",
+      "Property": "Grid.Row",
+      "Value": "1"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdPortrait",
+      "Target": "LcdResultLabel",
+      "Property": "Grid.Row",
+      "Value": "3"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdPortrait",
+      "Target": "LcdResultLabel",
+      "Property": "Label.Padding",
+      "Value": "0,8,8,0"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdPortrait",
+      "Target": "LcdResultLabel",
+      "Property": "Label.VerticalTextAlignment",
+      "Value": "Start"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdPortrait",
+      "Target": "LcdResultLabel",
+      "Property": "TranslationY",
+      "Value": "0"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdPortrait",
+      "Target": "LcdStatusStrip",
+      "Property": "ColumnDefinitions",
+      "Value": "*,Auto"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdPortrait",
+      "Target": "LcdStatusStrip",
+      "Property": "RowDefinitions",
+      "Value": "18,18"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdPortrait",
+      "Target": "LcdToast",
+      "Property": "Grid.Row",
+      "Value": "3"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdPortrait",
+      "Target": "MiniHistoryGrid",
+      "Property": "IsVisible",
+      "Value": "True"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "CalculatorContent",
+      "Property": "ColumnDefinitions",
+      "Value": "*"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "CalculatorContent",
+      "Property": "RowDefinitions",
+      "Value": "120,36,*"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "DisplayPanel",
+      "Property": "Grid.Column",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "DisplayPanel",
+      "Property": "Grid.Row",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "DisplayPanel",
+      "Property": "Grid.RowSpan",
+      "Value": "1"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "DisplayPanel",
+      "Property": "HeightRequest",
+      "Value": "120"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "DisplayPanel",
+      "Property": "HorizontalOptions",
+      "Value": "Fill"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "DisplayPanel",
+      "Property": "WidthRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "KeypadGrid",
+      "Property": "Grid.Column",
+      "Value": "1"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "KeypadGrid",
+      "Property": "Grid.Row",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "KeypadGrid",
+      "Property": "Grid.RowSpan",
+      "Value": "3"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "LandscapeBasicKeypadGrid",
+      "Property": "Grid.Column",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "LandscapeBasicKeypadGrid",
+      "Property": "Grid.Row",
+      "Value": "2"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "LandscapeBasicKeypadGrid",
+      "Property": "Grid.RowSpan",
+      "Value": "1"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "LandscapeFunctionPanel",
+      "Property": "Grid.Column",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "LandscapeFunctionPanel",
+      "Property": "Grid.Row",
+      "Value": "1"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "LandscapeScientificKeypadGrid",
+      "Property": "Grid.Column",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "LandscapeScientificKeypadGrid",
+      "Property": "Grid.Row",
+      "Value": "1"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "LandscapeScientificKeypadGrid",
+      "Property": "Grid.RowSpan",
+      "Value": "2"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "PortraitMemoryPanel",
+      "Property": "Grid.Column",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "PortraitMemoryPanel",
+      "Property": "Grid.Row",
+      "Value": "2"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "PortraitMemoryPanel",
+      "Property": "TranslationY",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "PortraitScientificPanel",
+      "Property": "Grid.Column",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "PortraitScientificPanel",
+      "Property": "Grid.Row",
+      "Value": "3"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "ToolbarPanel",
+      "Property": "Grid.Column",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "ToolbarPanel",
+      "Property": "Grid.Row",
+      "Value": "1"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
+      "Target": "ToolbarPanel",
+      "Property": "TranslationY",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "CalculatorContent",
+      "Property": "ColumnDefinitions",
+      "Value": "*"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "CalculatorContent",
+      "Property": "RowDefinitions",
+      "Value": "208,48,40,Auto,*"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "DisplayPanel",
+      "Property": "Grid.Column",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "DisplayPanel",
+      "Property": "Grid.Row",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "DisplayPanel",
+      "Property": "Grid.RowSpan",
+      "Value": "1"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "DisplayPanel",
+      "Property": "HeightRequest",
+      "Value": "208"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "DisplayPanel",
+      "Property": "HorizontalOptions",
+      "Value": "Fill"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "DisplayPanel",
+      "Property": "VerticalOptions",
+      "Value": "Start"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "DisplayPanel",
+      "Property": "WidthRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "KeypadGrid",
+      "Property": "Grid.Column",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "KeypadGrid",
+      "Property": "Grid.Row",
+      "Value": "4"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "KeypadGrid",
+      "Property": "Grid.RowSpan",
+      "Value": "1"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "LandscapeBasicKeypadGrid",
+      "Property": "Grid.Column",
+      "Value": "1"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "LandscapeBasicKeypadGrid",
+      "Property": "Grid.Row",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "LandscapeBasicKeypadGrid",
+      "Property": "Grid.RowSpan",
+      "Value": "3"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "LandscapeFunctionPanel",
+      "Property": "Grid.Column",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "LandscapeFunctionPanel",
+      "Property": "Grid.Row",
+      "Value": "1"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "LandscapeScientificKeypadGrid",
+      "Property": "Grid.Column",
+      "Value": "1"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "LandscapeScientificKeypadGrid",
+      "Property": "Grid.Row",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "LandscapeScientificKeypadGrid",
+      "Property": "Grid.RowSpan",
+      "Value": "3"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "PortraitMemoryPanel",
+      "Property": "Grid.Column",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "PortraitMemoryPanel",
+      "Property": "Grid.Row",
+      "Value": "2"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "PortraitMemoryPanel",
+      "Property": "TranslationY",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "PortraitScientificPanel",
+      "Property": "Grid.Column",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "PortraitScientificPanel",
+      "Property": "Grid.Row",
+      "Value": "3"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "ToolbarPanel",
+      "Property": "Grid.Column",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "ToolbarPanel",
+      "Property": "Grid.Row",
+      "Value": "1"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "ToolbarPanel",
+      "Property": "TranslationY",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "CalculatorContent",
+      "Property": "RowDefinitions",
+      "Value": "208,48,*,6*"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "CalculatorContent",
+      "Property": "RowSpacing",
+      "Value": "4"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_0",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_1",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_2",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_3",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_4",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_5",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_6",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_7",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_8",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_9",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Backspace",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Clear",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Decimal",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Divide",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_MAdd",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_MAdd",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_MC",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_MC",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_MR",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_MR",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_MSub",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_MSub",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Minus",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Multiply",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Parentheses",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Percent",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Pi",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Plus",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Power",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Sqrt",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "KeypadGrid",
+      "Property": "ColumnSpacing",
+      "Value": "4"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "KeypadGrid",
+      "Property": "Grid.Row",
+      "Value": "3"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "KeypadGrid",
+      "Property": "RowDefinitions",
+      "Value": "*,*,*,*,*,*"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "KeypadGrid",
+      "Property": "RowSpacing",
+      "Value": "4"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "PortraitMemoryPanel",
+      "Property": "ColumnSpacing",
+      "Value": "4"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsLandscapeReset",
+      "Target": "CalculatorContent",
+      "Property": "RowDefinitions",
+      "Value": "120,36,*"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "CalculatorContent",
+      "Property": "RowDefinitions",
+      "Value": "208,48,44,Auto,*"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "CalculatorContent",
+      "Property": "RowSpacing",
+      "Value": "4"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_0",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_1",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_2",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_3",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_4",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_5",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_6",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_7",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_8",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_9",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Backspace",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Clear",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Decimal",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Divide",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_MAdd",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_MAdd",
+      "Property": "MinimumHeightRequest",
+      "Value": "44"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_MC",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_MC",
+      "Property": "MinimumHeightRequest",
+      "Value": "44"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_MR",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_MR",
+      "Property": "MinimumHeightRequest",
+      "Value": "44"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_MSub",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_MSub",
+      "Property": "MinimumHeightRequest",
+      "Value": "44"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Minus",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Multiply",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Parentheses",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Percent",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Pi",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Plus",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Power",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Sqrt",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "KeypadGrid",
+      "Property": "ColumnSpacing",
+      "Value": "4"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "KeypadGrid",
+      "Property": "Grid.Row",
+      "Value": "4"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "KeypadGrid",
+      "Property": "RowDefinitions",
+      "Value": "*,*,*,*,*,*"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "KeypadGrid",
+      "Property": "RowSpacing",
+      "Value": "4"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "PortraitMemoryPanel",
+      "Property": "ColumnSpacing",
+      "Value": "4"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "PortraitScientificPanel",
+      "Property": "ColumnSpacing",
+      "Value": "4"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "PortraitScientificPanel",
+      "Property": "RowSpacing",
+      "Value": "4"
+    },
+    {
+      "Group": "PortraitSecondModeGroup",
+      "State": "PortraitSecondOff",
+      "Target": "Key_Cos",
+      "Property": "Button.Text",
+      "Value": "cos"
+    },
+    {
+      "Group": "PortraitSecondModeGroup",
+      "State": "PortraitSecondOff",
+      "Target": "Key_Ln",
+      "Property": "Button.Text",
+      "Value": "ln"
+    },
+    {
+      "Group": "PortraitSecondModeGroup",
+      "State": "PortraitSecondOff",
+      "Target": "Key_Log",
+      "Property": "Button.Text",
+      "Value": "log"
+    },
+    {
+      "Group": "PortraitSecondModeGroup",
+      "State": "PortraitSecondOff",
+      "Target": "Key_Second",
+      "Property": "Button.BorderWidth",
+      "Value": "1.4"
+    },
+    {
+      "Group": "PortraitSecondModeGroup",
+      "State": "PortraitSecondOff",
+      "Target": "Key_Sin",
+      "Property": "Button.Text",
+      "Value": "sin"
+    },
+    {
+      "Group": "PortraitSecondModeGroup",
+      "State": "PortraitSecondOff",
+      "Target": "Key_Square",
+      "Property": "Button.Text",
+      "Value": "x²"
+    },
+    {
+      "Group": "PortraitSecondModeGroup",
+      "State": "PortraitSecondOff",
+      "Target": "Key_Tan",
+      "Property": "Button.Text",
+      "Value": "tan"
+    },
+    {
+      "Group": "PortraitSecondModeGroup",
+      "State": "PortraitSecondOn",
+      "Target": "Key_Cos",
+      "Property": "Button.Text",
+      "Value": "acos"
+    },
+    {
+      "Group": "PortraitSecondModeGroup",
+      "State": "PortraitSecondOn",
+      "Target": "Key_Ln",
+      "Property": "Button.Text",
+      "Value": "eˣ"
+    },
+    {
+      "Group": "PortraitSecondModeGroup",
+      "State": "PortraitSecondOn",
+      "Target": "Key_Log",
+      "Property": "Button.Text",
+      "Value": "10ˣ"
+    },
+    {
+      "Group": "PortraitSecondModeGroup",
+      "State": "PortraitSecondOn",
+      "Target": "Key_Second",
+      "Property": "Button.BorderWidth",
+      "Value": "2.2"
+    },
+    {
+      "Group": "PortraitSecondModeGroup",
+      "State": "PortraitSecondOn",
+      "Target": "Key_Sin",
+      "Property": "Button.Text",
+      "Value": "asin"
+    },
+    {
+      "Group": "PortraitSecondModeGroup",
+      "State": "PortraitSecondOn",
+      "Target": "Key_Square",
+      "Property": "Button.Text",
+      "Value": "x³"
+    },
+    {
+      "Group": "PortraitSecondModeGroup",
+      "State": "PortraitSecondOn",
+      "Target": "Key_Tan",
+      "Property": "Button.Text",
+      "Value": "atan"
+    },
+    {
+      "Group": "ScientificLandscapeSpacing",
+      "State": "ScientificLandscapeActive",
+      "Target": "LandscapeBasicKeypadGrid",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "ScientificLandscapeSpacing",
+      "State": "ScientificLandscapeActive",
+      "Target": "LandscapeBasicKeypadGrid",
+      "Property": "Margin",
+      "Value": "0"
+    },
+    {
+      "Group": "ScientificLandscapeSpacing",
+      "State": "ScientificLandscapeActive",
+      "Target": "LandscapeBasicKeypadGrid",
+      "Property": "RowSpacing",
+      "Value": "6"
+    },
+    {
+      "Group": "ScientificLandscapeSpacing",
+      "State": "ScientificLandscapeActive",
+      "Target": "LandscapeBasicKeypadGrid",
+      "Property": "VerticalOptions",
+      "Value": "Fill"
+    },
+    {
+      "Group": "ScientificLandscapeSpacing",
+      "State": "ScientificLandscapeActive",
+      "Target": "LandscapeScientificKeypadGrid",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "ScientificLandscapeSpacing",
+      "State": "ScientificLandscapeActive",
+      "Target": "LandscapeScientificKeypadGrid",
+      "Property": "Margin",
+      "Value": "0"
+    },
+    {
+      "Group": "ScientificLandscapeSpacing",
+      "State": "ScientificLandscapeActive",
+      "Target": "LandscapeScientificKeypadGrid",
+      "Property": "RowSpacing",
+      "Value": "6"
+    },
+    {
+      "Group": "ScientificLandscapeSpacing",
+      "State": "ScientificLandscapeActive",
+      "Target": "LandscapeScientificKeypadGrid",
+      "Property": "VerticalOptions",
+      "Value": "Fill"
+    },
+    {
+      "Group": "ScientificLandscapeSpacing",
+      "State": "ScientificLandscapeInactive",
+      "Target": "LandscapeBasicKeypadGrid",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "ScientificLandscapeSpacing",
+      "State": "ScientificLandscapeInactive",
+      "Target": "LandscapeBasicKeypadGrid",
+      "Property": "Margin",
+      "Value": "0"
+    },
+    {
+      "Group": "ScientificLandscapeSpacing",
+      "State": "ScientificLandscapeInactive",
+      "Target": "LandscapeBasicKeypadGrid",
+      "Property": "RowSpacing",
+      "Value": "6"
+    },
+    {
+      "Group": "ScientificLandscapeSpacing",
+      "State": "ScientificLandscapeInactive",
+      "Target": "LandscapeBasicKeypadGrid",
+      "Property": "VerticalOptions",
+      "Value": "Fill"
+    },
+    {
+      "Group": "ScientificLandscapeSpacing",
+      "State": "ScientificLandscapeInactive",
+      "Target": "LandscapeScientificKeypadGrid",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "ScientificLandscapeSpacing",
+      "State": "ScientificLandscapeInactive",
+      "Target": "LandscapeScientificKeypadGrid",
+      "Property": "Margin",
+      "Value": "0"
+    },
+    {
+      "Group": "ScientificLandscapeSpacing",
+      "State": "ScientificLandscapeInactive",
+      "Target": "LandscapeScientificKeypadGrid",
+      "Property": "RowSpacing",
+      "Value": "6"
+    },
+    {
+      "Group": "ScientificLandscapeSpacing",
+      "State": "ScientificLandscapeInactive",
+      "Target": "LandscapeScientificKeypadGrid",
+      "Property": "VerticalOptions",
+      "Value": "Fill"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "LargeLandscape",
+      "Target": "CalculatorShell",
+      "Property": "HorizontalOptions",
+      "Value": "Fill"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "LargeLandscape",
+      "Target": "CalculatorShell",
+      "Property": "MaximumWidthRequest",
+      "Value": "600"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "LargeLandscape",
+      "Target": "CalculatorShell",
+      "Property": "WidthRequest",
+      "Value": "600"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "LargeLandscape",
+      "Target": "LargeScreenHost",
+      "Property": "ColumnDefinitions",
+      "Value": "600,200"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "LargeLandscape",
+      "Target": "LargeScreenHost",
+      "Property": "ColumnSpacing",
+      "Value": "8"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "LargeLandscape",
+      "Target": "LargeScreenHost",
+      "Property": "HorizontalOptions",
+      "Value": "Center"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "LargeLandscape",
+      "Target": "LargeScreenSidePanel",
+      "Property": "IsVisible",
+      "Value": "True"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "LargeScreen",
+      "Target": "CalculatorShell",
+      "Property": "HorizontalOptions",
+      "Value": "Center"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "LargeScreen",
+      "Target": "CalculatorShell",
+      "Property": "MaximumWidthRequest",
+      "Value": "720"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "LargeScreen",
+      "Target": "CalculatorShell",
+      "Property": "WidthRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "LargeScreen",
+      "Target": "LargeScreenHost",
+      "Property": "ColumnDefinitions",
+      "Value": "Auto,0"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "LargeScreen",
+      "Target": "LargeScreenHost",
+      "Property": "ColumnSpacing",
+      "Value": "0"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "LargeScreen",
+      "Target": "LargeScreenHost",
+      "Property": "HorizontalOptions",
+      "Value": "Center"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "LargeScreen",
+      "Target": "LargeScreenSidePanel",
+      "Property": "IsVisible",
+      "Value": "False"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "PhoneScreen",
+      "Target": "CalculatorShell",
+      "Property": "HorizontalOptions",
+      "Value": "Fill"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "PhoneScreen",
+      "Target": "CalculatorShell",
+      "Property": "MaximumWidthRequest",
+      "Value": "10000"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "PhoneScreen",
+      "Target": "CalculatorShell",
+      "Property": "WidthRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "PhoneScreen",
+      "Target": "LargeScreenHost",
+      "Property": "ColumnDefinitions",
+      "Value": "*,0"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "PhoneScreen",
+      "Target": "LargeScreenHost",
+      "Property": "ColumnSpacing",
+      "Value": "0"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "PhoneScreen",
+      "Target": "LargeScreenHost",
+      "Property": "HorizontalOptions",
+      "Value": "Fill"
+    },
+    {
+      "Group": "ScreenSize",
+      "State": "PhoneScreen",
+      "Target": "LargeScreenSidePanel",
+      "Property": "IsVisible",
+      "Value": "False"
+    }
+  ]
+}

@@ -26,6 +26,7 @@
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\JsonHistoryRepository.cs" Link="Services\JsonHistoryRepository.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\IMotionSettings.cs" Link="Services\IMotionSettings.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\ScaleContext.cs" Link="Services\ScaleContext.cs" />
+    <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\S22UltraSizing.cs" Link="Services\S22UltraSizing.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\ViewModels\MainViewModel.cs" Link="ViewModels\MainViewModel.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\ViewModels\SettingsViewModel.cs" Link="ViewModels\SettingsViewModel.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\ViewModels\UnitConverterViewModel.cs" Link="ViewModels\UnitConverterViewModel.cs" />

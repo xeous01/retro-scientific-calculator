@@ -18,6 +18,10 @@ obj/
 *.png
 tombstone_*.txt
 
+# UI baseline (잠긴 디자인 기준): PNG 까지 git에 고정.
+# 다른 디바이스 시점 캡처(docs/quality/ui-evidence/...)는 위 *.png 규칙 그대로 추적 제외.
+!docs/quality/ui-baseline/**/*.png
+
 # Coverage outputs
 TestResults/
 coverage-report/
