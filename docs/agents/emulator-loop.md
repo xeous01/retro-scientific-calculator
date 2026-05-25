@@ -245,6 +245,7 @@ Android UI 확인/캡처/분석 요청은 기본적으로 이 매트릭스 절�
 - **Fold landscape는 미지원**이다. Fold 외부/내부는 화면을 돌려도 landscape 대응 대상으로 보지 않는다. 매트릭스/리포트는 landscape를 `unsupported_by_policy`로 기록하고 portrait 세로만 검증한다.
 - **Fold/Tablet split layout 금지**. 펼친 Fold나 태블릿에서도 계산기 + 히스토리 2패널을 보여주지 않는다. 모든 지원 화면은 계산기 단일 화면을 S22 Ultra 기준으로 스케일한다.
 - **S22 Ultra baseline 산출물 보호 + 현재 코드 비교 캡처 필수**. 기준 원본 baseline PNG/meta/uidump/runlog는 기본 읽기 전용으로 취급한다. 하지만 전체 사이즈 수정 루프에서는 S22 Ultra 현재 코드 캡처를 별도 산출물로 찍어야 한다. 그래야 S22 기준이 깨졌는지 사용자가 직접 볼 수 있다. 즉 "baseline을 덮어쓰기"는 금지지만, "current-code S22 comparison capture"는 필수다.
+- **"동일/픽셀 동일/no-op/identical" 주장 시 픽셀 diff 강제**. 두 PNG가 같다고 말하기 전에 반드시 [scripts/agent-loop/Compare-PngPair.ps1](../../scripts/agent-loop/Compare-PngPair.ps1)로 숫자 비교를 돌리고 결과 JSON을 보고에 포함한다. 눈으로 훑어서 판단하는 것은 금지. `diffPercent > 0`이면 "동일"이라는 단어를 쓰지 않고, "픽셀 N개 (X%) 다름. 큰 차이는 [위치/요소]에 있음" 형식으로 보고한다. 환경 차이(상태바 시계 등)를 제외하고 싶을 때만 `-Tolerance` 매개변수로 한도를 명시하고, 사용된 값도 보고에 포함한다. baseline 검증, 단계 2~6 회귀 확인, "이 변경이 시각 no-op이다" 같은 주장이 여기에 해당한다.
 
 ### 9.2 사전 조건
 

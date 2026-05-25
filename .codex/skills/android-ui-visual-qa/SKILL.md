@@ -15,6 +15,25 @@ Never call an Android UI capture "OK" from the screenshot alone. First read the 
 
 The numeric verdict is a floor. A human/LLM visual pass may raise severity, but must not downgrade `FAIL` or `WARN` to OK.
 
+## Pixel Diff Rule (필수)
+
+두 PNG가 "동일/픽셀 동일/no-op/identical/same"이라고 주장하기 전에 반드시 `scripts/agent-loop/Compare-PngPair.ps1`을 돌려 JSON 결과를 보고에 포함한다. 눈으로 훑은 결과만으로 "동일" 단어를 쓰면 안 된다.
+
+```powershell
+pwsh -NoProfile -File .\scripts\agent-loop\Compare-PngPair.ps1 `
+  -Left  <baseline.png> `
+  -Right <current.png>
+```
+
+결과 규칙:
+
+- `equal=true, diffPercent=0` → "픽셀 동일" 사용 가능.
+- `diffPercent > 0` (어떤 값이든) → "동일/identical/no-op" 금지. 대신 "픽셀 N개 (X%) 다름, 큰 차이는 [요소]에 있음"으로 적는다.
+- 해상도 다름 (`method=dim`) → 비교 자체 무효, 같은 환경에서 다시 캡처한다.
+- 환경 차이(시계, 상태바 아이콘, 카톡 배지)를 무시하고 싶을 때만 `-Tolerance <0~1>` 사용. 사용한 값을 보고에 같이 적는다.
+
+이 룰은 단계 2~6의 "ViewModel dp 이전이 시각 no-op이다" 같은 주장, baseline 회귀 확인, 에뮬레이터/실기기 일치성 확인에 모두 적용한다.
+
 ## Protected Behaviors
 
 - LCD result text must not touch or clip against its result area.
