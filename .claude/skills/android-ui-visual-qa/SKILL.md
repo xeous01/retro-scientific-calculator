@@ -38,8 +38,8 @@ pwsh -NoProfile -File .\scripts\agent-loop\Compare-PngPair.ps1 `
 
 - LCD result text must not touch or clip against its result area.
 - LCD text height over 80% of the result area is at least `WARN`; over 90% is `FAIL`.
-- Calculator key buttons below 44dp width or height are `FAIL`; 44-48dp is `WARN`.
-- Key overlap or gaps below 2dp are `FAIL`; tight 2-4dp gaps are `WARN`.
+- Key overlap (실제로 겹침) is `FAIL`.
+- 2026-05-25 정책: S22 Ultra baseline이 디자인의 단일 진실로 확정되었으므로 Material Design 절대 임계(키 ≥44dp / ≥48dp / 간격 ≥4dp / ≥2dp)는 더 이상 FAIL/WARN 게이트가 아니다. 다른 디바이스는 baseline × ScaleY 비례가 정답이며, 절대 dp 값이 baseline보다 작아도 비례만 맞으면 OK다. 측정값은 리포트에 계속 표시하되 판정에는 쓰지 않는다.
 - SCI+ captures must visibly contain scientific keys.
 - Galaxy S22 Ultra / `galaxy_s22_ultra_user` / commit `fef64ce` is the immutable baseline shape for portrait, landscape, portrait SCI+, and landscape SCI+.
 - Treat protected S22 baseline evidence as read-only, but require S22 current-code comparison captures in all-size QA so the user can see whether current code broke S22.

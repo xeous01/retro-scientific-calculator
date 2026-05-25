@@ -458,10 +458,11 @@ LLM/사람 시각 검토는 숫자 판정을 낮출 수 없다. 즉 `android-dev
 | 게이트 | WARN | FAIL |
 |---|---|---|
 | LCD result text clipping | 텍스트 ink padding `< 4dp` 또는 result 영역 높이의 `> 80%` 사용 | 텍스트 ink padding `< 2dp` 또는 result 영역 높이의 `> 90%` 사용 |
-| 버튼 최소 크기 | key width/height `44dp 이상 48dp 미만` | key width/height `< 44dp` |
 | landscape 버튼 높이 균일성 | 같은 캡처 안에서 `=` 제외 버튼 height 편차 2~4dp | 같은 캡처 안에서 `=` 제외 버튼 height 편차 `> 4dp` |
-| 버튼 간격/겹침 | key gap `2dp 이상 4dp 미만` | key gap `< 2dp` 또는 key overlap |
+| 버튼 겹침 | - | key overlap (실제 겹침) |
 | SCI+ 표시 | - | SCI+ 캡처에서 과학 키가 충분히 보이지 않음 |
+
+> 2026-05-25 정책 변경: S22 Ultra baseline이 디자인의 단일 진실로 확정되었으므로 Material Design 절대 임계(키 width/height ≥ 44dp/48dp, 키 간격 ≥ 2dp/4dp)는 더 이상 FAIL/WARN 게이트가 아니다. 다른 디바이스는 baseline × ScaleY 비례가 정답이며, 절대 dp 값이 baseline보다 작아도 비례만 맞으면 OK다. 분석기는 `minWidthDp`/`minHeightDp`/`minGapDp`를 리포트에 계속 기록하지만 판정에는 쓰지 않는다.
 
 스케일 게이트:
 

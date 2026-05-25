@@ -129,13 +129,13 @@ function Test-ButtonLayout([object[]]$Buttons, [int]$Density) {
     $minHeightDp = Convert-PxToDp $minHeight $Density
     $verdicts = New-Object System.Collections.Generic.List[string]
     $verdicts.Add('PASS')
-    if ($minWidthDp -lt 44 -or $minHeightDp -lt 44) {
-        $verdicts.Add('FAIL')
-        $issues.Add("키 최소 크기가 44dp 미만입니다: 가로=${minWidthDp}dp 세로=${minHeightDp}dp.")
-    } elseif ($minWidthDp -lt 48 -or $minHeightDp -lt 48) {
-        $verdicts.Add('WARN')
-        $issues.Add("키 최소 크기가 권장 48dp 미만입니다: 가로=${minWidthDp}dp 세로=${minHeightDp}dp.")
-    }
+
+    # 2026-05-25 정책 변경: S22 Ultra baseline이 디자인의 단일 진실로 확정되었으므로
+    # Material Design 절대 임계(키 ≥44dp 필수 / ≥48dp 권장 / 간격 ≥4dp 권장 / 간격 ≥2dp 필수)는
+    # 더 이상 게이트로 쓰지 않는다. 다른 디바이스는 baseline × ScaleY 비례가 정답이고
+    # 외부 표준은 그 비례를 어긋난 것처럼 보이게 만들 뿐이다.
+    # 진짜 회귀 검출(키 겹침, LCD 잘림, SCI+ 가시성)은 그대로 유지한다.
+    # minWidthDp/minHeightDp/minGapDp는 게이트 결정에서 빠지되 리포트에는 그대로 남긴다.
 
     $overlapCount = 0
     $minGapPx = $null
@@ -159,15 +159,6 @@ function Test-ButtonLayout([object[]]$Buttons, [int]$Density) {
     if ($overlapCount -gt 0) {
         $verdicts.Add('FAIL')
         $issues.Add("계산기 키 버튼이 겹칩니다: ${overlapCount}쌍.")
-    }
-    if ($null -ne $minGapDp) {
-        if ($minGapDp -lt 2) {
-            $verdicts.Add('FAIL')
-            $issues.Add("키 간격이 2dp 미만입니다: ${minGapDp}dp.")
-        } elseif ($minGapDp -lt 4) {
-            $verdicts.Add('WARN')
-            $issues.Add("키 간격이 좁습니다: ${minGapDp}dp.")
-        }
     }
     return [pscustomobject]@{
         verdict = Join-Verdict @($verdicts)
