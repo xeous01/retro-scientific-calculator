@@ -137,14 +137,7 @@ public sealed partial class MainViewModel : ObservableObject
     private bool isLargeScreen;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ScaledPortraitMemoryRowHeight))]
     private ScaleContext scale = ScaleContext.Identity;
-
-    // 단계 2.1 (2026-05-25): S22 Ultra baseline의 Portrait 메모리 행 높이(40 dp)를
-    // 화면 비율(Scale.ScaleY)에 맞춰 노출한다. baseline 폰에서는 ScaleY=1이라 40 그대로,
-    // 다른 폰에서는 자동으로 축소/확대된다. XAML은 PortraitMemoryPanel.HeightRequest 에서 바인딩한다.
-    public double ScaledPortraitMemoryRowHeight =>
-        S22UltraSizing.PortraitMemoryRowHeightDp * Scale.ScaleY;
 
     [ObservableProperty]
     private bool isHistoryExpanded;

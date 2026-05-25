@@ -49,15 +49,8 @@ public sealed class S22UltraSizingTests
     //                                                "CalculatorContent", "RowDefinitions"),
     //       locationDescription: "VisualState PortraitBasicButtonsScientificReset.CalculatorContent.RowDefinitions[0]"),
     //
-    // 단계 2.1 (2026-05-25): Portrait 메모리 행 높이가 MainPage.xaml에서 S22UltraSizing 으로 이전됨.
-    private static readonly SnapshotBinding[] SnapshotBindings =
-    [
-        new SnapshotBinding(
-            ConstantName: nameof(S22UltraSizing.PortraitMemoryRowHeightDp),
-            ActualValue:  S22UltraSizing.PortraitMemoryRowHeightDp,
-            Lookup:       s => TokenOfSetter(s, "Portrait", "CalculatorContent", "RowDefinitions", index: 2),
-            LocationDescription: "VisualState Portrait.CalculatorContent.RowDefinitions[2]"),
-    ];
+    // 단계 1.5 자체에서는 화면 baseline 외에 묶을 항목이 없으므로 빈 배열로 출발한다.
+    private static readonly SnapshotBinding[] SnapshotBindings = Array.Empty<SnapshotBinding>();
 
     private static XamlBaselineSnapshot LoadSnapshot()
     {

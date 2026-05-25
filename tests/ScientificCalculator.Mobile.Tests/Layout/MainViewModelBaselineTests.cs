@@ -67,20 +67,4 @@ public sealed class MainViewModelBaselineTests
     // 한 줄 추가된다. 각 테스트는 BaselineSnapshot.json에서 기대값을 읽어와
     // MainViewModel.<속성>과 비교한다.
     // ──────────────────────────────────────────────────────────────────────
-
-    // 단계 2.1: Portrait 메모리 행(MR/M+/M-/MC) 높이.
-    // ScaledPortraitMemoryRowHeight 는 S22 Ultra portrait baseline 에서 40 dp 그대로,
-    // 다른 화면에서는 ScaleY 만큼 비율 적용된다. ScaleContext 만 검증하면 충분하므로
-    // MainViewModel 전체 인스턴스화는 생략한다.
-    [Fact]
-    public void ScaledPortraitMemoryRowHeightAtPortraitBaselineEqualsForty()
-    {
-        var scale = ScaleContext.FromScreen(
-            S22UltraSizing.PortraitWidthDp,
-            S22UltraSizing.PortraitHeightDp);
-
-        var actual = S22UltraSizing.PortraitMemoryRowHeightDp * scale.ScaleY;
-
-        Assert.Equal(40.0, actual, 6);
-    }
 }
