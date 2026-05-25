@@ -1,6 +1,10 @@
-# Galaxy S22 Ultra 실기기 전체 디자인 캡처 (단계 1.7)
+# Galaxy S22 Ultra 실기기 보호 baseline (2026-05-25)
 
-S22 Ultra 실기기에서 모든 페이지를 portrait + landscape 두 방향으로 캡처한 결과물. 단계 1.5(레이아웃 baseline 고정) 이후, 단계 2~6의 ViewModel 바인딩 작업을 시작하기 전 "현재 코드 + 실기기" 기준점을 기록한다.
+> **이 폴더는 보호 baseline이다. 어떤 경우에도 수정/삭제/덮어쓰기 하지 않는다.**
+> 단계 2~6 이후의 모든 UI 회귀 점검은 이 폴더의 PNG/XML과 비교한다.
+> baseline을 갱신해야 한다면 사용자가 명시적으로 "S22 실기기 baseline refresh"라고 요청한 경우에만, 별도 날짜 폴더(`galaxy-s22-ultra-user-<새 날짜>`)로 추가한다.
+
+S22 Ultra 실기기에서 모든 페이지를 portrait + landscape 두 방향으로 캡처한 결과물. 단계 1.5(레이아웃 baseline 고정) 직후, 단계 2~6의 ViewModel 바인딩 작업을 시작하기 전 "현재 코드 + 실기기"를 잠근 사진이다.
 
 ## 캡처 환경
 
@@ -11,6 +15,7 @@ S22 Ultra 실기기에서 모든 페이지를 portrait + landscape 두 방향으
 | One UI version | 8.0 (`ro.build.version.oneui=80000`) |
 | Serial | R5CT21P7QQA |
 | Display | 1080 × 2316 / 411dp × 882dp / 420dpi (portrait), 882dp × 411dp (landscape) |
+| Source commit | `f3548ec` (직전 `25b56a3`의 앱 소스로 빌드된 Debug ARM64 APK) |
 | APK | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-arm64/com.seongji.retroscicalc-Signed.apk` |
 | APK SHA-256 | `8DDC64526E68FEE2FEB40F9B630674F6930ED0840F2BAC4116875E49DF9FC16D` |
 | Configuration | Debug ARM64 (`EmbedAssembliesIntoApk=true`) |
@@ -19,7 +24,7 @@ S22 Ultra 실기기에서 모든 페이지를 portrait + landscape 두 방향으
 
 회전 설정은 캡처 시작 전 `accelerometer_rotation=1, user_rotation=0`을 기록하고, 캡처 종료 후 동일하게 복구했다.
 
-## 페이지 인벤토리
+## 페이지 인벤토리 (18장)
 
 | 페이지 | Portrait | Landscape | 비고 |
 |---|---|---|---|
@@ -33,7 +38,28 @@ S22 Ultra 실기기에서 모든 페이지를 portrait + landscape 두 방향으
 | 그래프 | [graph-portrait.png](graph-portrait.png) | [graph-landscape.png](graph-landscape.png) | sin(x) 활성, TRIG RAD, XY/X/Y, 트레이스 |
 | 진수 변환 (Programmer) | [programmer-portrait.png](programmer-portrait.png) | [programmer-landscape.png](programmer-landscape.png) | HEX→BIN, 즐겨찾기 / 최근 변환 |
 
-총 18장. 캡처 직전 UI hierarchy XML도 `_ui_*.xml`로 병렬 보관(좌표 추적용).
+캡처 직전 UI hierarchy XML도 `_ui_*.xml`로 병렬 보관(좌표 추적용).
+
+## 다른 baseline과의 관계
+
+| 항목 | 위치 | 출처 | 역할 |
+|---|---|---|---|
+| **에뮬레이터 매트릭스 baseline** | `docs/quality/ui-evidence/2026-05-24/` | 커밋 `fef64ce` 시점, 9개 AVD | 다른 화면 크기(Pixel 7a/8/S24U/Fold/Tablet/Xperia/lowend)의 비균등 scale 정책 기준 |
+| **실기기 전체 페이지 baseline** *(본 폴더)* | `docs/quality/ui-baseline/galaxy-s22-ultra-user-2026-05-25/` | 커밋 `f3548ec` 시점, SM-S908N 실기기 | 모든 페이지(메인/히스토리/Settings/Units/Currency/Stats/Graph/Programmer) × 양방향의 시각 회귀 비교 기준 |
+
+두 baseline은 서로를 대체하지 않는다. 매트릭스 baseline은 *다른 디바이스가 S22 Ultra를 어떻게 따라잡는지* 기준이고, 본 폴더는 *S22 Ultra 자신이 단계 2~6에서 깨지지 않는지* 기준이다.
+
+## 회귀 점검 시 사용법
+
+1. 단계 2~6 작업 후 같은 디바이스(SM-S908N)에 같은 Configuration(Debug ARM64)으로 다시 캡처한다.
+2. 새 캡처를 `docs/quality/ui-evidence/<오늘 날짜>/galaxy-ultra/` 같은 별도 폴더에 저장한다 — 본 폴더는 절대 덮지 않는다.
+3. 페이지별로 본 폴더의 PNG와 1:1로 시각 비교한다. 다음 항목 우선 확인:
+   - 계산기 라운드 외곽 테두리 굵기 (가로=세로)
+   - LCD 창 라운드/테두리, 텍스트 glyph 크기
+   - 버튼 라운드(타원 변형 여부), landscape에서 `=` 외 버튼 높이 동일성
+   - LCD 미니히스토리 3줄 유지
+   - 각 페이지의 한국어 라벨/즐겨찾기 패널 위치
+4. 차이를 발견하면 "단계 N에서 무엇이 바뀌어 baseline 대비 무엇이 깨졌는지" 로 보고한다.
 
 ## 캡처 절차 (재현용)
 
@@ -50,7 +76,7 @@ S22 Ultra 실기기에서 모든 페이지를 portrait + landscape 두 방향으
 
 ## 정책 메모
 
-- 본 캡처는 S22 Ultra **현재 코드 기준점** 기록이며, `fef64ce` 커밋의 보호된 baseline 증거를 덮어쓰지 않는다.
+- 본 폴더는 `.gitignore`의 `!docs/quality/ui-baseline/**/*.png` 화이트리스트로 PNG까지 git에 잠겨있다. PNG 18장이 영구 git history에 포함된다.
 - 매트릭스(9 AVD) 비교 증거가 아니므로 안정화 게이트(SurfaceFlinger 3연속 확인)는 적용하지 않았다. 시각 QA용 단일 캡처.
 - 테마는 기본값 "클래식 그린"만 캡처했다. 다른 테마(Pure Dark / Solar Light / Sepia) 회귀가 필요하면 별도 캡처 회차로 분리한다.
 - 회전 변경 외의 시스템 설정(density, 내비게이션 모드, 개발자 옵션)은 변경하지 않았다.
