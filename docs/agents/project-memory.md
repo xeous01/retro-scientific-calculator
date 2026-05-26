@@ -21,6 +21,9 @@
 - 반복 회귀나 보호 동작을 발견하면 이 문서 또는 `docs/solutions/`에 검증 방법과 함께 남긴다.
 - Android 화면 크기/캡처/설치 관련 보호 동작은 기존 `docs/agents/emulator-loop.md`와 Android 로컬 스킬을 우선한다.
 - 사용자가 어떤 도구/에이전트 관련 항목을 "지우고 사용하지 않는다"고 정하면, "기본으로 쓰지 않음"처럼 약하게 남기지 말고 라우팅, 스킬 폴더, 템플릿, 보조 문구까지 검색해 제거한다.
+- Fold inner 세로 캡처는 Android system bar를 뺀 앱 영역에서 `width > height`가 될 수 있다. Fold/Tablet 방향 판정은 단순 `width > height`가 아니라 near-square 큰 화면을 portrait로 남기는 ratio threshold를 둬야 하며, 검증은 `zfold7_inner_split` PNG에서 landscape toolbar가 뜨지 않는지 직접 확인한다.
+- Fold/Tablet에서 split 패널을 금지한다는 말은 계산기를 폰 폭으로 letterbox하라는 뜻이 아니다. 큰 화면은 `LargeScreenHost`/`CalculatorShell`을 `Fill`로 두고, side panel column만 `0`으로 닫아 계산기 본체가 가용 폭을 써야 한다.
+- MAUI `Grid.RowDefinitions`를 런타임 문자열 바인딩으로 바꾸는 방식은 빌드/일부 XAML 테스트를 통과해도 Android 실제 렌더링에서 LCD/키패드 배치가 크게 깨질 수 있다. `RowDefinition.Height`를 동적으로 바꿔야 하면 named `RowDefinition`을 두고 viewport 갱신 직후 code-behind에서 `GridLength`를 직접 적용한 뒤, 반드시 에뮬레이터 캡처로 확인한다. VSM `Setter`로 `Auto`/`*` 같은 `GridLength` 문자열을 넣는 방식도 XamlC 단계에서 막힐 수 있다.
 
 ## 환경 / 도구 메모리
 

@@ -232,6 +232,44 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
+    public void SetViewportSize_TreatsNearSquareLargeScreensAsPortrait()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.SetViewportSize(widthDp: 1968, heightDp: 1917);
+
+        Assert.True(viewModel.IsLargeScreen);
+        Assert.False(viewModel.IsLandscape);
+        Assert.True(viewModel.IsLargePortrait);
+        Assert.False(viewModel.IsLargeLandscape);
+    }
+
+    [Fact]
+    public void SetViewportSize_KeepsWideLargeScreensLandscape()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.SetViewportSize(widthDp: 2560, heightDp: 1469);
+
+        Assert.True(viewModel.IsLargeScreen);
+        Assert.True(viewModel.IsLandscape);
+        Assert.False(viewModel.IsLargePortrait);
+        Assert.True(viewModel.IsLargeLandscape);
+    }
+
+    [Fact]
+    public void PortraitToolbarSizingFollowsS22ScaleY()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.SetViewportSize(widthDp: 360, heightDp: 800);
+
+        Assert.Equal(48 * (800.0 / 882.0), viewModel.PortraitToolbarHeight, 3);
+        Assert.Equal(16 * (800.0 / 882.0), viewModel.PortraitToolbarFontSize, 3);
+        Assert.Equal(15 * (800.0 / 882.0), viewModel.PortraitToolbarSetFontSize, 3);
+    }
+
+    [Fact]
     public async Task ClearHistoryCommand_ConfirmsAndClearsRepository()
     {
         var dialogs = new FakeMainPageDialogs { ConfirmClearHistoryResult = true };

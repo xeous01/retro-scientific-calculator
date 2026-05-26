@@ -46,12 +46,12 @@
                             <StateTrigger IsActive="{Binding IsLargePortrait}" />
                         </VisualState.StateTriggers>
                         <VisualState.Setters>
-                            <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="Auto,0" />
+                            <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="*,0" />
                             <Setter TargetName="LargeScreenHost" Property="ColumnSpacing" Value="0" />
-                            <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Center" />
-                            <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="720" />
+                            <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Fill" />
+                            <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="10000" />
                             <Setter TargetName="CalculatorShell" Property="WidthRequest" Value="-1" />
-                            <Setter TargetName="CalculatorShell" Property="HorizontalOptions" Value="Center" />
+                            <Setter TargetName="CalculatorShell" Property="HorizontalOptions" Value="Fill" />
                             <Setter TargetName="LargeScreenSidePanel" Property="IsVisible" Value="False" />
                         </VisualState.Setters>
                     </VisualState>
@@ -60,13 +60,13 @@
                             <StateTrigger IsActive="{Binding IsLargeLandscape}" />
                         </VisualState.StateTriggers>
                         <VisualState.Setters>
-                            <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="600,200" />
-                            <Setter TargetName="LargeScreenHost" Property="ColumnSpacing" Value="8" />
-                            <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Center" />
-                            <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="600" />
-                            <Setter TargetName="CalculatorShell" Property="WidthRequest" Value="600" />
+                            <Setter TargetName="LargeScreenHost" Property="ColumnDefinitions" Value="*,0" />
+                            <Setter TargetName="LargeScreenHost" Property="ColumnSpacing" Value="0" />
+                            <Setter TargetName="LargeScreenHost" Property="HorizontalOptions" Value="Fill" />
+                            <Setter TargetName="CalculatorShell" Property="MaximumWidthRequest" Value="10000" />
+                            <Setter TargetName="CalculatorShell" Property="WidthRequest" Value="-1" />
                             <Setter TargetName="CalculatorShell" Property="HorizontalOptions" Value="Fill" />
-                            <Setter TargetName="LargeScreenSidePanel" Property="IsVisible" Value="True" />
+                            <Setter TargetName="LargeScreenSidePanel" Property="IsVisible" Value="False" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
@@ -108,10 +108,15 @@
                     </Grid>
 
                     <Grid x:Name="CalculatorContent"
-                      RowDefinitions="188,48,Auto,*"
                       ColumnDefinitions="*"
                       RowSpacing="8"
                       ColumnSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition x:Name="CalculatorDisplayRow" Height="188" />
+                        <RowDefinition x:Name="CalculatorToolbarRow" Height="{Binding PortraitToolbarHeight}" />
+                        <RowDefinition x:Name="CalculatorScientificRow" Height="Auto" />
+                        <RowDefinition x:Name="CalculatorKeypadRow" Height="*" />
+                    </Grid.RowDefinitions>
                     <VisualStateManager.VisualStateGroups>
                         <VisualStateGroup x:Name="Orientation">
                             <VisualState x:Name="Portrait">
@@ -122,7 +127,6 @@
                                     <!-- 2026-05-26: 메모리 행을 KeypadGrid Row 0으로 흡수.
                                          CalculatorContent의 메모리 슬롯(이전 40dp)을 제거하고 KeypadGrid가 7행 균등으로
                                          메모리+키패드 모든 행을 동일 높이로 분배. -->
-                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="208,48,Auto,*" />
                                     <Setter TargetName="CalculatorContent" Property="ColumnDefinitions" Value="*" />
                                     <Setter TargetName="DisplayPanel" Property="Grid.Row" Value="0" />
                                     <Setter TargetName="DisplayPanel" Property="Grid.Column" Value="0" />
@@ -154,7 +158,6 @@
                                     <StateTrigger IsActive="{Binding IsLandscape}" />
                                 </VisualState.StateTriggers>
                                 <VisualState.Setters>
-                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="120,36,*" />
                                     <Setter TargetName="CalculatorContent" Property="ColumnDefinitions" Value="*" />
                                     <Setter TargetName="DisplayPanel" Property="Grid.Row" Value="0" />
                                     <Setter TargetName="DisplayPanel" Property="Grid.Column" Value="0" />
@@ -189,7 +192,6 @@
                                 <VisualState.Setters>
                                     <!-- 2026-05-26: 메모리 흡수 후 4행 구조 (LCD/툴바/sci-slot Auto/키패드 *).
                                          KeypadGrid 7행 균등으로 메모리+키패드 모든 행 동일 높이. -->
-                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="208,48,Auto,*" />
                                     <Setter TargetName="CalculatorContent" Property="RowSpacing" Value="4" />
                                     <Setter TargetName="KeypadGrid" Property="Grid.Row" Value="3" />
                                     <Setter TargetName="KeypadGrid" Property="RowDefinitions" Value="*,*,*,*,*,*,*" />
@@ -233,7 +235,6 @@
                                 </VisualState.StateTriggers>
                                 <VisualState.Setters>
                                     <!-- 2026-05-26: 메모리 흡수 후 4행 (sci 패널 Auto + 키패드 *). KeypadGrid 7행 균등. -->
-                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="208,48,Auto,*" />
                                     <Setter TargetName="CalculatorContent" Property="RowSpacing" Value="4" />
                                     <Setter TargetName="KeypadGrid" Property="Grid.Row" Value="3" />
                                     <Setter TargetName="KeypadGrid" Property="RowDefinitions" Value="*,*,*,*,*,*,*" />
@@ -278,7 +279,6 @@
                                     <StateTrigger IsActive="{Binding IsLandscape}" />
                                 </VisualState.StateTriggers>
                                 <VisualState.Setters>
-                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="120,36,*" />
                                 </VisualState.Setters>
                             </VisualState>
                         </VisualStateGroup>
@@ -376,7 +376,7 @@
                                                 <Setter TargetName="ExpressionEntry" Property="Entry.FontSize" Value="22" />
                                                 <Setter TargetName="ExpressionEntry" Property="Entry.Margin" Value="0,0,56,0" />
                                                 <Setter TargetName="LcdResultLabel" Property="Label.VerticalTextAlignment" Value="Start" />
-                                                <Setter TargetName="LcdResultLabel" Property="Label.Padding" Value="0,6,0,0" />
+                                                <Setter TargetName="LcdResultLabel" Property="Label.Padding" Value="0,6,8,0" />
                                                 <Setter TargetName="LcdStatusStrip" Property="RowDefinitions" Value="18" />
                                                 <Setter TargetName="LcdStatusStrip" Property="ColumnDefinitions" Value="*,Auto,Auto" />
                                                 <Setter TargetName="LcdMemoryIndicator" Property="Grid.Row" Value="0" />
@@ -580,40 +580,45 @@
                                 Grid.Column="0"
                                 Command="{Binding ToggleScientificCommand}"
                                 Style="{StaticResource ClassicToolbarKeyStyle}"
-                                FontSize="16"
-                                MinimumHeightRequest="48" />
+                                FontSize="{Binding PortraitToolbarFontSize}"
+                                MinimumHeightRequest="{Binding PortraitToolbarHeight}"
+                                HeightRequest="{Binding PortraitToolbarHeight}" />
                         <Button AutomationId="Toolbar_Angle"
                                 SemanticProperties.Description="{loc:Translate A11y_Toolbar_Angle}"
                                 Text="{Binding AngleModeText}"
                                 Grid.Column="1"
                                 Command="{Binding ToggleAngleCommand}"
                                 Style="{StaticResource ClassicToolbarKeyStyle}"
-                                FontSize="16"
-                                MinimumHeightRequest="48" />
+                                FontSize="{Binding PortraitToolbarFontSize}"
+                                MinimumHeightRequest="{Binding PortraitToolbarHeight}"
+                                HeightRequest="{Binding PortraitToolbarHeight}" />
                         <Button AutomationId="Toolbar_Hist"
                                 SemanticProperties.Description="{loc:Translate A11y_Toolbar_Hist}"
                                 Text="{loc:Translate Toolbar_Hist}"
                                 Grid.Column="2"
                                 Command="{Binding OpenHistoryCommand}"
                                 Style="{StaticResource ClassicToolbarKeyStyle}"
-                                FontSize="16"
-                                MinimumHeightRequest="48" />
+                                FontSize="{Binding PortraitToolbarFontSize}"
+                                MinimumHeightRequest="{Binding PortraitToolbarHeight}"
+                                HeightRequest="{Binding PortraitToolbarHeight}" />
                         <Button AutomationId="Toolbar_Memo"
                                 SemanticProperties.Description="{loc:Translate A11y_Toolbar_Memo}"
                                 Text="{loc:Translate Toolbar_Memo}"
                                 Grid.Column="3"
                                 Command="{Binding EditMemoCommand}"
                                 Style="{StaticResource ClassicToolbarKeyStyle}"
-                                FontSize="16"
-                                MinimumHeightRequest="48" />
+                                FontSize="{Binding PortraitToolbarFontSize}"
+                                MinimumHeightRequest="{Binding PortraitToolbarHeight}"
+                                HeightRequest="{Binding PortraitToolbarHeight}" />
                         <Button AutomationId="Toolbar_Set"
                                 SemanticProperties.Description="{loc:Translate A11y_Toolbar_Set}"
                                 Text="{loc:Translate Toolbar_Set}"
                                 Grid.Column="4"
                                 Command="{Binding OpenSettingsCommand}"
                                 Style="{StaticResource ClassicToolbarKeyStyle}"
-                                FontSize="15"
-                                MinimumHeightRequest="48" />
+                                FontSize="{Binding PortraitToolbarSetFontSize}"
+                                MinimumHeightRequest="{Binding PortraitToolbarHeight}"
+                                HeightRequest="{Binding PortraitToolbarHeight}" />
                     </Grid>
 
                     <Grid x:Name="LandscapeFunctionPanel"

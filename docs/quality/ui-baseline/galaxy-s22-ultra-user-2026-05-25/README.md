@@ -1,8 +1,8 @@
 # Galaxy S22 Ultra 실기기 보호 baseline (2026-05-25)
 
-> **이 폴더는 보호 baseline이다. 어떤 경우에도 수정/삭제/덮어쓰기 하지 않는다.**
+> **이 폴더는 보호 baseline이다. 일반 수정/검증 루프에서는 수정/삭제/덮어쓰기 하지 않는다.**
 > 단계 2~6 이후의 모든 UI 회귀 점검은 이 폴더의 PNG/XML과 비교한다.
-> baseline을 갱신해야 한다면 사용자가 명시적으로 "S22 실기기 baseline refresh"라고 요청한 경우에만, 별도 날짜 폴더(`galaxy-s22-ultra-user-<새 날짜>`)로 추가한다.
+> baseline을 갱신해야 한다면 사용자가 명시적으로 "S22 실기기 baseline refresh" 또는 동등한 요청을 한 경우에만, **이 기존 폴더의 파일을 덮어쓰는 방식**으로 갱신한다. 폴더명의 `2026-05-25`는 식별자이며 새 날짜 폴더를 만들지 않는다.
 
 S22 Ultra 실기기에서 모든 페이지를 portrait + landscape 두 방향으로 캡처한 결과물. 단계 1.5(레이아웃 baseline 고정) 직후, 단계 2~6의 ViewModel 바인딩 작업을 시작하기 전 "현재 코드 + 실기기"를 잠근 사진이다.
 
@@ -15,12 +15,12 @@ S22 Ultra 실기기에서 모든 페이지를 portrait + landscape 두 방향으
 | One UI version | 8.0 (`ro.build.version.oneui=80000`) |
 | Serial | R5CT21P7QQA |
 | Display | 1080 × 2316 / 411dp × 882dp / 420dpi (portrait), 882dp × 411dp (landscape) |
-| Source commit | `f3548ec` (직전 `25b56a3`의 앱 소스로 빌드된 Debug ARM64 APK) |
+| Source commit | `89df348` + working tree changes (portrait toolbar S22 `ScaleY` 적용 후) |
 | APK | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-arm64/com.seongji.retroscicalc-Signed.apk` |
-| APK SHA-256 | `8DDC64526E68FEE2FEB40F9B630674F6930ED0840F2BAC4116875E49DF9FC16D` |
+| APK SHA-256 | `E00C909668CE5313C4F71384F87677BE56533A678FB9947463C8C96A97079869` |
 | Configuration | Debug ARM64 (`EmbedAssembliesIntoApk=true`) |
-| 캡처 일시 | 2026-05-25 11:50–11:58 (KST) |
-| 캡처 도구 | `scripts/agent-loop/Deploy-AndCapture.ps1 -Action capture -Target galaxy` |
+| 캡처 일시 | 2026-05-26 17:46–17:47 (KST) |
+| 캡처 도구 | `.agent-loop/Refresh-GalaxyS22Baseline.ps1` (`adb screencap`/`uiautomator dump`, 기존 baseline 백업 후 덮어쓰기) |
 
 회전 설정은 캡처 시작 전 `accelerometer_rotation=1, user_rotation=0`을 기록하고, 캡처 종료 후 동일하게 복구했다.
 
@@ -52,8 +52,9 @@ S22 Ultra 실기기에서 모든 페이지를 portrait + landscape 두 방향으
 ## 회귀 점검 시 사용법
 
 1. 단계 2~6 작업 후 같은 디바이스(SM-S908N)에 같은 Configuration(Debug ARM64)으로 다시 캡처한다.
-2. 새 캡처를 `docs/quality/ui-evidence/<오늘 날짜>/galaxy-ultra/` 같은 별도 폴더에 저장한다 — 본 폴더는 절대 덮지 않는다.
-3. 페이지별로 본 폴더의 PNG와 1:1로 시각 비교한다. 다음 항목 우선 확인:
+2. 일반 회귀 점검이면 새 캡처를 `docs/quality/ui-evidence/<오늘 날짜>/` 아래에 저장하고 본 폴더와 비교한다.
+3. 사용자가 baseline 갱신을 명시 승인한 경우에만 본 폴더의 기존 파일을 덮어쓴다. 덮어쓰기 전 기존 PNG/XML은 evidence 백업 폴더에 보관한다.
+4. 페이지별로 본 폴더의 PNG와 1:1로 시각 비교한다. 다음 항목 우선 확인:
    - 계산기 라운드 외곽 테두리 굵기 (가로=세로)
    - LCD 창 라운드/테두리, 텍스트 glyph 크기
    - 버튼 라운드(타원 변형 여부), landscape에서 `=` 외 버튼 높이 동일성
@@ -77,6 +78,7 @@ S22 Ultra 실기기에서 모든 페이지를 portrait + landscape 두 방향으
 ## 정책 메모
 
 - 본 폴더는 `.gitignore`의 `!docs/quality/ui-baseline/**/*.png` 화이트리스트로 PNG까지 git에 잠겨있다. PNG 18장이 영구 git history에 포함된다.
+- 2026-05-26 갱신 직전 파일 백업: `docs/quality/ui-evidence/2026-05-26/galaxy-s22-baseline-before-refresh-174641/`.
 - 매트릭스(9 AVD) 비교 증거가 아니므로 안정화 게이트(SurfaceFlinger 3연속 확인)는 적용하지 않았다. 시각 QA용 단일 캡처.
 - 테마는 기본값 "클래식 그린"만 캡처했다. 다른 테마(Pure Dark / Solar Light / Sepia) 회귀가 필요하면 별도 캡처 회차로 분리한다.
 - 회전 변경 외의 시스템 설정(density, 내비게이션 모드, 개발자 옵션)은 변경하지 않았다.

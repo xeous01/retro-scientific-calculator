@@ -137,6 +137,9 @@ public sealed partial class MainViewModel : ObservableObject
     private bool isLargeScreen;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PortraitToolbarHeight))]
+    [NotifyPropertyChangedFor(nameof(PortraitToolbarFontSize))]
+    [NotifyPropertyChangedFor(nameof(PortraitToolbarSetFontSize))]
     private ScaleContext scale = ScaleContext.Identity;
 
     [ObservableProperty]
@@ -219,6 +222,12 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool IsLargePortrait => IsLargeScreen && !IsLandscape;
 
+    public double PortraitToolbarHeight => S22UltraSizing.PortraitToolbarHeightDp * Scale.ScaleY;
+
+    public double PortraitToolbarFontSize => S22UltraSizing.PortraitToolbarFontSizeDp * Scale.ScaleY;
+
+    public double PortraitToolbarSetFontSize => S22UltraSizing.PortraitToolbarSetFontSizeDp * Scale.ScaleY;
+
     public ObservableCollection<HistoryEntryView> ExpandedHistory { get; } = [];
 
     public IReadOnlyList<HistoryEntryView> FilteredHistory
@@ -261,6 +270,24 @@ public sealed partial class MainViewModel : ObservableObject
     public void SetIsLargeScreen(bool value)
     {
         IsLargeScreen = value;
+    }
+
+    public void SetViewportSize(double widthDp, double heightDp)
+    {
+        var largeScreen = Math.Min(widthDp, heightDp) >= 520;
+        SetIsLandscape(ShouldUseLandscapeLayout(widthDp, heightDp, largeScreen));
+        SetIsLargeScreen(largeScreen);
+        SetScreenSize(widthDp, heightDp);
+    }
+
+    private static bool ShouldUseLandscapeLayout(double widthDp, double heightDp, bool largeScreen)
+    {
+        if (widthDp <= heightDp)
+        {
+            return false;
+        }
+
+        return !largeScreen || widthDp / heightDp >= 1.1;
     }
 
     public void SetScreenSize(double widthDp, double heightDp)

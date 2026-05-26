@@ -69,10 +69,25 @@ public partial class MainPage : ContentPage
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);
-        ViewModel.SetIsLandscape(width > height);
-        // Fold-class Android emulators can report about 536dp on the short edge at this density.
-        ViewModel.SetIsLargeScreen(Math.Min(width, height) >= 520);
-        ViewModel.SetScreenSize(width, height);
+        ViewModel.SetViewportSize(width, height);
+        ApplyCalculatorContentRows();
+    }
+
+    private void ApplyCalculatorContentRows()
+    {
+        if (ViewModel.IsLandscape)
+        {
+            CalculatorDisplayRow.Height = new GridLength(120);
+            CalculatorToolbarRow.Height = new GridLength(36);
+            CalculatorScientificRow.Height = new GridLength(1, GridUnitType.Star);
+            CalculatorKeypadRow.Height = new GridLength(0);
+            return;
+        }
+
+        CalculatorDisplayRow.Height = new GridLength(S22UltraSizing.PortraitDisplayHeightDp);
+        CalculatorToolbarRow.Height = new GridLength(ViewModel.PortraitToolbarHeight);
+        CalculatorScientificRow.Height = GridLength.Auto;
+        CalculatorKeypadRow.Height = new GridLength(1, GridUnitType.Star);
     }
 
     private void OnExpressionEntryFocused(object sender, FocusEventArgs e)

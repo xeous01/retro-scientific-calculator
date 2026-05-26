@@ -18,6 +18,11 @@ public static class S22UltraSizing
     public const double LandscapeWidthDp = S22UltraBaseline.LandscapeWidthDp;
     public const double LandscapeHeightDp = S22UltraBaseline.LandscapeHeightDp;
 
+    public const double PortraitDisplayHeightDp = 208.0;
+    public const double PortraitToolbarHeightDp = 48.0;
+    public const double PortraitToolbarFontSizeDp = 16.0;
+    public const double PortraitToolbarSetFontSizeDp = 15.0;
+
     // 단계 2~6에서 다음 형태의 상수가 추가된다 (예시이며, 아직 사용처 없음):
     //
     // public const double PortraitScientificDisplayHeightDp = 208.0;

@@ -28,7 +28,6 @@ public sealed class MainPageXamlTests
     {
         var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
 
-        AssertVisualStateSetter(document, "Landscape", "CalculatorContent", "RowDefinitions", "120,36,*");
         AssertVisualStateSetter(document, "Landscape", "CalculatorContent", "ColumnDefinitions", "*");
         AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "Grid.Column", "0");
         AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "WidthRequest", "-1");
@@ -42,7 +41,7 @@ public sealed class MainPageXamlTests
         AssertVisualStateSetter(document, "LcdLandscape", "ExpressionEntry", "Entry.Margin", "0,0,56,0");
         AssertVisualStateHasNoSetter(document, "LcdLandscape", "LcdResultLabel", "Label.FontSize");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.VerticalTextAlignment", "Start");
-        AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Padding", "0,6,0,0");
+        AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Padding", "0,6,8,0");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "TranslationY", "0");
         AssertVisualStateSetter(document, "LcdLandscape", "MiniHistoryGrid", "IsVisible", "False");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdStatusStrip", "RowDefinitions", "18");
@@ -152,11 +151,12 @@ public sealed class MainPageXamlTests
         var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
         var calculatorContent = FindNamedElement(document, "CalculatorContent");
 
-        Assert.Equal("188,48,Auto,*", GetAttribute(calculatorContent, "RowDefinitions"));
+        Assert.Equal("188", GetAttribute(FindNamedElement(document, "CalculatorDisplayRow"), "Height"));
+        Assert.Equal("{Binding PortraitToolbarHeight}", GetAttribute(FindNamedElement(document, "CalculatorToolbarRow"), "Height"));
+        Assert.Equal("Auto", GetAttribute(FindNamedElement(document, "CalculatorScientificRow"), "Height"));
+        Assert.Equal("*", GetAttribute(FindNamedElement(document, "CalculatorKeypadRow"), "Height"));
 
         // 2026-05-26: 메모리 행을 KeypadGrid Row 0으로 흡수. CalculatorContent의 메모리 슬롯(이전 40dp) 제거.
-        AssertVisualStateSetter(document, "Portrait", "CalculatorContent", "RowDefinitions", "208,48,Auto,*");
-        AssertVisualStateSetter(document, "Landscape", "CalculatorContent", "RowDefinitions", "120,36,*");
         AssertVisualStateSetter(document, "Portrait", "DisplayPanel", "HeightRequest", "208");
         AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "HeightRequest", "120");
 
@@ -167,9 +167,49 @@ public sealed class MainPageXamlTests
     }
 
     [Fact]
-    public void LargeScreenSidePanelShowsHistoryAndMemoWithoutEagerOverlay()
+    public void PortraitToolbarUsesS22ScaledBindings()
     {
         var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
+
+        foreach (var automationId in new[]
+        {
+            "Toolbar_Sci",
+            "Toolbar_Angle",
+            "Toolbar_Hist",
+            "Toolbar_Memo",
+        })
+        {
+            var button = FindByAutomationId(document, automationId);
+            Assert.Equal("{Binding PortraitToolbarFontSize}", GetAttribute(button, "FontSize"));
+            Assert.Equal("{Binding PortraitToolbarHeight}", GetAttribute(button, "MinimumHeightRequest"));
+            Assert.Equal("{Binding PortraitToolbarHeight}", GetAttribute(button, "HeightRequest"));
+        }
+
+        var setButton = FindByAutomationId(document, "Toolbar_Set");
+        Assert.Equal("{Binding PortraitToolbarSetFontSize}", GetAttribute(setButton, "FontSize"));
+        Assert.Equal("{Binding PortraitToolbarHeight}", GetAttribute(setButton, "MinimumHeightRequest"));
+        Assert.Equal("{Binding PortraitToolbarHeight}", GetAttribute(setButton, "HeightRequest"));
+    }
+
+    [Fact]
+    public void LargeScreenStatesKeepCalculatorOnlyWithoutSplitPanel()
+    {
+        var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
+
+        AssertVisualStateSetter(document, "PhoneScreen", "LargeScreenSidePanel", "IsVisible", "False");
+        AssertVisualStateSetter(document, "LargeScreen", "LargeScreenSidePanel", "IsVisible", "False");
+        AssertVisualStateSetter(document, "LargeScreen", "LargeScreenHost", "ColumnDefinitions", "*,0");
+        AssertVisualStateSetter(document, "LargeScreen", "LargeScreenHost", "HorizontalOptions", "Fill");
+        AssertVisualStateSetter(document, "LargeScreen", "CalculatorShell", "MaximumWidthRequest", "10000");
+        AssertVisualStateSetter(document, "LargeScreen", "CalculatorShell", "WidthRequest", "-1");
+        AssertVisualStateSetter(document, "LargeScreen", "CalculatorShell", "HorizontalOptions", "Fill");
+        AssertVisualStateSetter(document, "LargeLandscape", "LargeScreenSidePanel", "IsVisible", "False");
+        AssertVisualStateSetter(document, "LargeLandscape", "LargeScreenHost", "ColumnDefinitions", "*,0");
+        AssertVisualStateSetter(document, "LargeLandscape", "LargeScreenHost", "ColumnSpacing", "0");
+        AssertVisualStateSetter(document, "LargeLandscape", "LargeScreenHost", "HorizontalOptions", "Fill");
+        AssertVisualStateSetter(document, "LargeLandscape", "CalculatorShell", "MaximumWidthRequest", "10000");
+        AssertVisualStateSetter(document, "LargeLandscape", "CalculatorShell", "WidthRequest", "-1");
+        AssertVisualStateSetter(document, "LargeLandscape", "CalculatorShell", "HorizontalOptions", "Fill");
 
         Assert.NotNull(FindByAutomationId(document, "LargePanel_HistoryTitle"));
         Assert.NotNull(FindByAutomationId(document, "LargePanel_RecentHistory"));
@@ -364,13 +404,11 @@ public sealed class MainPageXamlTests
         // 2026-05-26: 메모리 행을 KeypadGrid Row 0으로 흡수. CalculatorContent의 메모리 슬롯 제거,
         // KeypadGrid는 7행 균등 분배(`*,*,*,*,*,*,*`)로 메모리+키패드 모든 행 동일 높이 보장.
         // PortraitMemoryPanel은 제거됨 — 관련 setter 어셔션도 삭제.
-        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "CalculatorContent", "RowDefinitions", "208,48,Auto,*");
         AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "CalculatorContent", "RowSpacing", "4");
         AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "Grid.Row", "3");
         AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "RowDefinitions", "*,*,*,*,*,*,*");
         AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "RowSpacing", "4");
         AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "ColumnSpacing", "4");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "CalculatorContent", "RowDefinitions", "208,48,Auto,*");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "CalculatorContent", "RowSpacing", "4");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "Grid.Row", "3");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "RowDefinitions", "*,*,*,*,*,*,*");
@@ -378,7 +416,7 @@ public sealed class MainPageXamlTests
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "ColumnSpacing", "4");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "PortraitScientificPanel", "RowSpacing", "4");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "PortraitScientificPanel", "ColumnSpacing", "4");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsLandscapeReset", "CalculatorContent", "RowDefinitions", "120,36,*");
+        AssertVisualStateHasNoSetter(document, "PortraitBasicButtonsLandscapeReset", "CalculatorContent", "RowDefinitions");
 
         foreach (var automationId in new[] { "Key_MR", "Key_MAdd", "Key_MSub", "Key_MC" })
         {
@@ -453,8 +491,6 @@ public sealed class MainPageXamlTests
         var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
         var auditedButtons = new (string AutomationId, double MinimumFontSize)[]
         {
-            ("Toolbar_Sci", 15),
-            ("Toolbar_Memo", 15),
             ("Key_MR", 17),
             ("Key_MAdd", 17),
             ("Key_MSub", 17),

@@ -71,7 +71,7 @@ public sealed class XamlBaselineSnapshotTests
     }
 
     [Fact]
-    public void ExtractorCapturesKnownPortraitScientificRowDefinitions()
+    public void ExtractorTreatsMovedPortraitToolbarSizingAsViewModelBinding()
     {
         var xamlPath = FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml");
         var snapshot = XamlBaselineExtractor.Extract(xamlPath);
@@ -81,10 +81,10 @@ public sealed class XamlBaselineSnapshotTests
             s.Target == "CalculatorContent" &&
             s.Property == "RowDefinitions");
 
-        Assert.NotNull(setter);
-        // 2026-05-26: 메모리 행을 KeypadGrid Row 0으로 흡수하면서 CalculatorContent의
-        // 메모리 슬롯(이전 44dp)이 제거됨. 4행 구조 (LCD/툴바/sci-panel Auto/keypad *).
-        Assert.Equal("208,48,Auto,*", setter!.Value);
+        Assert.Null(setter);
+        Assert.DoesNotContain(snapshot.VisualStateSetters, s =>
+            s.Target == "Toolbar_Sci" &&
+            s.Property is "FontSize" or "MinimumHeightRequest" or "HeightRequest");
     }
 
     private static bool ShouldUpdateBaseline()

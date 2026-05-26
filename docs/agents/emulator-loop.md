@@ -343,6 +343,11 @@ pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
 - 매트릭스 표: 모델 × 지원 캡처 verdict. 지원하지 않는 폼팩터/방향은 실패가 아니라 `unsupported_by_policy`로 별도 표시한다.
 - SCI/SCI+ 구분: SCI+ 캡처에 추가 함수 키가 실제로 표시되는지 시각 검증.
 - 핵심 fit 검증: LCD 가독성, 키패드 4행 모두 표시, 잘림/숨김/중첩 0.
+- **정성 룰 위반 PNG 점검 (숫자 게이트로 안 잡힘, 반드시 직접 확인)**:
+  - Fold/Tablet split 부활: `zfold7_outer_narrow`/`zfold7_inner_split`/`tab_s9_tablet` PNG에 `HIST`/`MEMO` 등 오른쪽 보조 패널이 보이면 즉시 `FAIL`로 표기한다. 숫자 게이트가 PASS여도 split이 보이면 PASS로 묶지 않는다.
+  - 라운드/테두리 등방성: 계산기 외곽/LCD/버튼 라운드가 타원으로 찌그러져 보이거나, 같은 모델 안에서 가로 stroke와 세로 stroke 굵기가 다르면 `FAIL`.
+  - 같은 가로 캡처 안에서 `=` 외 모든 버튼 높이 일치 (`SCI`/`DEG`/`HIST`/`MEMO`/`SET` 포함). 한 줄만 키 높이가 다르면 `FAIL`.
+  - 이 점검은 분석 스크립트가 자동 잡지 못한다. `android-device-matrix-report.md`를 작성할 때 사람/LLM이 PNG를 직접 본 결과를 verdict에 반영해야 한다.
 - runlog에서 추출한 안정성 메트릭: 모델별 부팅 시간, 캡처 시간, **uiautomator dump 호출 카운트(AVD당 7회 이하 목표)**.
 - 이전 매트릭스(가능하면 직전 날짜)와 비교한 변화 (Phase 진행 시).
 - 기존 Galaxy S22 Ultra baseline 대비 각 지원 캡처의 `scaleX`, `scaleY`, shell/LCD/key 비율 편차. 이 비교를 위해 S22 기준 증거를 새로 캡처하지 않는다.
