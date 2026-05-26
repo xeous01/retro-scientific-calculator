@@ -397,7 +397,7 @@ pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
 
 ## 11. Galaxy S22 Ultra 기준 non-uniform 스케일 / 숫자 게이트
 
-Galaxy S22 Ultra 사용자 기기 프로필(`galaxy_s22_ultra_user`, SM-S908N, 1080×2316px / 420dpi)을 **절대 기준 원본**으로 삼는다. 기준 상태는 현재 확정 커밋 `fef64ce fix(mobile): lock Galaxy S22 Ultra layout baseline`의 4개 지원 화면이다:
+Galaxy S22 Ultra 사용자 기기 프로필(`galaxy_s22_ultra_user`, SM-S908N, 1080×2316px / 420dpi)을 **절대 기준 원본**으로 삼는다. 최초 확정 커밋은 `fef64ce fix(mobile): lock Galaxy S22 Ultra layout baseline`이며, 그 이후 baseline은 사용자가 명시 갱신을 요청할 때마다 [docs/quality/ui-baseline/galaxy-s22-ultra-user-2026-05-25/](../quality/ui-baseline/galaxy-s22-ultra-user-2026-05-25/)의 파일을 덮어쓰는 방식으로 갱신된다(새 datestamp 폴더를 만들지 않는다 — 디렉터리명의 `2026-05-25`는 폴더 식별자일 뿐이며 현재 잠금 시점은 `git log -- docs/quality/ui-baseline/galaxy-s22-ultra-user-2026-05-25/<파일>`로 확인한다). 4개 지원 화면:
 
 - S22 Ultra portrait Basic
 - S22 Ultra landscape Basic
@@ -420,6 +420,7 @@ Galaxy S22 Ultra 사용자 기기 프로필(`galaxy_s22_ultra_user`, SM-S908N, 1
 - 작은 화면에서 읽을 수 없거나 큰 화면에서 잘리는 경우에는 font clamp를 둘 수 있다. clamp가 발생하면 report에 기록하고, S22 Ultra에서는 clamp가 발생하면 안 된다.
 - 화면을 꽉 채우는 것이 우선이다. uniform scale처럼 남는 여백을 허용하는 방향으로 바꾸지 않는다.
 - 같은 모델의 같은 가로 캡처 안에서는 `=` 버튼을 제외한 모든 버튼의 수직 높이가 같아야 한다. 모델 간 버튼 높이 차이는 정상이며, S22 기준 `scaleY` 결과로 달라질 수 있다. `SCI/DEG/HIST/MEMO/SET`, 함수키, 메모리키, 숫자키, 연산자키는 모두 이 동일 높이 규칙에 포함한다.
+- **메모리 행(MR/M+/M-/MC)도 별도 사이즈 슬롯으로 관리하지 않는다.** 메모리 4버튼은 `KeypadGrid`의 첫 번째 행으로 들어가서 `*` 분배로 다른 키패드 행과 자동 동일 높이가 된다. `PortraitMemoryRowHeightDp` 같은 메모리 전용 dp 상수, `PortraitMemoryPanel` 같은 별도 Grid, 메모리 Grid에 `HeightRequest`를 직접 강제하는 setter는 금지(2026-05-26 `bef5541` 리팩토링에서 제거됨). 단계 2.1에서 같은 함정에 빠진 적이 있다 — 부모 `RowDefinitions`가 이미 슬롯 높이를 강제하는 위에 자식 Grid에도 `HeightRequest`를 박으면 자식 Button(`VerticalOptions=Fill` 기본)의 측정/배치가 미세하게 어긋나 픽셀 diff가 깨진다. 새 dp 상수를 추가하기 전에 "그 dp가 다른 키패드 행과 같은 비율로 자동 흡수되는 게 더 맞지 않은지" 먼저 자문한다.
 - radius/shadow처럼 X/Y를 따로 적용하기 어려운 값은 S22 Ultra 기준값을 중심으로 제한된 시각 보정만 허용한다. `scaleX`나 `scaleY`로 radius/shadow의 시각 굵기를 그대로 키우지 않는다. 계산기 외곽, LCD 창, 버튼 radius는 가로/세로가 같은 단일 값이어야 하며, 타원형 라운드로 찌그러져 보이면 실패다.
 
 폼팩터 지원 정책:
