@@ -82,7 +82,9 @@ public sealed class XamlBaselineSnapshotTests
             s.Property == "RowDefinitions");
 
         Assert.NotNull(setter);
-        Assert.Equal("208,48,44,Auto,*", setter!.Value);
+        // 2026-05-26: 메모리 행을 KeypadGrid Row 0으로 흡수하면서 CalculatorContent의
+        // 메모리 슬롯(이전 44dp)이 제거됨. 4행 구조 (LCD/툴바/sci-panel Auto/keypad *).
+        Assert.Equal("208,48,Auto,*", setter!.Value);
     }
 
     private static bool ShouldUpdateBaseline()

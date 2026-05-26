@@ -119,7 +119,10 @@
                                     <StateTrigger IsActive="{Binding IsLandscape, Converter={StaticResource InvertedBoolConverter}}" />
                                 </VisualState.StateTriggers>
                                 <VisualState.Setters>
-                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="208,48,40,Auto,*" />
+                                    <!-- 2026-05-26: 메모리 행을 KeypadGrid Row 0으로 흡수.
+                                         CalculatorContent의 메모리 슬롯(이전 40dp)을 제거하고 KeypadGrid가 7행 균등으로
+                                         메모리+키패드 모든 행을 동일 높이로 분배. -->
+                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="208,48,Auto,*" />
                                     <Setter TargetName="CalculatorContent" Property="ColumnDefinitions" Value="*" />
                                     <Setter TargetName="DisplayPanel" Property="Grid.Row" Value="0" />
                                     <Setter TargetName="DisplayPanel" Property="Grid.Column" Value="0" />
@@ -133,12 +136,9 @@
                                     <Setter TargetName="ToolbarPanel" Property="TranslationY" Value="0" />
                                     <Setter TargetName="LandscapeFunctionPanel" Property="Grid.Row" Value="1" />
                                     <Setter TargetName="LandscapeFunctionPanel" Property="Grid.Column" Value="0" />
-                                    <Setter TargetName="PortraitMemoryPanel" Property="Grid.Row" Value="2" />
-                                    <Setter TargetName="PortraitMemoryPanel" Property="Grid.Column" Value="0" />
-                                    <Setter TargetName="PortraitMemoryPanel" Property="TranslationY" Value="0" />
-                                    <Setter TargetName="PortraitScientificPanel" Property="Grid.Row" Value="3" />
+                                    <Setter TargetName="PortraitScientificPanel" Property="Grid.Row" Value="2" />
                                     <Setter TargetName="PortraitScientificPanel" Property="Grid.Column" Value="0" />
-                                    <Setter TargetName="KeypadGrid" Property="Grid.Row" Value="4" />
+                                    <Setter TargetName="KeypadGrid" Property="Grid.Row" Value="3" />
                                     <Setter TargetName="KeypadGrid" Property="Grid.Column" Value="0" />
                                     <Setter TargetName="KeypadGrid" Property="Grid.RowSpan" Value="1" />
                                     <Setter TargetName="LandscapeBasicKeypadGrid" Property="Grid.Row" Value="0" />
@@ -167,10 +167,7 @@
                                     <Setter TargetName="ToolbarPanel" Property="Grid.Row" Value="1" />
                                     <Setter TargetName="ToolbarPanel" Property="Grid.Column" Value="0" />
                                     <Setter TargetName="ToolbarPanel" Property="TranslationY" Value="0" />
-                                    <Setter TargetName="PortraitMemoryPanel" Property="Grid.Row" Value="2" />
-                                    <Setter TargetName="PortraitMemoryPanel" Property="Grid.Column" Value="0" />
-                                    <Setter TargetName="PortraitMemoryPanel" Property="TranslationY" Value="0" />
-                                    <Setter TargetName="PortraitScientificPanel" Property="Grid.Row" Value="3" />
+                                    <Setter TargetName="PortraitScientificPanel" Property="Grid.Row" Value="2" />
                                     <Setter TargetName="PortraitScientificPanel" Property="Grid.Column" Value="0" />
                                     <Setter TargetName="KeypadGrid" Property="Grid.Row" Value="0" />
                                     <Setter TargetName="KeypadGrid" Property="Grid.Column" Value="1" />
@@ -190,13 +187,14 @@
                                     <StateTrigger IsActive="{Binding IsPortraitBasicMode}" />
                                 </VisualState.StateTriggers>
                                 <VisualState.Setters>
-                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="208,48,*,6*" />
+                                    <!-- 2026-05-26: 메모리 흡수 후 4행 구조 (LCD/툴바/sci-slot Auto/키패드 *).
+                                         KeypadGrid 7행 균등으로 메모리+키패드 모든 행 동일 높이. -->
+                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="208,48,Auto,*" />
                                     <Setter TargetName="CalculatorContent" Property="RowSpacing" Value="4" />
                                     <Setter TargetName="KeypadGrid" Property="Grid.Row" Value="3" />
-                                    <Setter TargetName="KeypadGrid" Property="RowDefinitions" Value="*,*,*,*,*,*" />
+                                    <Setter TargetName="KeypadGrid" Property="RowDefinitions" Value="*,*,*,*,*,*,*" />
                                     <Setter TargetName="KeypadGrid" Property="RowSpacing" Value="4" />
                                     <Setter TargetName="KeypadGrid" Property="ColumnSpacing" Value="4" />
-                                    <Setter TargetName="PortraitMemoryPanel" Property="ColumnSpacing" Value="4" />
                                     <Setter TargetName="Key_MR" Property="MinimumHeightRequest" Value="0" />
                                     <Setter TargetName="Key_MR" Property="HeightRequest" Value="-1" />
                                     <Setter TargetName="Key_MAdd" Property="MinimumHeightRequest" Value="0" />
@@ -234,13 +232,13 @@
                                     <StateTrigger IsActive="{Binding IsPortraitScientificMode}" />
                                 </VisualState.StateTriggers>
                                 <VisualState.Setters>
-                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="208,48,44,Auto,*" />
+                                    <!-- 2026-05-26: 메모리 흡수 후 4행 (sci 패널 Auto + 키패드 *). KeypadGrid 7행 균등. -->
+                                    <Setter TargetName="CalculatorContent" Property="RowDefinitions" Value="208,48,Auto,*" />
                                     <Setter TargetName="CalculatorContent" Property="RowSpacing" Value="4" />
-                                    <Setter TargetName="KeypadGrid" Property="Grid.Row" Value="4" />
-                                    <Setter TargetName="KeypadGrid" Property="RowDefinitions" Value="*,*,*,*,*,*" />
+                                    <Setter TargetName="KeypadGrid" Property="Grid.Row" Value="3" />
+                                    <Setter TargetName="KeypadGrid" Property="RowDefinitions" Value="*,*,*,*,*,*,*" />
                                     <Setter TargetName="KeypadGrid" Property="RowSpacing" Value="4" />
                                     <Setter TargetName="KeypadGrid" Property="ColumnSpacing" Value="4" />
-                                    <Setter TargetName="PortraitMemoryPanel" Property="ColumnSpacing" Value="4" />
                                     <Setter TargetName="PortraitScientificPanel" Property="RowSpacing" Value="4" />
                                     <Setter TargetName="PortraitScientificPanel" Property="ColumnSpacing" Value="4" />
                                     <Setter TargetName="Key_MR" Property="MinimumHeightRequest" Value="44" />
@@ -640,57 +638,6 @@
                         </Grid>
                     </Grid>
 
-                    <Grid x:Name="PortraitMemoryPanel"
-                          Grid.Row="2"
-                          IsVisible="{Binding IsLandscape, Converter={StaticResource InvertedBoolConverter}}"
-                          ColumnDefinitions="*,*,*,*"
-                          ColumnSpacing="6">
-                        <Button x:Name="Key_MR"
-                                AutomationId="Key_MR"
-                                SemanticProperties.Description="{loc:Translate A11y_Key_MR}"
-                                Text="MR"
-                                Grid.Column="0"
-                                Style="{StaticResource ClassicFunctionKeyStyle}"
-                                Command="{Binding PressKeyCommand}"
-                                CommandParameter="MR"
-                                FontSize="17"
-                                FontAttributes="Bold"
-                                MinimumHeightRequest="40"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_MAdd"
-                                AutomationId="Key_MAdd"
-                                SemanticProperties.Description="{loc:Translate A11y_Key_MAdd}"
-                                Text="M+"
-                                Grid.Column="1"
-                                Style="{StaticResource ClassicFunctionKeyStyle}"
-                                Command="{Binding PressKeyCommand}"
-                                CommandParameter="M+"
-                                FontSize="17"
-                                FontAttributes="Bold"
-                                MinimumHeightRequest="40"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_MSub"
-                                AutomationId="Key_MSub"
-                                SemanticProperties.Description="{loc:Translate A11y_Key_MSub}"
-                                Text="M-"
-                                Grid.Column="2"
-                                Style="{StaticResource ClassicFunctionKeyStyle}"
-                                Command="{Binding PressKeyCommand}"
-                                CommandParameter="M-"
-                                FontSize="17"
-                                FontAttributes="Bold"
-                                MinimumHeightRequest="40"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_MC"
-                                AutomationId="Key_MC"
-                                SemanticProperties.Description="{loc:Translate A11y_Key_MC}"
-                                Text="MC"
-                                Grid.Column="3"
-                                Style="{StaticResource ClassicFunctionKeyStyle}"
-                                Command="{Binding PressKeyCommand}"
-                                CommandParameter="MC"
-                                FontSize="17"
-                                FontAttributes="Bold"
-                                MinimumHeightRequest="40"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                    </Grid>
-
                     <Grid x:Name="PortraitScientificPanel"
                           Grid.Row="3"
                           IsVisible="{Binding IsPortraitScientificMode}"
@@ -753,37 +700,43 @@
                           x:Name="KeypadGrid"
                           IsVisible="{Binding IsLandscape, Converter={StaticResource InvertedBoolConverter}}"
                           ColumnDefinitions="*,*,*,*"
-                          RowDefinitions="*,*,*,*,*,*"
+                          RowDefinitions="*,*,*,*,*,*,*"
                           ColumnSpacing="4"
                           RowSpacing="4">
-                        <Button x:Name="Key_Parentheses" AutomationId="Key_Parentheses" SemanticProperties.Description="{loc:Translate A11y_Key_Parentheses}" Text="()" Grid.Row="0" Grid.Column="0" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="()" FontSize="24"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_Power" AutomationId="Key_Power" SemanticProperties.Description="{loc:Translate A11y_Key_Power}" Text="xʸ" Grid.Row="0" Grid.Column="1" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="^" FontSize="24"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_Sqrt" AutomationId="Key_Sqrt" SemanticProperties.Description="{loc:Translate A11y_Key_Sqrt}" Text="√" Grid.Row="0" Grid.Column="2" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="√" FontSize="24"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_Pi" AutomationId="Key_Pi" SemanticProperties.Description="{loc:Translate A11y_Key_Pi}" Text="π" Grid.Row="0" Grid.Column="3" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="π" FontSize="24"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <!-- Row 0: 메모리 행 (흡수됨 - 키패드 다른 행과 동일 높이 보장). -->
+                        <Button x:Name="Key_MR" AutomationId="Key_MR" SemanticProperties.Description="{loc:Translate A11y_Key_MR}" Text="MR" Grid.Row="0" Grid.Column="0" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MR" FontSize="17" FontAttributes="Bold"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_MAdd" AutomationId="Key_MAdd" SemanticProperties.Description="{loc:Translate A11y_Key_MAdd}" Text="M+" Grid.Row="0" Grid.Column="1" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="M+" FontSize="17" FontAttributes="Bold"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_MSub" AutomationId="Key_MSub" SemanticProperties.Description="{loc:Translate A11y_Key_MSub}" Text="M-" Grid.Row="0" Grid.Column="2" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="M-" FontSize="17" FontAttributes="Bold"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_MC" AutomationId="Key_MC" SemanticProperties.Description="{loc:Translate A11y_Key_MC}" Text="MC" Grid.Row="0" Grid.Column="3" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MC" FontSize="17" FontAttributes="Bold"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
 
-                        <Button x:Name="Key_Clear" AutomationId="Key_Clear" SemanticProperties.Description="{loc:Translate A11y_Key_Clear}" Text="AC" Grid.Row="1" Grid.Column="0" Style="{StaticResource ClassicAccentKeyStyle}" Command="{Binding ClearCommand}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_Backspace" AutomationId="Key_Backspace" SemanticProperties.Description="{loc:Translate A11y_Key_Backspace}" Text="⌫" Grid.Row="1" Grid.Column="1" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding BackspaceCommand}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_Percent" AutomationId="Key_Percent" SemanticProperties.Description="{loc:Translate A11y_Key_Percent}" Text="%" Grid.Row="1" Grid.Column="2" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="%"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_Divide" AutomationId="Key_Divide" SemanticProperties.Description="{loc:Translate A11y_Key_Divide}" Text="÷" Grid.Row="1" Grid.Column="3" Style="{StaticResource ClassicOperatorKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="÷"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Parentheses" AutomationId="Key_Parentheses" SemanticProperties.Description="{loc:Translate A11y_Key_Parentheses}" Text="()" Grid.Row="1" Grid.Column="0" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="()" FontSize="24"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Power" AutomationId="Key_Power" SemanticProperties.Description="{loc:Translate A11y_Key_Power}" Text="xʸ" Grid.Row="1" Grid.Column="1" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="^" FontSize="24"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Sqrt" AutomationId="Key_Sqrt" SemanticProperties.Description="{loc:Translate A11y_Key_Sqrt}" Text="√" Grid.Row="1" Grid.Column="2" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="√" FontSize="24"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Pi" AutomationId="Key_Pi" SemanticProperties.Description="{loc:Translate A11y_Key_Pi}" Text="π" Grid.Row="1" Grid.Column="3" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="π" FontSize="24"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
 
-                        <Button x:Name="Key_7" AutomationId="Key_7" SemanticProperties.Description="{loc:Translate A11y_Key_7}" Text="7" Grid.Row="2" Grid.Column="0" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="7"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_8" AutomationId="Key_8" SemanticProperties.Description="{loc:Translate A11y_Key_8}" Text="8" Grid.Row="2" Grid.Column="1" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="8"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_9" AutomationId="Key_9" SemanticProperties.Description="{loc:Translate A11y_Key_9}" Text="9" Grid.Row="2" Grid.Column="2" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="9"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_Multiply" AutomationId="Key_Multiply" SemanticProperties.Description="{loc:Translate A11y_Key_Multiply}" Text="×" Grid.Row="2" Grid.Column="3" Style="{StaticResource ClassicOperatorKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="×"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Clear" AutomationId="Key_Clear" SemanticProperties.Description="{loc:Translate A11y_Key_Clear}" Text="AC" Grid.Row="2" Grid.Column="0" Style="{StaticResource ClassicAccentKeyStyle}" Command="{Binding ClearCommand}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Backspace" AutomationId="Key_Backspace" SemanticProperties.Description="{loc:Translate A11y_Key_Backspace}" Text="⌫" Grid.Row="2" Grid.Column="1" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding BackspaceCommand}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Percent" AutomationId="Key_Percent" SemanticProperties.Description="{loc:Translate A11y_Key_Percent}" Text="%" Grid.Row="2" Grid.Column="2" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="%"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Divide" AutomationId="Key_Divide" SemanticProperties.Description="{loc:Translate A11y_Key_Divide}" Text="÷" Grid.Row="2" Grid.Column="3" Style="{StaticResource ClassicOperatorKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="÷"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
 
-                        <Button x:Name="Key_4" AutomationId="Key_4" SemanticProperties.Description="{loc:Translate A11y_Key_4}" Text="4" Grid.Row="3" Grid.Column="0" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="4"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_5" AutomationId="Key_5" SemanticProperties.Description="{loc:Translate A11y_Key_5}" Text="5" Grid.Row="3" Grid.Column="1" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="5"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_6" AutomationId="Key_6" SemanticProperties.Description="{loc:Translate A11y_Key_6}" Text="6" Grid.Row="3" Grid.Column="2" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="6"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_Minus" AutomationId="Key_Minus" SemanticProperties.Description="{loc:Translate A11y_Key_Minus}" Text="−" Grid.Row="3" Grid.Column="3" Style="{StaticResource ClassicOperatorKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="−"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_7" AutomationId="Key_7" SemanticProperties.Description="{loc:Translate A11y_Key_7}" Text="7" Grid.Row="3" Grid.Column="0" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="7"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_8" AutomationId="Key_8" SemanticProperties.Description="{loc:Translate A11y_Key_8}" Text="8" Grid.Row="3" Grid.Column="1" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="8"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_9" AutomationId="Key_9" SemanticProperties.Description="{loc:Translate A11y_Key_9}" Text="9" Grid.Row="3" Grid.Column="2" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="9"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Multiply" AutomationId="Key_Multiply" SemanticProperties.Description="{loc:Translate A11y_Key_Multiply}" Text="×" Grid.Row="3" Grid.Column="3" Style="{StaticResource ClassicOperatorKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="×"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
 
-                        <Button x:Name="Key_1" AutomationId="Key_1" SemanticProperties.Description="{loc:Translate A11y_Key_1}" Text="1" Grid.Row="4" Grid.Column="0" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="1"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_2" AutomationId="Key_2" SemanticProperties.Description="{loc:Translate A11y_Key_2}" Text="2" Grid.Row="4" Grid.Column="1" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="2"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_3" AutomationId="Key_3" SemanticProperties.Description="{loc:Translate A11y_Key_3}" Text="3" Grid.Row="4" Grid.Column="2" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="3"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_Equals" SemanticProperties.Description="{loc:Translate A11y_Key_Equals}" Text="=" Grid.Row="4" Grid.RowSpan="2" Grid.Column="3" Style="{StaticResource ClassicEqualKeyStyle}" Command="{Binding ApplyCommand}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_4" AutomationId="Key_4" SemanticProperties.Description="{loc:Translate A11y_Key_4}" Text="4" Grid.Row="4" Grid.Column="0" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="4"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_5" AutomationId="Key_5" SemanticProperties.Description="{loc:Translate A11y_Key_5}" Text="5" Grid.Row="4" Grid.Column="1" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="5"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_6" AutomationId="Key_6" SemanticProperties.Description="{loc:Translate A11y_Key_6}" Text="6" Grid.Row="4" Grid.Column="2" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="6"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Minus" AutomationId="Key_Minus" SemanticProperties.Description="{loc:Translate A11y_Key_Minus}" Text="−" Grid.Row="4" Grid.Column="3" Style="{StaticResource ClassicOperatorKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="−"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
 
-                        <Button x:Name="Key_0" AutomationId="Key_0" SemanticProperties.Description="{loc:Translate A11y_Key_0}" Text="0" Grid.Row="5" Grid.Column="0" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="0"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_Decimal" AutomationId="Key_Decimal" SemanticProperties.Description="{loc:Translate A11y_Key_Decimal}" Text="." Grid.Row="5" Grid.Column="1" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="."><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_Plus" AutomationId="Key_Plus" SemanticProperties.Description="{loc:Translate A11y_Key_Plus}" Text="+" Grid.Row="5" Grid.Column="2" Style="{StaticResource ClassicOperatorKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="+"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_1" AutomationId="Key_1" SemanticProperties.Description="{loc:Translate A11y_Key_1}" Text="1" Grid.Row="5" Grid.Column="0" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="1"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_2" AutomationId="Key_2" SemanticProperties.Description="{loc:Translate A11y_Key_2}" Text="2" Grid.Row="5" Grid.Column="1" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="2"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_3" AutomationId="Key_3" SemanticProperties.Description="{loc:Translate A11y_Key_3}" Text="3" Grid.Row="5" Grid.Column="2" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="3"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_Equals" SemanticProperties.Description="{loc:Translate A11y_Key_Equals}" Text="=" Grid.Row="5" Grid.RowSpan="2" Grid.Column="3" Style="{StaticResource ClassicEqualKeyStyle}" Command="{Binding ApplyCommand}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+
+                        <Button x:Name="Key_0" AutomationId="Key_0" SemanticProperties.Description="{loc:Translate A11y_Key_0}" Text="0" Grid.Row="6" Grid.Column="0" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="0"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Decimal" AutomationId="Key_Decimal" SemanticProperties.Description="{loc:Translate A11y_Key_Decimal}" Text="." Grid.Row="6" Grid.Column="1" Style="{StaticResource ClassicNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="."><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_Plus" AutomationId="Key_Plus" SemanticProperties.Description="{loc:Translate A11y_Key_Plus}" Text="+" Grid.Row="6" Grid.Column="2" Style="{StaticResource ClassicOperatorKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="+"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                     </Grid>
 
                     <Grid x:Name="LandscapeBasicKeypadGrid"

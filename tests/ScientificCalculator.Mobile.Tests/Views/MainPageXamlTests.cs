@@ -154,7 +154,8 @@ public sealed class MainPageXamlTests
 
         Assert.Equal("188,48,Auto,*", GetAttribute(calculatorContent, "RowDefinitions"));
 
-        AssertVisualStateSetter(document, "Portrait", "CalculatorContent", "RowDefinitions", "208,48,40,Auto,*");
+        // 2026-05-26: 메모리 행을 KeypadGrid Row 0으로 흡수. CalculatorContent의 메모리 슬롯(이전 40dp) 제거.
+        AssertVisualStateSetter(document, "Portrait", "CalculatorContent", "RowDefinitions", "208,48,Auto,*");
         AssertVisualStateSetter(document, "Landscape", "CalculatorContent", "RowDefinitions", "120,36,*");
         AssertVisualStateSetter(document, "Portrait", "DisplayPanel", "HeightRequest", "208");
         AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "HeightRequest", "120");
@@ -360,20 +361,21 @@ public sealed class MainPageXamlTests
     {
         var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
 
-        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "CalculatorContent", "RowDefinitions", "208,48,*,6*");
+        // 2026-05-26: 메모리 행을 KeypadGrid Row 0으로 흡수. CalculatorContent의 메모리 슬롯 제거,
+        // KeypadGrid는 7행 균등 분배(`*,*,*,*,*,*,*`)로 메모리+키패드 모든 행 동일 높이 보장.
+        // PortraitMemoryPanel은 제거됨 — 관련 setter 어셔션도 삭제.
+        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "CalculatorContent", "RowDefinitions", "208,48,Auto,*");
         AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "CalculatorContent", "RowSpacing", "4");
         AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "Grid.Row", "3");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "RowDefinitions", "*,*,*,*,*,*");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "RowDefinitions", "*,*,*,*,*,*,*");
         AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "RowSpacing", "4");
         AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "ColumnSpacing", "4");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "PortraitMemoryPanel", "ColumnSpacing", "4");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "CalculatorContent", "RowDefinitions", "208,48,44,Auto,*");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "CalculatorContent", "RowDefinitions", "208,48,Auto,*");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "CalculatorContent", "RowSpacing", "4");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "Grid.Row", "4");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "RowDefinitions", "*,*,*,*,*,*");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "Grid.Row", "3");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "RowDefinitions", "*,*,*,*,*,*,*");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "RowSpacing", "4");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "ColumnSpacing", "4");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "PortraitMemoryPanel", "ColumnSpacing", "4");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "PortraitScientificPanel", "RowSpacing", "4");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "PortraitScientificPanel", "ColumnSpacing", "4");
         AssertVisualStateSetter(document, "PortraitBasicButtonsLandscapeReset", "CalculatorContent", "RowDefinitions", "120,36,*");

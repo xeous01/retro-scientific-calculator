@@ -117,19 +117,9 @@
       "Value": "17"
     },
     {
-      "Name": "Key_MAdd",
-      "Property": "MinimumHeightRequest",
-      "Value": "40"
-    },
-    {
       "Name": "Key_MC",
       "Property": "FontSize",
       "Value": "17"
-    },
-    {
-      "Name": "Key_MC",
-      "Property": "MinimumHeightRequest",
-      "Value": "40"
     },
     {
       "Name": "Key_MR",
@@ -137,19 +127,9 @@
       "Value": "17"
     },
     {
-      "Name": "Key_MR",
-      "Property": "MinimumHeightRequest",
-      "Value": "40"
-    },
-    {
       "Name": "Key_MSub",
       "Property": "FontSize",
       "Value": "17"
-    },
-    {
-      "Name": "Key_MSub",
-      "Property": "MinimumHeightRequest",
-      "Value": "40"
     },
     {
       "Name": "Key_Parentheses",
@@ -274,7 +254,7 @@
     {
       "Name": "KeypadGrid",
       "Property": "RowDefinitions",
-      "Value": "*,*,*,*,*,*"
+      "Value": "*,*,*,*,*,*,*"
     },
     {
       "Name": "KeypadGrid",
@@ -495,16 +475,6 @@
       "Name": "MiniHistoryLine3Label",
       "Property": "FontSize",
       "Value": "13"
-    },
-    {
-      "Name": "PortraitMemoryPanel",
-      "Property": "ColumnDefinitions",
-      "Value": "*,*,*,*"
-    },
-    {
-      "Name": "PortraitMemoryPanel",
-      "Property": "ColumnSpacing",
-      "Value": "6"
     },
     {
       "Name": "PortraitScientificPanel",
@@ -1003,37 +973,16 @@
     {
       "Group": "Orientation",
       "State": "Landscape",
-      "Target": "PortraitMemoryPanel",
+      "Target": "PortraitScientificPanel",
       "Property": "Grid.Column",
       "Value": "0"
     },
     {
       "Group": "Orientation",
       "State": "Landscape",
-      "Target": "PortraitMemoryPanel",
+      "Target": "PortraitScientificPanel",
       "Property": "Grid.Row",
       "Value": "2"
-    },
-    {
-      "Group": "Orientation",
-      "State": "Landscape",
-      "Target": "PortraitMemoryPanel",
-      "Property": "TranslationY",
-      "Value": "0"
-    },
-    {
-      "Group": "Orientation",
-      "State": "Landscape",
-      "Target": "PortraitScientificPanel",
-      "Property": "Grid.Column",
-      "Value": "0"
-    },
-    {
-      "Group": "Orientation",
-      "State": "Landscape",
-      "Target": "PortraitScientificPanel",
-      "Property": "Grid.Row",
-      "Value": "3"
     },
     {
       "Group": "Orientation",
@@ -1068,7 +1017,7 @@
       "State": "Portrait",
       "Target": "CalculatorContent",
       "Property": "RowDefinitions",
-      "Value": "208,48,40,Auto,*"
+      "Value": "208,48,Auto,*"
     },
     {
       "Group": "Orientation",
@@ -1131,7 +1080,7 @@
       "State": "Portrait",
       "Target": "KeypadGrid",
       "Property": "Grid.Row",
-      "Value": "4"
+      "Value": "3"
     },
     {
       "Group": "Orientation",
@@ -1199,37 +1148,16 @@
     {
       "Group": "Orientation",
       "State": "Portrait",
-      "Target": "PortraitMemoryPanel",
+      "Target": "PortraitScientificPanel",
       "Property": "Grid.Column",
       "Value": "0"
     },
     {
       "Group": "Orientation",
       "State": "Portrait",
-      "Target": "PortraitMemoryPanel",
+      "Target": "PortraitScientificPanel",
       "Property": "Grid.Row",
       "Value": "2"
-    },
-    {
-      "Group": "Orientation",
-      "State": "Portrait",
-      "Target": "PortraitMemoryPanel",
-      "Property": "TranslationY",
-      "Value": "0"
-    },
-    {
-      "Group": "Orientation",
-      "State": "Portrait",
-      "Target": "PortraitScientificPanel",
-      "Property": "Grid.Column",
-      "Value": "0"
-    },
-    {
-      "Group": "Orientation",
-      "State": "Portrait",
-      "Target": "PortraitScientificPanel",
-      "Property": "Grid.Row",
-      "Value": "3"
     },
     {
       "Group": "Orientation",
@@ -1257,7 +1185,7 @@
       "State": "PortraitBasicButtonsExpanded",
       "Target": "CalculatorContent",
       "Property": "RowDefinitions",
-      "Value": "208,48,*,6*"
+      "Value": "208,48,Auto,*"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1495,20 +1423,13 @@
       "State": "PortraitBasicButtonsExpanded",
       "Target": "KeypadGrid",
       "Property": "RowDefinitions",
-      "Value": "*,*,*,*,*,*"
+      "Value": "*,*,*,*,*,*,*"
     },
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsExpanded",
       "Target": "KeypadGrid",
       "Property": "RowSpacing",
-      "Value": "4"
-    },
-    {
-      "Group": "PortraitBasicButtonSizing",
-      "State": "PortraitBasicButtonsExpanded",
-      "Target": "PortraitMemoryPanel",
-      "Property": "ColumnSpacing",
       "Value": "4"
     },
     {
@@ -1523,7 +1444,7 @@
       "State": "PortraitBasicButtonsScientificReset",
       "Target": "CalculatorContent",
       "Property": "RowDefinitions",
-      "Value": "208,48,44,Auto,*"
+      "Value": "208,48,Auto,*"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1754,27 +1675,20 @@
       "State": "PortraitBasicButtonsScientificReset",
       "Target": "KeypadGrid",
       "Property": "Grid.Row",
-      "Value": "4"
+      "Value": "3"
     },
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsScientificReset",
       "Target": "KeypadGrid",
       "Property": "RowDefinitions",
-      "Value": "*,*,*,*,*,*"
+      "Value": "*,*,*,*,*,*,*"
     },
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsScientificReset",
       "Target": "KeypadGrid",
       "Property": "RowSpacing",
-      "Value": "4"
-    },
-    {
-      "Group": "PortraitBasicButtonSizing",
-      "State": "PortraitBasicButtonsScientificReset",
-      "Target": "PortraitMemoryPanel",
-      "Property": "ColumnSpacing",
       "Value": "4"
     },
     {
