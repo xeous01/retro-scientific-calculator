@@ -22,6 +22,10 @@ public static class S22UltraSizing
     public const double PortraitToolbarHeightDp = 48.0;
     public const double PortraitToolbarFontSizeDp = 16.0;
     public const double PortraitToolbarSetFontSizeDp = 15.0;
+    public const double LandscapeDisplayHeightDp = 120.0;
+    public const double LandscapeToolbarHeightDp = 36.0;
+    public const double LandscapeToolbarFontSizeDp = 13.0;
+    public const double LandscapeTopFunctionFontSizeDp = 17.0;
 
     // 단계 2~6에서 다음 형태의 상수가 추가된다 (예시이며, 아직 사용처 없음):
     //

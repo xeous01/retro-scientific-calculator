@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Xml.Linq;
 
 namespace ScientificCalculator.Mobile.Tests.Views;
@@ -53,19 +54,21 @@ public sealed class MainPageXamlTests
         AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "Label.VerticalTextAlignment", "Start");
         AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "Label.Padding", "0,8,8,0");
         AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "TranslationY", "0");
-        AssertVisualStateSetter(document, "ScientificLandscapeActive", "LandscapeBasicKeypadGrid", "RowSpacing", "6");
-        AssertVisualStateSetter(document, "ScientificLandscapeActive", "LandscapeScientificKeypadGrid", "RowSpacing", "6");
-        AssertVisualStateSetter(document, "ScientificLandscapeInactive", "LandscapeBasicKeypadGrid", "RowSpacing", "6");
-        AssertVisualStateSetter(document, "ScientificLandscapeInactive", "LandscapeScientificKeypadGrid", "RowSpacing", "6");
+        AssertVisualStateSetter(document, "ScientificLandscapeActive", "LandscapeBasicKeypadGrid", "RowSpacing", "0");
+        AssertVisualStateSetter(document, "ScientificLandscapeActive", "LandscapeScientificKeypadGrid", "RowSpacing", "0");
+        AssertVisualStateSetter(document, "ScientificLandscapeInactive", "LandscapeBasicKeypadGrid", "RowSpacing", "0");
+        AssertVisualStateSetter(document, "ScientificLandscapeInactive", "LandscapeScientificKeypadGrid", "RowSpacing", "0");
 
         var landscapeFunctionPanel = FindNamedElement(document, "LandscapeFunctionPanel");
-        var basicFunctionPanel = FindNamedElement(document, "LandscapeBasicFunctionPanel");
+        var basicKeypad = FindNamedElement(document, "LandscapeBasicKeypadGrid");
         var scientificTopRows = FindNamedElement(document, "LandscapeScientificTopRows");
         Assert.Equal("36", GetAttribute(landscapeFunctionPanel, "RowDefinitions"));
-        Assert.Equal("{Binding IsLandscapeBasicMode}", GetAttribute(basicFunctionPanel, "IsVisible"));
-        Assert.Equal(9, GetAttribute(basicFunctionPanel, "ColumnDefinitions").Split(',').Length);
-        Assert.Equal("*,*", GetAttribute(scientificTopRows, "RowDefinitions"));
-        Assert.Equal("6", GetAttribute(scientificTopRows, "RowSpacing"));
+        Assert.Equal("False", GetAttribute(landscapeFunctionPanel, "IsVisible"));
+        Assert.Equal("{Binding IsLandscapeBasicMode}", GetAttribute(basicKeypad, "IsVisible"));
+        Assert.Equal(18, GetAttribute(basicKeypad, "ColumnDefinitions").Split(',').Length);
+        Assert.Equal("6,*,6,*,6,*,6,*,6,*", GetAttribute(basicKeypad, "RowDefinitions"));
+        Assert.Equal("*,6,*", GetAttribute(scientificTopRows, "RowDefinitions"));
+        Assert.Equal("0", GetAttribute(scientificTopRows, "RowSpacing"));
         Assert.Equal(9, GetAttribute(scientificTopRows, "ColumnDefinitions").Split(',').Length);
 
         foreach (var automationId in new[]
@@ -81,7 +84,7 @@ public sealed class MainPageXamlTests
             "Key_Pi_TopBasicLandscape",
         })
         {
-            Assert.Same(basicFunctionPanel, FindByAutomationId(document, automationId).Parent);
+            Assert.Same(basicKeypad, FindByAutomationId(document, automationId).Parent);
         }
 
         foreach (var automationId in new[]
@@ -181,14 +184,79 @@ public sealed class MainPageXamlTests
         {
             var button = FindByAutomationId(document, automationId);
             Assert.Equal("{Binding PortraitToolbarFontSize}", GetAttribute(button, "FontSize"));
-            Assert.Equal("{Binding PortraitToolbarHeight}", GetAttribute(button, "MinimumHeightRequest"));
-            Assert.Equal("{Binding PortraitToolbarHeight}", GetAttribute(button, "HeightRequest"));
+            Assert.Equal("0", GetAttribute(button, "MinimumHeightRequest"));
+            Assert.Equal("-1", GetAttribute(button, "HeightRequest"));
+            Assert.Equal("Fill", GetAttribute(button, "VerticalOptions"));
         }
 
         var setButton = FindByAutomationId(document, "Toolbar_Set");
         Assert.Equal("{Binding PortraitToolbarSetFontSize}", GetAttribute(setButton, "FontSize"));
-        Assert.Equal("{Binding PortraitToolbarHeight}", GetAttribute(setButton, "MinimumHeightRequest"));
-        Assert.Equal("{Binding PortraitToolbarHeight}", GetAttribute(setButton, "HeightRequest"));
+        Assert.Equal("0", GetAttribute(setButton, "MinimumHeightRequest"));
+        Assert.Equal("-1", GetAttribute(setButton, "HeightRequest"));
+        Assert.Equal("Fill", GetAttribute(setButton, "VerticalOptions"));
+    }
+
+    [Fact]
+    public void LandscapeToolbarUsesS22ScaledBindings()
+    {
+        var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
+
+        foreach (var automationId in new[]
+        {
+            "Toolbar_Sci_BasicLandscape",
+            "Toolbar_Deg_BasicLandscape",
+            "Toolbar_Hist_BasicLandscape",
+            "Toolbar_Memo_BasicLandscape",
+            "Toolbar_Set_BasicLandscape",
+        })
+        {
+            var button = FindByAutomationId(document, automationId);
+            Assert.Equal("{Binding LandscapeToolbarFontSize}", GetAttribute(button, "FontSize"));
+            Assert.Equal("0", GetAttribute(button, "MinimumHeightRequest"));
+            Assert.Equal("Fill", GetAttribute(button, "VerticalOptions"));
+            Assert.Null(GetOptionalAttribute(button, "HeightRequest"));
+        }
+
+        foreach (var automationId in new[]
+        {
+            "Key_Parentheses_TopBasicLandscape",
+            "Key_Power_TopBasicLandscape",
+            "Key_Sqrt_TopBasicLandscape",
+            "Key_Pi_TopBasicLandscape",
+        })
+        {
+            var button = FindByAutomationId(document, automationId);
+            Assert.Equal("{Binding LandscapeTopFunctionFontSize}", GetAttribute(button, "FontSize"));
+            Assert.Equal("0", GetAttribute(button, "MinimumHeightRequest"));
+            Assert.Equal("Fill", GetAttribute(button, "VerticalOptions"));
+            Assert.Null(GetOptionalAttribute(button, "HeightRequest"));
+        }
+
+        var basicGrid = FindNamedElement(document, "LandscapeBasicKeypadGrid");
+        Assert.Equal("6,*,6,*,6,*,6,*,6,*", GetAttribute(basicGrid, "RowDefinitions"));
+    }
+
+    [Fact]
+    public void LandscapeButtonStylesFillTheirGridRows()
+    {
+        var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/App.xaml"));
+
+        foreach (var styleKey in new[]
+        {
+            "LandscapeNumberKeyStyle",
+            "LandscapeFunctionKeyStyle",
+            "LandscapeOperatorKeyStyle",
+            "LandscapeAccentKeyStyle",
+            "LandscapeEqualKeyStyle",
+        })
+        {
+            var style = FindStyleByKey(document, styleKey);
+            var verticalOptionsSetter = style.Elements()
+                .Single(element => element.Name.LocalName == "Setter"
+                    && GetOptionalAttribute(element, "Property") == "VerticalOptions");
+
+            Assert.Equal("Fill", GetAttribute(verticalOptionsSetter, "Value"));
+        }
     }
 
     [Fact]
@@ -230,34 +298,34 @@ public sealed class MainPageXamlTests
 
         Assert.Equal("{Binding IsLandscapeBasicMode}", GetAttribute(basicKeypad, "IsVisible"));
         Assert.Equal("{Binding IsLandscapeScientificMode}", GetAttribute(scientificKeypad, "IsVisible"));
-        Assert.Equal("*,*,*,*", GetAttribute(basicKeypad, "RowDefinitions"));
-        Assert.Equal("*,*,*,*,*", GetAttribute(scientificKeypad, "RowDefinitions"));
-        Assert.Equal(6, GetAttribute(basicKeypad, "ColumnDefinitions").Split(',').Length);
-        Assert.Equal("*,*", GetAttribute(scientificTopRows, "RowDefinitions"));
-        Assert.Equal("*,*,*", GetAttribute(scientificMainRows, "RowDefinitions"));
+        Assert.Equal("6,*,6,*,6,*,6,*,6,*", GetAttribute(basicKeypad, "RowDefinitions"));
+        Assert.Equal("6,2*,6,*,6,*,6,*", GetAttribute(scientificKeypad, "RowDefinitions"));
+        Assert.Equal(18, GetAttribute(basicKeypad, "ColumnDefinitions").Split(',').Length);
+        Assert.Equal("*,6,*", GetAttribute(scientificTopRows, "RowDefinitions"));
+        Assert.Equal("*,6,*,6,*", GetAttribute(scientificMainRows, "RowDefinitions"));
         Assert.Equal(9, GetAttribute(scientificTopRows, "ColumnDefinitions").Split(',').Length);
         Assert.Equal(8, GetAttribute(scientificMainRows, "ColumnDefinitions").Split(',').Length);
         Assert.Equal("8", GetAttribute(basicKeypad, "ColumnSpacing"));
-        Assert.Equal("6", GetAttribute(basicKeypad, "RowSpacing"));
+        Assert.Equal("0", GetAttribute(basicKeypad, "RowSpacing"));
         Assert.Equal(GetAttribute(basicKeypad, "ColumnSpacing"), GetAttribute(scientificKeypad, "ColumnSpacing"));
-        Assert.Equal(GetAttribute(basicKeypad, "RowSpacing"), GetAttribute(scientificKeypad, "RowSpacing"));
+        Assert.Equal("0", GetAttribute(scientificKeypad, "RowSpacing"));
         Assert.Equal(GetAttribute(basicKeypad, "ColumnSpacing"), GetAttribute(scientificTopRows, "ColumnSpacing"));
-        Assert.Equal(GetAttribute(basicKeypad, "RowSpacing"), GetAttribute(scientificTopRows, "RowSpacing"));
+        Assert.Equal("0", GetAttribute(scientificTopRows, "RowSpacing"));
         Assert.Equal(GetAttribute(basicKeypad, "ColumnSpacing"), GetAttribute(scientificMainRows, "ColumnSpacing"));
-        Assert.Equal(GetAttribute(basicKeypad, "RowSpacing"), GetAttribute(scientificMainRows, "RowSpacing"));
+        Assert.Equal("0", GetAttribute(scientificMainRows, "RowSpacing"));
 
         foreach (var element in scientificTopRows.Descendants()
             .Where(element => GetOptionalAttribute(element, "AutomationId")?.EndsWith("_Landscape", StringComparison.Ordinal) == true ||
                 GetOptionalAttribute(element, "AutomationId")?.EndsWith("_TopScientificLandscape", StringComparison.Ordinal) == true))
         {
-            Assert.InRange(int.Parse(GetAttribute(element, "Grid.Row"), System.Globalization.CultureInfo.InvariantCulture), 0, 1);
+            Assert.Contains(GetAttribute(element, "Grid.Row"), new[] { "0", "2" });
             Assert.InRange(int.Parse(GetAttribute(element, "Grid.Column"), System.Globalization.CultureInfo.InvariantCulture), 0, 8);
         }
 
         foreach (var element in scientificMainRows.Descendants()
             .Where(element => GetOptionalAttribute(element, "AutomationId")?.EndsWith("_Landscape", StringComparison.Ordinal) == true))
         {
-            Assert.InRange(int.Parse(GetAttribute(element, "Grid.Row"), System.Globalization.CultureInfo.InvariantCulture), 0, 2);
+            Assert.Contains(GetAttribute(element, "Grid.Row"), new[] { "0", "2", "4" });
             Assert.InRange(int.Parse(GetAttribute(element, "Grid.Column"), System.Globalization.CultureInfo.InvariantCulture), 0, 7);
         }
 
@@ -290,16 +358,17 @@ public sealed class MainPageXamlTests
         }
 
         Assert.DoesNotContain(basicKeypad.Descendants(), element => GetOptionalAttribute(element, "Text") is "sin" or "cos" or "tan" or "log" or "ln" or "2nd");
-        AssertGridPosition(document, "Key_7_BasicLandscape", "0", "0");
-        AssertGridPosition(document, "Key_8_BasicLandscape", "0", "1");
-        AssertGridPosition(document, "Key_9_BasicLandscape", "0", "2");
-        AssertGridPosition(document, "Key_MAdd_BasicLandscape", "0", "3");
-        AssertGridPosition(document, "Key_MR_BasicLandscape", "0", "4");
-        AssertGridPosition(document, "Key_Divide_BasicLandscape", "2", "4");
-        AssertGridPosition(document, "Key_Multiply_BasicLandscape", "3", "4");
-        AssertGridPosition(document, "Key_Equals_BasicLandscape", "2", "5");
-        Assert.Equal("2", GetAttribute(FindByAutomationId(document, "Key_Equals_BasicLandscape"), "Grid.RowSpan"));
-        Assert.Null(GetOptionalAttribute(FindByAutomationId(document, "Key_Equals_BasicLandscape"), "Grid.ColumnSpan"));
+        AssertGridPosition(document, "Toolbar_Sci_BasicLandscape", "1", "0");
+        AssertGridPosition(document, "Key_7_BasicLandscape", "3", "0");
+        AssertGridPosition(document, "Key_8_BasicLandscape", "3", "3");
+        AssertGridPosition(document, "Key_9_BasicLandscape", "3", "6");
+        AssertGridPosition(document, "Key_MAdd_BasicLandscape", "3", "9");
+        AssertGridPosition(document, "Key_MR_BasicLandscape", "3", "12");
+        AssertGridPosition(document, "Key_Divide_BasicLandscape", "7", "12");
+        AssertGridPosition(document, "Key_Multiply_BasicLandscape", "9", "12");
+        AssertGridPosition(document, "Key_Equals_BasicLandscape", "7", "15");
+        Assert.Equal("3", GetAttribute(FindByAutomationId(document, "Key_Equals_BasicLandscape"), "Grid.RowSpan"));
+        Assert.Equal("3", GetAttribute(FindByAutomationId(document, "Key_Equals_BasicLandscape"), "Grid.ColumnSpan"));
         AssertLandscapeEqualsLabelInset(document, "Key_Equals_BasicLandscape");
         AssertGridPosition(document, "Toolbar_Sci_ScientificLandscape", "0", "0");
         AssertGridPosition(document, "Toolbar_Deg_ScientificLandscape", "0", "1");
@@ -310,21 +379,21 @@ public sealed class MainPageXamlTests
         AssertGridPosition(document, "Key_MAdd_TopScientificLandscape", "0", "6");
         AssertGridPosition(document, "Key_MSub_TopScientificLandscape", "0", "7");
         AssertGridPosition(document, "Key_MC_TopScientificLandscape", "0", "8");
-        AssertGridPosition(document, "Key_Sin_Landscape", "1", "0");
-        AssertGridPosition(document, "Key_Ln_Landscape", "1", "4");
-        AssertGridPosition(document, "Key_Square_Landscape", "1", "5");
-        AssertGridPosition(document, "Key_Reciprocal_Landscape", "1", "6");
-        AssertGridPosition(document, "Key_Factorial_Landscape", "1", "7");
-        AssertGridPosition(document, "Key_Second_Landscape", "1", "8");
+        AssertGridPosition(document, "Key_Sin_Landscape", "2", "0");
+        AssertGridPosition(document, "Key_Ln_Landscape", "2", "4");
+        AssertGridPosition(document, "Key_Square_Landscape", "2", "5");
+        AssertGridPosition(document, "Key_Reciprocal_Landscape", "2", "6");
+        AssertGridPosition(document, "Key_Factorial_Landscape", "2", "7");
+        AssertGridPosition(document, "Key_Second_Landscape", "2", "8");
         AssertGridPosition(document, "Key_7_Landscape", "0", "0");
         AssertGridPosition(document, "Key_Backspace_Landscape", "0", "3");
         AssertGridPosition(document, "Key_Parentheses_Landscape", "0", "4");
         AssertGridPosition(document, "Key_Power_Landscape", "0", "5");
         AssertGridPosition(document, "Key_Sqrt_Landscape", "0", "6");
         AssertGridPosition(document, "Key_Pi_Landscape", "0", "7");
-        AssertGridPosition(document, "Key_Clear_Landscape", "1", "7");
-        AssertGridPosition(document, "Key_Ans_Landscape", "2", "6");
-        AssertGridPosition(document, "Key_Equals_Landscape", "2", "7");
+        AssertGridPosition(document, "Key_Clear_Landscape", "2", "7");
+        AssertGridPosition(document, "Key_Ans_Landscape", "4", "6");
+        AssertGridPosition(document, "Key_Equals_Landscape", "4", "7");
         Assert.Null(GetOptionalAttribute(FindByAutomationId(document, "Key_Equals_Landscape"), "Grid.ColumnSpan"));
         AssertScientificLandscapeEqualsLabelCentered(document);
 
@@ -402,19 +471,19 @@ public sealed class MainPageXamlTests
         var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
 
         // 2026-05-26: 메모리 행을 KeypadGrid Row 0으로 흡수. CalculatorContent의 메모리 슬롯 제거,
-        // KeypadGrid는 7행 균등 분배(`*,*,*,*,*,*,*`)로 메모리+키패드 모든 행 동일 높이 보장.
+        // KeypadGrid는 7개 버튼 행 사이에 명시 C gap row를 두고, 메모리+키패드 모든 버튼 행 동일 높이 보장.
         // PortraitMemoryPanel은 제거됨 — 관련 setter 어셔션도 삭제.
-        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "CalculatorContent", "RowSpacing", "4");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "Grid.Row", "3");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "RowDefinitions", "*,*,*,*,*,*,*");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "RowSpacing", "4");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "CalculatorContent", "RowSpacing", "0");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "Grid.Row", "6");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "RowDefinitions", "*,4,*,4,*,4,*,4,*,4,*,4,*");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "RowSpacing", "0");
         AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "ColumnSpacing", "4");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "CalculatorContent", "RowSpacing", "4");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "Grid.Row", "3");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "RowDefinitions", "*,*,*,*,*,*,*");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "RowSpacing", "4");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "CalculatorContent", "RowSpacing", "0");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "Grid.Row", "6");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "RowDefinitions", "*,4,*,4,*,4,*,4,*,4,*,4,*");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "RowSpacing", "0");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "ColumnSpacing", "4");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "PortraitScientificPanel", "RowSpacing", "4");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "PortraitScientificPanel", "RowSpacing", "0");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "PortraitScientificPanel", "ColumnSpacing", "4");
         AssertVisualStateHasNoSetter(document, "PortraitBasicButtonsLandscapeReset", "CalculatorContent", "RowDefinitions");
 
@@ -423,7 +492,7 @@ public sealed class MainPageXamlTests
             Assert.Equal(automationId, GetAttribute(FindByAutomationId(document, automationId), "Name"));
             AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", automationId, "MinimumHeightRequest", "0");
             AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", automationId, "HeightRequest", "-1");
-            AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", automationId, "MinimumHeightRequest", "44");
+            AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", automationId, "MinimumHeightRequest", "0");
             AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", automationId, "HeightRequest", "-1");
         }
 
@@ -458,8 +527,10 @@ public sealed class MainPageXamlTests
             AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", automationId, "HeightRequest", "-1");
         }
 
-        AssertVisualStateHasNoSetter(document, "PortraitBasicButtonsExpanded", "Key_Equals", "HeightRequest");
-        AssertVisualStateHasNoSetter(document, "PortraitBasicButtonsScientificReset", "Key_Equals", "HeightRequest");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "Key_Equals", "MinimumHeightRequest", "0");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "Key_Equals", "HeightRequest", "-1");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "Key_Equals", "MinimumHeightRequest", "0");
+        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "Key_Equals", "HeightRequest", "-1");
     }
 
     [Fact]
@@ -727,8 +798,21 @@ public sealed class MainPageXamlTests
         var button = FindByAutomationId(document, automationId);
 
         Assert.Equal("Button", button.Name.LocalName);
+        var fontSize = GetAttribute(button, "FontSize");
+        if (fontSize.StartsWith("{Binding ", StringComparison.Ordinal))
+        {
+            Assert.Contains(fontSize, new[]
+            {
+                "{Binding PortraitToolbarFontSize}",
+                "{Binding PortraitToolbarSetFontSize}",
+                "{Binding LandscapeToolbarFontSize}",
+                "{Binding LandscapeTopFunctionFontSize}",
+            });
+            return;
+        }
+
         Assert.True(
-            GetDoubleAttribute(button, "FontSize") >= minimumFontSize,
+            double.Parse(fontSize, CultureInfo.InvariantCulture) >= minimumFontSize,
             $"{automationId} should use FontSize >= {minimumFontSize}.");
     }
 
@@ -877,6 +961,11 @@ public sealed class MainPageXamlTests
 
     private static string GetAutomationId(XElement element) =>
         element.Attributes().Single(attribute => attribute.Name.LocalName == "AutomationId").Value;
+
+    private static XElement FindStyleByKey(XDocument document, string key) =>
+        document.Descendants()
+            .Single(element => element.Name.LocalName == "Style"
+                && GetOptionalAttribute(element, "Key") == key);
 
     private static string FindRepoFile(string relativePath)
     {

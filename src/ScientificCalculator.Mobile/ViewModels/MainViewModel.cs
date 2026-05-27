@@ -140,6 +140,10 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PortraitToolbarHeight))]
     [NotifyPropertyChangedFor(nameof(PortraitToolbarFontSize))]
     [NotifyPropertyChangedFor(nameof(PortraitToolbarSetFontSize))]
+    [NotifyPropertyChangedFor(nameof(LandscapeDisplayHeight))]
+    [NotifyPropertyChangedFor(nameof(LandscapeToolbarHeight))]
+    [NotifyPropertyChangedFor(nameof(LandscapeToolbarFontSize))]
+    [NotifyPropertyChangedFor(nameof(LandscapeTopFunctionFontSize))]
     private ScaleContext scale = ScaleContext.Identity;
 
     [ObservableProperty]
@@ -227,6 +231,14 @@ public sealed partial class MainViewModel : ObservableObject
     public double PortraitToolbarFontSize => S22UltraSizing.PortraitToolbarFontSizeDp * Scale.ScaleY;
 
     public double PortraitToolbarSetFontSize => S22UltraSizing.PortraitToolbarSetFontSizeDp * Scale.ScaleY;
+
+    public double LandscapeDisplayHeight => S22UltraSizing.LandscapeDisplayHeightDp * Scale.ScaleY;
+
+    public double LandscapeToolbarHeight => S22UltraSizing.LandscapeToolbarHeightDp * Scale.ScaleY;
+
+    public double LandscapeToolbarFontSize => S22UltraSizing.LandscapeToolbarFontSizeDp * Scale.ScaleY;
+
+    public double LandscapeTopFunctionFontSize => S22UltraSizing.LandscapeTopFunctionFontSizeDp * Scale.ScaleY;
 
     public ObservableCollection<HistoryEntryView> ExpandedHistory { get; } = [];
 

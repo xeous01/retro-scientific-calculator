@@ -15,11 +15,11 @@ S22 Ultra 실기기에서 모든 페이지를 portrait + landscape 두 방향으
 | One UI version | 8.0 (`ro.build.version.oneui=80000`) |
 | Serial | R5CT21P7QQA |
 | Display | 1080 × 2316 / 411dp × 882dp / 420dpi (portrait), 882dp × 411dp (landscape) |
-| Source commit | `89df348` + working tree changes (portrait toolbar S22 `ScaleY` 적용 후) |
+| Source commit | `ff86d14` + working tree changes (LCD/버튼 수직 gap 재정렬, portrait/landscape 버튼 높이 정리, 가로→세로 복귀 row 찌그러짐 guard 적용 후) |
 | APK | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-arm64/com.seongji.retroscicalc-Signed.apk` |
-| APK SHA-256 | `E00C909668CE5313C4F71384F87677BE56533A678FB9947463C8C96A97079869` |
+| APK SHA-256 | `88840C576909AAB62A581C9B6B26427CE4892ED42E31958495C59E2ABDD6A92D` |
 | Configuration | Debug ARM64 (`EmbedAssembliesIntoApk=true`) |
-| 캡처 일시 | 2026-05-26 17:46–17:47 (KST) |
+| 캡처 일시 | 2026-05-27 19:18–19:19 (KST) |
 | 캡처 도구 | `.agent-loop/Refresh-GalaxyS22Baseline.ps1` (`adb screencap`/`uiautomator dump`, 기존 baseline 백업 후 덮어쓰기) |
 
 회전 설정은 캡처 시작 전 `accelerometer_rotation=1, user_rotation=0`을 기록하고, 캡처 종료 후 동일하게 복구했다.
@@ -79,6 +79,8 @@ S22 Ultra 실기기에서 모든 페이지를 portrait + landscape 두 방향으
 
 - 본 폴더는 `.gitignore`의 `!docs/quality/ui-baseline/**/*.png` 화이트리스트로 PNG까지 git에 잠겨있다. PNG 18장이 영구 git history에 포함된다.
 - 2026-05-26 갱신 직전 파일 백업: `docs/quality/ui-evidence/2026-05-26/galaxy-s22-baseline-before-refresh-174641/`.
+- 2026-05-27 17:00 갱신 직전 파일 백업: `docs/quality/ui-evidence/2026-05-27/galaxy-s22-baseline-before-refresh-170006/`.
+- 2026-05-27 19:18 갱신 직전 파일 백업: `docs/quality/ui-evidence/2026-05-27/galaxy-s22-baseline-before-refresh-191829/`.
 - 매트릭스(9 AVD) 비교 증거가 아니므로 안정화 게이트(SurfaceFlinger 3연속 확인)는 적용하지 않았다. 시각 QA용 단일 캡처.
 - 테마는 기본값 "클래식 그린"만 캡처했다. 다른 테마(Pure Dark / Solar Light / Sepia) 회귀가 필요하면 별도 캡처 회차로 분리한다.
 - 회전 변경 외의 시스템 설정(density, 내비게이션 모드, 개발자 옵션)은 변경하지 않았다.

@@ -270,6 +270,19 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
+    public void LandscapeToolbarSizingFollowsS22ScaleY()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.SetViewportSize(widthDp: 800, heightDp: 360);
+
+        Assert.Equal(120 * (360.0 / 411.0), viewModel.LandscapeDisplayHeight, 3);
+        Assert.Equal(36 * (360.0 / 411.0), viewModel.LandscapeToolbarHeight, 3);
+        Assert.Equal(13 * (360.0 / 411.0), viewModel.LandscapeToolbarFontSize, 3);
+        Assert.Equal(17 * (360.0 / 411.0), viewModel.LandscapeTopFunctionFontSize, 3);
+    }
+
+    [Fact]
     public async Task ClearHistoryCommand_ConfirmsAndClearsRepository()
     {
         var dialogs = new FakeMainPageDialogs { ConfirmClearHistoryResult = true };

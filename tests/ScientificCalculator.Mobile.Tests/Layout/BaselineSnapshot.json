@@ -53,8 +53,13 @@
     },
     {
       "Name": "Key_Cos",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Name": "Key_Cos",
       "Property": "MinimumHeightRequest",
-      "Value": "44"
+      "Value": "0"
     },
     {
       "Name": "Key_Cos_Landscape",
@@ -73,8 +78,13 @@
     },
     {
       "Name": "Key_Ln",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Name": "Key_Ln",
       "Property": "MinimumHeightRequest",
-      "Value": "44"
+      "Value": "0"
     },
     {
       "Name": "Key_Ln_Landscape",
@@ -93,8 +103,13 @@
     },
     {
       "Name": "Key_Log",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Name": "Key_Log",
       "Property": "MinimumHeightRequest",
-      "Value": "44"
+      "Value": "0"
     },
     {
       "Name": "Key_Log_Landscape",
@@ -153,8 +168,13 @@
     },
     {
       "Name": "Key_Second",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Name": "Key_Second",
       "Property": "MinimumHeightRequest",
-      "Value": "44"
+      "Value": "0"
     },
     {
       "Name": "Key_Second_Landscape",
@@ -178,8 +198,13 @@
     },
     {
       "Name": "Key_Sin",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Name": "Key_Sin",
       "Property": "MinimumHeightRequest",
-      "Value": "44"
+      "Value": "0"
     },
     {
       "Name": "Key_Sin_Landscape",
@@ -203,8 +228,13 @@
     },
     {
       "Name": "Key_Square",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Name": "Key_Square",
       "Property": "MinimumHeightRequest",
-      "Value": "44"
+      "Value": "0"
     },
     {
       "Name": "Key_Square_Landscape",
@@ -223,8 +253,13 @@
     },
     {
       "Name": "Key_Tan",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Name": "Key_Tan",
       "Property": "MinimumHeightRequest",
-      "Value": "44"
+      "Value": "0"
     },
     {
       "Name": "Key_Tan_Landscape",
@@ -249,27 +284,17 @@
     {
       "Name": "KeypadGrid",
       "Property": "RowDefinitions",
-      "Value": "*,*,*,*,*,*,*"
+      "Value": "*,4,*,4,*,4,*,4,*,4,*,4,*"
     },
     {
       "Name": "KeypadGrid",
       "Property": "RowSpacing",
-      "Value": "4"
-    },
-    {
-      "Name": "LandscapeBasicFunctionPanel",
-      "Property": "ColumnDefinitions",
-      "Value": "*,*,*,*,*,*,*,*,*"
-    },
-    {
-      "Name": "LandscapeBasicFunctionPanel",
-      "Property": "ColumnSpacing",
-      "Value": "4"
+      "Value": "0"
     },
     {
       "Name": "LandscapeBasicKeypadGrid",
       "Property": "ColumnDefinitions",
-      "Value": "*,*,*,*,*,*"
+      "Value": "*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*"
     },
     {
       "Name": "LandscapeBasicKeypadGrid",
@@ -279,12 +304,12 @@
     {
       "Name": "LandscapeBasicKeypadGrid",
       "Property": "RowDefinitions",
-      "Value": "*,*,*,*"
+      "Value": "6,*,6,*,6,*,6,*,6,*"
     },
     {
       "Name": "LandscapeBasicKeypadGrid",
       "Property": "RowSpacing",
-      "Value": "6"
+      "Value": "0"
     },
     {
       "Name": "LandscapeFunctionPanel",
@@ -304,12 +329,12 @@
     {
       "Name": "LandscapeScientificKeypadGrid",
       "Property": "RowDefinitions",
-      "Value": "*,*,*,*,*"
+      "Value": "6,2*,6,*,6,*,6,*"
     },
     {
       "Name": "LandscapeScientificKeypadGrid",
       "Property": "RowSpacing",
-      "Value": "6"
+      "Value": "0"
     },
     {
       "Name": "LandscapeScientificMainRows",
@@ -324,12 +349,12 @@
     {
       "Name": "LandscapeScientificMainRows",
       "Property": "RowDefinitions",
-      "Value": "*,*,*"
+      "Value": "*,6,*,6,*"
     },
     {
       "Name": "LandscapeScientificMainRows",
       "Property": "RowSpacing",
-      "Value": "6"
+      "Value": "0"
     },
     {
       "Name": "LandscapeScientificTopRows",
@@ -344,12 +369,12 @@
     {
       "Name": "LandscapeScientificTopRows",
       "Property": "RowDefinitions",
-      "Value": "*,*"
+      "Value": "*,6,*"
     },
     {
       "Name": "LandscapeScientificTopRows",
       "Property": "RowSpacing",
-      "Value": "6"
+      "Value": "0"
     },
     {
       "Name": "LargeScreenHost",
@@ -484,12 +509,12 @@
     {
       "Name": "PortraitScientificPanel",
       "Property": "RowDefinitions",
-      "Value": "44,44"
+      "Value": "44,4,44"
     },
     {
       "Name": "PortraitScientificPanel",
       "Property": "RowSpacing",
-      "Value": "6"
+      "Value": "0"
     },
     {
       "Name": "ToolbarPanel",
@@ -914,14 +939,14 @@
       "State": "Landscape",
       "Target": "LandscapeBasicKeypadGrid",
       "Property": "Grid.Row",
-      "Value": "2"
+      "Value": "1"
     },
     {
       "Group": "Orientation",
       "State": "Landscape",
       "Target": "LandscapeBasicKeypadGrid",
       "Property": "Grid.RowSpan",
-      "Value": "1"
+      "Value": "6"
     },
     {
       "Group": "Orientation",
@@ -935,7 +960,7 @@
       "State": "Landscape",
       "Target": "LandscapeFunctionPanel",
       "Property": "Grid.Row",
-      "Value": "1"
+      "Value": "2"
     },
     {
       "Group": "Orientation",
@@ -956,7 +981,7 @@
       "State": "Landscape",
       "Target": "LandscapeScientificKeypadGrid",
       "Property": "Grid.RowSpan",
-      "Value": "2"
+      "Value": "6"
     },
     {
       "Group": "Orientation",
@@ -970,7 +995,7 @@
       "State": "Landscape",
       "Target": "PortraitScientificPanel",
       "Property": "Grid.Row",
-      "Value": "2"
+      "Value": "4"
     },
     {
       "Group": "Orientation",
@@ -984,7 +1009,7 @@
       "State": "Landscape",
       "Target": "ToolbarPanel",
       "Property": "Grid.Row",
-      "Value": "1"
+      "Value": "2"
     },
     {
       "Group": "Orientation",
@@ -999,6 +1024,13 @@
       "Target": "CalculatorContent",
       "Property": "ColumnDefinitions",
       "Value": "*"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "CalculatorContent",
+      "Property": "RowSpacing",
+      "Value": "0"
     },
     {
       "Group": "Orientation",
@@ -1061,7 +1093,7 @@
       "State": "Portrait",
       "Target": "KeypadGrid",
       "Property": "Grid.Row",
-      "Value": "3"
+      "Value": "6"
     },
     {
       "Group": "Orientation",
@@ -1089,7 +1121,7 @@
       "State": "Portrait",
       "Target": "LandscapeBasicKeypadGrid",
       "Property": "Grid.RowSpan",
-      "Value": "3"
+      "Value": "6"
     },
     {
       "Group": "Orientation",
@@ -1103,7 +1135,7 @@
       "State": "Portrait",
       "Target": "LandscapeFunctionPanel",
       "Property": "Grid.Row",
-      "Value": "1"
+      "Value": "2"
     },
     {
       "Group": "Orientation",
@@ -1124,7 +1156,7 @@
       "State": "Portrait",
       "Target": "LandscapeScientificKeypadGrid",
       "Property": "Grid.RowSpan",
-      "Value": "3"
+      "Value": "6"
     },
     {
       "Group": "Orientation",
@@ -1137,22 +1169,22 @@
       "Group": "Orientation",
       "State": "Portrait",
       "Target": "PortraitScientificPanel",
+      "Property": "Grid.Row",
+      "Value": "4"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "ToolbarPanel",
+      "Property": "Grid.Column",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Portrait",
+      "Target": "ToolbarPanel",
       "Property": "Grid.Row",
       "Value": "2"
-    },
-    {
-      "Group": "Orientation",
-      "State": "Portrait",
-      "Target": "ToolbarPanel",
-      "Property": "Grid.Column",
-      "Value": "0"
-    },
-    {
-      "Group": "Orientation",
-      "State": "Portrait",
-      "Target": "ToolbarPanel",
-      "Property": "Grid.Row",
-      "Value": "1"
     },
     {
       "Group": "Orientation",
@@ -1166,7 +1198,7 @@
       "State": "PortraitBasicButtonsExpanded",
       "Target": "CalculatorContent",
       "Property": "RowSpacing",
-      "Value": "4"
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1178,9 +1210,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_0",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
       "Target": "Key_1",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_1",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1192,9 +1238,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_2",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
       "Target": "Key_3",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_3",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1206,9 +1266,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_4",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
       "Target": "Key_5",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_5",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1220,9 +1294,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_6",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
       "Target": "Key_7",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_7",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1234,9 +1322,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_8",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
       "Target": "Key_9",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_9",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1248,9 +1350,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Backspace",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
       "Target": "Key_Clear",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Clear",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1262,9 +1378,37 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Decimal",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
       "Target": "Key_Divide",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Divide",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Equals",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Equals",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1332,9 +1476,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Minus",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
       "Target": "Key_Multiply",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Multiply",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1346,9 +1504,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Parentheses",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
       "Target": "Key_Percent",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Percent",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1360,9 +1532,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Pi",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
       "Target": "Key_Plus",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Plus",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1374,9 +1560,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Power",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
       "Target": "Key_Sqrt",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsExpanded",
+      "Target": "Key_Sqrt",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1390,28 +1590,28 @@
       "State": "PortraitBasicButtonsExpanded",
       "Target": "KeypadGrid",
       "Property": "Grid.Row",
-      "Value": "3"
+      "Value": "6"
     },
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsExpanded",
       "Target": "KeypadGrid",
       "Property": "RowDefinitions",
-      "Value": "*,*,*,*,*,*,*"
+      "Value": "*,4,*,4,*,4,*,4,*,4,*,4,*"
     },
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsExpanded",
       "Target": "KeypadGrid",
       "Property": "RowSpacing",
-      "Value": "4"
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsScientificReset",
       "Target": "CalculatorContent",
       "Property": "RowSpacing",
-      "Value": "4"
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1423,9 +1623,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_0",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
       "Target": "Key_1",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_1",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1437,9 +1651,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_2",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
       "Target": "Key_3",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_3",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1451,9 +1679,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_4",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
       "Target": "Key_5",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_5",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1465,9 +1707,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_6",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
       "Target": "Key_7",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_7",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1479,9 +1735,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_8",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
       "Target": "Key_9",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_9",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1493,9 +1763,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Backspace",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
       "Target": "Key_Clear",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Clear",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1507,6 +1791,13 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Decimal",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
       "Target": "Key_Divide",
       "Property": "HeightRequest",
       "Value": "-1"
@@ -1514,6 +1805,27 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Divide",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Equals",
+      "Property": "HeightRequest",
+      "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Equals",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
       "Target": "Key_MAdd",
       "Property": "HeightRequest",
       "Value": "-1"
@@ -1523,7 +1835,7 @@
       "State": "PortraitBasicButtonsScientificReset",
       "Target": "Key_MAdd",
       "Property": "MinimumHeightRequest",
-      "Value": "44"
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1537,7 +1849,7 @@
       "State": "PortraitBasicButtonsScientificReset",
       "Target": "Key_MC",
       "Property": "MinimumHeightRequest",
-      "Value": "44"
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1551,7 +1863,7 @@
       "State": "PortraitBasicButtonsScientificReset",
       "Target": "Key_MR",
       "Property": "MinimumHeightRequest",
-      "Value": "44"
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1565,7 +1877,7 @@
       "State": "PortraitBasicButtonsScientificReset",
       "Target": "Key_MSub",
       "Property": "MinimumHeightRequest",
-      "Value": "44"
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1577,9 +1889,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Minus",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
       "Target": "Key_Multiply",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Multiply",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1591,9 +1917,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Parentheses",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
       "Target": "Key_Percent",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Percent",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1605,9 +1945,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Pi",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
       "Target": "Key_Plus",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Plus",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1619,9 +1973,23 @@
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Power",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
       "Target": "Key_Sqrt",
       "Property": "HeightRequest",
       "Value": "-1"
+    },
+    {
+      "Group": "PortraitBasicButtonSizing",
+      "State": "PortraitBasicButtonsScientificReset",
+      "Target": "Key_Sqrt",
+      "Property": "MinimumHeightRequest",
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1635,21 +2003,21 @@
       "State": "PortraitBasicButtonsScientificReset",
       "Target": "KeypadGrid",
       "Property": "Grid.Row",
-      "Value": "3"
+      "Value": "6"
     },
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsScientificReset",
       "Target": "KeypadGrid",
       "Property": "RowDefinitions",
-      "Value": "*,*,*,*,*,*,*"
+      "Value": "*,4,*,4,*,4,*,4,*,4,*,4,*"
     },
     {
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsScientificReset",
       "Target": "KeypadGrid",
       "Property": "RowSpacing",
-      "Value": "4"
+      "Value": "0"
     },
     {
       "Group": "PortraitBasicButtonSizing",
@@ -1663,7 +2031,7 @@
       "State": "PortraitBasicButtonsScientificReset",
       "Target": "PortraitScientificPanel",
       "Property": "RowSpacing",
-      "Value": "4"
+      "Value": "0"
     },
     {
       "Group": "PortraitSecondModeGroup",
@@ -1775,14 +2143,14 @@
       "State": "ScientificLandscapeActive",
       "Target": "LandscapeBasicKeypadGrid",
       "Property": "Margin",
-      "Value": "0"
+      "Value": "0,-4,0,0"
     },
     {
       "Group": "ScientificLandscapeSpacing",
       "State": "ScientificLandscapeActive",
       "Target": "LandscapeBasicKeypadGrid",
       "Property": "RowSpacing",
-      "Value": "6"
+      "Value": "0"
     },
     {
       "Group": "ScientificLandscapeSpacing",
@@ -1803,14 +2171,14 @@
       "State": "ScientificLandscapeActive",
       "Target": "LandscapeScientificKeypadGrid",
       "Property": "Margin",
-      "Value": "0"
+      "Value": "0,-4,0,0"
     },
     {
       "Group": "ScientificLandscapeSpacing",
       "State": "ScientificLandscapeActive",
       "Target": "LandscapeScientificKeypadGrid",
       "Property": "RowSpacing",
-      "Value": "6"
+      "Value": "0"
     },
     {
       "Group": "ScientificLandscapeSpacing",
@@ -1831,14 +2199,14 @@
       "State": "ScientificLandscapeInactive",
       "Target": "LandscapeBasicKeypadGrid",
       "Property": "Margin",
-      "Value": "0"
+      "Value": "0,-4,0,0"
     },
     {
       "Group": "ScientificLandscapeSpacing",
       "State": "ScientificLandscapeInactive",
       "Target": "LandscapeBasicKeypadGrid",
       "Property": "RowSpacing",
-      "Value": "6"
+      "Value": "0"
     },
     {
       "Group": "ScientificLandscapeSpacing",
@@ -1859,14 +2227,14 @@
       "State": "ScientificLandscapeInactive",
       "Target": "LandscapeScientificKeypadGrid",
       "Property": "Margin",
-      "Value": "0"
+      "Value": "0,-4,0,0"
     },
     {
       "Group": "ScientificLandscapeSpacing",
       "State": "ScientificLandscapeInactive",
       "Target": "LandscapeScientificKeypadGrid",
       "Property": "RowSpacing",
-      "Value": "6"
+      "Value": "0"
     },
     {
       "Group": "ScientificLandscapeSpacing",

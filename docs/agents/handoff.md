@@ -16,6 +16,18 @@
 
 ## 직전 세션 요약
 
+2026-05-27 Codex 실기기 baseline 갱신/재확인/회전 회귀 수정 세션: 사용자 요청으로 현재 코드를 갤럭시 S22 Ultra 실기기(`R5CT21P7QQA`)에 Debug ARM64 embedded APK로 설치/실행한 뒤, `docs/quality/ui-baseline/galaxy-s22-ultra-user-2026-05-25/` baseline PNG 18장/XML 7개를 같은 폰 캡처로 덮어썼다. 갱신 전 원본은 `docs/quality/ui-evidence/2026-05-27/galaxy-s22-baseline-before-refresh-170006/`에 백업했고, 리포트는 `docs/quality/ui-evidence/2026-05-27/galaxy-s22-baseline-refresh-report.md`에 남겼다. 첫 캡처 중 landscape SCI에 수신전화 팝업이 끼어든 것을 발견해 폐기/재캡처했고, 개인정보가 들어간 중간 백업 폴더는 삭제했다. 이후 사용자가 "세로가 망가졌다"고 지적해 실기기 세로 Basic/SCI를 재캡처(`galaxy-current-portrait-after-baseline-refresh-173315-current.png`, `galaxy-current-portrait-sci-after-baseline-refresh-173406-current.png`)했고, 원인은 `MainPage.xaml.cs`의 세로 equal-row 계산이 `CalculatorToolbarRow`까지 키패드 행과 같은 높이로 강제해 `SCI`/툴바 행이 126px→166px으로 커진 것임을 확인했다. 추가로 사용자가 "처음 세로는 괜찮은데 가로 갔다가 다시 세로로 오면 찌그러진다"고 정정했고, 문제 캡처 `docs/quality/ui-evidence/2026-05-27/galaxy-portrait-after-landscape-regression-190822-current.png`를 저장했다. 이 캡처는 버튼 row들이 얇은 줄처럼 눌리고 하단이 크게 비는 회전 회귀다. 수정: `ApplyCalculatorContentRows()`가 portrait에서 비정상적으로 작은 `CalculatorContent.Height`로 row를 확정하지 않게 `IsUsablePortraitContentHeight()` guard와 `DispatchDelayed` 재계산을 추가했다. 테스트 57/57 PASS, 실기기 새 APK 설치 완료. 검증 캡처: 초기 세로 `galaxy-fix-initial-portrait-191430-current.png`, 가로 왕복 후 강제 portrait 복귀 `galaxy-fix-after-forced-portrait-return-191604-current.png`에서 찌그러짐 사라짐. 단 현재 2026-05-27 baseline은 수정 전 상태로 갱신된 파일이라 최종 승인 전 기준으로 보지 말고, 수정 후 다시 갱신해야 한다.
+
+2026-05-27 Codex 세로/가로 버튼 행 균등화 후속 세션: 사용자 최종 기준을 "세로/가로, Basic/SCI 모두 모드 안의 버튼 행 높이는 동일, `=` span만 예외, 모든 행 사이 gap은 C, LCD-툴바/SCI 간도 C, shadow 제외"로 확정했다. 세로 `CalculatorContent`에 남아 있던 `RowSpacing=4`가 명시 gap row에 추가로 더해지는 원인을 제거했고, `PortraitFrameSafetyInsetDp=40`이 하단 A를 과하게 비우는 원인이라 0으로 되돌렸다. `MainPageXamlTests|MainViewModelTests|XamlBaselineSnapshotTests` 57/57 PASS, `emulator-5554`에 Debug x64 embedded APK 재빌드/설치/실행 완료. 최신 확인 캡처는 `portrait-equal-rows-basic-frame-inset0-144431-current.png`, `portrait-equal-rows-sci-frame-inset0-144433-current.png`; 확인 후 에뮬레이터는 Basic 화면으로 되돌려 둠.
+
+2026-05-27 Codex 가로모드 재확인 세션: 사용자가 세로는 OK라 하고 가로를 캡처/보고하라고 요청했다. 현재 설치된 APK 그대로 `emulator-5554`에서 landscape Basic/SCI를 캡처했고, 파일은 `docs/quality/ui-evidence/2026-05-27/landscape-gap-row-basic-check-151812-current.png`, `landscape-gap-row-sci-check-151814-current.png`. 첫 보고에서는 "LCD 아래도 C gap 구조"라고 표현했으나, 사용자 지적 후 재측정한 결과 이는 부정확했다. shadow 제외 LCD 본체 하단 기준으로 LCD↔첫 버튼 본체 간격은 약 34px, 버튼 행 사이 C는 약 19~20px라 동일 C가 아니다. 코드상 원인은 landscape에서 `CalculatorDisplayGapRow.Height = new GridLength(1, GridUnitType.Star)`로 LCD와 button grid 사이가 가변 spacer이고, `LandscapeBasicKeypadGrid`/`LandscapeScientificKeypadGrid`의 `6,*` row gap은 버튼 grid 내부 C만 제어하기 때문. 확인 후 에뮬레이터는 landscape Basic 화면으로 돌려 둠.
+
+2026-05-27 Codex 가로/세로 gap 보정 세션: 사용자 요청으로 코드 수정 후 세로/가로를 다시 확인했다. landscape에서 LCD shadow 제외 본체 하단↔첫 버튼 본체 상단 gap이 버튼 행 사이 C보다 컸던 문제를 `LandscapeBasicKeypadGrid`/`LandscapeScientificKeypadGrid` margin `0,-4,0,0` 보정으로 줄였다. 테스트 `MainPageXamlTests|MainViewModelTests|XamlBaselineSnapshotTests` 57/57 PASS. visible `Deploy-AndCapture -Both`는 회전 중 SCI 상태가 기본값으로 돌아가는 제한이 있어 최종 4상태 판정은 `Capture-AndroidDeviceMatrix.ps1 -Slugs galaxy_s22_ultra_user -IncludeBaseline`로 수행했고 Overall PASS. 최신 증거: portrait Basic `device-galaxy-s22-ultra-user-basic-155405-current.png`, portrait SCI `device-galaxy-s22-ultra-user-sci-155421-current.png`, landscape Basic `device-galaxy-s22-ultra-user-basic-155452-current.png`, landscape SCI `device-galaxy-s22-ultra-user-sci-155438-current.png`. landscape 대표 측정에서 LCD 본체 하단 y≈441, 첫 버튼 본체 상단 y≈462, gap≈20px로 버튼 행 사이 C(대표 19~24px)와 맞는 수준.
+
+2026-05-27 Codex 가로모드 scaleY/동일높이 수정 세션: 사용자가 lowend landscape에서 `SCI` 버튼 행이 숫자키 대비 약 2배로 보인다고 지적해 S22 baseline/current uidump와 비교했다. S22 baseline은 `SCI/7` 높이 비율 약 1.16배인데 lowend current는 1.80배라 scaleY 관점에서 문제로 판정했다. 첫 수정은 가로 `Display=120`, `Toolbar=36`, toolbar font를 `S22UltraSizing` 기준값 + `ScaleY`로 이동했지만, 사용자가 "코드상 모든 버튼 동일 높이냐"고 재확인해 Basic landscape 구조 자체를 고쳤다. `LandscapeFunctionPanel` 별도 toolbar 행은 숨기고, `LandscapeBasicKeypadGrid`를 18열/5행 `*` grid로 바꿔 첫 행에 `SCI/DEG/HIST/MEMO/SET/()/xʸ/√/π`, 나머지 4행에 숫자/연산 키를 둔다. `=`만 2행 span이고 나머지는 같은 parent grid row 높이를 공유한다. 관련 테스트 56/56 PASS, snapshot 갱신 완료. S22-like visible emulator(`CalcPreview_Pixel6Pro`, 1080x2340/420dpi, `emulator-5554`)에 Debug embedded APK를 빌드/설치/실행했고, landscape 캡처 `docs/quality/ui-evidence/2026-05-27/s22-unified-landscape-height-060058-landscape.png`를 남겼다.
+
+2026-05-26 Codex 전체 모델 검증 세션: `Capture-AndroidDeviceMatrix.ps1 -IncludeBaseline`로 전체 모델 매트릭스를 다시 실행했다. 35.3분, 지원 모델 9개 OK, 실패 0, 전체 `PASS`. 최신 캡처는 18:12~18:44 timestamp(`lowend_compact` 181240 등)이며, `zflip6_cover_square`는 정책상 미지원, Fold outer/inner landscape도 정책상 미지원이다. 숫자 게이트는 모든 지원 캡처 PASS이고, 대표 PNG 시각 확인에서 lowend toolbar 과점유, Fold/Tablet split 부활, SCI+ 누락, LCD clipping은 보이지 않았다. 보고서는 `docs/quality/ui-evidence/2026-05-26/all-model-scale-verification-1845.md`에 남겼다.
+
 2026-05-26 Codex baseline 갱신 세션: 사용자가 실기기 갤럭시에서 확인 후 기존 S22 baseline 전체 갱신을 요청해 `R5CT21P7QQA`에서 현재 Debug ARM64 APK 기준으로 baseline PNG 18장과 UI XML 7개를 `docs/quality/ui-baseline/galaxy-s22-ultra-user-2026-05-25/`에 덮어썼다. 갱신 전 파일은 `docs/quality/ui-evidence/2026-05-26/galaxy-s22-baseline-before-refresh-174641/`에 백업했고, 비교 보고서는 `docs/quality/ui-evidence/2026-05-26/galaxy-s22-baseline-refresh-report.md`에 남겼다. PNG 18장 모두 변경됐고, 메인 4장은 23~37% diff, 도구 페이지는 대부분 0.4~1%대 diff다.
 
 2026-05-26 Codex 수정 세션: 사용자가 `device-lowend-compact-basic-113554-current.png`의 `SCI` 버튼이 비율대로 줄지 않는다고 지적해 portrait toolbar(`SCI`/`DEG`/`HIST`/`MEMO`/`SET`) 높이와 폰트를 S22 기준 `ScaleY`에 태웠다. lowend 최신 캡처에서 `SCI`는 기존 48dp 고정 높이에서 약 37.5dp로 내려갔고, 폭은 기존처럼 5분할 툴바 폭을 유지한다. 중간에 `Grid.RowDefinitions` 문자열 바인딩 시도가 Android 런타임 레이아웃을 깨뜨려 폐기했고, named `RowDefinition` + code-behind `GridLength` 적용으로 확정했다. 테스트 34/34 PASS, Debug x64 publish 성공, `lowend_compact` + `galaxy_s22_ultra_user` subset 매트릭스 최신 행은 모두 PASS다.
@@ -30,17 +42,23 @@
 
 - 브랜치: `feat/observability-smoke` (push 안 됨, 로컬 only)
 - 최근 커밋:
+  - `ff86d14` fix(mobile): S22 기준 툴바 스케일과 실기기 baseline 고정
   - `89df348` docs(agents): 세션 간 인수인계 노트 + 백로그 SSOT 추가
   - `8d30b18` docs(agents): baseline 갱신 흐름 + 메모리 행 흡수 정책 SSOT 명문화
   - `bef5541` refactor(layout): 타기종 적용 준비 완료(메모리 버튼 별도 관리 안함)
-- 워킹 트리: 수정 있음. Codex 변경: `src/ScientificCalculator.Mobile/MainPage.xaml`, `MainPage.xaml.cs`, `ViewModels/MainViewModel.cs`, `tests/.../MainPageXamlTests.cs`, `tests/.../MainViewModelTests.cs`, `tests/.../BaselineSnapshot.json`, `docs/agents/project-memory.md`, `docs/agents/handoff.md`. 기존 변경으로 보이는 `docs/agents/emulator-loop.md`도 남아 있음.
-- 이번 추가 변경: `Services/S22UltraSizing.cs`에 portrait toolbar 기준값을 추가했고, `MainViewModel`에 `PortraitToolbarHeight`/`PortraitToolbarFontSize`/`PortraitToolbarSetFontSize` 계산 속성을 추가했다. `MainPage.xaml` toolbar 버튼은 이 속성에 바인딩하고, row 높이는 `MainPage.xaml.cs`에서 named `RowDefinition`에 `GridLength`로 적용한다.
+- 워킹 트리: 수정 있음. Codex 변경: `src/ScientificCalculator.Mobile/MainPage.xaml`, `MainPage.xaml.cs`, `Services/S22UltraSizing.cs`, `ViewModels/MainViewModel.cs`, `tests/.../MainPageXamlTests.cs`, `tests/.../MainViewModelTests.cs`, `docs/agents/project-memory.md`, `docs/agents/handoff.md`. 기존 untracked evidence와 `.claude/*` 로컬 파일이 다수 남아 있음.
+- 최신 Codex 추가 변경: 세로 explicit gap row 모델에서 `CalculatorContent RowSpacing=4` 잔여 setter를 0으로 변경, `PortraitFrameSafetyInsetDp=0`으로 하단 A 과다 여백 제거. `BaselineSnapshot.json`은 `UPDATE_BASELINE_SNAPSHOT=1`로 갱신됨.
+- 이번 추가 변경: portrait toolbar에 이어 landscape `DisplayPanel` 높이와 toolbar font도 S22 기준 `ScaleY` 계산으로 이동했다. Basic landscape는 별도 toolbar row 대신 `LandscapeBasicKeypadGrid` 5행 동일 row 구조로 바꿔 `=` 제외 모든 Basic landscape 버튼이 같은 parent row 높이를 공유한다.
 - 디바이스 상태:
-  - 갤럭시 S22 Ultra (`R5CT21P7QQA`): 현재 코드 Debug ARM64 embedded APK 설치/실행 후, 사용자 승인에 따라 이 폰 캡처로 locked S22 baseline 파일 갱신까지 완료.
-  - AVD `DeviceMatrix_lowend_compact`: 사용자 수동 확인용으로 창모드 실행 중일 수 있음. 최신 Debug x64 APK를 `-SkipBuild`로 설치/실행했고, 앱 launch `Status: ok`, `TotalTime=7012ms`, `WaitTime=7024ms`.
+  - 갤럭시 S22 Ultra (`R5CT21P7QQA`): 회전 복귀 찌그러짐 guard가 들어간 최신 Debug ARM64 embedded APK 설치/실행 완료. 최신 APK SHA-256은 `88840C576909AAB62A581C9B6B26427CE4892ED42E31958495C59E2ABDD6A92D`.
+- AVD `CalcPreview_Pixel6Pro` (`emulator-5554`, 1080x2340/420dpi): 2026-05-27 최신 Debug x64 embedded APK 설치/실행 완료. 마지막 run은 `Deploy-AndCapture.ps1 -Action run -Target emulator -Configuration Debug`, build 122s, install 8.2s, launch 18.1s, Android `TotalTime=17088ms`, `WaitTime=17105ms`, fallback 없음. 이후 `Deploy-AndCapture.ps1 -Action capture -Target emulator -Label s22-unified-landscape-height -Both`로 landscape 캡처 저장.
+  - 최신 실제 상태: 2026-05-27 14:44 `Deploy-AndCapture.ps1 -Action run -Target emulator -Configuration Debug` 재실행, build 95.4s, install 4.9s, launch 10.0s, Android `TotalTime=9089ms`, `WaitTime=9093ms`, fallback 없음. Basic/SCI portrait 캡처 후 `SCI+`를 다시 눌러 Basic 화면 상태로 둠.
+  - 최신 가로 확인: 2026-05-27 15:18 landscape Basic/SCI 캡처 완료 후 `SCI+`를 눌러 landscape Basic 화면 상태로 둠.
   - AVD `DeviceMatrix_*` 나머지: 매트릭스 끝나면서 차례로 emu kill 됐다(스크립트가 알아서 종료). 다음 세션이 다시 깨우려면 `ANDROID_AVD_HOME=E:\workspace\TEST\.android-device-matrix`.
   - x64 Debug APK: 14:18경 Codex 수정 코드로 재빌드됨.
 - 관련 테스트: `MainPageXamlTests` + `MainViewModelTests.PortraitToolbarSizingFollowsS22ScaleY`/`SetViewportSize*` + `XamlBaselineSnapshotTests` + `ScaleContextTests` 34/34 통과. Debug x64 APK publish 성공.
+- 최신 수정 관련 테스트: `MainViewModelTests` + `MainPageXamlTests` + `XamlBaselineSnapshotTests` 필터 56/56 PASS.
+- 최신 세로/가로 행 균등화 관련 테스트: `dotnet test tests\ScientificCalculator.Mobile.Tests\ScientificCalculator.Mobile.Tests.csproj --filter "MainPageXamlTests|MainViewModelTests|XamlBaselineSnapshotTests"` 57/57 PASS.
 - 최신 toolbar subset 산출물:
   - `lowend_compact` latest: `device-lowend-compact-basic-170521-current.png`, `device-lowend-compact-sci-170538-current.png`, `device-lowend-compact-sci-170556-current.png`, `device-lowend-compact-basic-170613-current.png`
   - `galaxy_s22_ultra_user` latest: `device-galaxy-s22-ultra-user-basic-171038-current.png`, `device-galaxy-s22-ultra-user-sci-171057-current.png`, `device-galaxy-s22-ultra-user-sci-171117-current.png`, `device-galaxy-s22-ultra-user-basic-171136-current.png`
@@ -48,10 +66,18 @@
   - baseline pixel compare: S22 locked baseline `main-basic-portrait.png` vs 최신 S22 current `device-galaxy-s22-ultra-user-basic-171038-current.png`는 `diffPercent=87.057946`로 pixel identical이 아니다. 실기기 baseline/에뮬레이터 current, 언어/상태바/히스토리 차이가 섞여 layout-only 비교가 아니다.
 - 실기기 baseline refresh:
   - 갱신 대상: `docs/quality/ui-baseline/galaxy-s22-ultra-user-2026-05-25/`
-  - 갱신 파일: PNG 18장, XML 7개, README 1개.
-  - 백업: `docs/quality/ui-evidence/2026-05-26/galaxy-s22-baseline-before-refresh-174641/`
-  - 보고서: `docs/quality/ui-evidence/2026-05-26/galaxy-s22-baseline-refresh-report.md`
-  - APK SHA-256: `E00C909668CE5313C4F71384F87677BE56533A678FB9947463C8C96A97079869`
+  - 최신 갱신 파일: PNG 18장, XML 7개, README 1개.
+  - 최신 백업: `docs/quality/ui-evidence/2026-05-27/galaxy-s22-baseline-before-refresh-170006/`
+  - 최신 보고서: `docs/quality/ui-evidence/2026-05-27/galaxy-s22-baseline-refresh-report.md`
+  - baseline 갱신 당시 APK SHA-256: `26E0969B4361617237350FA50115178AFD952AF2EBC76DE2636A80E53656CEDC`
+  - 주의: 사용자 재확인 결과 세로 레이아웃이 깨져 보이는 상태로 baseline이 갱신되었으므로, 이 갱신분은 최종 승인 baseline으로 취급하면 안 된다. 수정 후 원본 백업(`...before-refresh-170006/`) 기준으로 복원/재갱신 필요.
+- 최신 전체 모델 matrix:
+  - 명령: `pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1 -IncludeBaseline`
+  - 결과: 35.3분, OK 9, failed 0, overall PASS.
+  - 최신 자동 리포트: `docs/quality/ui-evidence/2026-05-26/android-device-matrix-report.md`
+  - 최신 숫자 분석: `docs/quality/ui-evidence/2026-05-26/android-device-matrix-analysis.md`
+  - 수동 요약 보고: `docs/quality/ui-evidence/2026-05-26/all-model-scale-verification-1845.md`
+  - 대표 최신 파일: `device-lowend-compact-basic-181240-current.png`, `device-galaxy-s22-ultra-user-basic-182451-current.png`, `device-zfold7-inner-split-basic-184023-current.png`, `device-tab-s9-tablet-sci-184423-current.png`.
 - 최종 매트릭스 subset 산출물: [docs/quality/ui-evidence/2026-05-26/](../quality/ui-evidence/2026-05-26/)
   - `device-zfold7-inner-split-basic-142135-current.png`
   - `device-zfold7-inner-split-sci-142150-current.png`
@@ -71,6 +97,12 @@
 - 스코프: 30~40분.
 - 이번 세션은 `zfold7_inner_split` + `tab_s9_tablet` subset만 최신 코드로 재캡처했다. `android-device-matrix-analysis.md`에는 이전 일반폰 landscape numeric rows가 병합돼 `overall=FAIL`로 남아 있을 수 있다. 전체 PASS 리포트가 필요하면 전체 matrix를 새로 돌린다.
 - [필요: AVD 매트릭스 전체]
+
+### A0. 수정 후 실기기 baseline 재갱신
+- 트리거: "baseline 다시", "최종 baseline 갱신", "폰 캡처로 기준 바꿔"
+- 스코프: 중간.
+- 현재 오염된 2026-05-27 baseline은 회전 복귀 guard 수정 전 APK로 갱신된 파일이다. 사용자 승인 후 최신 APK(`88840C57...`) 기준으로 다시 캡처해 `docs/quality/ui-baseline/galaxy-s22-ultra-user-2026-05-25/`를 덮어쓴다. 필요하면 `docs/quality/ui-evidence/2026-05-27/galaxy-s22-baseline-before-refresh-170006/` 백업에서 원본 복원 후 재갱신한다.
+- [필요: 갤럭시 실기기]
 
 ### B. push + PR 생성
 - 트리거: "push", "PR 올려", "리뷰 받자"
@@ -111,3 +143,31 @@
 (updated: 2026-05-26, by Codex, commit pending — lowend compact AVD 창모드 실행 및 최신 APK 설치/런치 완료)
 (updated: 2026-05-26, by Codex, commit pending — 갤럭시 S22 Ultra 실기기 최신 Debug ARM64 설치/실행 완료)
 (updated: 2026-05-26, by Codex, commit pending — 실기기 Galaxy S22 Ultra baseline PNG 18장/XML 7개 갱신 및 비교 보고서 작성)
+(updated: 2026-05-26, by Codex, commit ff86d14 — 전체 모델 matrix 재검증 PASS 및 수동 요약 보고서 작성)
+(updated: 2026-05-27, by Codex, commit pending — landscape Display/toolbar S22 ScaleY 적용 및 S22-like emulator Debug 설치/실행 완료)
+(updated: 2026-05-27, by Codex, commit pending — Basic landscape 5행 unified grid로 `=` 제외 버튼 동일 높이 구조 적용 및 S22-like emulator 재설치/캡처 완료)
+(updated: 2026-05-27, by Codex, commit pending — landscape 버튼 스타일 5종에 `VerticalOptions=Fill` 추가, XAML 테스트 57개 통과, emulator-5554 Debug 재설치 및 `landscape-button-fill-fix-*` 캡처 완료)
+(updated: 2026-05-27, by Codex, commit pending — landscape LCD 상단 시각 여백 보정용 `LandscapeDisplayTopInsetDp=8` 추가, emulator-5554 Debug 재설치 및 `landscape-panel-gap-fix-*` 캡처 완료)
+(updated: 2026-05-27, by Codex, commit pending — 사용자 피드백에 따라 LCD 이동 보정 제거, 버튼 `VerticalOptions=Fill`만 유지, 테스트 57개 통과, emulator-5554 Debug 재설치 및 `landscape-button-height-gap-fix-*` 캡처 완료)
+(updated: 2026-05-27, by Codex, commit pending — Basic landscape를 `C=6` 명시 gap row + 하단 외곽 margin 구조로 변경, 테스트 57개 통과, emulator-5554 Debug 재설치 및 `landscape-explicit-gap-rows-*` 캡처 완료)
+(updated: 2026-05-27, by Codex, commit pending — `landscape-bottom-gap-check-*` 캡처로 확인: row 구조상 하단 A를 뒀지만 실제 MAUI Button 본체 하단은 프레임 하단 gap 위치까지 내려오지 않고 shadow/빈 영역이 남음)
+(updated: 2026-05-27, by Codex, commit pending — 임시 DEBUG bounds 로그로 원인 재확정: `Key_0_BasicLandscape` native bottom=955와 `LandscapeBasicKeypadGrid` bottom=955로 버튼은 row 하단까지 채움. 큰 하단 gap은 Button 렌더 문제가 아니라 grid bottom margin + 내부 패널 padding을 중복 적용한 구조 문제)
+(updated: 2026-05-27, by Codex, commit pending — 중복 bottom margin 제거 및 임시 DEBUG bounds 로그 제거, 테스트 57개 통과, emulator-5554 Debug 재설치 및 `landscape-bottom-margin-removed-*` 캡처 완료)
+(updated: 2026-05-27, by Codex, commit pending — 사용자 기준을 shadow 제외 버튼 본체로 확정. Basic landscape grid bottom margin을 `0,0,0,-6`으로 보정해 버튼 shadow는 프레임 쪽으로 자연 침범 허용, 테스트 57개 통과, emulator-5554 Debug 재설치 및 `shadow-excluded-bottom-gap-*` 캡처 완료)
+(updated: 2026-05-27, by Codex, commit pending — 코드 기준 A/LCD/C/row gap 규칙 점검: Basic landscape에는 명시 gap row로 적용되어 있으나 portrait와 scientific landscape는 별도 row 구조라 전 방향/전 모드 공통 적용 상태는 아님)
+(updated: 2026-05-27, by Codex, commit pending — 사용자에게 전 방향/전 모드 A/C 공통 row 모델 재구성 플랜 제시 예정: 핵심 리스크는 portrait/scientific 키 높이 변화, `=` span, scientific mode 2단 패널, 기존 S22 baseline과 전 모델 matrix 회귀)
+(updated: 2026-05-27, by Codex, commit pending — 전 방향/전 모드 explicit gap row 재구성 진행: portrait `CalculatorContent`/`KeypadGrid`/`PortraitScientificPanel`, landscape scientific grid를 명시 C row 구조로 변경. 초기 캡처에서 `Margin=0,0,0,-6`가 0행 본체를 잘라 `Margin=0`으로 보정. 테스트 57개 PASS, emulator-5554 Debug Embedded 재설치/실행 및 `unified-gap-row-layout-fixed-*` 캡처 완료)
+(updated: 2026-05-27, by Codex, commit pending — 사용자 요청으로 세로 Basic/SCI 재캡처. 첫 SCI 캡처에서 scientific 패널이 MR 행 뒤에 겹치는 FAIL 발견. 원인: `ApplyCalculatorContentRows()`가 size 변경 때만 실행되어 SCI 토글 후 `CalculatorScientificRow`가 stale height로 남음. `OnViewModelPropertyChanged`에서 portrait/scientific/landscape 관련 파생 속성 변경 시 row 재계산하도록 수정. 테스트 57개 PASS, emulator-5554 재설치 후 `portrait-basic-gap-review-fixed-131708-current.png`, `portrait-sci-gap-review-fixed-131710-current.png` 캡처 완료)
+(updated: 2026-05-27, by Codex, commit pending — 세로 A/C 룰 코드 점검: portrait는 `CalculatorDisplayGapRow=4`, `CalculatorToolbarGapRow=4`, SCI 모드에서 `CalculatorScientificGapRow=4`, `PortraitScientificPanel RowDefinitions=44,4,44`, `KeypadGrid RowDefinitions=*,4,...,4,*`로 모든 세로 버튼/패널 사이 C=4 명시. A는 외곽/내곽 Border padding(`8` + `10`)으로 상하 대칭이며 grid row로 따로 존재하지 않음)
+(updated: 2026-05-27, by Codex, commit pending — 사용자 용어 정정 반영: `LCD` 하단↔`SCI`/toolbar 행 상단 간격도 `C`다. `A`는 프레임 상단↔LCD, 마지막 버튼 본체↔프레임 하단에만 해당. shadow 제외 기준 유지)
+(updated: 2026-05-27, by Codex, commit pending — 세로 SCI 버튼 행 높이 코드 점검: `ToolbarPanel`은 `PortraitToolbarHeight=48*ScaleY`, `PortraitScientificPanel`은 `44,4,44`, `KeypadGrid` 버튼 행은 `*` 균등 분배라 keypad 내부끼리는 같지만 toolbar/scientific/keypad 전체 버튼 행 높이는 서로 같지 않음. C gap은 4로 동일)
+(updated: 2026-05-27, by Codex, commit pending — 사용자 새 기준 확정: 세로/가로, Basic/SCI 모두 버튼 행 높이는 모드 안에서 동일해야 한다. `=`처럼 명시 row span하는 버튼만 예외. 모든 버튼 행 사이 간격은 동일한 C. 현재 세로 코드는 이 기준 미충족이므로 다음 수정 대상)
+(updated: 2026-05-27, by Codex, commit pending — 세로/가로 Basic/SCI 동일 버튼행 기준 적용 후속: 잔여 `CalculatorContent RowSpacing=4` 제거, `PortraitFrameSafetyInsetDp=0` 보정, 테스트 57/57 PASS, emulator-5554 Debug 재설치/실행 및 `portrait-equal-rows-*-frame-inset0-*` 캡처 완료. 에뮬레이터는 Basic 화면으로 되돌려 둠)
+(updated: 2026-05-27, by Codex, commit pending — 사용자 요청으로 landscape Basic/SCI 캡처 재확인. `landscape-gap-row-basic-check-151812-current.png`, `landscape-gap-row-sci-check-151814-current.png` 저장. 캡처상 같은 모드 내 버튼 본체 높이는 `=` span 예외 외 균등해 보이며, 에뮬레이터는 landscape Basic 상태로 둠)
+(updated: 2026-05-27, by Codex, commit pending — landscape LCD↔첫 버튼 gap 정정: shadow 제외 LCD 본체 하단 기준으로 약 34px라 버튼 행 사이 C 약 19~20px와 다름. 코드 원인은 `MainPage.xaml.cs` landscape branch의 `CalculatorDisplayGapRow = *` 가변 spacer)
+(updated: 2026-05-27, by Codex, commit pending — landscape grid margin을 `0,-4,0,0`로 보정해 LCD 본체↔첫 버튼 본체 gap을 C 수준으로 조정. XAML snapshot 갱신, 테스트 57/57 PASS, S22 user-profile matrix subset Overall PASS 및 4상태 캡처 저장)
+(updated: 2026-05-27, by Codex, commit pending — 사용자 요청으로 `DeviceMatrix_galaxy_s22_ultra_user` visible emulator를 다시 띄우고 기존 최신 Debug x64 APK를 `-SkipBuild`로 설치/실행 완료. emulator-5554, install 16.7s, launch 10.4s)
+(updated: 2026-05-27, by Codex, commit pending — 현재 코드 Debug ARM64 APK를 갤럭시 실기기 `R5CT21P7QQA`에 설치/실행하고 locked S22 baseline PNG 18장/XML 7개를 실기기 캡처로 갱신. 수신전화 오염 캡처는 폐기 후 재캡처)
+(updated: 2026-05-27, by Codex, commit pending — 실기기 세로 파손 재확인: `SCI` toolbar 행이 126px→166px으로 커진 것이 직접 원인. 현재 갱신 baseline은 최종 승인 기준으로 쓰면 안 됨)
+(updated: 2026-05-27, by Codex, commit pending — 실기기 회전 회귀 캡처 저장: `galaxy-portrait-after-landscape-regression-190822-current.png`. 가로→세로 복귀 후 버튼 row가 얇게 찌그러지고 하단이 크게 비는 중대 버그)
+(updated: 2026-05-27, by Codex, commit pending — 회전 복귀 찌그러짐 수정: portrait content height guard + delayed retry 추가, 테스트 57/57 PASS, 갤럭시 최신 APK 설치 및 `galaxy-fix-after-forced-portrait-return-191604-current.png`에서 찌그러짐 해소 확인)
