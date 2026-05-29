@@ -298,6 +298,12 @@ public sealed partial class MainViewModel : ObservableObject
 
     public double LandscapeGap => S22UltraSizing.LandscapeGapDp * Scale.ScaleY;
 
+    // KeypadGrid spacing — baseline 비율 유지를 위해 scaleX/scaleY 적용 (2026-05-29 columnGap 26건 FAIL 대응).
+    public double PortraitKeypadColumnGap => S22UltraSizing.PortraitKeypadColumnGapDp * Scale.ScaleX;
+    public double PortraitKeypadRowGap => S22UltraSizing.PortraitKeypadRowGapDp * Scale.ScaleY;
+    public double LandscapeKeypadColumnGap => S22UltraSizing.LandscapeKeypadColumnGapDp * Scale.ScaleX;
+    public double LandscapeKeypadRowGap => S22UltraSizing.LandscapeKeypadRowGapDp * Scale.ScaleY;
+
     public double LandscapeToolbarHeight => S22UltraSizing.LandscapeToolbarHeightDp * Scale.ScaleY;
 
     public double LandscapeToolbarFontSize => S22UltraSizing.LandscapeToolbarFontSizeDp * Scale.ScaleY;

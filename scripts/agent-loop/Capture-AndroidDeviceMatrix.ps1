@@ -267,15 +267,20 @@ function Dismiss-SystemDialogs([string]$adb, [string]$serial) {
 }
 
 function Tap-SciToggle([string]$adb, [string]$serial) {
-    # Find SCI toggle button via uiautomator dump using its stable content-desc
-    # ("Toggle scientific functions"). Force a fresh dump since SCI button bounds change
-    # between portrait/landscape orientations.
+    # SCI 토글 버튼을 찾는다. resource-id 매칭이 가장 robust — content-desc는 locale에 따라 바뀐다
+    # (한국어 매트릭스에서 "공학용 함수 켜기/끄기"로 바뀌어 영어 매칭이 실패하는 회귀가 2026-05-29에 발견됨).
+    # resource-id `*:id/Toolbar_Sci` 는 x:Name 기반이라 locale 무관.
     $xmlPath = Get-UiDump $adb $serial -Force
     if (-not $xmlPath) { return $false }
     try { [xml]$xml = Get-Content $xmlPath -Raw -Encoding UTF8 } catch { return $false }
     foreach ($node in $xml.SelectNodes('//node')) {
         if ($node.GetAttribute('clickable') -ne 'true') { continue }
-        if ($node.GetAttribute('content-desc') -ne 'Toggle scientific functions') { continue }
+        $rid = $node.GetAttribute('resource-id')
+        $cdesc = $node.GetAttribute('content-desc')
+        $isSci = ($rid -like '*:id/Toolbar_Sci') `
+            -or ($cdesc -eq 'Toggle scientific functions') `
+            -or ($cdesc -eq '공학용 함수 켜기/끄기')
+        if (-not $isSci) { continue }
         $bounds = $node.GetAttribute('bounds')
         if ($bounds -match '^\[(\d+),(\d+)\]\[(\d+),(\d+)\]$') {
             $cx = [int](([int]$matches[1] + [int]$matches[3]) / 2)

@@ -148,11 +148,6 @@
     },
     {
       "Name": "KeypadGrid",
-      "Property": "ColumnSpacing",
-      "Value": "4"
-    },
-    {
-      "Name": "KeypadGrid",
       "Property": "RowDefinitions",
       "Value": "*,4,*,4,*,4,*,4,*,4,*,4,*"
     },
@@ -165,11 +160,6 @@
       "Name": "LandscapeBasicKeypadGrid",
       "Property": "ColumnDefinitions",
       "Value": "*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*"
-    },
-    {
-      "Name": "LandscapeBasicKeypadGrid",
-      "Property": "ColumnSpacing",
-      "Value": "8"
     },
     {
       "Name": "LandscapeBasicKeypadGrid",
@@ -193,11 +183,6 @@
     },
     {
       "Name": "LandscapeScientificKeypadGrid",
-      "Property": "ColumnSpacing",
-      "Value": "8"
-    },
-    {
-      "Name": "LandscapeScientificKeypadGrid",
       "Property": "RowDefinitions",
       "Value": "0,2*,6,*,6,*,6,*"
     },
@@ -210,11 +195,6 @@
       "Name": "LandscapeScientificMainRows",
       "Property": "ColumnDefinitions",
       "Value": "*,*,*,*,*,*,*,*"
-    },
-    {
-      "Name": "LandscapeScientificMainRows",
-      "Property": "ColumnSpacing",
-      "Value": "8"
     },
     {
       "Name": "LandscapeScientificMainRows",
@@ -330,11 +310,6 @@
       "Name": "PortraitScientificPanel",
       "Property": "ColumnDefinitions",
       "Value": "*,*,*,*,*"
-    },
-    {
-      "Name": "PortraitScientificPanel",
-      "Property": "ColumnSpacing",
-      "Value": "6"
     },
     {
       "Name": "PortraitScientificPanel",
@@ -1384,13 +1359,6 @@
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsExpanded",
       "Target": "KeypadGrid",
-      "Property": "ColumnSpacing",
-      "Value": "4"
-    },
-    {
-      "Group": "PortraitBasicButtonSizing",
-      "State": "PortraitBasicButtonsExpanded",
-      "Target": "KeypadGrid",
       "Property": "Grid.Row",
       "Value": "6"
     },
@@ -1797,13 +1765,6 @@
       "Group": "PortraitBasicButtonSizing",
       "State": "PortraitBasicButtonsScientificReset",
       "Target": "KeypadGrid",
-      "Property": "ColumnSpacing",
-      "Value": "4"
-    },
-    {
-      "Group": "PortraitBasicButtonSizing",
-      "State": "PortraitBasicButtonsScientificReset",
-      "Target": "KeypadGrid",
       "Property": "Grid.Row",
       "Value": "6"
     },
@@ -1820,13 +1781,6 @@
       "Target": "KeypadGrid",
       "Property": "RowSpacing",
       "Value": "0"
-    },
-    {
-      "Group": "PortraitBasicButtonSizing",
-      "State": "PortraitBasicButtonsScientificReset",
-      "Target": "PortraitScientificPanel",
-      "Property": "ColumnSpacing",
-      "Value": "4"
     },
     {
       "Group": "PortraitBasicButtonSizing",

@@ -24,6 +24,14 @@ public static class S22UltraSizing
     public const double PortraitToolbarSetFontSizeDp = 15.0;
     public const double LandscapeDisplayHeightDp = 120.0;
     public const double LandscapeGapDp = 2.0;
+
+    // baseline-ratios.json (galaxy-s22-ultra-user-2026-05-25) representativeColumnGap/RowGap 측정값.
+    // 다른 기종에서 KeypadGrid ColumnSpacing/RowSpacing이 고정값 (4/8)으로 박혀 있어
+    // columnGapOverKeyWidth 비율이 baseline 0.04434를 못 맞췄음 — 2026-05-29 매트릭스 26건 FAIL.
+    public const double PortraitKeypadColumnGapDp = 3.8;
+    public const double PortraitKeypadRowGapDp = 3.8;
+    public const double LandscapeKeypadColumnGapDp = 8.0;
+    public const double LandscapeKeypadRowGapDp = 6.0;
     public const double LandscapeToolbarHeightDp = 36.0;
     public const double LandscapeToolbarFontSizeDp = 13.0;
     public const double LandscapeTopFunctionFontSizeDp = 17.0;

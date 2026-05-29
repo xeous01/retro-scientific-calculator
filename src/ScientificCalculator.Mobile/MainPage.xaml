@@ -201,7 +201,7 @@
                                     <Setter TargetName="KeypadGrid" Property="Grid.Row" Value="6" />
                                     <Setter TargetName="KeypadGrid" Property="RowDefinitions" Value="*,4,*,4,*,4,*,4,*,4,*,4,*" />
                                     <Setter TargetName="KeypadGrid" Property="RowSpacing" Value="0" />
-                                    <Setter TargetName="KeypadGrid" Property="ColumnSpacing" Value="4" />
+                                    <!-- ColumnSpacing은 KeypadGrid 기본 binding(PortraitKeypadColumnGap)이 처리 — 2026-05-29. -->
                                     <Setter TargetName="Key_MR" Property="MinimumHeightRequest" Value="0" />
                                     <Setter TargetName="Key_MR" Property="HeightRequest" Value="-1" />
                                     <Setter TargetName="Key_MAdd" Property="MinimumHeightRequest" Value="0" />
@@ -268,9 +268,8 @@
                                     <Setter TargetName="KeypadGrid" Property="Grid.Row" Value="6" />
                                     <Setter TargetName="KeypadGrid" Property="RowDefinitions" Value="*,4,*,4,*,4,*,4,*,4,*,4,*" />
                                     <Setter TargetName="KeypadGrid" Property="RowSpacing" Value="0" />
-                                    <Setter TargetName="KeypadGrid" Property="ColumnSpacing" Value="4" />
+                                    <!-- KeypadGrid/PortraitScientificPanel ColumnSpacing은 기본 binding(PortraitKeypadColumnGap) — 2026-05-29. -->
                                     <Setter TargetName="PortraitScientificPanel" Property="RowSpacing" Value="0" />
-                                    <Setter TargetName="PortraitScientificPanel" Property="ColumnSpacing" Value="4" />
                                     <Setter TargetName="Key_MR" Property="MinimumHeightRequest" Value="0" />
                                     <Setter TargetName="Key_MR" Property="HeightRequest" Value="-1" />
                                     <Setter TargetName="Key_MAdd" Property="MinimumHeightRequest" Value="0" />
@@ -690,7 +689,7 @@
                           IsVisible="{Binding IsPortraitScientificMode}"
                           RowDefinitions="44,4,44"
                           ColumnDefinitions="*,*,*,*,*"
-                          ColumnSpacing="6"
+                          ColumnSpacing="{Binding PortraitKeypadColumnGap}"
                           RowSpacing="0">
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="PortraitSecondModeGroup">
@@ -748,7 +747,7 @@
                           IsVisible="{Binding IsLandscape, Converter={StaticResource InvertedBoolConverter}}"
                           ColumnDefinitions="*,*,*,*"
                           RowDefinitions="*,4,*,4,*,4,*,4,*,4,*,4,*"
-                          ColumnSpacing="4"
+                          ColumnSpacing="{Binding PortraitKeypadColumnGap}"
                           RowSpacing="0">
                         <!-- Row 0: 메모리 행 (흡수됨 - 키패드 다른 행과 동일 높이 보장). -->
                         <Button x:Name="Key_MR" AutomationId="Key_MR" SemanticProperties.Description="{loc:Translate A11y_Key_MR}" Text="MR" Grid.Row="0" Grid.Column="0" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MR" FontSize="{Binding KeyActionFontSize}" FontAttributes="Bold"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
@@ -793,7 +792,7 @@
                           IsVisible="{Binding IsLandscapeBasicMode}"
                           ColumnDefinitions="*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*,*"
                           RowDefinitions="0,*,6,*,6,*,6,*,6,*"
-                          ColumnSpacing="8"
+                          ColumnSpacing="{Binding LandscapeKeypadColumnGap}"
                           RowSpacing="0"
                           HorizontalOptions="Fill"
                           VerticalOptions="Fill">
@@ -841,7 +840,7 @@
                           Grid.RowSpan="3"
                           IsVisible="{Binding IsLandscapeScientificMode}"
                           RowDefinitions="0,2*,6,*,6,*,6,*"
-                          ColumnSpacing="8"
+                          ColumnSpacing="{Binding LandscapeKeypadColumnGap}"
                           RowSpacing="0"
                           HorizontalOptions="Fill"
                           VerticalOptions="Fill">
@@ -914,7 +913,7 @@
                               Grid.RowSpan="5"
                               ColumnDefinitions="*,*,*,*,*,*,*,*"
                               RowDefinitions="*,6,*,6,*"
-                              ColumnSpacing="8"
+                              ColumnSpacing="{Binding LandscapeKeypadColumnGap}"
                               RowSpacing="0">
                             <Button AutomationId="Key_7_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_7}" Text="7" Grid.Row="0" Grid.Column="0" Style="{StaticResource LandscapeNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="7"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                             <Button AutomationId="Key_8_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_8}" Text="8" Grid.Row="0" Grid.Column="1" Style="{StaticResource LandscapeNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="8"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>

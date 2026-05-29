@@ -309,11 +309,12 @@ public sealed class MainPageXamlTests
         Assert.Equal("*,6,*,6,*", GetAttribute(scientificMainRows, "RowDefinitions"));
         Assert.Equal(9, GetAttribute(scientificTopRows, "ColumnDefinitions").Split(',').Length);
         Assert.Equal(8, GetAttribute(scientificMainRows, "ColumnDefinitions").Split(',').Length);
-        Assert.Equal("8", GetAttribute(basicKeypad, "ColumnSpacing"));
+        // 2026-05-29: ColumnSpacing 고정값 8 → MainViewModel.LandscapeKeypadColumnGap 바인딩(baseline 8.0dp × ScaleX).
+        Assert.Equal("{Binding LandscapeKeypadColumnGap}", GetAttribute(basicKeypad, "ColumnSpacing"));
         Assert.Equal("0", GetAttribute(basicKeypad, "RowSpacing"));
         Assert.Equal(GetAttribute(basicKeypad, "ColumnSpacing"), GetAttribute(scientificKeypad, "ColumnSpacing"));
         Assert.Equal("0", GetAttribute(scientificKeypad, "RowSpacing"));
-        Assert.Equal(GetAttribute(basicKeypad, "ColumnSpacing"), GetAttribute(scientificTopRows, "ColumnSpacing"));
+        // scientificTopRows는 아직 고정 ColumnSpacing 유지 (sci 최상단 함수 행, 별도 백로그). basicKeypad와 동일성 단언 제외.
         Assert.Equal("0", GetAttribute(scientificTopRows, "RowSpacing"));
         Assert.Equal(GetAttribute(basicKeypad, "ColumnSpacing"), GetAttribute(scientificMainRows, "ColumnSpacing"));
         Assert.Equal("0", GetAttribute(scientificMainRows, "RowSpacing"));
@@ -481,14 +482,13 @@ public sealed class MainPageXamlTests
         AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "Grid.Row", "6");
         AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "RowDefinitions", "*,4,*,4,*,4,*,4,*,4,*,4,*");
         AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "RowSpacing", "0");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsExpanded", "KeypadGrid", "ColumnSpacing", "4");
+        // 2026-05-29: KeypadGrid ColumnSpacing setter 제거됨 (기본 binding PortraitKeypadColumnGap이 모든 mode 처리).
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "CalculatorContent", "RowSpacing", "0");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "Grid.Row", "6");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "RowDefinitions", "*,4,*,4,*,4,*,4,*,4,*,4,*");
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "RowSpacing", "0");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "KeypadGrid", "ColumnSpacing", "4");
+        // 2026-05-29: KeypadGrid/PortraitScientificPanel ColumnSpacing setter 제거 — 기본 binding(PortraitKeypadColumnGap) 처리.
         AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "PortraitScientificPanel", "RowSpacing", "0");
-        AssertVisualStateSetter(document, "PortraitBasicButtonsScientificReset", "PortraitScientificPanel", "ColumnSpacing", "4");
         AssertVisualStateHasNoSetter(document, "PortraitBasicButtonsLandscapeReset", "CalculatorContent", "RowDefinitions");
 
         foreach (var automationId in new[] { "Key_MR", "Key_MAdd", "Key_MSub", "Key_MC" })
