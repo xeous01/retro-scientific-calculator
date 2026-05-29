@@ -1,0 +1,44 @@
+{
+  "slug": "xperia-1v-long-21x9-basic",
+  "orientation": "landscape",
+  "density": 420,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 281,
+    "Top": 297,
+    "Right": 2254,
+    "Bottom": 388,
+    "Width": 1973,
+    "Height": 91
+  },
+  "historyBtnBoundsPx": {
+    "Left": 685,
+    "Top": 468,
+    "Right": 901,
+    "Bottom": 563,
+    "Width": 216,
+    "Height": 95
+  },
+  "key5BoundsPx": {
+    "Left": 566,
+    "Top": 689,
+    "Right": 901,
+    "Bottom": 783,
+    "Width": 335,
+    "Height": 94
+  },
+  "keyEqualsBoundsPx": {
+    "Left": 1989,
+    "Top": 799,
+    "Right": 2323,
+    "Bottom": 1003,
+    "Width": 334,
+    "Height": 204
+  },
+  "displayPanelHeightPx": 468,
+  "displayPanelHeightDp": 178.3,
+  "key5HeightPx": 94,
+  "key5HeightDp": 35.8,
+  "keyEqualsBottomPx": 1003
+}

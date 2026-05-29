@@ -1,0 +1,44 @@
+{
+  "slug": "lowend-compact-sci",
+  "orientation": "portrait",
+  "density": 320,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 107,
+    "Top": 445,
+    "Right": 617,
+    "Bottom": 561,
+    "Width": 510,
+    "Height": 116
+  },
+  "historyBtnBoundsPx": {
+    "Left": 305,
+    "Top": 614,
+    "Right": 418,
+    "Bottom": 691,
+    "Width": 113,
+    "Height": 77
+  },
+  "key5BoundsPx": {
+    "Left": 210,
+    "Top": 1202,
+    "Right": 357,
+    "Bottom": 1280,
+    "Width": 147,
+    "Height": 78
+  },
+  "keyEqualsBoundsPx": {
+    "Left": 520,
+    "Top": 1286,
+    "Right": 667,
+    "Bottom": 1447,
+    "Width": 147,
+    "Height": 161
+  },
+  "displayPanelHeightPx": 614,
+  "displayPanelHeightDp": 307.0,
+  "key5HeightPx": 78,
+  "key5HeightDp": 39.0,
+  "keyEqualsBottomPx": 1447
+}

@@ -15,6 +15,8 @@ Never call an Android UI capture "OK" from the screenshot alone. First read the 
 
 The numeric verdict is a floor. A human/LLM visual pass may raise severity, but must not downgrade `FAIL` or `WARN` to OK.
 
+`Overall: PASS` from the matrix analyzer means only "the implemented numeric gates passed." It is not final visual approval. Final approval of Android layout requires both numeric gates and original-resolution PNG inspection.
+
 ## Pixel Diff Rule (필수)
 
 두 PNG가 "동일/픽셀 동일/no-op/identical/same"이라고 주장하기 전에 반드시 `scripts/agent-loop/Compare-PngPair.ps1`을 돌려 JSON 결과를 보고에 포함한다. 눈으로 훑은 결과만으로 "동일" 단어를 쓰면 안 된다.
@@ -39,13 +41,16 @@ pwsh -NoProfile -File .\scripts\agent-loop\Compare-PngPair.ps1 `
 - LCD result text must not touch or clip against its result area.
 - LCD text height over 80% of the result area is at least `WARN`; over 90% is `FAIL`.
 - Key overlap (실제로 겹침) is `FAIL`.
+- Button label clipping is `FAIL`. Judge label clipping against the visible button body, excluding shadow. If any key label is cut by the button bounds, hidden under another row, pushed outside its body, or unreadably cropped, the capture is `FAIL` even when `A/C gap`, key size, LCD clipping, and overlap numeric gates say `PASS`.
 - 2026-05-25 정책: S22 Ultra baseline이 디자인의 단일 진실로 확정되었으므로 Material Design 절대 임계(키 ≥44dp / ≥48dp / 간격 ≥4dp / ≥2dp)는 더 이상 FAIL/WARN 게이트가 아니다. 다른 디바이스는 baseline × ScaleY 비례가 정답이며, 절대 dp 값이 baseline보다 작아도 비례만 맞으면 OK다. 측정값은 리포트에 계속 표시하되 판정에는 쓰지 않는다.
 - SCI+ captures must visibly contain scientific keys.
 - Galaxy S22 Ultra / `galaxy_s22_ultra_user` / commit `fef64ce` is the immutable baseline shape for portrait, landscape, portrait SCI+, and landscape SCI+.
 - Treat protected S22 baseline evidence as read-only, but require S22 current-code comparison captures in all-size QA so the user can see whether current code broke S22.
 - Other supported device sizes must be judged against S22 Ultra using non-uniform `scaleX` and `scaleY` for layout boxes: coordinates, area width/height, padding, and gaps scale.
-- Box areas may stretch, but calculator rounded outer border thickness, LCD/button border thickness, calculator/LCD/button round shape, divider strokes, shadow/radius visual thickness, and text glyph dimensions must not stretch with `scaleX` or `scaleY`; any optical stroke/radius adjustment must stay limited, and the calculator rounded outer border, LCD border, and button border must each have equal horizontal and vertical stroke thickness within the same model. Calculator outer, LCD window, and button corner radius must remain isotropic, not elliptical.
-- Fonts follow `scaleY` by default. Text containers, horizontal padding, and available width follow `scaleX`. Glyph shape remains unwarped; never call horizontally stretched text OK.
+- Strong A/C gap rule: LCD bounds mean the LCD outer panel/frame, not the inner glass/result text bounds. Button bounds mean the visible button body, excluding shadow. In every supported orientation/mode, the gap from the LCD outer panel bottom to the first button-row body top must match the representative button row gap `C` for that capture, and row/column gaps must match the S22 baseline scaled by `scaleY`/`scaleX`. The bottom `A` gap is measured from the last button body bottom to the inner frame bottom and compared with the top frame-to-LCD-outer `A`. These gap checks are numeric gates; do not downgrade them by visual impression alone.
+- Box areas may stretch. Calculator rounded outer border thickness, LCD border thickness, button border thickness, divider strokes, calculator/LCD/button corner radius, and shadow offset/radius must scale from the S22 baseline with `scaleUniform = min(scaleX, scaleY)`, not with independent X/Y values. The calculator rounded outer border, LCD border, and button border must each keep equal horizontal and vertical stroke thickness within the same model. The calculator/LCD/button round shape and corner radius must remain isotropic, not elliptical. Text glyph dimensions must not stretch with `scaleX` or `scaleY`; glyph shape remains unwarped.
+- Font size must scale with the scaled LCD/button/control size. By default, LCD result/expression fonts follow the LCD height ratio, and button/toolbar/scientific key fonts follow their button row height ratio. Text containers, horizontal padding, and available width follow `scaleX`. Glyph shape remains unwarped; never call horizontally stretched text OK. If width becomes the limiting factor, font clamp may reduce size, but fixed baseline font sizes across devices are not OK.
+- Font scaling must still fit inside the visible control body. A font-size rule that makes Fold/Tablet button text clip vertically is wrong; clamp by both height and width before approval. Large-screen captures are not allowed to pass with oversized toolbar/memory/numeric labels.
 - In landscape, every non-`=` button within the same capture must have the same vertical height. This includes `SCI/DEG/HIST/MEMO/SET`, memory keys, function keys, numeric keys, and operators. Model-to-model height differences are allowed.
 - Only use text inverse `ScaleX = 1 / parentScaleX` as a temporary second-stage correction when a parent render transform cannot yet be removed; do not recommend global text `ScaleX > 1`.
 - Do not recommend uniform scaling, letterboxing, or S22 Ultra baseline edits when the user is working on Android all-size support.
@@ -61,5 +66,8 @@ Do not write "문제없음", "OK", "통과", or "good" for a capture with `WARN`
 
 1. Run or read `Analyze-AndroidDeviceMatrix.ps1` output for the evidence date.
 2. Open the screenshot only after reading the numeric verdict.
-3. Explain user-visible impact: LCD text clipping, cramped buttons, overlap, missing SCI keys, or excessive scaling drift.
-4. Recommend fixes in priority order.
+3. For any final approval, inspect original-resolution PNGs, not resized thumbnails. At minimum inspect high-risk buckets: `lowend_compact`, `galaxy_s22_ultra_user`, `zfold7_outer_narrow`, `zfold7_inner_split`, and `tab_s9_tablet` in every captured supported mode/orientation. If the user names a specific PNG, open that exact PNG before answering.
+4. Check button label fit explicitly: `SCI/DEG/HIST/MEMO/SET`, memory keys, function keys, numeric keys, operators, and `=`. Text clipped by the button body is `FAIL`.
+5. Before final approval/reporting, remove stale intermediate PNGs from the evidence date folder. Keep only PNGs referenced by the latest `android-device-matrix-runlog.json`; do not keep older same-date PNGs beside the final set unless the user explicitly asks to preserve them.
+6. Explain user-visible impact: LCD text clipping, button text clipping, cramped buttons, overlap, missing SCI keys, or excessive scaling drift.
+7. Recommend fixes in priority order.

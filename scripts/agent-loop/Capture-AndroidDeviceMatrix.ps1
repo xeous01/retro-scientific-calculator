@@ -116,6 +116,14 @@ function Get-Focus([string]$adb, [string]$serial) {
     return ''
 }
 
+function Get-EmulatorAvdName([string]$adb, [string]$serial) {
+    $out = & $adb -s $serial emu avd name 2>$null
+    if ($null -eq $out) { return $null }
+    $lines = @($out | Where-Object { $_ -and ($_ -notmatch '^OK$') })
+    if ($lines.Count -eq 0) { return $null }
+    return ($lines[0].ToString()).Trim()
+}
+
 function Test-SurfaceFlingerReady([string]$adb, [string]$serial) {
     $sfOut = (& $adb -s $serial shell dumpsys SurfaceFlinger 2>&1 | Out-String)
     return ($sfOut -match 'GLES:')
@@ -558,7 +566,11 @@ foreach ($entry in $manifest) {
             Write-Host "    killing existing emulator $serial"
             & $Adb -s $serial emu kill 2>$null | Out-Null
         }
-        Start-Sleep -Seconds 6
+        $killDeadline = (Get-Date).AddSeconds(45)
+        do {
+            Start-Sleep -Seconds 3
+            $remaining = @((& $Adb devices) | Where-Object { $_ -match '^emulator-\d+\s+device' })
+        } while ($remaining.Count -gt 0 -and (Get-Date) -lt $killDeadline)
 
         # Boot target AVD. -skip-adb-auth bypasses the "Allow USB debugging?" dialog entirely.
         # Default is headless (-no-window) so the matrix does not pop GUI windows on the user's
@@ -575,12 +587,17 @@ foreach ($entry in $manifest) {
         while ((Get-Date) -lt $deadline) {
             Start-Sleep -Seconds 4
             $devLines = @((& $Adb devices) | Where-Object { $_ -match '^emulator-\d+\s+device' })
-            if ($devLines.Count -gt 0) {
-                $serial = ($devLines[0] -split '\s+')[0]
-                break
+            foreach ($devLine in $devLines) {
+                $candidateSerial = ($devLine -split '\s+')[0]
+                $candidateAvd = Get-EmulatorAvdName $Adb $candidateSerial
+                if ($candidateAvd -eq $avd) {
+                    $serial = $candidateSerial
+                    break
+                }
             }
+            if ($serial) { break }
         }
-        if (-not $serial) { throw 'emulator did not connect within 5 minutes.' }
+        if (-not $serial) { throw "emulator $avd did not connect within 5 minutes." }
         Write-Host "    serial: $serial"
 
         if (-not (Wait-Boot $Adb $serial 300)) { throw 'sys.boot_completed did not reach 1 within 5 minutes.' }
@@ -726,7 +743,7 @@ foreach ($entry in $manifest) {
             try {
                 Handle-SystemUiAnr $Adb $serial | Out-Null
                 Wait-SystemStable -adb $Adb -serial $serial -Phase "pre-capture/$label" -RequireAppFocus -CleanSamples 3 -TimeoutSec 120 | Out-Null
-                & powershell -NoProfile -ExecutionPolicy Bypass -File $script -Action capture -Target emulator -Label $label *>&1 | Where-Object { $_ -match 'docs/quality|portrait|landscape|->' } | ForEach-Object { Write-Host "      $_" }
+                & powershell -NoProfile -ExecutionPolicy Bypass -File $script -Action capture -Target emulator -DeviceSerial $serial -Label $label *>&1 | Where-Object { $_ -match 'docs/quality|portrait|landscape|->' } | ForEach-Object { Write-Host "      $_" }
                 $focusAfterCapture = Get-Focus $Adb $serial
                 if ($focusAfterCapture -match 'Application Not Responding') {
                     Write-Host "      ANR appeared during capture; waiting and recapturing $label"
@@ -737,7 +754,7 @@ foreach ($entry in $manifest) {
                     }
                     if (Handle-SystemUiAnr $Adb $serial) {
                         Wait-SystemStable -adb $Adb -serial $serial -Phase "pre-recapture/$label" -RequireAppFocus -CleanSamples 3 -TimeoutSec 120 | Out-Null
-                        & powershell -NoProfile -ExecutionPolicy Bypass -File $script -Action capture -Target emulator -Label $label *>&1 | Where-Object { $_ -match 'docs/quality|portrait|landscape|->' } | ForEach-Object { Write-Host "      $_" }
+                        & powershell -NoProfile -ExecutionPolicy Bypass -File $script -Action capture -Target emulator -DeviceSerial $serial -Label $label *>&1 | Where-Object { $_ -match 'docs/quality|portrait|landscape|->' } | ForEach-Object { Write-Host "      $_" }
                         $focusAfterRetry = Get-Focus $Adb $serial
                         if ($focusAfterRetry -match 'Application Not Responding') {
                             $retryCapture = Get-ChildItem $evidenceDir -Filter ("$label-*.png") -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1

@@ -16,6 +16,22 @@
 
 ## 직전 세션 요약
 
+2026-05-29 Codex 모델 호환성 베타 마감 세션: Fold inner 라벨 clipping 수정 후, 사용자 지적에 따라 corner radius와 shadow offset/radius도 S22 기준값 × `ScaleUniform = min(scaleX, scaleY)` 바인딩으로 전환했다. strict 룰은 `AGENTS.md`/`CLAUDE.md`/`docs/agents/emulator-loop.md`/Codex·Claude Android 스킬에 박아 두었고, `MainViewModelTests`에 radius/shadow uniform scale 회귀 테스트를 추가했다. targeted tests 88/88 PASS. 2026-05-28 최종 전체 matrix는 `20:46` 자동 분석 기준 지원 캡처 32개 PASS, 정책상 미지원 8개이며, evidence PNG는 최신 runlog 기준 32장만 남긴 상태다.
+
+2026-05-28 Codex A/C gap 강제 룰 구현 세션: 사용자가 `프레임 상단 A / LCD / C / 버튼행... / A / 프레임 하단` 규칙을 강한 룰로 박으라고 요청했다. `AGENTS.md`, `CLAUDE.md`, `docs/agents/emulator-loop.md`, Codex/Claude Android 스킬에 LCD 외곽 기준, shadow 제외 버튼 본체 기준, `LCD→첫 버튼=C`, row/column gap scale, 상하 A gap 숫자 게이트를 명시했다. `Analyze-AndroidDeviceMatrix.ps1`에 `A/C gap` 자동 판정을 추가했고, landscape XAML 구조를 `Grid.Row=1`, `RowSpan=6`, 첫 내부 gap `0`, top margin `-2dp`로 정리해 S22/Pixel/전체 매트릭스에서 `LCD-C`가 대표 `C`와 맞도록 수정했다. Fold/Tablet 캡처 stale 원인은 `Deploy-AndCapture.ps1` 호출에 `-DeviceSerial`이 없어 다중 emulator 상태에서 캡처가 실패한 것이어서 `Capture-AndroidDeviceMatrix.ps1`도 수정했다. 최종 전체 matrix는 `2026-05-28T17:05:18+09:00` 기준 `Overall: PASS`, 지원 캡처 32개 PASS, 정책상 미지원 8개다.
+
+2026-05-28 Codex 전체 모델 재수정/재검증 세션: 사용자가 "지금 기준으로 다시 모든 폰에 대해서 캡쳐하고 수정하고 해서 완료"를 요청했다. 앱 코드를 실제 scale 룰에 맞게 수정해 계산기 외곽/LCD/버튼 테두리와 divider는 `ScaleUniform = min(scaleX, scaleY)`, LCD/버튼/toolbar 폰트는 해당 영역/행 크기 비율을 따르도록 바꿨다. `DisplayPanel`의 portrait/landscape `HeightRequest`를 VSM 고정값에서 VM 바인딩으로 전환했고, LCD 내부 row도 `LcdContentScale`과 `ScaledDividerThickness`를 적용하도록 재계산한다. Debug x64 APK 명시 빌드 후 전체 매트릭스를 재실행했으며 `docs/quality/ui-evidence/2026-05-28/android-device-matrix-analysis.md` 기준 총평 `PASS`, 지원 캡처 32개 PASS, 정책상 미지원 8개, WARN/FAIL/누락 0이다. 최신 APK SHA-256은 `A5C5FF887FEDAEEBFFD8DEAF59380B4E5991FDEC688AF16BF5975F987EE207A1`.
+
+2026-05-28 Codex Android font scale 룰 수정 세션: 사용자가 "폰트는 LCD 창 크기나 버튼크기가 줄거나 커짐에 따라서 폰트 사이즈는 비례해서 증감"되어야 한다고 정정했다. `AGENTS.md`, `CLAUDE.md`, `docs/agents/emulator-loop.md`, Codex/Claude의 Android 스킬을 갱신해 LCD 결과/수식 폰트는 LCD 영역 높이 비율, 버튼/toolbar/scientific key 폰트는 해당 버튼 행 높이 비율로 증감해야 한다고 명시했다. glyph를 가로로 늘리는 것은 계속 금지하며, 폭 제한 clamp는 clipping 방지용 예외로만 허용한다.
+
+2026-05-28 Codex Android scale 룰 수정 세션: 사용자가 "버튼/외곽 테두리 두께도 `min(scaleX, scaleY)`로 해야지 룰을 수정해"라고 확정했다. `AGENTS.md`, `CLAUDE.md`, `docs/agents/emulator-loop.md`, Codex/Claude의 `android-ui-visual-qa`/`android-emulator-fast-loop` 스킬을 모두 갱신해 계산기 외곽/LCD/버튼 테두리와 divider 선 굵기는 S22 기준값에 `scaleUniform = min(scaleX, scaleY)`를 곱하는 등방 스케일 정책으로 바꿨다. 영역/좌표/간격은 기존처럼 `scaleX`/`scaleY`를 따르며, radius/shadow는 등방 형상만 허용한다.
+
+2026-05-28 Codex lowend landscape 분석 세션: 사용자가 `device-lowend-compact-basic-221012-current.png`, `device-lowend-compact-sci-220957-current.png`가 S22 baseline의 X/Y PNG scale 기준을 적용했는지 물었다. 확인 결과 두 캡처는 자동 게이트상 `PASS`지만, 코드상 모든 요소가 baseline X/Y로 스케일되는 구조는 아니다. `ScaleContext`는 S22 기준 `scaleX/scaleY/min`을 계산하고 landscape display height/font 일부는 `scaleY`를 쓰지만, LCD/외곽/button border thickness, radius, shadow, 다수 gap/spacing은 고정 dp 또는 star grid로 남아 있다. 특히 LCD frame `StrokeThickness=8`, inner `1.5`, button `BorderWidth` 리소스는 `min(scaleX, scaleY)` 바인딩이 아니다.
+
+2026-05-28 Codex evidence 정리 세션: 사용자 요청으로 `docs/quality/ui-evidence/2026-05-27/`에서 마지막 전체 매트릭스 캡처 세트만 남기고 이전 중간 캡처/분석/백업 디렉터리를 삭제했다. 남은 구성은 PNG 32개, `*.meta.json` 32개, `*-uidump.xml` 32개, 최종 리포트 5개(`all-model-final-verification-2241.md`, `android-device-matrix-analysis.*`, `android-device-matrix-report.md`, `android-device-matrix-runlog.json`)이며 하위 디렉터리는 0개다.
+
+2026-05-27 Codex 전체 모델 최종 검증/수정 세션: 사용자가 "나머지 기종 모두 캡처 후 baseline과 정밀 비교, 필요 시 코드 수정"을 요청했다. 전체 매트릭스 최초 실행은 자동 `PASS`였지만 수동 PNG 검토에서 `pixel_7a_compact basic portrait` 버튼 본체가 4.3dp로 얇게 찌그러진 문제를 발견했다. 자동 분석 스크립트에 `keyMinHeightDp < 20` FAIL 게이트를 추가했고, `MainPage.xaml.cs`는 portrait row 계산을 `CalculatorContent.Height` 자기참조 대신 `CalculatorContentHost.Height` 기준으로 바꿨으며 초기 row 재시도 기준도 20dp/20회로 강화했다. Debug x64 APK를 명시 재빌드한 뒤 전체 matrix를 재실행했고, 최종 결과는 `Overall: PASS`, 지원 캡처 32개 PASS, WARN/FAIL/누락 0, 정책상 미지원 8이다. 최종 보고서는 `docs/quality/ui-evidence/2026-05-27/all-model-final-verification-2241.md`, 최신 자동 분석은 `android-device-matrix-analysis.md`, 최신 APK SHA-256은 `894467091322660E049714003EA94D0038A7AADF7ACC133F62EE69C64B50535A`.
+
 2026-05-27 Codex 실기기 baseline 갱신/재확인/회전 회귀 수정 세션: 사용자 요청으로 현재 코드를 갤럭시 S22 Ultra 실기기(`R5CT21P7QQA`)에 Debug ARM64 embedded APK로 설치/실행한 뒤, `docs/quality/ui-baseline/galaxy-s22-ultra-user-2026-05-25/` baseline PNG 18장/XML 7개를 같은 폰 캡처로 덮어썼다. 갱신 전 원본은 `docs/quality/ui-evidence/2026-05-27/galaxy-s22-baseline-before-refresh-170006/`에 백업했고, 리포트는 `docs/quality/ui-evidence/2026-05-27/galaxy-s22-baseline-refresh-report.md`에 남겼다. 첫 캡처 중 landscape SCI에 수신전화 팝업이 끼어든 것을 발견해 폐기/재캡처했고, 개인정보가 들어간 중간 백업 폴더는 삭제했다. 이후 사용자가 "세로가 망가졌다"고 지적해 실기기 세로 Basic/SCI를 재캡처(`galaxy-current-portrait-after-baseline-refresh-173315-current.png`, `galaxy-current-portrait-sci-after-baseline-refresh-173406-current.png`)했고, 원인은 `MainPage.xaml.cs`의 세로 equal-row 계산이 `CalculatorToolbarRow`까지 키패드 행과 같은 높이로 강제해 `SCI`/툴바 행이 126px→166px으로 커진 것임을 확인했다. 추가로 사용자가 "처음 세로는 괜찮은데 가로 갔다가 다시 세로로 오면 찌그러진다"고 정정했고, 문제 캡처 `docs/quality/ui-evidence/2026-05-27/galaxy-portrait-after-landscape-regression-190822-current.png`를 저장했다. 이 캡처는 버튼 row들이 얇은 줄처럼 눌리고 하단이 크게 비는 회전 회귀다. 수정: `ApplyCalculatorContentRows()`가 portrait에서 비정상적으로 작은 `CalculatorContent.Height`로 row를 확정하지 않게 `IsUsablePortraitContentHeight()` guard와 `DispatchDelayed` 재계산을 추가했다. 테스트 57/57 PASS, 실기기 새 APK 설치 완료. 검증 캡처: 초기 세로 `galaxy-fix-initial-portrait-191430-current.png`, 가로 왕복 후 강제 portrait 복귀 `galaxy-fix-after-forced-portrait-return-191604-current.png`에서 찌그러짐 사라짐. 단 현재 2026-05-27 baseline은 수정 전 상태로 갱신된 파일이라 최종 승인 전 기준으로 보지 말고, 수정 후 다시 갱신해야 한다.
 
 2026-05-27 Codex 세로/가로 버튼 행 균등화 후속 세션: 사용자 최종 기준을 "세로/가로, Basic/SCI 모두 모드 안의 버튼 행 높이는 동일, `=` span만 예외, 모든 행 사이 gap은 C, LCD-툴바/SCI 간도 C, shadow 제외"로 확정했다. 세로 `CalculatorContent`에 남아 있던 `RowSpacing=4`가 명시 gap row에 추가로 더해지는 원인을 제거했고, `PortraitFrameSafetyInsetDp=40`이 하단 A를 과하게 비우는 원인이라 0으로 되돌렸다. `MainPageXamlTests|MainViewModelTests|XamlBaselineSnapshotTests` 57/57 PASS, `emulator-5554`에 Debug x64 embedded APK 재빌드/설치/실행 완료. 최신 확인 캡처는 `portrait-equal-rows-basic-frame-inset0-144431-current.png`, `portrait-equal-rows-sci-frame-inset0-144433-current.png`; 확인 후 에뮬레이터는 Basic 화면으로 되돌려 둠.
@@ -41,6 +57,21 @@
 ## 현재 상태
 
 - 브랜치: `feat/observability-smoke` (push 안 됨, 로컬 only)
+- 최신 완료 상태: 2026-05-28 Fold inner 라벨 clipping 수정 후 전체 매트릭스 재실행 완료. 최신 자동 분석은 `docs/quality/ui-evidence/2026-05-28/android-device-matrix-analysis.md` 생성 `2026-05-28T20:46:22+09:00`, 총평 `PASS`, 지원 캡처 32개 PASS, 정책상 미지원 8개, WARN/FAIL/누락 0. 같은 날짜 PNG는 최신 runlog 기준 32장만 남긴 상태다.
+- 최신 원인 점검: `OuterShellStrokeThickness`/`InnerShellStrokeThickness`/`DisplayFrameStrokeThickness`/`DisplayInnerStrokeThickness`/`KeyBorderWidth`/divider/corner radius/shadow offset/radius는 `ScaleUniform = min(scaleX, scaleY)` 적용 중. 텍스트에는 `ScaleX`/`CharacterSpacing` 적용이 없어 glyph 자체를 가로로 늘리는 코드는 없다.
+- 최신 완료 상태: 2026-05-28 A/C gap 강제 룰 문서화, 자동 분석 게이트 추가, landscape `LCD-C` gap 구조 수정, stale capture 방지용 `-DeviceSerial` 전달 및 AVD 이름 기반 serial 선택 수정 완료.
+- 최신 검증: targeted tests 86/86 PASS, 추가 script/XAML subset tests 39/39 PASS, Android Debug x64 build PASS. final serial-name patch 후 전체 matrix를 재실행했고 `docs/quality/ui-evidence/2026-05-28/android-device-matrix-analysis.md` 생성 `2026-05-28T18:07:07+09:00`, 총평 `PASS`, 지원 캡처 32개 PASS, 정책상 미지원 8개, WARN/FAIL/누락 0.
+- 최신 전체 matrix 파일 예: `device-lowend-compact-basic-172757-current.png`, `device-galaxy-s22-ultra-user-basic-174314-current.png`, `device-zfold7-outer-narrow-basic-175708-current.png`, `device-zfold7-inner-split-basic-180125-current.png`, `device-tab-s9-tablet-basic-180546-current.png`.
+- 최신 완료 상태: 2026-05-28 전체 모델 scale/font/border 코드 수정 및 전체 matrix 재검증 완료. 최신 자동 분석은 `docs/quality/ui-evidence/2026-05-28/android-device-matrix-analysis.md`, 리포트는 `docs/quality/ui-evidence/2026-05-28/android-device-matrix-report.md`, runlog는 `docs/quality/ui-evidence/2026-05-28/android-device-matrix-runlog.json`.
+- 최신 matrix 결과: 생성 `2026-05-28T11:49:05+09:00`, 총평 `PASS`, 지원 캡처 32개 모두 PASS, `zflip6_cover_square` 4개와 Z Fold landscape 4개는 정책상 `UNSUPPORTED`, WARN/FAIL/누락 0.
+- 최신 Debug x64 APK: `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-x64/com.seongji.retroscicalc-Signed.apk`, SHA-256 `A5C5FF887FEDAEEBFFD8DEAF59380B4E5991FDEC688AF16BF5975F987EE207A1`.
+- 최신 검증: targeted test 필터(`MainPageXamlTests|MainViewModelTests|XamlBaselineSnapshotTests|S22UltraSizingTests|ScaleContextTests|DisplayFormatterSanityTests|AgentLoopScriptTests`) 86/86 PASS. Android Debug x64 build PASS(단 XamlC `XC0022` 경고 14개). 전체 `dotnet test`는 220 PASS / 3 FAIL이며 실패 3건은 이번 UI scale 작업과 별개인 `ThemeServiceStartupTests`의 기존 ThemeService 기대값 문제다.
+- 최신 구현 요약: `S22UltraSizing`에 S22 기준 stroke/font 상수를 추가했고, `MainViewModel`에 `ScaleUniform`, `LcdContentScale`, scaled stroke/font/display/gap 속성을 추가했다. `MainPage.xaml`/`App.xaml`은 고정 border/font/display height를 VM 바인딩으로 바꿨고, `MainPage.xaml.cs`는 portrait/landscape row와 LCD 내부 row를 scale 값으로 재계산한다.
+- 현재 최신 작업: 전체 모델 최종 검증 후 코드 수정이 워킹 트리에 남아 있음. 주요 수정 파일은 `src/ScientificCalculator.Mobile/MainPage.xaml`, `src/ScientificCalculator.Mobile/MainPage.xaml.cs`, `scripts/agent-loop/Analyze-AndroidDeviceMatrix.ps1`, `tests/ScientificCalculator.Mobile.Tests/AgentLoopScriptTests.cs`, `docs/agents/project-memory.md`, `docs/agents/handoff.md`, `docs/quality/ui-evidence/2026-05-27/all-model-final-verification-2241.md`.
+- 2026-05-28 룰 변경 구현 상태: 계산기 외곽/LCD/버튼 테두리와 divider 선 굵기는 `scaleUniform = min(scaleX, scaleY)` 바인딩으로 구현됨. 폰트도 LCD/버튼/toolbar 영역 크기 비율을 따르도록 주요 calculator path를 바인딩으로 전환함. 숨김 side panel처럼 캡처 경로가 아닌 XAML 고정 font는 남아 있을 수 있다.
+- 최신 최종 matrix: 2026-05-27 22:41, 명령 `Capture-AndroidDeviceMatrix.ps1 -IncludeBaseline`, 전체 34.7분, OK 9, failed 0, 지원 캡처 32개 PASS, WARN/FAIL/누락 0, 정책상 미지원 8. 최신 분석/리포트는 `docs/quality/ui-evidence/2026-05-27/android-device-matrix-analysis.md`와 `android-device-matrix-report.md`.
+- 2026-05-28 정리 후 `docs/quality/ui-evidence/2026-05-27/`에는 마지막 전체 매트릭스 캡처 세트만 남아 있다. 파일 수는 101개(PNG 32, meta 32, uidump 32, 최종 리포트/런로그 5)이고 하위 디렉터리는 없다.
+- 최신 Debug x64 APK SHA-256: `894467091322660E049714003EA94D0038A7AADF7ACC133F62EE69C64B50535A`.
 - 최근 커밋:
   - `ff86d14` fix(mobile): S22 기준 툴바 스케일과 실기기 baseline 고정
   - `89df348` docs(agents): 세션 간 인수인계 노트 + 백로그 SSOT 추가
@@ -92,10 +123,16 @@
 
 각 항목 끝의 `[필요: ...]`는 폰/에뮬레이터/외부 인프라 의존성.
 
-### A. 전체 매트릭스 fresh 재검증
-- 트리거: "전체 폰 다시", "모든 포맷 검증", "전체 PASS로 확인"
+### A. 이번 전체 매트릭스 수정분 커밋
+- 트리거: "커밋해", "현재 상태 저장", "최종 검증분 커밋"
+- 스코프: 5~10분.
+- 이번 세션의 A/C gap 룰 문서, analyzer, landscape layout, matrix stale-capture fix, tests/report/memory 변경을 선별 stage 후 커밋한다. 2026-05-28 최신 evidence(`android-device-matrix-analysis.md`, `android-device-matrix-report.md`, `android-device-matrix-runlog.json`, 관련 PNG/meta/uidump`)를 포함할지 사용자 의도에 맞춰 확인한다. untracked evidence 대량 파일과 `.claude/*`는 요청 없으면 제외한다.
+- [필요: git만]
+
+### B. 전체 매트릭스 재검증 반복
+- 트리거: "한 번 더 전체", "최종 전 재검증", "다시 전체 PASS 확인"
 - 스코프: 30~40분.
-- 이번 세션은 `zfold7_inner_split` + `tab_s9_tablet` subset만 최신 코드로 재캡처했다. `android-device-matrix-analysis.md`에는 이전 일반폰 landscape numeric rows가 병합돼 `overall=FAIL`로 남아 있을 수 있다. 전체 PASS 리포트가 필요하면 전체 matrix를 새로 돌린다.
+- 이미 2026-05-28 11:49 전체 PASS가 있다. C#/XAML을 더 고치면 먼저 Debug x64 APK를 명시 재빌드하고 SHA-256을 확인한 뒤 `Capture-AndroidDeviceMatrix.ps1 -IncludeBaseline`을 다시 실행한다.
 - [필요: AVD 매트릭스 전체]
 
 ### A0. 수정 후 실기기 baseline 재갱신
@@ -110,10 +147,10 @@
 - 세 커밋(`bef5541`, `8d30b18`, `89df348`)을 origin에 push 후 PR description에 메모리 흡수 의도 + baseline 갱신 + 4슬롯 S22 비교 + 8 AVD 매트릭스 회귀 검증 요약을 담는다.
 - [필요: github 접근만]
 
-### C. 남은 dp 상수 재검토
-- 트리거: "남은 상수도 비율대로", "S22UltraSizing 다음 단계", "전체 비율 정책 정리"
-- 스코프: 중간~길게 (분석 + 결정 + 검증).
-- 이번 세션에서 toolbar는 `ScaleY` 기준값으로 이동했다. 다음에는 `PortraitScientificDisplayHeightDp`, `MinimumKeyHeightDp`, `LcdResultMinimumPaddingDp` 같은 남은 상수가 어떤 것은 유지되어야 하고 어떤 것은 scaling 대상인지 항목별로 분류한다. 고정해야 하는 시각 굵기/radius/text glyph와 좌표/영역 scale을 섞지 않는 것이 핵심이다.
+### C. ThemeService 테스트 3건 정리
+- 트리거: "테스트 다 그린으로", "ThemeServiceStartupTests 고쳐"
+- 스코프: 별도 조사 필요.
+- 전체 `dotnet test`에서 남은 실패 3건은 이번 Android scale 작업과 직접 관련 없는 `ScientificCalculator.Mobile.Tests.Services.ThemeServiceStartupTests`다. `ThemeService.Android.cs` 존재 기대와 `ApplyPlatformSystemBars(CurrentTheme)`, `EnsureThemeApplied(theme, forceReplace: true)` 호출 기대가 현재 코드와 맞지 않는다.
 - [필요: 코드 분석만, 폰 불필요]
 
 ### D. ce-compound 학습 캡처
@@ -130,6 +167,11 @@
 
 ## 컨텍스트 / 유의 사항
 
+- C#/XAML 수정 후 matrix를 돌릴 때 기존 APK가 재사용될 수 있다. 반드시 Debug x64 APK를 명시 빌드하고 `Get-FileHash`로 SHA-256을 확인한 뒤 캡처한다.
+- matrix 내부에서 `Deploy-AndCapture.ps1`를 호출할 때는 반드시 `-DeviceSerial $serial`을 넘긴다. 다중 emulator가 잠시 남는 Fold/Tablet 구간에서 이 인자가 빠지면 캡처가 실패하고 같은 날짜 폴더의 오래된 PNG를 주워 stale FAIL/WARN을 만들 수 있다.
+- A/C gap 판정은 LCD 안쪽 유리/텍스트가 아니라 LCD 외곽 패널 기준, 버튼 shadow가 아니라 버튼 본체 기준이다. 최신 analyzer의 `A/C gap` 컬럼이 `WARN`/`FAIL`이면 PNG 눈대중으로 PASS라고 보고하지 않는다.
+- 최신 2026-05-28 전체 matrix는 S22 locked baseline을 덮어쓰지 않았다. 전체 사이즈 검증을 위한 현재 코드 비교 캡처만 evidence 폴더에 생성했다.
+- portrait row 계산은 `CalculatorContent.Height`가 아니라 `CalculatorContentHost.Height` 같은 부모 host 가용 높이를 기준으로 해야 한다. 20dp 미만 키 높이는 비례 문제가 아니라 레이아웃 붕괴로 본다.
 - "메모리 행을 별도 사이즈로 관리하지 않는다"는 정책이 [docs/agents/emulator-loop.md](emulator-loop.md) 11장에 박혀 있다. 다음에 누가 `PortraitMemoryRowHeightDp` 같은 상수를 만들려고 하면 그 SSOT 라인이 막아준다. 단계 2.1 회귀의 원인 분석도 같은 라인에 있다.
 - Fold inner 세로 캡처는 Android system bar를 뺀 앱 영역에서 `width > height`가 될 수 있다. 이 때문에 단순 `width > height`로 landscape를 켜면 portrait-only Fold inner가 landscape toolbar를 표시한다. 현재는 `MainViewModel.SetViewportSize`에서 큰 화면 near-square ratio를 portrait로 유지한다.
 - Fold/Tablet에서 split 패널을 끄더라도 계산기 폭을 600/720dp로 묶으면 큰 화면 정책 위반이다. 현재는 panel column만 `0`으로 닫고 계산기 shell은 `Fill`로 둔다.
@@ -171,3 +213,15 @@
 (updated: 2026-05-27, by Codex, commit pending — 실기기 세로 파손 재확인: `SCI` toolbar 행이 126px→166px으로 커진 것이 직접 원인. 현재 갱신 baseline은 최종 승인 기준으로 쓰면 안 됨)
 (updated: 2026-05-27, by Codex, commit pending — 실기기 회전 회귀 캡처 저장: `galaxy-portrait-after-landscape-regression-190822-current.png`. 가로→세로 복귀 후 버튼 row가 얇게 찌그러지고 하단이 크게 비는 중대 버그)
 (updated: 2026-05-27, by Codex, commit pending — 회전 복귀 찌그러짐 수정: portrait content height guard + delayed retry 추가, 테스트 57/57 PASS, 갤럭시 최신 APK 설치 및 `galaxy-fix-after-forced-portrait-return-191604-current.png`에서 찌그러짐 해소 확인)
+(updated: 2026-05-27, by Codex, commit pending — 전체 모델 matrix 정밀 재검증 중 초기 portrait Basic 버튼 붕괴를 발견/수정. Debug x64 APK 명시 재빌드 후 전체 matrix 32/32 지원 캡처 PASS, 최종 리포트 `all-model-final-verification-2241.md` 작성)
+(updated: 2026-05-28, by Codex, commit pending — `docs/quality/ui-evidence/2026-05-27/`에서 마지막 전체 매트릭스 캡처 세트만 남기고 이전 중간 캡처/분석/백업 디렉터리 삭제. 남은 파일 101개, 하위 디렉터리 0개)
+(updated: 2026-05-28, by Codex, commit pending — lowend landscape 두 PNG 분석: 자동 PASS이나 모든 요소가 S22 baseline X/Y PNG scale로 적용된 것은 아님. LCD/button/border/gap 중 일부는 fixed dp/star grid이며 LCD border thickness도 현재 `min(scaleX, scaleY)` 적용이 아님)
+(updated: 2026-05-28, by Codex, commit pending — 사용자 확정에 따라 Android scale 룰 변경: 계산기 외곽/LCD/버튼 테두리와 divider 선 굵기는 고정값이 아니라 `scaleUniform = min(scaleX, scaleY)` 등방 스케일 필수. `AGENTS.md`/`CLAUDE.md`/SSOT/양쪽 스킬 갱신 완료)
+(updated: 2026-05-28, by Codex, commit pending — 사용자 정정에 따라 Android font scale 룰 변경: LCD/버튼/toolbar 컨트롤 크기에 비례해 폰트 크기도 증감해야 함. glyph 가로 찌그러짐은 금지, width clamp는 clipping 방지 예외)
+(updated: 2026-05-28, by Codex, commit pending — scale/font/border 구현 후 Debug x64 APK 명시 빌드, 전체 Android device matrix 재캡처 완료. `2026-05-28T11:49` 자동 분석 기준 지원 캡처 32개 PASS, 정책상 미지원 8개, WARN/FAIL/누락 0)
+(updated: 2026-05-28, by Codex, commit pending — A/C gap 강제 룰 문서/스킬/자동 게이트 추가, landscape gap 구조 수정, stale capture 방지 `-DeviceSerial` 및 AVD 이름 기반 serial 선택 패치, final 전체 matrix `2026-05-28T18:07` Overall PASS)
+(updated: 2026-05-28, by Codex, commit pending — 사용자 요청으로 `docs/quality/ui-evidence/2026-05-28/`의 PNG를 final runlog 기준 최신 32장만 남기고 이전 PNG 266장 삭제. meta/json/xml/report는 유지)
+(updated: 2026-05-28, by Codex, commit pending — 사용자 지적으로 `device-zfold7-inner-split-basic-180125-current.png`의 Fold inner 버튼 라벨 clipping을 발견. 이전 matrix `Overall: PASS` 최종 승인 보고는 철회해야 하며, 스킬/SSOT/메모리에 "Overall PASS는 최종 승인 아님, 원본 PNG high-risk visual inspection 및 button label clipping FAIL" 룰 추가)
+(updated: 2026-05-28, by Codex, commit pending — 사용자 요청으로 Android evidence PNG 정리 룰 추가: 최종 보고 전 최신 `android-device-matrix-runlog.json`이 참조하는 PNG만 남기고 같은 날짜 중간 PNG는 삭제. meta/json/xml/report는 기본 보존)
+(updated: 2026-05-28, by Codex, commit pending — Fold inner 버튼 라벨 clipping 수정: portrait 실제 button row height를 ViewModel에 전달하고 portrait 버튼/toolbar/scientific 폰트를 row height × 0.62로 clamp. targeted tests 87/87 PASS, Debug x64 build PASS, `zfold7_inner_split` subset 재캡처 PASS. 새 PNG `device-zfold7-inner-split-basic-195853-current.png`, `device-zfold7-inner-split-sci-195909-current.png` 원본 눈검사에서 라벨 잘림 해소 확인)
+(updated: 2026-05-29, by Codex, commit bcece9e — 모델 호환성 베타 마감: Fold inner 라벨 clipping 수정, stroke/font/radius/shadow strict scale 룰 구현/문서화, targeted tests 88/88 PASS, evidence PNG 최신 32장 유지)

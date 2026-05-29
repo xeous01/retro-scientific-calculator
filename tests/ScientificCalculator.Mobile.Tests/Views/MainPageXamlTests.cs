@@ -32,13 +32,13 @@ public sealed class MainPageXamlTests
         AssertVisualStateSetter(document, "Landscape", "CalculatorContent", "ColumnDefinitions", "*");
         AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "Grid.Column", "0");
         AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "WidthRequest", "-1");
-        AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "HeightRequest", "120");
+        AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "HeightRequest", "{Binding LandscapeDisplayHeight}");
         AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "HorizontalOptions", "Fill");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdContent", "RowDefinitions", "*,1,1.15*");
         AssertVisualStateSetter(document, "LcdLandscape", "ExpressionEntry", "Grid.Row", "0");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdDivider", "Grid.Row", "1");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Grid.Row", "2");
-        AssertVisualStateSetter(document, "LcdLandscape", "ExpressionEntry", "Entry.FontSize", "22");
+        AssertVisualStateHasNoSetter(document, "LcdLandscape", "ExpressionEntry", "Entry.FontSize");
         AssertVisualStateSetter(document, "LcdLandscape", "ExpressionEntry", "Entry.Margin", "0,0,56,0");
         AssertVisualStateHasNoSetter(document, "LcdLandscape", "LcdResultLabel", "Label.FontSize");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.VerticalTextAlignment", "Start");
@@ -66,7 +66,7 @@ public sealed class MainPageXamlTests
         Assert.Equal("False", GetAttribute(landscapeFunctionPanel, "IsVisible"));
         Assert.Equal("{Binding IsLandscapeBasicMode}", GetAttribute(basicKeypad, "IsVisible"));
         Assert.Equal(18, GetAttribute(basicKeypad, "ColumnDefinitions").Split(',').Length);
-        Assert.Equal("6,*,6,*,6,*,6,*,6,*", GetAttribute(basicKeypad, "RowDefinitions"));
+        Assert.Equal("0,*,6,*,6,*,6,*,6,*", GetAttribute(basicKeypad, "RowDefinitions"));
         Assert.Equal("*,6,*", GetAttribute(scientificTopRows, "RowDefinitions"));
         Assert.Equal("0", GetAttribute(scientificTopRows, "RowSpacing"));
         Assert.Equal(9, GetAttribute(scientificTopRows, "ColumnDefinitions").Split(',').Length);
@@ -160,11 +160,10 @@ public sealed class MainPageXamlTests
         Assert.Equal("*", GetAttribute(FindNamedElement(document, "CalculatorKeypadRow"), "Height"));
 
         // 2026-05-26: 메모리 행을 KeypadGrid Row 0으로 흡수. CalculatorContent의 메모리 슬롯(이전 40dp) 제거.
-        AssertVisualStateSetter(document, "Portrait", "DisplayPanel", "HeightRequest", "208");
-        AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "HeightRequest", "120");
+        AssertVisualStateSetter(document, "Portrait", "DisplayPanel", "HeightRequest", "{Binding PortraitDisplayHeight}");
+        AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "HeightRequest", "{Binding LandscapeDisplayHeight}");
 
-        // 2026-05-25 baseline: DisplayPanel은 MaximumHeightRequest 명시 없이 VSM Portrait/Landscape 의
-        // HeightRequest setter(208 / 120)만으로 높이 클램프를 수행한다. 별도 MaximumHeightRequest 가드는 없다.
+        // DisplayPanel은 MaximumHeightRequest 없이 S22 기준 높이에 화면 ScaleY를 곱한 HeightRequest로만 높이를 정한다.
         var displayPanel = FindNamedElement(document, "DisplayPanel");
         Assert.Null(GetOptionalAttribute(displayPanel, "MaximumHeightRequest"));
     }
@@ -208,6 +207,11 @@ public sealed class MainPageXamlTests
             "Toolbar_Hist_BasicLandscape",
             "Toolbar_Memo_BasicLandscape",
             "Toolbar_Set_BasicLandscape",
+            "Toolbar_Sci_ScientificLandscape",
+            "Toolbar_Deg_ScientificLandscape",
+            "Toolbar_Hist_ScientificLandscape",
+            "Toolbar_Memo_ScientificLandscape",
+            "Toolbar_Set_ScientificLandscape",
         })
         {
             var button = FindByAutomationId(document, automationId);
@@ -233,7 +237,7 @@ public sealed class MainPageXamlTests
         }
 
         var basicGrid = FindNamedElement(document, "LandscapeBasicKeypadGrid");
-        Assert.Equal("6,*,6,*,6,*,6,*,6,*", GetAttribute(basicGrid, "RowDefinitions"));
+        Assert.Equal("0,*,6,*,6,*,6,*,6,*", GetAttribute(basicGrid, "RowDefinitions"));
     }
 
     [Fact]
@@ -298,8 +302,8 @@ public sealed class MainPageXamlTests
 
         Assert.Equal("{Binding IsLandscapeBasicMode}", GetAttribute(basicKeypad, "IsVisible"));
         Assert.Equal("{Binding IsLandscapeScientificMode}", GetAttribute(scientificKeypad, "IsVisible"));
-        Assert.Equal("6,*,6,*,6,*,6,*,6,*", GetAttribute(basicKeypad, "RowDefinitions"));
-        Assert.Equal("6,2*,6,*,6,*,6,*", GetAttribute(scientificKeypad, "RowDefinitions"));
+        Assert.Equal("0,*,6,*,6,*,6,*,6,*", GetAttribute(basicKeypad, "RowDefinitions"));
+        Assert.Equal("0,2*,6,*,6,*,6,*", GetAttribute(scientificKeypad, "RowDefinitions"));
         Assert.Equal(18, GetAttribute(basicKeypad, "ColumnDefinitions").Split(',').Length);
         Assert.Equal("*,6,*", GetAttribute(scientificTopRows, "RowDefinitions"));
         Assert.Equal("*,6,*,6,*", GetAttribute(scientificMainRows, "RowDefinitions"));
@@ -543,17 +547,17 @@ public sealed class MainPageXamlTests
 
         AssertVisualStateSetter(document, "PortraitSecondOff", "Key_Second", "Button.Background", "{DynamicResource SecondModeKeyBrush}");
         AssertVisualStateSetter(document, "PortraitSecondOff", "Key_Second", "Button.BorderColor", "{DynamicResource ScientificKey}");
-        AssertVisualStateSetter(document, "PortraitSecondOff", "Key_Second", "Button.BorderWidth", "1.4");
+        AssertVisualStateSetter(document, "PortraitSecondOff", "Key_Second", "Button.BorderWidth", "{Binding ActiveSecondModeBorderWidth}");
         AssertVisualStateSetter(document, "PortraitSecondOn", "Key_Second", "Button.Background", "{DynamicResource ClassicToolbarKeyBrush}");
         AssertVisualStateSetter(document, "PortraitSecondOn", "Key_Second", "Button.BorderColor", "{DynamicResource ButtonTextLight}");
-        AssertVisualStateSetter(document, "PortraitSecondOn", "Key_Second", "Button.BorderWidth", "2.2");
+        AssertVisualStateSetter(document, "PortraitSecondOn", "Key_Second", "Button.BorderWidth", "{Binding InactiveSecondModeBorderWidth}");
 
         AssertVisualStateSetter(document, "LandscapeSecondOff", "Key_Second_Landscape", "Button.Background", "{DynamicResource SecondModeKeyBrush}");
         AssertVisualStateSetter(document, "LandscapeSecondOff", "Key_Second_Landscape", "Button.BorderColor", "{DynamicResource ScientificKey}");
-        AssertVisualStateSetter(document, "LandscapeSecondOff", "Key_Second_Landscape", "Button.BorderWidth", "1.4");
+        AssertVisualStateSetter(document, "LandscapeSecondOff", "Key_Second_Landscape", "Button.BorderWidth", "{Binding ActiveSecondModeBorderWidth}");
         AssertVisualStateSetter(document, "LandscapeSecondOn", "Key_Second_Landscape", "Button.Background", "{DynamicResource ClassicToolbarKeyBrush}");
         AssertVisualStateSetter(document, "LandscapeSecondOn", "Key_Second_Landscape", "Button.BorderColor", "{DynamicResource ButtonTextLight}");
-        AssertVisualStateSetter(document, "LandscapeSecondOn", "Key_Second_Landscape", "Button.BorderWidth", "2.2");
+        AssertVisualStateSetter(document, "LandscapeSecondOn", "Key_Second_Landscape", "Button.BorderWidth", "{Binding InactiveSecondModeBorderWidth}");
     }
 
     [Fact]
@@ -807,6 +811,11 @@ public sealed class MainPageXamlTests
                 "{Binding PortraitToolbarSetFontSize}",
                 "{Binding LandscapeToolbarFontSize}",
                 "{Binding LandscapeTopFunctionFontSize}",
+                "{Binding KeyActionFontSize}",
+                "{Binding PortraitScientificKeyFontSize}",
+                "{Binding PortraitScientificFactorialFontSize}",
+                "{Binding LandscapeKeySmallFunctionFontSize}",
+                "{Binding LandscapeScientificKeyFontSize}",
             });
             return;
         }

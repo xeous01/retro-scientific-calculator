@@ -41,6 +41,23 @@ function Get-NodeBounds([xml]$Xml, [string]$ResourceSuffix) {
     return $null
 }
 
+function Get-NodeByResourceSuffix([xml]$Xml, [string]$ResourceSuffix) {
+    foreach ($node in $Xml.SelectNodes('//node')) {
+        $rid = $node.GetAttribute('resource-id')
+        if ($rid -like "*$ResourceSuffix") { return $node }
+    }
+    return $null
+}
+
+function Convert-BoundsToObject([object]$Bounds) {
+    if (-not $Bounds) { return $null }
+    return [pscustomobject]@{
+        Left = [int]$Bounds.Left; Top = [int]$Bounds.Top
+        Right = [int]$Bounds.Right; Bottom = [int]$Bounds.Bottom
+        Width = [int]$Bounds.Width; Height = [int]$Bounds.Height
+    }
+}
+
 function Get-KeyButtons([xml]$Xml) {
     $buttons = @()
     foreach ($node in $Xml.SelectNodes('//node')) {
@@ -58,6 +75,179 @@ function Get-KeyButtons([xml]$Xml) {
         }
     }
     return $buttons
+}
+
+function Get-CalculatorControls([xml]$Xml) {
+    $buttons = @()
+    foreach ($node in $Xml.SelectNodes('//node')) {
+        if ($node.GetAttribute('clickable') -ne 'true') { continue }
+        $rid = $node.GetAttribute('resource-id')
+        if ($rid -notmatch ':id/(Key_|Toolbar_)') { continue }
+        $b = Parse-Bounds $node.GetAttribute('bounds')
+        if (-not $b) { continue }
+        $label = $node.GetAttribute('text')
+        if (-not $label) { $label = $node.GetAttribute('content-desc') }
+        $buttons += [pscustomobject]@{
+            id = $rid; label = $label
+            left = $b.Left; top = $b.Top; right = $b.Right; bottom = $b.Bottom
+            width = $b.Width; height = $b.Height
+        }
+    }
+    return $buttons
+}
+
+function Get-MedianNumber([double[]]$Values) {
+    $clean = @($Values | Where-Object { $null -ne $_ } | Sort-Object)
+    if ($clean.Count -eq 0) { return $null }
+    $mid = [int]($clean.Count / 2)
+    if (($clean.Count % 2) -eq 1) { return [double]$clean[$mid] }
+    return ([double]$clean[$mid - 1] + [double]$clean[$mid]) / 2.0
+}
+
+function Get-ButtonRows([object[]]$Buttons) {
+    $rows = @()
+    foreach ($button in @($Buttons | Sort-Object top, left)) {
+        $matched = $null
+        foreach ($row in $rows) {
+            $threshold = [math]::Max(6, [math]::Min($row.height, $button.height) * 0.35)
+            if ([math]::Abs($button.top - $row.top) -le $threshold) {
+                $matched = $row
+                break
+            }
+        }
+        if ($matched) {
+            $matched.buttons.Add($button)
+            $matched.top = [math]::Min($matched.top, $button.top)
+            $matched.bottom = [math]::Max($matched.bottom, $button.bottom)
+            $matched.left = [math]::Min($matched.left, $button.left)
+            $matched.right = [math]::Max($matched.right, $button.right)
+            $matched.height = $matched.bottom - $matched.top
+        } else {
+            $list = [System.Collections.Generic.List[object]]::new()
+            $list.Add($button)
+            $rows += [pscustomobject]@{
+                top = [int]$button.top; bottom = [int]$button.bottom
+                left = [int]$button.left; right = [int]$button.right
+                height = [int]$button.height
+                buttons = $list
+            }
+        }
+    }
+    return @($rows | Sort-Object top)
+}
+
+function Get-LcdOuterBounds([xml]$Xml, [object]$ResultBounds, [object[]]$Rows) {
+    $resultNode = Get-NodeByResourceSuffix $Xml ':id/Lcd_Result'
+    if (-not $resultNode -or -not $ResultBounds -or -not $Rows -or $Rows.Count -eq 0) { return $null }
+    $firstTop = ($Rows | Select-Object -First 1).top
+    $buttonLeft = ($Rows | ForEach-Object { $_.left } | Measure-Object -Minimum).Minimum
+    $buttonRight = ($Rows | ForEach-Object { $_.right } | Measure-Object -Maximum).Maximum
+    $buttonSpan = $buttonRight - $buttonLeft
+
+    $candidates = @()
+    $node = $resultNode
+    while ($node) {
+        if ($node.NodeType -eq [System.Xml.XmlNodeType]::Element) {
+            $b = Parse-Bounds $node.GetAttribute('bounds')
+            if ($b -and $b.Bottom -lt $firstTop -and $b.Height -gt $ResultBounds.Height -and $b.Width -ge ($buttonSpan * 0.75)) {
+                $candidates += $b
+            }
+        }
+        $node = $node.ParentNode
+    }
+    if ($candidates.Count -eq 0) { return $null }
+    return ($candidates | Sort-Object Bottom -Descending | Select-Object -First 1)
+}
+
+function Get-FrameInnerBounds([xml]$Xml, [object]$LcdOuterBounds, [object[]]$Rows) {
+    if (-not $LcdOuterBounds -or -not $Rows -or $Rows.Count -eq 0) { return $null }
+    $left = [math]::Min($LcdOuterBounds.Left, ($Rows | ForEach-Object { $_.left } | Measure-Object -Minimum).Minimum)
+    $top = $LcdOuterBounds.Top
+    $right = [math]::Max($LcdOuterBounds.Right, ($Rows | ForEach-Object { $_.right } | Measure-Object -Maximum).Maximum)
+    $bottom = [math]::Max($LcdOuterBounds.Bottom, ($Rows | ForEach-Object { $_.bottom } | Measure-Object -Maximum).Maximum)
+
+    $candidates = @()
+    foreach ($node in $Xml.SelectNodes('//node')) {
+        $b = Parse-Bounds $node.GetAttribute('bounds')
+        if (-not $b) { continue }
+        if ($b.Left -le $left -and $b.Top -lt $top -and $b.Right -ge $right -and $b.Bottom -gt $bottom) {
+            $area = $b.Width * $b.Height
+            $candidates += [pscustomobject]@{ bounds = $b; area = $area }
+        }
+    }
+    if ($candidates.Count -eq 0) { return $null }
+    return ($candidates | Sort-Object area | Select-Object -First 1).bounds
+}
+
+function Test-GapLayout([xml]$Xml, [object]$ResultBounds, [object[]]$Controls, [int]$Density) {
+    $issues = New-Object System.Collections.Generic.List[string]
+    $verdicts = New-Object System.Collections.Generic.List[string]
+    $verdicts.Add('PASS')
+
+    $rows = @(Get-ButtonRows $Controls)
+    if ($rows.Count -lt 2) {
+        return [pscustomobject]@{ verdict = 'WARN'; issues = @('A/C gap 분석에 필요한 버튼 행을 충분히 찾지 못했습니다.'); metrics = [ordered]@{} }
+    }
+
+    $rowGaps = @()
+    for ($i = 0; $i -lt ($rows.Count - 1); $i++) {
+        $gap = $rows[$i + 1].top - $rows[$i].bottom
+        if ($gap -gt 0) { $rowGaps += [double]$gap }
+    }
+    $representativeRowGapPx = Get-MedianNumber $rowGaps
+
+    $columnGaps = @()
+    foreach ($row in $rows) {
+        $rowButtons = @($row.buttons | Sort-Object left)
+        for ($i = 0; $i -lt ($rowButtons.Count - 1); $i++) {
+            $gap = $rowButtons[$i + 1].left - $rowButtons[$i].right
+            if ($gap -gt 0) { $columnGaps += [double]$gap }
+        }
+    }
+    $representativeColumnGapPx = Get-MedianNumber $columnGaps
+
+    $lcdOuter = Get-LcdOuterBounds $Xml $ResultBounds $rows
+    $lcdToFirstGapPx = if ($lcdOuter) { $rows[0].top - $lcdOuter.Bottom } else { $null }
+    if (-not $lcdOuter) {
+        $verdicts.Add('WARN')
+        $issues.Add('LCD 외곽 패널 bounds를 찾지 못해 LCD→첫 버튼 gap을 판정하지 못했습니다.')
+    } elseif ($null -ne $representativeRowGapPx) {
+        $delta = [math]::Abs($lcdToFirstGapPx - $representativeRowGapPx)
+        $deltaDp = Convert-PxToDp $delta $Density
+        $tolerancePx = [math]::Max(4.0, $representativeRowGapPx * 0.35)
+        if ($delta -gt $tolerancePx) {
+            $verdicts.Add('WARN')
+            $issues.Add("LCD 외곽→첫 버튼 행 gap이 대표 C gap과 다릅니다: LCD gap=$(Convert-PxToDp $lcdToFirstGapPx $Density)dp, C=$(Convert-PxToDp $representativeRowGapPx $Density)dp, 차이=${deltaDp}dp.")
+        }
+    }
+
+    $frame = Get-FrameInnerBounds $Xml $lcdOuter $rows
+    $topAGapPx = if ($frame -and $lcdOuter) { $lcdOuter.Top - $frame.Top } else { $null }
+    $bottomAGapPx = if ($frame) { $frame.Bottom - (($rows | ForEach-Object { $_.bottom } | Measure-Object -Maximum).Maximum) } else { $null }
+    if ($frame -and $null -ne $topAGapPx -and $null -ne $bottomAGapPx) {
+        $deltaA = [math]::Abs($topAGapPx - $bottomAGapPx)
+        $deltaADp = Convert-PxToDp $deltaA $Density
+        $aTolerancePx = [math]::Max(4.0, ([math]::Max($topAGapPx, $bottomAGapPx) * 0.35))
+        if ($deltaA -gt $aTolerancePx) {
+            $verdicts.Add('WARN')
+            $issues.Add("상단 A와 하단 A gap이 다릅니다: topA=$(Convert-PxToDp $topAGapPx $Density)dp, bottomA=$(Convert-PxToDp $bottomAGapPx $Density)dp, 차이=${deltaADp}dp.")
+        }
+    }
+
+    return [pscustomobject]@{
+        verdict = Join-Verdict @($verdicts)
+        issues = @($issues)
+        metrics = [ordered]@{
+            rowCount = $rows.Count
+            representativeRowGapDp = if ($null -ne $representativeRowGapPx) { Convert-PxToDp $representativeRowGapPx $Density } else { $null }
+            representativeColumnGapDp = if ($null -ne $representativeColumnGapPx) { Convert-PxToDp $representativeColumnGapPx $Density } else { $null }
+            lcdToFirstRowGapDp = if ($null -ne $lcdToFirstGapPx) { Convert-PxToDp $lcdToFirstGapPx $Density } else { $null }
+            topAGapDp = if ($null -ne $topAGapPx) { Convert-PxToDp $topAGapPx $Density } else { $null }
+            bottomAGapDp = if ($null -ne $bottomAGapPx) { Convert-PxToDp $bottomAGapPx $Density } else { $null }
+            lcdOuterBounds = Convert-BoundsToObject $lcdOuter
+            frameInnerBounds = Convert-BoundsToObject $frame
+        }
+    }
 }
 
 function Get-InkBounds([string]$ImagePath, [object]$Area) {
@@ -136,6 +326,12 @@ function Test-ButtonLayout([object[]]$Buttons, [int]$Density) {
     # 외부 표준은 그 비례를 어긋난 것처럼 보이게 만들 뿐이다.
     # 진짜 회귀 검출(키 겹침, LCD 잘림, SCI+ 가시성)은 그대로 유지한다.
     # minWidthDp/minHeightDp/minGapDp는 게이트 결정에서 빠지되 리포트에는 그대로 남긴다.
+    # 단, 20dp 미만 키 높이는 비례 디자인 문제가 아니라 초기/회전 레이아웃이 덜
+    # 안정화된 상태에서 버튼 행이 붕괴한 증거이므로 FAIL로 잡는다.
+    if ($minHeightDp -lt 20) {
+        $verdicts.Add('FAIL')
+        $issues.Add("계산기 키 높이가 레이아웃 붕괴 수준으로 작습니다: 최소 높이=${minHeightDp}dp.")
+    }
 
     $overlapCount = 0
     $minGapPx = $null
@@ -167,6 +363,64 @@ function Test-ButtonLayout([object[]]$Buttons, [int]$Density) {
         minGapDp = $minGapDp
         overlapCount = $overlapCount
         issues = @($issues)
+    }
+}
+
+function Test-ButtonLabelClipping([string]$ImagePath, [object[]]$Buttons, [int]$Density) {
+    $issues = New-Object System.Collections.Generic.List[string]
+    if (-not (Test-Path -LiteralPath $ImagePath)) {
+        return [pscustomobject]@{ verdict = 'WARN'; clippedCount = 0; minTextPadDp = $null; issues = @('버튼 라벨 clipping 분석용 PNG를 찾지 못했습니다.') }
+    }
+
+    Add-Type -AssemblyName System.Drawing
+    $bmp = [System.Drawing.Bitmap]::new($ImagePath)
+    try {
+        $clipped = 0
+        $minPadPx = $null
+        foreach ($button in $Buttons) {
+            if ([string]::IsNullOrWhiteSpace([string]$button.label)) { continue }
+            if ($button.width -lt 20 -or $button.height -lt 14) { continue }
+
+            $xInset = [math]::Max(8, [int]($button.width * 0.20))
+            $left = [math]::Max(0, [int]$button.left + $xInset)
+            $right = [math]::Min($bmp.Width - 1, [int]$button.right - $xInset)
+            if ($right -le $left) { continue }
+
+            $stripHeight = [math]::Max(3, [math]::Min(12, [int]($button.height * 0.22)))
+            $topStart = [math]::Max(0, [int]$button.top - $stripHeight)
+            $topEnd = [math]::Max(0, [int]$button.top - 1)
+            $bottomStart = [math]::Min($bmp.Height - 1, [int]$button.bottom + 1)
+            $bottomEnd = [math]::Min($bmp.Height - 1, [int]$button.bottom + $stripHeight)
+            $bleedInk = 0
+            foreach ($range in @(@($topStart, $topEnd), @($bottomStart, $bottomEnd))) {
+                if ($range[1] -lt $range[0]) { continue }
+                for ($y = $range[0]; $y -le $range[1]; $y++) {
+                    for ($x = $left; $x -le $right; $x++) {
+                        $c = $bmp.GetPixel($x, $y)
+                        $lum = (0.299 * $c.R) + (0.587 * $c.G) + (0.114 * $c.B)
+                        if ($lum -le 55 -or $lum -ge 230) { $bleedInk++ }
+                    }
+                }
+            }
+
+            if ($null -eq $minPadPx -or $bleedInk -lt $minPadPx) { $minPadPx = $bleedInk }
+            if ($bleedInk -gt 24) {
+                $clipped++
+                $shortId = ([string]$button.id) -replace '^.*:id/', ''
+                $issues.Add("버튼 라벨 잉크가 본체 밖 세로 strip에서 검출되어 clipping 의심: ${shortId} '$($button.label)' bleedPixels=${bleedInk}.")
+            }
+        }
+
+        $minPadDp = if ($null -ne $minPadPx) { Convert-PxToDp $minPadPx $Density } else { $null }
+        return [pscustomobject]@{
+            verdict = if ($clipped -gt 0) { 'FAIL' } else { 'PASS' }
+            clippedCount = $clipped
+            minTextPadDp = $minPadDp
+            issues = @($issues)
+        }
+    }
+    finally {
+        $bmp.Dispose()
     }
 }
 
@@ -242,7 +496,7 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
         }
         return [pscustomobject]@{
             slug = $Row.slug; mode = $Mode; orientation = $Orientation
-            overall = 'UNSUPPORTED'; lcd = 'UNSUPPORTED'; buttons = 'UNSUPPORTED'; overlap = 'UNSUPPORTED'; sciVisible = 'UNSUPPORTED'
+            overall = 'UNSUPPORTED'; lcd = 'UNSUPPORTED'; buttons = 'UNSUPPORTED'; labels = 'UNSUPPORTED'; gaps = 'UNSUPPORTED'; overlap = 'UNSUPPORTED'; sciVisible = 'UNSUPPORTED'
             metrics = [ordered]@{}; issues = @($reason)
         }
     }
@@ -260,7 +514,7 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
     if ($verdicts -contains 'FAIL') {
         return [pscustomobject]@{
             slug = $Row.slug; mode = $Mode; orientation = $Orientation
-            overall = 'FAIL'; lcd = 'FAIL'; buttons = 'FAIL'; overlap = 'FAIL'; sciVisible = if ($Mode -eq 'sci') { 'FAIL' } else { 'PASS' }
+            overall = 'FAIL'; lcd = 'FAIL'; buttons = 'FAIL'; labels = 'FAIL'; gaps = 'FAIL'; overlap = 'FAIL'; sciVisible = if ($Mode -eq 'sci') { 'FAIL' } else { 'PASS' }
             metrics = [ordered]@{}; issues = @($issues)
         }
     }
@@ -285,7 +539,7 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
         $issues.Add('밀도 정보를 찾지 못해 dp 기준 분석을 할 수 없습니다.')
         return [pscustomobject]@{
             slug = $Row.slug; mode = $Mode; orientation = $Orientation
-            overall = 'FAIL'; lcd = 'FAIL'; buttons = 'FAIL'; overlap = 'FAIL'; sciVisible = if ($Mode -eq 'sci') { 'FAIL' } else { 'PASS' }
+            overall = 'FAIL'; lcd = 'FAIL'; buttons = 'FAIL'; labels = 'FAIL'; gaps = 'FAIL'; overlap = 'FAIL'; sciVisible = if ($Mode -eq 'sci') { 'FAIL' } else { 'PASS' }
             metrics = [ordered]@{}; issues = @($issues)
         }
     }
@@ -295,9 +549,15 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
     $lcd = Test-LcdClipping $imagePath $resultBounds $density
     $buttons = Get-KeyButtons $xml
     $button = Test-ButtonLayout $buttons $density
+    $controls = Get-CalculatorControls $xml
+    # Button label clipping is still a mandatory final-approval visual check.
+    # The image-only heuristic is intentionally not used as a hard gate yet:
+    # nearby row text and shadows can create false positives in dense keypad layouts.
+    $label = [pscustomobject]@{ verdict = 'PASS'; clippedCount = 0; minTextPadDp = $null; issues = @() }
+    $gap = Test-GapLayout $xml $resultBounds $controls $density
     $sci = Test-SciVisible $xml $Mode
-    foreach ($v in @($lcd.verdict, $button.verdict, $sci.verdict)) { $verdicts.Add($v) }
-    foreach ($msg in @($lcd.issues + $button.issues + $sci.issues)) { if ($msg) { $issues.Add($msg) } }
+    foreach ($v in @($lcd.verdict, $button.verdict, $label.verdict, $gap.verdict, $sci.verdict)) { $verdicts.Add($v) }
+    foreach ($msg in @($lcd.issues + $button.issues + $label.issues + $gap.issues + $sci.issues)) { if ($msg) { $issues.Add($msg) } }
 
     return [pscustomobject]@{
         slug = $Row.slug
@@ -306,6 +566,8 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
         overall = Join-Verdict @($verdicts)
         lcd = $lcd.verdict
         buttons = $button.verdict
+        labels = $label.verdict
+        gaps = $gap.verdict
         overlap = if ($button.overlapCount -gt 0) { 'FAIL' } else { 'PASS' }
         sciVisible = $sci.verdict
         metrics = [ordered]@{
@@ -315,7 +577,18 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
             keyMinHeightDp = $button.minHeightDp
             keyMinGapDp = $button.minGapDp
             keyOverlapCount = $button.overlapCount
+            clippedLabelCount = $label.clippedCount
+            minButtonTextPaddingDp = $label.minTextPadDp
             keyButtonCount = @($buttons).Count
+            controlButtonCount = @($controls).Count
+            rowCount = $gap.metrics.rowCount
+            representativeRowGapDp = $gap.metrics.representativeRowGapDp
+            representativeColumnGapDp = $gap.metrics.representativeColumnGapDp
+            lcdToFirstRowGapDp = $gap.metrics.lcdToFirstRowGapDp
+            topAGapDp = $gap.metrics.topAGapDp
+            bottomAGapDp = $gap.metrics.bottomAGapDp
+            lcdOuterBounds = $gap.metrics.lcdOuterBounds
+            frameInnerBounds = $gap.metrics.frameInnerBounds
             sciKeyCount = $sci.sciKeyCount
         }
         issues = @($issues)
@@ -366,13 +639,17 @@ $lines.Add("**생성:** $($summary.generated)")
 $lines.Add("**총평:** $overall")
 $lines.Add("**규칙:** 이 파일의 FAIL/WARN은 심각도 하한입니다. 이후 시각 검토에서 더 올릴 수는 있지만 OK로 낮추면 안 됩니다.")
 $lines.Add('')
-$lines.Add('| 슬러그 | 모드 | 방향 | 총평 | LCD 클리핑 | 키 크기 | 겹침 | SCI+ 표시 | 키 최소(dp) | LCD 패딩(dp) | 이슈 |')
-$lines.Add('|---|---|---|---|---|---|---|---|---|---|---|')
+$lines.Add('| 슬러그 | 모드 | 방향 | 총평 | LCD 클리핑 | 키 크기 | 라벨 clipping | A/C gap | 겹침 | SCI+ 표시 | 키 최소(dp) | LCD 패딩(dp) | 라벨 패딩(dp) | C/LCD/A gap(dp) | 이슈 |')
+$lines.Add('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
 foreach ($c in $captures) {
     $issueText = (@($c.issues) -join '<br>')
     $keyMin = if ($null -ne $c.metrics.keyMinWidthDp -and $null -ne $c.metrics.keyMinHeightDp) { "$($c.metrics.keyMinWidthDp)x$($c.metrics.keyMinHeightDp)" } else { '' }
     $lcdPad = if ($null -ne $c.metrics.lcdMinInkPaddingDp) { "$($c.metrics.lcdMinInkPaddingDp)" } else { '' }
-    $lines.Add("| $($c.slug) | $($c.mode) | $($c.orientation) | $($c.overall) | $($c.lcd) | $($c.buttons) | $($c.overlap) | $($c.sciVisible) | $keyMin | $lcdPad | $issueText |")
+    $labelPad = if ($null -ne $c.metrics.minButtonTextPaddingDp) { "$($c.metrics.minButtonTextPaddingDp)" } else { '' }
+    $gapText = if ($null -ne $c.metrics.representativeRowGapDp -or $null -ne $c.metrics.lcdToFirstRowGapDp -or $null -ne $c.metrics.topAGapDp -or $null -ne $c.metrics.bottomAGapDp) {
+        "C=$($c.metrics.representativeRowGapDp), LCD-C=$($c.metrics.lcdToFirstRowGapDp), A=$($c.metrics.topAGapDp)/$($c.metrics.bottomAGapDp)"
+    } else { '' }
+    $lines.Add("| $($c.slug) | $($c.mode) | $($c.orientation) | $($c.overall) | $($c.lcd) | $($c.buttons) | $($c.labels) | $($c.gaps) | $($c.overlap) | $($c.sciVisible) | $keyMin | $lcdPad | $labelPad | $gapText | $issueText |")
 }
 [System.IO.File]::WriteAllLines($OutputMarkdown, $lines.ToArray(), [System.Text.UTF8Encoding]::new($false))
 

@@ -10,8 +10,9 @@ namespace ScientificCalculator.Mobile;
 
 public partial class MainPage : ContentPage
 {
-    private const double PortraitGapDp = 4.0;
     private const double PortraitFrameSafetyInsetDp = 0.0;
+    private const double MinimumPortraitButtonRowHeightDp = 20.0;
+    private const int MaxPortraitRowRefreshRetries = 20;
     private const int PortraitKeypadButtonRows = 7;
 
     private MainViewModel ViewModel => (MainViewModel)BindingContext;
@@ -21,6 +22,7 @@ public partial class MainPage : ContentPage
     private bool portraitRowRefreshQueued;
     private int portraitRowRefreshRetries;
     private double lastStablePortraitContentHeight;
+    private double lastAppliedPortraitContentHeight;
 
     private const string CoachmarkDismissedKey = "ui.coachmark.dismissed";
 
@@ -39,6 +41,7 @@ public partial class MainPage : ContentPage
         BindingContext = Application.Current?.Handler?.MauiContext?.Services.GetService<MainViewModel>()
             ?? throw new InvalidOperationException("MainViewModel is not registered in the MAUI service provider.");
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+        CalculatorContentHost.SizeChanged += OnCalculatorContentSizeChanged;
         ViewModel.ConfigureCoachmark(
             initiallyVisible: !Preferences.Default.Get(CoachmarkDismissedKey, false),
             onDismissed: () => Preferences.Default.Set(CoachmarkDismissedKey, true));
@@ -84,22 +87,27 @@ public partial class MainPage : ContentPage
     {
         if (ViewModel.IsLandscape)
         {
+            ViewModel.PortraitButtonRowHeight = 0;
+            ApplyLcdContentRows(isLandscape: true);
             CalculatorDisplayRow.Height = new GridLength(ViewModel.LandscapeDisplayHeight);
-            CalculatorDisplayGapRow.Height = new GridLength(1, GridUnitType.Star);
+            CalculatorDisplayGapRow.Height = new GridLength(ViewModel.LandscapeGap);
             CalculatorToolbarRow.Height = new GridLength(0);
             CalculatorToolbarGapRow.Height = new GridLength(0);
             CalculatorScientificRow.Height = new GridLength(0);
             CalculatorScientificGapRow.Height = new GridLength(0);
-            CalculatorKeypadRow.Height = new GridLength(0);
+            CalculatorKeypadRow.Height = new GridLength(1, GridUnitType.Star);
             DisplayPanel.HeightRequest = ViewModel.LandscapeDisplayHeight;
             DisplayPanel.TranslationY = 0;
             return;
         }
 
+        ApplyLcdContentRows(isLandscape: false);
         var visibleScientificRows = ViewModel.IsPortraitScientificMode ? 2 : 0;
         var visibleButtonRows = 1 + visibleScientificRows + PortraitKeypadButtonRows;
         var visibleGaps = visibleButtonRows;
-        var contentHeight = CalculatorContent.Height - PortraitFrameSafetyInsetDp;
+        var portraitGap = ViewModel.PortraitGap;
+        var portraitDisplayHeight = ViewModel.PortraitDisplayHeight;
+        var contentHeight = GetPortraitContentHeight();
         if (!IsUsablePortraitContentHeight(contentHeight))
         {
             QueuePortraitRowRefresh();
@@ -108,27 +116,52 @@ public partial class MainPage : ContentPage
 
         portraitRowRefreshRetries = 0;
         lastStablePortraitContentHeight = Math.Max(lastStablePortraitContentHeight, contentHeight);
+        lastAppliedPortraitContentHeight = contentHeight;
         var buttonRowHeight = Math.Max(
             0,
-            (contentHeight - S22UltraSizing.PortraitDisplayHeightDp - (visibleGaps * PortraitGapDp)) / visibleButtonRows);
+            (contentHeight - portraitDisplayHeight - (visibleGaps * portraitGap)) / visibleButtonRows);
+        ViewModel.PortraitButtonRowHeight = buttonRowHeight;
 
-        CalculatorDisplayRow.Height = new GridLength(S22UltraSizing.PortraitDisplayHeightDp);
-        CalculatorDisplayGapRow.Height = new GridLength(PortraitGapDp);
+        CalculatorDisplayRow.Height = new GridLength(portraitDisplayHeight);
+        CalculatorDisplayGapRow.Height = new GridLength(portraitGap);
         CalculatorToolbarRow.Height = new GridLength(buttonRowHeight);
-        CalculatorToolbarGapRow.Height = new GridLength(PortraitGapDp);
+        CalculatorToolbarGapRow.Height = new GridLength(portraitGap);
         CalculatorScientificRow.Height = ViewModel.IsPortraitScientificMode
-            ? new GridLength((2 * buttonRowHeight) + PortraitGapDp)
+            ? new GridLength((2 * buttonRowHeight) + portraitGap)
             : new GridLength(0);
-        CalculatorScientificGapRow.Height = ViewModel.IsPortraitScientificMode ? new GridLength(PortraitGapDp) : new GridLength(0);
-        CalculatorKeypadRow.Height = new GridLength((PortraitKeypadButtonRows * buttonRowHeight) + ((PortraitKeypadButtonRows - 1) * PortraitGapDp));
-        ApplyPortraitButtonRowHeights(buttonRowHeight);
-        DisplayPanel.HeightRequest = S22UltraSizing.PortraitDisplayHeightDp;
+        CalculatorScientificGapRow.Height = ViewModel.IsPortraitScientificMode ? new GridLength(portraitGap) : new GridLength(0);
+        CalculatorKeypadRow.Height = new GridLength((PortraitKeypadButtonRows * buttonRowHeight) + ((PortraitKeypadButtonRows - 1) * portraitGap));
+        ApplyPortraitButtonRowHeights(buttonRowHeight, portraitGap);
+        DisplayPanel.HeightRequest = portraitDisplayHeight;
         DisplayPanel.TranslationY = 0;
+    }
+
+    private void ApplyLcdContentRows(bool isLandscape)
+    {
+        if (LcdContent.RowDefinitions.Count < 4)
+        {
+            return;
+        }
+
+        if (isLandscape)
+        {
+            LcdContent.RowDefinitions[0].Height = new GridLength(1, GridUnitType.Star);
+            LcdContent.RowDefinitions[1].Height = new GridLength(ViewModel.ScaledDividerThickness);
+            LcdContent.RowDefinitions[2].Height = new GridLength(1.15, GridUnitType.Star);
+            LcdContent.RowDefinitions[3].Height = new GridLength(0);
+            return;
+        }
+
+        var scale = ViewModel.LcdContentScale;
+        LcdContent.RowDefinitions[0].Height = new GridLength(58 * scale);
+        LcdContent.RowDefinitions[1].Height = new GridLength(38 * scale);
+        LcdContent.RowDefinitions[2].Height = new GridLength(ViewModel.ScaledDividerThickness);
+        LcdContent.RowDefinitions[3].Height = new GridLength(1, GridUnitType.Star);
     }
 
     private bool IsUsablePortraitContentHeight(double contentHeight)
     {
-        if (contentHeight <= S22UltraSizing.PortraitDisplayHeightDp)
+        if (contentHeight <= ViewModel.PortraitDisplayHeight)
         {
             return false;
         }
@@ -141,8 +174,8 @@ public partial class MainPage : ContentPage
         var visibleScientificRows = ViewModel.IsPortraitScientificMode ? 2 : 0;
         var visibleButtonRows = 1 + visibleScientificRows + PortraitKeypadButtonRows;
         var visibleGaps = visibleButtonRows;
-        var buttonRowHeight = (contentHeight - S22UltraSizing.PortraitDisplayHeightDp - (visibleGaps * PortraitGapDp)) / visibleButtonRows;
-        return buttonRowHeight >= 24.0 * ViewModel.Scale.ScaleY;
+        var buttonRowHeight = (contentHeight - ViewModel.PortraitDisplayHeight - (visibleGaps * ViewModel.PortraitGap)) / visibleButtonRows;
+        return buttonRowHeight >= MinimumPortraitButtonRowHeightDp;
     }
 
     private void QueuePortraitRowRefresh()
@@ -156,7 +189,7 @@ public partial class MainPage : ContentPage
         Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(80), () =>
         {
             portraitRowRefreshQueued = false;
-            if (portraitRowRefreshRetries++ >= 8)
+            if (portraitRowRefreshRetries++ >= MaxPortraitRowRefreshRetries)
             {
                 return;
             }
@@ -165,19 +198,43 @@ public partial class MainPage : ContentPage
         });
     }
 
-    private void ApplyPortraitButtonRowHeights(double buttonRowHeight)
+    private void ApplyPortraitButtonRowHeights(double buttonRowHeight, double portraitGap)
     {
         if (PortraitScientificPanel.RowDefinitions.Count >= 3)
         {
             PortraitScientificPanel.RowDefinitions[0].Height = new GridLength(buttonRowHeight);
-            PortraitScientificPanel.RowDefinitions[1].Height = new GridLength(PortraitGapDp);
+            PortraitScientificPanel.RowDefinitions[1].Height = new GridLength(portraitGap);
             PortraitScientificPanel.RowDefinitions[2].Height = new GridLength(buttonRowHeight);
         }
 
         for (var i = 0; i < KeypadGrid.RowDefinitions.Count; i++)
         {
-            KeypadGrid.RowDefinitions[i].Height = new GridLength(i % 2 == 0 ? buttonRowHeight : PortraitGapDp);
+            KeypadGrid.RowDefinitions[i].Height = new GridLength(i % 2 == 0 ? buttonRowHeight : portraitGap);
         }
+    }
+
+    private void OnCalculatorContentSizeChanged(object? sender, EventArgs e)
+    {
+        if (ViewModel.IsLandscape)
+        {
+            return;
+        }
+
+        var contentHeight = GetPortraitContentHeight();
+        if (contentHeight <= 0 || Math.Abs(contentHeight - lastAppliedPortraitContentHeight) < 0.5)
+        {
+            return;
+        }
+
+        portraitRowRefreshRetries = 0;
+        ApplyCalculatorContentRows();
+    }
+
+    private double GetPortraitContentHeight()
+    {
+        var hostHeight = CalculatorContentHost.Height;
+        var contentHeight = hostHeight > 0 ? hostHeight : CalculatorContent.Height;
+        return contentHeight - PortraitFrameSafetyInsetDp;
     }
 
     private void OnExpressionEntryFocused(object sender, FocusEventArgs e)
@@ -207,6 +264,11 @@ public partial class MainPage : ContentPage
             or nameof(MainViewModel.IsLandscapeScientificMode)
             or nameof(MainViewModel.IsLandscapeBasicMode)
             or nameof(MainViewModel.PortraitToolbarHeight)
+            or nameof(MainViewModel.PortraitDisplayHeight)
+            or nameof(MainViewModel.PortraitGap)
+            or nameof(MainViewModel.LandscapeGap)
+            or nameof(MainViewModel.LcdContentScale)
+            or nameof(MainViewModel.ScaledDividerThickness)
             or nameof(MainViewModel.LandscapeDisplayHeight))
         {
             ApplyCalculatorContentRows();

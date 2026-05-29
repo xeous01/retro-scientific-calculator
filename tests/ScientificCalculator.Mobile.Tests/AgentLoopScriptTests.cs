@@ -152,6 +152,8 @@ public sealed class AgentLoopScriptTests
         Assert.Contains("if ($rid -like \"*$key*\")", analysisScript, StringComparison.Ordinal);
         Assert.Contains("Get-Content $uidumpPath -Raw -Encoding UTF8", analysisScript, StringComparison.Ordinal);
         Assert.Contains("Get-Content $dumpPath -Raw -Encoding UTF8", captureScript, StringComparison.Ordinal);
+        Assert.Contains("minHeightDp -lt 20", analysisScript, StringComparison.Ordinal);
+        Assert.Contains("레이아웃 붕괴", analysisScript, StringComparison.Ordinal);
     }
 
     [Fact]

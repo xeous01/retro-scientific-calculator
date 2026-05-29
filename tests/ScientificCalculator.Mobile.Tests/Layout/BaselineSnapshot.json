@@ -27,18 +27,8 @@
       "Value": "8"
     },
     {
-      "Name": "CalculatorShell",
-      "Property": "StrokeThickness",
-      "Value": "1"
-    },
-    {
       "Name": "DisplayPanel",
       "Property": "Padding",
-      "Value": "8"
-    },
-    {
-      "Name": "DisplayPanel",
-      "Property": "StrokeThickness",
       "Value": "8"
     },
     {
@@ -48,11 +38,6 @@
     },
     {
       "Name": "Key_Cos",
-      "Property": "FontSize",
-      "Value": "16"
-    },
-    {
-      "Name": "Key_Cos",
       "Property": "HeightRequest",
       "Value": "-1"
     },
@@ -63,18 +48,8 @@
     },
     {
       "Name": "Key_Cos_Landscape",
-      "Property": "FontSize",
-      "Value": "15"
-    },
-    {
-      "Name": "Key_Cos_Landscape",
       "Property": "MinimumHeightRequest",
       "Value": "0"
-    },
-    {
-      "Name": "Key_Ln",
-      "Property": "FontSize",
-      "Value": "16"
     },
     {
       "Name": "Key_Ln",
@@ -88,18 +63,8 @@
     },
     {
       "Name": "Key_Ln_Landscape",
-      "Property": "FontSize",
-      "Value": "15"
-    },
-    {
-      "Name": "Key_Ln_Landscape",
       "Property": "MinimumHeightRequest",
       "Value": "0"
-    },
-    {
-      "Name": "Key_Log",
-      "Property": "FontSize",
-      "Value": "16"
     },
     {
       "Name": "Key_Log",
@@ -113,58 +78,8 @@
     },
     {
       "Name": "Key_Log_Landscape",
-      "Property": "FontSize",
-      "Value": "15"
-    },
-    {
-      "Name": "Key_Log_Landscape",
       "Property": "MinimumHeightRequest",
       "Value": "0"
-    },
-    {
-      "Name": "Key_MAdd",
-      "Property": "FontSize",
-      "Value": "17"
-    },
-    {
-      "Name": "Key_MC",
-      "Property": "FontSize",
-      "Value": "17"
-    },
-    {
-      "Name": "Key_MR",
-      "Property": "FontSize",
-      "Value": "17"
-    },
-    {
-      "Name": "Key_MSub",
-      "Property": "FontSize",
-      "Value": "17"
-    },
-    {
-      "Name": "Key_Parentheses",
-      "Property": "FontSize",
-      "Value": "24"
-    },
-    {
-      "Name": "Key_Pi",
-      "Property": "FontSize",
-      "Value": "24"
-    },
-    {
-      "Name": "Key_Power",
-      "Property": "FontSize",
-      "Value": "24"
-    },
-    {
-      "Name": "Key_Second",
-      "Property": "BorderWidth",
-      "Value": "1.4"
-    },
-    {
-      "Name": "Key_Second",
-      "Property": "FontSize",
-      "Value": "16"
     },
     {
       "Name": "Key_Second",
@@ -178,23 +93,8 @@
     },
     {
       "Name": "Key_Second_Landscape",
-      "Property": "BorderWidth",
-      "Value": "1.4"
-    },
-    {
-      "Name": "Key_Second_Landscape",
-      "Property": "FontSize",
-      "Value": "15"
-    },
-    {
-      "Name": "Key_Second_Landscape",
       "Property": "MinimumHeightRequest",
       "Value": "0"
-    },
-    {
-      "Name": "Key_Sin",
-      "Property": "FontSize",
-      "Value": "16"
     },
     {
       "Name": "Key_Sin",
@@ -208,23 +108,8 @@
     },
     {
       "Name": "Key_Sin_Landscape",
-      "Property": "FontSize",
-      "Value": "15"
-    },
-    {
-      "Name": "Key_Sin_Landscape",
       "Property": "MinimumHeightRequest",
       "Value": "0"
-    },
-    {
-      "Name": "Key_Sqrt",
-      "Property": "FontSize",
-      "Value": "24"
-    },
-    {
-      "Name": "Key_Square",
-      "Property": "FontSize",
-      "Value": "16"
     },
     {
       "Name": "Key_Square",
@@ -238,18 +123,8 @@
     },
     {
       "Name": "Key_Square_Landscape",
-      "Property": "FontSize",
-      "Value": "15"
-    },
-    {
-      "Name": "Key_Square_Landscape",
       "Property": "MinimumHeightRequest",
       "Value": "0"
-    },
-    {
-      "Name": "Key_Tan",
-      "Property": "FontSize",
-      "Value": "16"
     },
     {
       "Name": "Key_Tan",
@@ -260,11 +135,6 @@
       "Name": "Key_Tan",
       "Property": "MinimumHeightRequest",
       "Value": "0"
-    },
-    {
-      "Name": "Key_Tan_Landscape",
-      "Property": "FontSize",
-      "Value": "15"
     },
     {
       "Name": "Key_Tan_Landscape",
@@ -304,7 +174,7 @@
     {
       "Name": "LandscapeBasicKeypadGrid",
       "Property": "RowDefinitions",
-      "Value": "6,*,6,*,6,*,6,*,6,*"
+      "Value": "0,*,6,*,6,*,6,*,6,*"
     },
     {
       "Name": "LandscapeBasicKeypadGrid",
@@ -329,7 +199,7 @@
     {
       "Name": "LandscapeScientificKeypadGrid",
       "Property": "RowDefinitions",
-      "Value": "6,2*,6,*,6,*,6,*"
+      "Value": "0,2*,6,*,6,*,6,*"
     },
     {
       "Name": "LandscapeScientificKeypadGrid",
@@ -397,16 +267,6 @@
       "Value": "12"
     },
     {
-      "Name": "LargeScreenSidePanel",
-      "Property": "StrokeThickness",
-      "Value": "1.5"
-    },
-    {
-      "Name": "LcdAngleIndicator",
-      "Property": "FontSize",
-      "Value": "10"
-    },
-    {
       "Name": "LcdContent",
       "Property": "RowDefinitions",
       "Value": "58,38,1,*"
@@ -415,16 +275,6 @@
       "Name": "LcdContent",
       "Property": "RowSpacing",
       "Value": "2"
-    },
-    {
-      "Name": "LcdDivider",
-      "Property": "HeightRequest",
-      "Value": "1"
-    },
-    {
-      "Name": "LcdMemoryIndicator",
-      "Property": "FontSize",
-      "Value": "10"
     },
     {
       "Name": "LcdResultLabel",
@@ -462,11 +312,6 @@
       "Value": "14,6"
     },
     {
-      "Name": "LcdToast",
-      "Property": "StrokeThickness",
-      "Value": "1"
-    },
-    {
       "Name": "MiniHistoryGrid",
       "Property": "Margin",
       "Value": "0,0,48,0"
@@ -480,21 +325,6 @@
       "Name": "MiniHistoryGrid",
       "Property": "RowSpacing",
       "Value": "0"
-    },
-    {
-      "Name": "MiniHistoryLine1Label",
-      "Property": "FontSize",
-      "Value": "13"
-    },
-    {
-      "Name": "MiniHistoryLine2Label",
-      "Property": "FontSize",
-      "Value": "13"
-    },
-    {
-      "Name": "MiniHistoryLine3Label",
-      "Property": "FontSize",
-      "Value": "13"
     },
     {
       "Name": "PortraitScientificPanel",
@@ -552,13 +382,6 @@
     {
       "Group": "LandscapeSecondModeGroup",
       "State": "LandscapeSecondOff",
-      "Target": "Key_Second_Landscape",
-      "Property": "Button.BorderWidth",
-      "Value": "1.4"
-    },
-    {
-      "Group": "LandscapeSecondModeGroup",
-      "State": "LandscapeSecondOff",
       "Target": "Key_Sin_Landscape",
       "Property": "Button.Text",
       "Value": "sin"
@@ -601,13 +424,6 @@
     {
       "Group": "LandscapeSecondModeGroup",
       "State": "LandscapeSecondOn",
-      "Target": "Key_Second_Landscape",
-      "Property": "Button.BorderWidth",
-      "Value": "2.2"
-    },
-    {
-      "Group": "LandscapeSecondModeGroup",
-      "State": "LandscapeSecondOn",
       "Target": "Key_Sin_Landscape",
       "Property": "Button.Text",
       "Value": "asin"
@@ -625,13 +441,6 @@
       "Target": "Key_Tan_Landscape",
       "Property": "Button.Text",
       "Value": "atan"
-    },
-    {
-      "Group": "LcdOrientation",
-      "State": "LcdLandscape",
-      "Target": "ExpressionEntry",
-      "Property": "Entry.FontSize",
-      "Value": "22"
     },
     {
       "Group": "LcdOrientation",
@@ -867,6 +676,13 @@
     {
       "Group": "Orientation",
       "State": "Landscape",
+      "Target": "CalculatorContent",
+      "Property": "RowSpacing",
+      "Value": "0"
+    },
+    {
+      "Group": "Orientation",
+      "State": "Landscape",
       "Target": "DisplayPanel",
       "Property": "Grid.Column",
       "Value": "0"
@@ -884,13 +700,6 @@
       "Target": "DisplayPanel",
       "Property": "Grid.RowSpan",
       "Value": "1"
-    },
-    {
-      "Group": "Orientation",
-      "State": "Landscape",
-      "Target": "DisplayPanel",
-      "Property": "HeightRequest",
-      "Value": "120"
     },
     {
       "Group": "Orientation",
@@ -1052,13 +861,6 @@
       "Target": "DisplayPanel",
       "Property": "Grid.RowSpan",
       "Value": "1"
-    },
-    {
-      "Group": "Orientation",
-      "State": "Portrait",
-      "Target": "DisplayPanel",
-      "Property": "HeightRequest",
-      "Value": "208"
     },
     {
       "Group": "Orientation",
@@ -2057,13 +1859,6 @@
     {
       "Group": "PortraitSecondModeGroup",
       "State": "PortraitSecondOff",
-      "Target": "Key_Second",
-      "Property": "Button.BorderWidth",
-      "Value": "1.4"
-    },
-    {
-      "Group": "PortraitSecondModeGroup",
-      "State": "PortraitSecondOff",
       "Target": "Key_Sin",
       "Property": "Button.Text",
       "Value": "sin"
@@ -2106,13 +1901,6 @@
     {
       "Group": "PortraitSecondModeGroup",
       "State": "PortraitSecondOn",
-      "Target": "Key_Second",
-      "Property": "Button.BorderWidth",
-      "Value": "2.2"
-    },
-    {
-      "Group": "PortraitSecondModeGroup",
-      "State": "PortraitSecondOn",
       "Target": "Key_Sin",
       "Property": "Button.Text",
       "Value": "asin"
@@ -2143,7 +1931,7 @@
       "State": "ScientificLandscapeActive",
       "Target": "LandscapeBasicKeypadGrid",
       "Property": "Margin",
-      "Value": "0,-4,0,0"
+      "Value": "0,-2,0,0"
     },
     {
       "Group": "ScientificLandscapeSpacing",
@@ -2171,7 +1959,7 @@
       "State": "ScientificLandscapeActive",
       "Target": "LandscapeScientificKeypadGrid",
       "Property": "Margin",
-      "Value": "0,-4,0,0"
+      "Value": "0,-2,0,0"
     },
     {
       "Group": "ScientificLandscapeSpacing",
@@ -2199,7 +1987,7 @@
       "State": "ScientificLandscapeInactive",
       "Target": "LandscapeBasicKeypadGrid",
       "Property": "Margin",
-      "Value": "0,-4,0,0"
+      "Value": "0,-2,0,0"
     },
     {
       "Group": "ScientificLandscapeSpacing",
@@ -2227,7 +2015,7 @@
       "State": "ScientificLandscapeInactive",
       "Target": "LandscapeScientificKeypadGrid",
       "Property": "Margin",
-      "Value": "0,-4,0,0"
+      "Value": "0,-2,0,0"
     },
     {
       "Group": "ScientificLandscapeSpacing",

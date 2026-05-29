@@ -246,6 +246,8 @@ Android UI 확인/캡처/분석 요청은 기본적으로 이 매트릭스 절�
 - **Fold/Tablet split layout 금지**. 펼친 Fold나 태블릿에서도 계산기 + 히스토리 2패널을 보여주지 않는다. 모든 지원 화면은 계산기 단일 화면을 S22 Ultra 기준으로 스케일한다.
 - **S22 Ultra baseline 산출물 보호 + 현재 코드 비교 캡처 필수**. 기준 원본 baseline PNG/meta/uidump/runlog는 기본 읽기 전용으로 취급한다. 하지만 전체 사이즈 수정 루프에서는 S22 Ultra 현재 코드 캡처를 별도 산출물로 찍어야 한다. 그래야 S22 기준이 깨졌는지 사용자가 직접 볼 수 있다. 즉 "baseline을 덮어쓰기"는 금지지만, "current-code S22 comparison capture"는 필수다.
 - **"동일/픽셀 동일/no-op/identical" 주장 시 픽셀 diff 강제**. 두 PNG가 같다고 말하기 전에 반드시 [scripts/agent-loop/Compare-PngPair.ps1](../../scripts/agent-loop/Compare-PngPair.ps1)로 숫자 비교를 돌리고 결과 JSON을 보고에 포함한다. 눈으로 훑어서 판단하는 것은 금지. `diffPercent > 0`이면 "동일"이라는 단어를 쓰지 않고, "픽셀 N개 (X%) 다름. 큰 차이는 [위치/요소]에 있음" 형식으로 보고한다. 환경 차이(상태바 시계 등)를 제외하고 싶을 때만 `-Tolerance` 매개변수로 한도를 명시하고, 사용된 값도 보고에 포함한다. baseline 검증, 단계 2~6 회귀 확인, "이 변경이 시각 no-op이다" 같은 주장이 여기에 해당한다.
+- **`Overall: PASS`는 최종 승인 아님**. 매트릭스 analyzer의 `PASS`는 구현된 숫자 게이트가 통과했다는 뜻일 뿐이다. 사용자에게 "완료/최종 승인/문제없음"으로 보고하기 전에는 원본 해상도 PNG를 직접 열어 시각 검사를 해야 한다. 특히 `lowend_compact`, `galaxy_s22_ultra_user`, `zfold7_outer_narrow`, `zfold7_inner_split`, `tab_s9_tablet`은 지원되는 모든 캡처 모드/방향을 필수로 본다. 버튼 라벨은 shadow가 아니라 버튼 본체 안에 완전히 들어와야 하며, `SCI/DEG/HIST/MEMO/SET`, memory/function/numeric/operator/`=` 라벨 중 하나라도 잘리면 `A/C gap`과 자동 숫자 게이트가 `PASS`여도 해당 캡처는 `FAIL`이다.
+- **PNG는 최종 세트만 남김**. 매트릭스 재시도나 subset 반복으로 같은 날짜 evidence 폴더에 중간 PNG가 쌓이면, 최종 보고 전에 최신 `android-device-matrix-runlog.json`에 기록된 PNG만 남기고 이전 PNG는 삭제한다. 삭제 기준은 파일명 timestamp 추정이 아니라 runlog의 `portraitBasic`, `portraitSci`, `landscapeBasic`, `landscapeSci` 경로다. `*.meta.json`, `*-uidump.xml`, `android-device-matrix-analysis.*`, `android-device-matrix-report.md`, `android-device-matrix-runlog.json`은 기본 보존한다. 사용자가 특정 이전 PNG 보존을 명시한 경우에만 예외로 둔다.
 
 ### 9.2 사전 조건
 
@@ -416,17 +418,18 @@ Galaxy S22 Ultra 사용자 기기 프로필(`galaxy_s22_ultra_user`, SM-S908N, 1
 - `scaleX = currentSupportedContentWidth / s22UltraBaselineContentWidth`
 - `scaleY = currentSupportedContentHeight / s22UltraBaselineContentHeight`
 - X 좌표, 영역 width, 좌우 padding, column gap은 `scaleX`를 따른다.
-- Y 좌표, 영역 height, 상하 padding, row gap, 버튼 높이, 폰트 크기는 `scaleY`를 따른다.
-- **박스는 늘리고, 선과 글자는 찌그러뜨리지 않는다.** Z Fold/Tablet처럼 화면이 좌우로 넓어져도 LCD/버튼 영역만 넓어진다. 계산기 라운드 외곽 테두리 굵기, LCD 테두리 굵기, 버튼 테두리 굵기, divider/BoxView 선 굵기, shadow/radius 시각 굵기, 텍스트 glyph의 수평 너비는 `scaleX`나 `scaleY`로 늘어나면 안 된다. 어떤 경우에도 같은 모델 안에서 계산기 라운드 외곽 테두리, LCD 창 테두리, 버튼 테두리는 각각 가로선 굵기와 세로선 굵기가 같아야 하며, 계산기 외곽/LCD 창/버튼의 라운드 형상도 X/Y 한쪽으로 찌그러지면 안 된다.
-- 폰트는 기본적으로 `scaleY`를 따른다. 폰트 크기는 글자 높이이므로 `fontSize = baselineFontSize * scaleY`가 1차 원칙이다. 글자 자체의 가로 폭은 폰트 원형을 유지하고, 컨테이너 폭 증가로 여유를 흡수한다.
+- Y 좌표, 영역 height, 상하 padding, row gap, 버튼 높이는 `scaleY`를 따른다.
+- **강한 A/C gap 룰은 자동 게이트다.** LCD 기준은 안쪽 유리 영역이나 `Lcd_Result` 텍스트 bounds가 아니라 LCD 외곽 패널/테두리다. 버튼 기준은 shadow가 아니라 실제 버튼 본체 bounds다. 모든 지원 방향/모드에서 `LCD 외곽 하단 → 첫 버튼 행 본체 상단` gap은 같은 화면의 대표 버튼 row gap `C`와 같아야 한다. 버튼 row 사이 gap은 S22 baseline의 해당 row gap에 `scaleY`를 곱한 값이어야 하고, 같은 행의 column gap은 S22 baseline의 해당 column gap에 `scaleX`를 곱한 값이어야 한다. 마지막 버튼 본체 하단 → 프레임 안쪽 하단 `A`는 프레임 상단 → LCD 외곽 상단 `A`와 같은 기준으로 계측한다. 이 값들은 `Analyze-AndroidDeviceMatrix.ps1` 리포트에 기록하고 허용 오차를 넘으면 `WARN`/`FAIL`로 올린다. 눈대중이나 PNG만 보고 이 게이트를 `PASS`로 낮추지 않는다.
+- **박스는 X/Y로 늘리고, 선은 `min(scaleX, scaleY)`로 등방 스케일한다.** Z Fold/Tablet처럼 화면이 좌우로 넓어져도 LCD/버튼 영역은 X/Y 비율대로 넓어지지만, 계산기 라운드 외곽 테두리 굵기, LCD 테두리 굵기, 버튼 테두리 굵기, divider/BoxView 선 굵기는 S22 기준값에 `scaleUniform = min(scaleX, scaleY)`를 곱한 등방성 두께를 따른다. 선 굵기에 `scaleX`와 `scaleY`를 따로 적용해 가로선/세로선이 서로 달라지면 안 된다. shadow/radius 시각 굵기와 텍스트 glyph의 수평 너비는 `scaleX`나 `scaleY`로 따로 늘어나면 안 된다. 어떤 경우에도 같은 모델 안에서 계산기 라운드 외곽 테두리, LCD 창 테두리, 버튼 테두리는 각각 가로선 굵기와 세로선 굵기가 같아야 하며, 계산기 외곽/LCD 창/버튼의 라운드 형상도 X/Y 한쪽으로 찌그러지면 안 된다.
+- 폰트 크기는 해당 텍스트가 들어가는 LCD/버튼/toolbar 컨트롤의 스케일된 크기에 비례해 증감해야 한다. LCD 결과/수식 폰트는 LCD 결과/수식 영역 높이 비율을 따르고, 버튼/toolbar/scientific key 폰트는 해당 버튼 행 높이 비율을 따른다. 일반적인 경우 이는 `baselineFontSize * scaleY`와 같지만, 행 높이를 별도로 산출한 화면에서는 실제 행 높이 비율을 기준으로 한다. 글자 자체의 가로 폭은 폰트 원형을 유지하고, 컨테이너 폭 증가로 여유를 흡수한다.
 - 텍스트가 들어가는 버튼/LCD/toolbar 컨테이너의 width와 좌우 padding은 `scaleX`를 따른다. 가로 방향 차이는 컨테이너 폭으로 흡수한다.
 - 텍스트 자체를 가로로 늘리는 `ScaleX > 1`은 금지다. 부모 render transform 때문에 글자가 가로로 늘어나는 구조도 금지다. 임시로 부모 transform을 피할 수 없을 때만 텍스트에 역보정 `ScaleX = 1 / parentScaleX`를 적용할 수 있고, 최종 목표는 부모 render scale 제거다.
-- `Border.StrokeThickness`, `Button.BorderWidth`, 계산기 라운드 외곽 border 두께, LCD outer/inner border 두께, 버튼 border 두께, separator `BoxView.HeightRequest`/`WidthRequest` 등 시각 선 굵기는 S22 기준값을 중심으로 제한된 시각 보정만 허용한다. `scaleX`나 `scaleY`를 그대로 곱하지 않으며, 계산기 라운드 외곽 테두리, LCD 창 테두리, 버튼 테두리는 같은 모델 안에서 각각 가로/세로 stroke가 동일한 등방성 두께여야 한다. 계산기 외곽, LCD 창, 버튼의 corner radius/round shape도 같은 모델 안에서 X/Y가 동일한 등방성 형상을 유지해야 한다.
-- 작은 화면에서 읽을 수 없거나 큰 화면에서 잘리는 경우에는 font clamp를 둘 수 있다. clamp가 발생하면 report에 기록하고, S22 Ultra에서는 clamp가 발생하면 안 된다.
+- `Border.StrokeThickness`, `Button.BorderWidth`, 계산기 라운드 외곽 border 두께, LCD outer/inner border 두께, 버튼 border 두께, separator `BoxView.HeightRequest`/`WidthRequest` 등 시각 선 굵기는 S22 기준값에 `scaleUniform = min(scaleX, scaleY)`를 곱한다. `scaleX`와 `scaleY`를 따로 곱하지 않으며, 계산기 라운드 외곽 테두리, LCD 창 테두리, 버튼 테두리는 같은 모델 안에서 각각 가로/세로 stroke가 동일한 등방성 두께여야 한다. 계산기 외곽, LCD 창, 버튼의 corner radius/round shape도 S22 기준값에 `scaleUniform`을 곱한 단일 값을 써야 하며, X/Y가 다른 타원형 라운드는 실패다.
+- 작은 화면에서 읽을 수 없거나 좁은 폭 때문에 잘리는 경우에는 font clamp를 둘 수 있다. clamp는 clipping 방지용 예외이며, 기본 폰트를 고정 크기로 유지하는 대신 쓰면 안 된다. clamp가 발생하면 report에 기록하고, S22 Ultra에서는 clamp가 발생하면 안 된다.
 - 화면을 꽉 채우는 것이 우선이다. uniform scale처럼 남는 여백을 허용하는 방향으로 바꾸지 않는다.
 - 같은 모델의 같은 가로 캡처 안에서는 `=` 버튼을 제외한 모든 버튼의 수직 높이가 같아야 한다. 모델 간 버튼 높이 차이는 정상이며, S22 기준 `scaleY` 결과로 달라질 수 있다. `SCI/DEG/HIST/MEMO/SET`, 함수키, 메모리키, 숫자키, 연산자키는 모두 이 동일 높이 규칙에 포함한다.
 - **메모리 행(MR/M+/M-/MC)도 별도 사이즈 슬롯으로 관리하지 않는다.** 메모리 4버튼은 `KeypadGrid`의 첫 번째 행으로 들어가서 `*` 분배로 다른 키패드 행과 자동 동일 높이가 된다. `PortraitMemoryRowHeightDp` 같은 메모리 전용 dp 상수, `PortraitMemoryPanel` 같은 별도 Grid, 메모리 Grid에 `HeightRequest`를 직접 강제하는 setter는 금지(2026-05-26 `bef5541` 리팩토링에서 제거됨). 단계 2.1에서 같은 함정에 빠진 적이 있다 — 부모 `RowDefinitions`가 이미 슬롯 높이를 강제하는 위에 자식 Grid에도 `HeightRequest`를 박으면 자식 Button(`VerticalOptions=Fill` 기본)의 측정/배치가 미세하게 어긋나 픽셀 diff가 깨진다. 새 dp 상수를 추가하기 전에 "그 dp가 다른 키패드 행과 같은 비율로 자동 흡수되는 게 더 맞지 않은지" 먼저 자문한다.
-- radius/shadow처럼 X/Y를 따로 적용하기 어려운 값은 S22 Ultra 기준값을 중심으로 제한된 시각 보정만 허용한다. `scaleX`나 `scaleY`로 radius/shadow의 시각 굵기를 그대로 키우지 않는다. 계산기 외곽, LCD 창, 버튼 radius는 가로/세로가 같은 단일 값이어야 하며, 타원형 라운드로 찌그러져 보이면 실패다.
+- radius/shadow처럼 X/Y를 따로 적용하면 찌그러지는 값은 S22 기준값에 `scaleUniform = min(scaleX, scaleY)`을 곱한다. `scaleX`나 `scaleY`를 따로 적용해 radius/shadow의 시각 굵기를 비등방으로 키우지 않는다. 계산기 외곽, LCD 창, 버튼 radius는 가로/세로가 같은 단일 값이어야 하며, 타원형 라운드로 찌그러져 보이면 실패다.
 
 폼팩터 지원 정책:
 
@@ -440,9 +443,9 @@ Galaxy S22 Ultra 사용자 기기 프로필(`galaxy_s22_ultra_user`, SM-S908N, 1
 
 - S22 Ultra 기준을 맞춘 뒤 다른 사이즈 때문에 S22 Ultra 값을 재조정하는 것.
 - 다른 디바이스에서 LCD만 키우거나 버튼만 줄이는 식의 독립 튜닝.
-- 폰트를 고정 크기로 두어 S22 Ultra 대비 비례 변화에서 빠뜨리는 것.
-- 폰트에 평균 scale 또는 uniform scale을 기본 적용해 `scaleY` 원칙을 흐리는 것.
-- Fold/Tablet에서 부모 `ScaleX`/`ScaleY` 또는 두께/radius 계산식으로 계산기 라운드 외곽 테두리, LCD 테두리, 버튼 테두리, 계산기 외곽/LCD 창/버튼 라운드 형상, divider 선, shadow/radius 시각 굵기, 텍스트 glyph까지 늘리는 것.
+- 폰트를 고정 크기로 두어 LCD/버튼 크기 변화 대비 비례 증감에서 빠뜨리는 것.
+- 폰트에 평균 scale 또는 uniform scale을 기본 적용해 해당 LCD/버튼 행 높이 비례 원칙을 흐리는 것.
+- Fold/Tablet에서 부모 `ScaleX`/`ScaleY` 또는 두께/radius 계산식으로 계산기 라운드 외곽 테두리, LCD 테두리, 버튼 테두리, divider 선, 계산기 외곽/LCD 창/버튼 라운드 형상, shadow/radius 시각 굵기, 텍스트 glyph를 X/Y 따로 늘리는 것. 테두리와 divider 선 굵기는 반드시 `scaleUniform = min(scaleX, scaleY)` 기준이다.
 - 같은 모델 안에서 계산기 라운드 외곽 테두리, LCD 창 테두리, 버튼 테두리의 가로선과 세로선 굵기가 다르게 보이는 것.
 - 계산기 외곽, LCD 창, 버튼 corner radius/round shape가 X/Y 한쪽으로 늘어나 타원형처럼 찌그러져 보이는 것.
 - 전역 텍스트 `ScaleX > 1` transform을 적용해 글자 폭, bounds/터치/시각 위치를 어긋나게 만드는 것.
@@ -476,9 +479,10 @@ LLM/사람 시각 검토는 숫자 판정을 낮출 수 없다. 즉 `android-dev
 |---|---|---|
 | S22 Ultra baseline drift | 주요 bounds가 baseline 대비 허용 오차를 넘을 조짐 | `galaxy_s22_ultra_user`에서 shell/LCD/key 기준값 변경 |
 | non-uniform ratio consistency | shell/LCD/key 비율 편차가 작은 범위 초과 | 한 요소만 기준 대비 독립적으로 커지거나 줄어듦 |
+| A/C gap consistency | `LCD 외곽 → 첫 버튼 행` gap이 대표 row gap `C`와 다르거나, row/column gap이 S22 기준 `scaleY`/`scaleX`에서 벗어남 | LCD 안쪽 유리가 아니라 외곽 패널 기준, 버튼 shadow가 아니라 본체 bounds 기준 |
 | unsupported policy | report 표기가 누락됨 | Flip cover 실행, Fold landscape 실행, Fold/Tablet split 부활 |
 | font scaling | 일부 텍스트 clamp가 발생했지만 잘림 없음 | S22 Ultra 폰트 drift, 작은 화면 읽기 불가, 버튼/LCD 텍스트 clipping |
-| border/glyph distortion | Fold/Tablet에서 선 굵기나 glyph 폭이 약간 달라 보임 | 계산기 라운드 외곽/LCD/버튼 테두리, 계산기 외곽/LCD 창/버튼 라운드 형상, divider 선, shadow/radius 시각 굵기, 글자 glyph가 `scaleX` 또는 `scaleY`로 명백히 늘어남. 같은 모델 안에서 계산기 라운드 외곽, LCD, 버튼 테두리 가로/세로 굵기가 다르거나 계산기 외곽/LCD/버튼 radius가 타원형으로 찌그러짐 |
+| border/glyph distortion | Fold/Tablet에서 선 굵기나 glyph 폭이 약간 달라 보임 | 계산기 라운드 외곽/LCD/버튼 테두리와 divider 선이 `scaleUniform = min(scaleX, scaleY)`가 아니라 `scaleX`/`scaleY`로 따로 늘어남. 같은 모델 안에서 계산기 라운드 외곽, LCD, 버튼 테두리 가로/세로 굵기가 다르거나 계산기 외곽/LCD/버튼 radius가 타원형으로 찌그러짐. shadow/radius 시각 굵기나 글자 glyph가 `scaleX` 또는 `scaleY`로 명백히 늘어남 |
 | S22 current comparison coverage | S22 현재 코드 캡처가 리포트에 누락됨 | 전체 사이즈 검증에서 S22 current comparison capture를 생략함 |
 
 프로젝트 로컬 스킬 [.codex/skills/android-ui-visual-qa/SKILL.md](../../.codex/skills/android-ui-visual-qa/SKILL.md) / [.claude/skills/android-ui-visual-qa/SKILL.md](../../.claude/skills/android-ui-visual-qa/SKILL.md)는 이 숫자 게이트를 먼저 읽고 설명하도록 강제한다.

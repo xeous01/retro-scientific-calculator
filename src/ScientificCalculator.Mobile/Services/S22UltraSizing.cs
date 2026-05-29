@@ -23,9 +23,45 @@ public static class S22UltraSizing
     public const double PortraitToolbarFontSizeDp = 16.0;
     public const double PortraitToolbarSetFontSizeDp = 15.0;
     public const double LandscapeDisplayHeightDp = 120.0;
+    public const double LandscapeGapDp = 2.0;
     public const double LandscapeToolbarHeightDp = 36.0;
     public const double LandscapeToolbarFontSizeDp = 13.0;
     public const double LandscapeTopFunctionFontSizeDp = 17.0;
+    public const double DisplayFrameStrokeThicknessDp = 8.0;
+    public const double DisplayInnerStrokeThicknessDp = 1.5;
+    public const double OuterShellStrokeThicknessDp = 1.0;
+    public const double InnerShellStrokeThicknessDp = 3.0;
+    public const double KeyBorderWidthDp = 1.2;
+    public const double ActiveSecondModeBorderWidthDp = 1.4;
+    public const double InactiveSecondModeBorderWidthDp = 2.2;
+    public const double DividerThicknessDp = 1.0;
+    public const double OuterShellCornerRadiusDp = 28.0;
+    public const double InnerShellCornerRadiusDp = 24.0;
+    public const double DisplayFrameCornerRadiusDp = 16.0;
+    public const double DisplayGlassCornerRadiusDp = 8.0;
+    public const double KeyCornerRadiusDp = 12.0;
+    public const double OuterShadowOffsetYDp = 7.0;
+    public const double OuterShadowRadiusDp = 11.0;
+    public const double DisplayShadowOffsetYDp = 4.0;
+    public const double DisplayShadowRadiusDp = 8.0;
+    public const double KeyShadowOffsetYDp = 3.0;
+    public const double KeyShadowRadiusDp = 3.0;
+    public const double LcdExpressionFontSizeDp = 22.0;
+    public const double LcdStatusFontSizeDp = 10.0;
+    public const double LcdMiniHistoryFontSizeDp = 13.0;
+    public const double LcdToastFontSizeDp = 12.0;
+    public const double KeyNumberFontSizeDp = 31.0;
+    public const double KeyOperatorFontSizeDp = 31.0;
+    public const double KeyActionFontSizeDp = 25.0;
+    public const double PortraitScientificKeyFontSizeDp = 16.0;
+    public const double PortraitScientificFactorialFontSizeDp = 17.0;
+    public const double LandscapeKeyNumberFontSizeDp = 24.0;
+    public const double LandscapeKeyFunctionFontSizeDp = 22.0;
+    public const double LandscapeKeyActionFontSizeDp = 24.0;
+    public const double LandscapeKeySmallFunctionFontSizeDp = 16.0;
+    public const double LandscapeScientificKeyFontSizeDp = 15.0;
+    public const double LandscapeEqualFontSizeDp = 32.0;
+    public const double PortraitButtonFontHeightRatio = 0.62;
 
     // 단계 2~6에서 다음 형태의 상수가 추가된다 (예시이며, 아직 사용처 없음):
     //

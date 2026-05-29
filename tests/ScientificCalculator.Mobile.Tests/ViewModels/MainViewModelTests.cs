@@ -270,13 +270,49 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
+    public void PortraitButtonFontsClampToActualRowHeight()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.SetViewportSize(widthDp: 842, heightDp: 934);
+        viewModel.PortraitButtonRowHeight = 26.1;
+
+        var expectedMax = 26.1 * 0.62;
+        Assert.Equal(expectedMax, viewModel.KeyNumberFontSize, 3);
+        Assert.Equal(expectedMax, viewModel.KeyActionFontSize, 3);
+        Assert.Equal(expectedMax, viewModel.PortraitScientificKeyFontSize, 3);
+        Assert.True(viewModel.PortraitToolbarFontSize <= expectedMax);
+    }
+
+    [Fact]
+    public void BorderRadiusAndShadowUseUniformScale()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.SetViewportSize(widthDp: 320, heightDp: 800);
+        var expectedUniform = Math.Min(320.0 / S22UltraSizing.PortraitWidthDp, 800.0 / S22UltraSizing.PortraitHeightDp);
+
+        Assert.Equal(S22UltraSizing.OuterShellCornerRadiusDp * expectedUniform, viewModel.OuterShellCornerRadius, 3);
+        Assert.Equal(S22UltraSizing.InnerShellCornerRadiusDp * expectedUniform, viewModel.InnerShellCornerRadius, 3);
+        Assert.Equal(S22UltraSizing.DisplayFrameCornerRadiusDp * expectedUniform, viewModel.DisplayFrameCornerRadius, 3);
+        Assert.Equal(S22UltraSizing.DisplayGlassCornerRadiusDp * expectedUniform, viewModel.DisplayGlassCornerRadius, 3);
+        Assert.Equal((int)Math.Round(S22UltraSizing.KeyCornerRadiusDp * expectedUniform), viewModel.KeyCornerRadius);
+        Assert.Equal(S22UltraSizing.OuterShadowOffsetYDp * expectedUniform, viewModel.OuterShadowOffset.Y, 3);
+        Assert.Equal(S22UltraSizing.OuterShadowRadiusDp * expectedUniform, viewModel.OuterShadowRadius, 3);
+        Assert.Equal(S22UltraSizing.DisplayShadowOffsetYDp * expectedUniform, viewModel.DisplayShadowOffset.Y, 3);
+        Assert.Equal(S22UltraSizing.DisplayShadowRadiusDp * expectedUniform, viewModel.DisplayShadowRadius, 3);
+        Assert.Equal(S22UltraSizing.KeyShadowOffsetYDp * expectedUniform, viewModel.KeyShadowOffset.Y, 3);
+        Assert.Equal(S22UltraSizing.KeyShadowRadiusDp * expectedUniform, viewModel.KeyShadowRadius, 3);
+    }
+
+    [Fact]
     public void LandscapeToolbarSizingFollowsS22ScaleY()
     {
         var viewModel = CreateViewModel();
 
         viewModel.SetViewportSize(widthDp: 800, heightDp: 360);
 
-        Assert.Equal(120 * (360.0 / 411.0), viewModel.LandscapeDisplayHeight, 3);
+        Assert.Equal(120, viewModel.LandscapeDisplayHeight, 3);
         Assert.Equal(36 * (360.0 / 411.0), viewModel.LandscapeToolbarHeight, 3);
         Assert.Equal(13 * (360.0 / 411.0), viewModel.LandscapeToolbarFontSize, 3);
         Assert.Equal(17 * (360.0 / 411.0), viewModel.LandscapeTopFunctionFontSize, 3);

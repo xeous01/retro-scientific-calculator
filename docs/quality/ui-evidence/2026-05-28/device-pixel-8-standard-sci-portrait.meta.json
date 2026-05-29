@@ -1,0 +1,44 @@
+{
+  "slug": "pixel-8-standard-sci",
+  "orientation": "portrait",
+  "density": 420,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 147,
+    "Top": 475,
+    "Right": 938,
+    "Bottom": 618,
+    "Width": 791,
+    "Height": 143
+  },
+  "historyBtnBoundsPx": {
+    "Left": 455,
+    "Top": 694,
+    "Right": 629,
+    "Bottom": 835,
+    "Width": 174,
+    "Height": 141
+  },
+  "key5BoundsPx": {
+    "Left": 311,
+    "Top": 1754,
+    "Right": 537,
+    "Bottom": 1895,
+    "Width": 226,
+    "Height": 141
+  },
+  "keyEqualsBoundsPx": {
+    "Left": 784,
+    "Top": 1905,
+    "Right": 1009,
+    "Bottom": 2197,
+    "Width": 225,
+    "Height": 292
+  },
+  "displayPanelHeightPx": 694,
+  "displayPanelHeightDp": 264.4,
+  "key5HeightPx": 141,
+  "key5HeightDp": 53.7,
+  "keyEqualsBottomPx": 2197
+}

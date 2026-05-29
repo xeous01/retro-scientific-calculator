@@ -1,6 +1,7 @@
 using Calculator.Core;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Maui.Graphics;
 using ScientificCalculator.Mobile.Services;
 using System.Collections.ObjectModel;
 
@@ -141,10 +142,59 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PortraitToolbarFontSize))]
     [NotifyPropertyChangedFor(nameof(PortraitToolbarSetFontSize))]
     [NotifyPropertyChangedFor(nameof(LandscapeDisplayHeight))]
+    [NotifyPropertyChangedFor(nameof(LandscapeGap))]
     [NotifyPropertyChangedFor(nameof(LandscapeToolbarHeight))]
     [NotifyPropertyChangedFor(nameof(LandscapeToolbarFontSize))]
     [NotifyPropertyChangedFor(nameof(LandscapeTopFunctionFontSize))]
+    [NotifyPropertyChangedFor(nameof(ScaleUniform))]
+    [NotifyPropertyChangedFor(nameof(PortraitDisplayHeight))]
+    [NotifyPropertyChangedFor(nameof(PortraitGap))]
+    [NotifyPropertyChangedFor(nameof(LcdContentScale))]
+    [NotifyPropertyChangedFor(nameof(ScaledDividerThickness))]
+    [NotifyPropertyChangedFor(nameof(OuterShellStrokeThickness))]
+    [NotifyPropertyChangedFor(nameof(InnerShellStrokeThickness))]
+    [NotifyPropertyChangedFor(nameof(DisplayFrameStrokeThickness))]
+    [NotifyPropertyChangedFor(nameof(DisplayInnerStrokeThickness))]
+    [NotifyPropertyChangedFor(nameof(KeyBorderWidth))]
+    [NotifyPropertyChangedFor(nameof(ActiveSecondModeBorderWidth))]
+    [NotifyPropertyChangedFor(nameof(InactiveSecondModeBorderWidth))]
+    [NotifyPropertyChangedFor(nameof(OuterShellCornerRadius))]
+    [NotifyPropertyChangedFor(nameof(InnerShellCornerRadius))]
+    [NotifyPropertyChangedFor(nameof(DisplayFrameCornerRadius))]
+    [NotifyPropertyChangedFor(nameof(DisplayGlassCornerRadius))]
+    [NotifyPropertyChangedFor(nameof(KeyCornerRadius))]
+    [NotifyPropertyChangedFor(nameof(OuterShadowOffset))]
+    [NotifyPropertyChangedFor(nameof(OuterShadowRadius))]
+    [NotifyPropertyChangedFor(nameof(DisplayShadowOffset))]
+    [NotifyPropertyChangedFor(nameof(DisplayShadowRadius))]
+    [NotifyPropertyChangedFor(nameof(KeyShadowOffset))]
+    [NotifyPropertyChangedFor(nameof(KeyShadowRadius))]
+    [NotifyPropertyChangedFor(nameof(LcdExpressionFontSize))]
+    [NotifyPropertyChangedFor(nameof(LcdStatusFontSize))]
+    [NotifyPropertyChangedFor(nameof(LcdMiniHistoryFontSize))]
+    [NotifyPropertyChangedFor(nameof(LcdToastFontSize))]
+    [NotifyPropertyChangedFor(nameof(KeyNumberFontSize))]
+    [NotifyPropertyChangedFor(nameof(KeyOperatorFontSize))]
+    [NotifyPropertyChangedFor(nameof(KeyActionFontSize))]
+    [NotifyPropertyChangedFor(nameof(PortraitScientificKeyFontSize))]
+    [NotifyPropertyChangedFor(nameof(PortraitScientificFactorialFontSize))]
+    [NotifyPropertyChangedFor(nameof(LandscapeKeyNumberFontSize))]
+    [NotifyPropertyChangedFor(nameof(LandscapeKeyFunctionFontSize))]
+    [NotifyPropertyChangedFor(nameof(LandscapeKeyActionFontSize))]
+    [NotifyPropertyChangedFor(nameof(LandscapeKeySmallFunctionFontSize))]
+    [NotifyPropertyChangedFor(nameof(LandscapeScientificKeyFontSize))]
+    [NotifyPropertyChangedFor(nameof(LandscapeEqualFontSize))]
     private ScaleContext scale = ScaleContext.Identity;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PortraitToolbarFontSize))]
+    [NotifyPropertyChangedFor(nameof(PortraitToolbarSetFontSize))]
+    [NotifyPropertyChangedFor(nameof(KeyNumberFontSize))]
+    [NotifyPropertyChangedFor(nameof(KeyOperatorFontSize))]
+    [NotifyPropertyChangedFor(nameof(KeyActionFontSize))]
+    [NotifyPropertyChangedFor(nameof(PortraitScientificKeyFontSize))]
+    [NotifyPropertyChangedFor(nameof(PortraitScientificFactorialFontSize))]
+    private double portraitButtonRowHeight;
 
     [ObservableProperty]
     private bool isHistoryExpanded;
@@ -226,19 +276,113 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool IsLargePortrait => IsLargeScreen && !IsLandscape;
 
+    public double ScaleUniform => Scale.ScaleUniform;
+
+    public double LcdContentScale => Math.Max(1.0, Math.Min(Scale.ScaleY, Scale.ScaleUniform));
+
+    public double PortraitDisplayHeight => Math.Max(
+        S22UltraSizing.PortraitDisplayHeightDp,
+        S22UltraSizing.PortraitDisplayHeightDp * Scale.ScaleY);
+
+    public double PortraitGap => 4.0 * Scale.ScaleY;
+
     public double PortraitToolbarHeight => S22UltraSizing.PortraitToolbarHeightDp * Scale.ScaleY;
 
-    public double PortraitToolbarFontSize => S22UltraSizing.PortraitToolbarFontSizeDp * Scale.ScaleY;
+    public double PortraitToolbarFontSize => ClampPortraitButtonFont(S22UltraSizing.PortraitToolbarFontSizeDp * Scale.ScaleY);
 
-    public double PortraitToolbarSetFontSize => S22UltraSizing.PortraitToolbarSetFontSizeDp * Scale.ScaleY;
+    public double PortraitToolbarSetFontSize => ClampPortraitButtonFont(S22UltraSizing.PortraitToolbarSetFontSizeDp * Scale.ScaleY);
 
-    public double LandscapeDisplayHeight => S22UltraSizing.LandscapeDisplayHeightDp * Scale.ScaleY;
+    public double LandscapeDisplayHeight => Math.Max(
+        S22UltraSizing.LandscapeDisplayHeightDp,
+        S22UltraSizing.LandscapeDisplayHeightDp * Scale.ScaleY);
+
+    public double LandscapeGap => S22UltraSizing.LandscapeGapDp * Scale.ScaleY;
 
     public double LandscapeToolbarHeight => S22UltraSizing.LandscapeToolbarHeightDp * Scale.ScaleY;
 
     public double LandscapeToolbarFontSize => S22UltraSizing.LandscapeToolbarFontSizeDp * Scale.ScaleY;
 
     public double LandscapeTopFunctionFontSize => S22UltraSizing.LandscapeTopFunctionFontSizeDp * Scale.ScaleY;
+
+    public double ScaledDividerThickness => S22UltraSizing.DividerThicknessDp * ScaleUniform;
+
+    public double OuterShellStrokeThickness => S22UltraSizing.OuterShellStrokeThicknessDp * ScaleUniform;
+
+    public double InnerShellStrokeThickness => S22UltraSizing.InnerShellStrokeThicknessDp * ScaleUniform;
+
+    public double DisplayFrameStrokeThickness => S22UltraSizing.DisplayFrameStrokeThicknessDp * ScaleUniform;
+
+    public double DisplayInnerStrokeThickness => S22UltraSizing.DisplayInnerStrokeThicknessDp * ScaleUniform;
+
+    public double KeyBorderWidth => S22UltraSizing.KeyBorderWidthDp * ScaleUniform;
+
+    public double ActiveSecondModeBorderWidth => S22UltraSizing.ActiveSecondModeBorderWidthDp * ScaleUniform;
+
+    public double InactiveSecondModeBorderWidth => S22UltraSizing.InactiveSecondModeBorderWidthDp * ScaleUniform;
+
+    public double OuterShellCornerRadius => S22UltraSizing.OuterShellCornerRadiusDp * ScaleUniform;
+
+    public double InnerShellCornerRadius => S22UltraSizing.InnerShellCornerRadiusDp * ScaleUniform;
+
+    public double DisplayFrameCornerRadius => S22UltraSizing.DisplayFrameCornerRadiusDp * ScaleUniform;
+
+    public double DisplayGlassCornerRadius => S22UltraSizing.DisplayGlassCornerRadiusDp * ScaleUniform;
+
+    public int KeyCornerRadius => Math.Max(1, (int)Math.Round(S22UltraSizing.KeyCornerRadiusDp * ScaleUniform));
+
+    public Point OuterShadowOffset => new(0, S22UltraSizing.OuterShadowOffsetYDp * ScaleUniform);
+
+    public double OuterShadowRadius => S22UltraSizing.OuterShadowRadiusDp * ScaleUniform;
+
+    public Point DisplayShadowOffset => new(0, S22UltraSizing.DisplayShadowOffsetYDp * ScaleUniform);
+
+    public double DisplayShadowRadius => S22UltraSizing.DisplayShadowRadiusDp * ScaleUniform;
+
+    public Point KeyShadowOffset => new(0, S22UltraSizing.KeyShadowOffsetYDp * ScaleUniform);
+
+    public double KeyShadowRadius => S22UltraSizing.KeyShadowRadiusDp * ScaleUniform;
+
+    private double LcdFontScale => Math.Min(Scale.ScaleY, Scale.ScaleUniform);
+
+    public double LcdExpressionFontSize => S22UltraSizing.LcdExpressionFontSizeDp * LcdContentScale;
+
+    public double LcdStatusFontSize => S22UltraSizing.LcdStatusFontSizeDp * LcdContentScale;
+
+    public double LcdMiniHistoryFontSize => S22UltraSizing.LcdMiniHistoryFontSizeDp * LcdContentScale;
+
+    public double LcdToastFontSize => S22UltraSizing.LcdToastFontSizeDp * LcdContentScale;
+
+    public double KeyNumberFontSize => ClampPortraitButtonFont(S22UltraSizing.KeyNumberFontSizeDp * Scale.ScaleY);
+
+    public double KeyOperatorFontSize => ClampPortraitButtonFont(S22UltraSizing.KeyOperatorFontSizeDp * Scale.ScaleY);
+
+    public double KeyActionFontSize => ClampPortraitButtonFont(S22UltraSizing.KeyActionFontSizeDp * Scale.ScaleY);
+
+    public double PortraitScientificKeyFontSize => ClampPortraitButtonFont(S22UltraSizing.PortraitScientificKeyFontSizeDp * Scale.ScaleY);
+
+    public double PortraitScientificFactorialFontSize => ClampPortraitButtonFont(S22UltraSizing.PortraitScientificFactorialFontSizeDp * Scale.ScaleY);
+
+    public double LandscapeKeyNumberFontSize => S22UltraSizing.LandscapeKeyNumberFontSizeDp * Scale.ScaleY;
+
+    public double LandscapeKeyFunctionFontSize => S22UltraSizing.LandscapeKeyFunctionFontSizeDp * Scale.ScaleY;
+
+    public double LandscapeKeyActionFontSize => S22UltraSizing.LandscapeKeyActionFontSizeDp * Scale.ScaleY;
+
+    public double LandscapeKeySmallFunctionFontSize => S22UltraSizing.LandscapeKeySmallFunctionFontSizeDp * Scale.ScaleY;
+
+    public double LandscapeScientificKeyFontSize => S22UltraSizing.LandscapeScientificKeyFontSizeDp * Scale.ScaleY;
+
+    public double LandscapeEqualFontSize => S22UltraSizing.LandscapeEqualFontSizeDp * Scale.ScaleY;
+
+    private double ClampPortraitButtonFont(double fontSize)
+    {
+        if (PortraitButtonRowHeight <= 0)
+        {
+            return fontSize;
+        }
+
+        return Math.Min(fontSize, PortraitButtonRowHeight * S22UltraSizing.PortraitButtonFontHeightRatio);
+    }
 
     public ObservableCollection<HistoryEntryView> ExpandedHistory { get; } = [];
 
@@ -305,6 +449,11 @@ public sealed partial class MainViewModel : ObservableObject
     public void SetScreenSize(double widthDp, double heightDp)
     {
         Scale = ScaleContext.FromScreen(widthDp, heightDp);
+    }
+
+    partial void OnScaleChanged(ScaleContext value)
+    {
+        UpdateDisplay();
     }
 
     [RelayCommand]
@@ -870,7 +1019,7 @@ public sealed partial class MainViewModel : ObservableObject
             IsError = false;
             ErrorMessageKey = string.Empty;
         }
-        DisplayFontSize = displayFormatter.GetResultFontSize(Display, IsLandscape);
+        DisplayFontSize = displayFormatter.GetResultFontSize(Display, IsLandscape) * LcdFontScale;
         RefreshHistory();
     }
 
