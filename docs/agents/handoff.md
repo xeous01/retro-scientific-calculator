@@ -16,6 +16,8 @@
 
 ## 직전 세션 요약
 
+2026-05-29 Claude columnGap 비율 적용 + SCI 토글 locale 회귀 수정 세션 (같은 날 세 번째 세션): 직전 세션이 발견한 28건 비율 편차 FAIL 중 가장 큰 영향(26건)인 `columnGapOverKeyWidth` 메트릭을 코드 수정으로 해결. ① `S22UltraSizing`에 PortraitKeypadColumnGapDp=3.8 / LandscapeKeypadColumnGapDp=8.0 등 baseline 측정값 상수 추가. ② `MainViewModel`에 PortraitKeypadColumnGap, LandscapeKeypadColumnGap (각각 ScaleX 적용) 속성 추가. ③ `MainPage.xaml`의 KeypadGrid / LandscapeBasicKeypadGrid / LandscapeScientificKeypadGrid / LandscapeScientificMainRows / PortraitScientificPanel 5곳 ColumnSpacing을 고정값에서 binding으로 전환. ④ VSM Setter에 박혀 있던 redundant `ColumnSpacing="4"` 2건 제거 (기본 binding이 자동 처리하도록). ⑤ 부수 발견: SCI 토글 실패(매 sci 캡처 키 2개)가 한국어 통일 회귀임을 정확히 짚음 — `Tap-SciToggle`이 영어 `content-desc="Toggle scientific functions"`로만 매칭해 ko-KR `"공학용 함수 켜기/끄기"`로 바뀐 뒤 토글 실패. resource-id(*:id/Toolbar_Sci) 기반으로 변경 + 영어/한국어 content-desc fallback. ⑥ 테스트 갱신: MainPageXamlTests의 ColumnSpacing 정확값 단언 변경 + `UPDATE_BASELINE_SNAPSHOT=1`로 BaselineSnapshot.json 재생성. 관련 단위 테스트 69/69 PASS. 커밋 `172dd9e`. 매트릭스 재검증은 다음 세션(rowGap/keyHeight/lcdHeight 수정과 묶어서).
+
 2026-05-29 Claude 비율 비교 워크플로 표준화 + 전체 매트릭스 검증 세션: 같은 날 두 번째 세션. 직전 세션이 만든 비율 편차 게이트 + Extract-CalcUpscalePair 도구를 끝까지 자동화/표준화하고, 새 매트릭스를 돌려 end-to-end 검증했다. ① Step 1 — AVD 한국어 통일: `Capture-AndroidDeviceMatrix.ps1`이 APK install 직후 `cmd locale set-app-locales --user current com.seongji.retroscicalc --locales ko-KR`을 자동 호출. `-prop persist.sys.locale`, `settings put system_locales` 모두 시스템 UI에는 영향 없지만 LocaleManager 호출은 우리 앱만 깔끔히 ko-KR로 강제 (확인: emulator-5554에서 `text="기록"/"메모"/"설정"` 모두 한글 표시). ② Step 2 — Extract-CalcUpscalePair 자동화: `Analyze-AndroidDeviceMatrix.ps1`에 `-BaselineRatiosPath` 주면 분석 끝에 `upscale-pairs/`를 자동 생성. `Capture-AndroidDeviceMatrix.ps1`이 Analyze 호출 시 baseline-ratios가 있으면 자동으로 같이 넘기도록 통합. ③ Step 3 — SSOT/스킬: `emulator-loop.md` 9.8.0/9.8.2 신설, `android-ui-visual-qa` 스킬에 upscale-pairs 비교 절차 추가(.claude + .codex). ④ 전체 매트릭스 검증: 41.9분, 9 OK, 한국어 라벨 캡처 OK. 다만 SCI sci 모드에서 SCI 토글 실패로 sci 키가 2개만 보임(원인 미상, 백로그 등록). ⑤ 메트릭 정리: `lcdToFirstOverRowGap` baseline 1.105가 측정 노이즈라 정책상 1.0 코드와 불일치 → 메트릭 제거(28건 → 18건 감소 효과 + 정책 단순화). ⑥ 28건 잔여 FAIL 분석: `columnGapOverKeyWidth` 26건이 가장 영향 큼(KeypadGrid의 ColumnSpacing이 portrait 4/landscape 6 고정값, scaleX 미적용이 근본 원인). 코드 수정은 매트릭스 재검증 비용 때문에 다음 세션으로 위임. 커밋 `0bcfabf`로 게이트 + 워크플로 통합.
 
 2026-05-29 Claude baseline 비율 비교 게이트 도입 세션: 사용자가 "다른 해상도 PNG 두 장이 같은 디자인이면 동일이라고 판정해야 한다"는 요청을 했다. 1차로 SSIM 기반 비교(`compare_ssim.py` + `Compare-PngScaled.ps1`)를 시도했으나 32건 dry-run에서 SSIM이 0.49~0.86 범위에 머물러 임계값(0.98)을 어떤 식으로 조정해도 의미 없음을 확인했다. 원인은 우리 정책 자체가 `scaleX≠scaleY`로 의도적 비율 차이를 만들어 SSIM이 본질적으로 적합하지 않은 것 + baseline(실기기)와 current(AVD)의 환경 차이. SSIM 도구는 삭제하고 폐기 경위만 `docs/quality/ui-evidence/2026-05-29/ssim-baseline-rollout.md`에 기록했다. 2차로 사용자 의도("동일 X/Y 비율로 만들어 놓고 각 모듈별 사이즈 비교")에 맞춰 무차원 비율 메트릭 비교로 전환: `Calculate-BaselineRatios.ps1`로 baseline 4슬롯의 비율(`lcdWidthRatio` 0.931, `keyWidthRatio` 0.225 등 8개 메트릭)을 추출해 `docs/quality/ui-baseline/galaxy-s22-ultra-user-2026-05-25/baseline-ratios.json`에 저장. `Analyze-AndroidDeviceMatrix.ps1`에 `-BaselineRatiosPath` 옵션을 추가해 capture별 비율 편차 verdict를 자동 합산(PASS≤3%, WARN≤7%, FAIL>7%, 엄격). 수동 검토용 `Compare-LayoutRatio.ps1` 별도 작성. 2026-05-28 evidence dry-run 결과 32건 모두 비율 편차 FAIL — 사용자가 임계값 7%를 유지하고 코드 수정으로 통과시키기로 결정. `baseline-ratio-compare` 스킬(.claude + .codex)을 만들고 `android-ui-visual-qa` 스킬은 픽셀 동일 확인(같은 환경 한정) 분담으로 좁혔다. `CLAUDE.md`/`AGENTS.md` 라우팅 + `docs/agents/emulator-loop.md` 9.8.1절에 임계값 SSOT 명시.
@@ -147,6 +149,31 @@
 - 명령: `pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1 -IncludeBaseline` → `pwsh -NoProfile -File .\scripts\agent-loop\Analyze-AndroidDeviceMatrix.ps1 -EvidenceDir docs\quality\ui-evidence\<오늘> -BaselineRatiosPath docs\quality\ui-baseline\galaxy-s22-ultra-user-2026-05-25\baseline-ratios.json`
 - 확인 사항: capture PNG에 한국어 라벨(`기록`/`메모`/`설정`), `upscale-pairs/` 자동 생성, 비율 편차 verdict.
 - [필요: AVD 매트릭스 전체]
+
+### A-새-검증. columnGap + SCI 토글 수정 후 매트릭스 재검증
+- 트리거: "매트릭스 다시", "수정분 검증", "columnGap 효과 확인"
+- 스코프: 40~50분.
+- 커밋 `172dd9e` 이후 첫 매트릭스. 명령: `pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1 -IncludeBaseline` (자동으로 Analyze + baseline-ratios + upscale-pairs 실행).
+- 검증 사항:
+  - SCI 토글이 모든 슬러그에서 정상 동작해 sci 키 개수 ≥ 3
+  - `columnGapOverKeyWidth` 메트릭 FAIL 26 → 대폭 감소 (예상: 큰 화면 외 거의 0)
+  - 다른 메트릭(rowGap/keyHeight/lcdHeight)은 그대로 (아직 미수정)
+- [필요: AVD 매트릭스 전체]
+
+### A-새. baseline 비율 편차 잔여 메트릭별 수정 (columnGap 끝남, 4개 남음)
+- 트리거: "rowGap 고쳐", "lcdHeight 맞춰", "keyHeight 맞춰", "keyWidth 큰 화면"
+- 스코프: 메트릭별 큼.
+- 잔여 메트릭 (예상 FAIL 수, 위 매트릭스 재검증 후 갱신):
+
+  | 메트릭 | 예상 FAIL | 코드 위치 |
+  |---|---|---|
+  | rowGapOverKeyHeight | 19건 | `MainPage.xaml`의 KeypadGrid/LandscapeKeypadGrid `RowDefinitions`에 박힌 fixed gap row(`*,4,*,4,*`). XAML binding 못 함 → code-behind에서 동적 RowDefinitions 생성 필요 (`MainPage.xaml.cs`의 ApplyCalculatorContentRows 패턴 확장). |
+  | keyHeightRatio | 18건 | portrait row 계산(`MainPage.xaml.cs`) — `CalculatorContentHost.Height` 기준으로 각 row 비율. baseline 0.082(키/프레임 높이) 못 맞춤. |
+  | lcdHeightRatio | 14건 | `DisplayPanel.HeightRequest`가 baseline 208dp × ScaleY. 그러나 프레임 inner 대비 0.269 비율 못 맞춤. ScaleY 외 frame 비율도 같이 맞춰야 함 가능성. 사용자가 시각으로 발견한 회귀와 일치. |
+  | keyWidthRatio | 9건 | 큰 화면 (Tab/Zfold) 위주. Tab S9 columns split 정책 검토 필요 — 사용자 결정: 큰 화면도 비율 일치 |
+
+- 가장 효율적 다음 순서: `rowGapOverKeyHeight` (19건, columnGap과 같은 영역) → `lcdHeightRatio` (사용자 시각 발견 회귀) → `keyHeightRatio` → `keyWidthRatio`.
+- [필요: 각 메트릭별 매트릭스 재검증]
 
 ### A-새. baseline 비율 편차 28건 메트릭별 수정 (lcdToFirst 제거 후 갱신)
 - 트리거: "비율 편차 고쳐", "ratio FAIL 잡아", "columnGap 맞춰", "lcdHeight 맞춰"
