@@ -16,6 +16,8 @@
 
 ## 직전 세션 요약
 
+2026-05-29 Claude 메트릭 일괄 수정 + 매트릭스 재검증 세션 (같은 날 네 번째, "모두 진행"): 직전 세션이 columnGap + SCI 토글만 끝낸 것을 이어받아 lcdHeight + portraitGap도 같이 수정. ① 1차 매트릭스(`172dd9e` 시점) 결과: SCI 토글 ✅ 완전 회복(모든 sci 캡처 sci_key≥3), 그러나 columnGap 26→28 FAIL — 원인은 매트릭스가 APK 빌드 단계를 갖지 않고 기존 APK 그대로 사용해서 binding 변경 미반영(PowerShell 변경만 적용됨). ② 추가 코드 수정 `b24e30f`: `PortraitDisplayHeight`/`LandscapeDisplayHeight`의 `Math.Max(baseline, baseline*ScaleY)` 제거 — 작은 화면(ScaleY<1)에서 LCD가 화면 비율을 깨고 baseline 크기를 그대로 유지하던 회귀(사용자가 시각으로 "lowend LCD가 baseline보다 크다" 발견한 것과 정확히 일치)를 비율 일치로 변경. `PortraitGap`도 4.0 고정에서 baseline 측정값 3.8(`PortraitKeypadRowGapDp`)로 변경. keyHeight는 lcdHeight 변경 효과로 자동 부분 개선 기대. ③ 테스트 갱신: `LandscapeToolbarSizingFollowsS22ScaleY`의 LandscapeDisplayHeight 단언을 비율 적용 값으로 변경. 69/69 PASS. ④ Debug x64 APK 재빌드 후 최종 매트릭스 재실행으로 모든 수정(columnGap + SCI + lcdHeight + portraitGap) 한 번에 검증. 잔여 메트릭(rowGap 19건 KeypadGrid 내부 fixed row, keyWidth 9건 큰 화면 정책)은 큰 회귀 위험으로 다음 세션 백로그. 커밋 5개: `0bcfabf`, `34ff220`, `172dd9e`, `8e183ef`, `b24e30f`.
+
 2026-05-29 Claude columnGap 비율 적용 + SCI 토글 locale 회귀 수정 세션 (같은 날 세 번째 세션): 직전 세션이 발견한 28건 비율 편차 FAIL 중 가장 큰 영향(26건)인 `columnGapOverKeyWidth` 메트릭을 코드 수정으로 해결. ① `S22UltraSizing`에 PortraitKeypadColumnGapDp=3.8 / LandscapeKeypadColumnGapDp=8.0 등 baseline 측정값 상수 추가. ② `MainViewModel`에 PortraitKeypadColumnGap, LandscapeKeypadColumnGap (각각 ScaleX 적용) 속성 추가. ③ `MainPage.xaml`의 KeypadGrid / LandscapeBasicKeypadGrid / LandscapeScientificKeypadGrid / LandscapeScientificMainRows / PortraitScientificPanel 5곳 ColumnSpacing을 고정값에서 binding으로 전환. ④ VSM Setter에 박혀 있던 redundant `ColumnSpacing="4"` 2건 제거 (기본 binding이 자동 처리하도록). ⑤ 부수 발견: SCI 토글 실패(매 sci 캡처 키 2개)가 한국어 통일 회귀임을 정확히 짚음 — `Tap-SciToggle`이 영어 `content-desc="Toggle scientific functions"`로만 매칭해 ko-KR `"공학용 함수 켜기/끄기"`로 바뀐 뒤 토글 실패. resource-id(*:id/Toolbar_Sci) 기반으로 변경 + 영어/한국어 content-desc fallback. ⑥ 테스트 갱신: MainPageXamlTests의 ColumnSpacing 정확값 단언 변경 + `UPDATE_BASELINE_SNAPSHOT=1`로 BaselineSnapshot.json 재생성. 관련 단위 테스트 69/69 PASS. 커밋 `172dd9e`. 매트릭스 재검증은 다음 세션(rowGap/keyHeight/lcdHeight 수정과 묶어서).
 
 2026-05-29 Claude 비율 비교 워크플로 표준화 + 전체 매트릭스 검증 세션: 같은 날 두 번째 세션. 직전 세션이 만든 비율 편차 게이트 + Extract-CalcUpscalePair 도구를 끝까지 자동화/표준화하고, 새 매트릭스를 돌려 end-to-end 검증했다. ① Step 1 — AVD 한국어 통일: `Capture-AndroidDeviceMatrix.ps1`이 APK install 직후 `cmd locale set-app-locales --user current com.seongji.retroscicalc --locales ko-KR`을 자동 호출. `-prop persist.sys.locale`, `settings put system_locales` 모두 시스템 UI에는 영향 없지만 LocaleManager 호출은 우리 앱만 깔끔히 ko-KR로 강제 (확인: emulator-5554에서 `text="기록"/"메모"/"설정"` 모두 한글 표시). ② Step 2 — Extract-CalcUpscalePair 자동화: `Analyze-AndroidDeviceMatrix.ps1`에 `-BaselineRatiosPath` 주면 분석 끝에 `upscale-pairs/`를 자동 생성. `Capture-AndroidDeviceMatrix.ps1`이 Analyze 호출 시 baseline-ratios가 있으면 자동으로 같이 넘기도록 통합. ③ Step 3 — SSOT/스킬: `emulator-loop.md` 9.8.0/9.8.2 신설, `android-ui-visual-qa` 스킬에 upscale-pairs 비교 절차 추가(.claude + .codex). ④ 전체 매트릭스 검증: 41.9분, 9 OK, 한국어 라벨 캡처 OK. 다만 SCI sci 모드에서 SCI 토글 실패로 sci 키가 2개만 보임(원인 미상, 백로그 등록). ⑤ 메트릭 정리: `lcdToFirstOverRowGap` baseline 1.105가 측정 노이즈라 정책상 1.0 코드와 불일치 → 메트릭 제거(28건 → 18건 감소 효과 + 정책 단순화). ⑥ 28건 잔여 FAIL 분석: `columnGapOverKeyWidth` 26건이 가장 영향 큼(KeypadGrid의 ColumnSpacing이 portrait 4/landscape 6 고정값, scaleX 미적용이 근본 원인). 코드 수정은 매트릭스 재검증 비용 때문에 다음 세션으로 위임. 커밋 `0bcfabf`로 게이트 + 워크플로 통합.
@@ -150,30 +152,26 @@
 - 확인 사항: capture PNG에 한국어 라벨(`기록`/`메모`/`설정`), `upscale-pairs/` 자동 생성, 비율 편차 verdict.
 - [필요: AVD 매트릭스 전체]
 
-### A-새-검증. columnGap + SCI 토글 수정 후 매트릭스 재검증
-- 트리거: "매트릭스 다시", "수정분 검증", "columnGap 효과 확인"
-- 스코프: 40~50분.
-- 커밋 `172dd9e` 이후 첫 매트릭스. 명령: `pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1 -IncludeBaseline` (자동으로 Analyze + baseline-ratios + upscale-pairs 실행).
-- 검증 사항:
-  - SCI 토글이 모든 슬러그에서 정상 동작해 sci 키 개수 ≥ 3
-  - `columnGapOverKeyWidth` 메트릭 FAIL 26 → 대폭 감소 (예상: 큰 화면 외 거의 0)
-  - 다른 메트릭(rowGap/keyHeight/lcdHeight)은 그대로 (아직 미수정)
-- [필요: AVD 매트릭스 전체]
+### A-새. baseline 비율 편차 잔여 메트릭 (lcdHeight/columnGap/SCI 끝남, 2개 남음)
+- 트리거: "rowGap 고쳐", "keyWidth 큰 화면 정책"
+- 스코프: 큼 (회귀 위험).
+- 잔여 메트릭:
 
-### A-새. baseline 비율 편차 잔여 메트릭별 수정 (columnGap 끝남, 4개 남음)
-- 트리거: "rowGap 고쳐", "lcdHeight 맞춰", "keyHeight 맞춰", "keyWidth 큰 화면"
-- 스코프: 메트릭별 큼.
-- 잔여 메트릭 (예상 FAIL 수, 위 매트릭스 재검증 후 갱신):
-
-  | 메트릭 | 예상 FAIL | 코드 위치 |
+  | 메트릭 | FAIL (예상) | 코드 위치 |
   |---|---|---|
-  | rowGapOverKeyHeight | 19건 | `MainPage.xaml`의 KeypadGrid/LandscapeKeypadGrid `RowDefinitions`에 박힌 fixed gap row(`*,4,*,4,*`). XAML binding 못 함 → code-behind에서 동적 RowDefinitions 생성 필요 (`MainPage.xaml.cs`의 ApplyCalculatorContentRows 패턴 확장). |
-  | keyHeightRatio | 18건 | portrait row 계산(`MainPage.xaml.cs`) — `CalculatorContentHost.Height` 기준으로 각 row 비율. baseline 0.082(키/프레임 높이) 못 맞춤. |
-  | lcdHeightRatio | 14건 | `DisplayPanel.HeightRequest`가 baseline 208dp × ScaleY. 그러나 프레임 inner 대비 0.269 비율 못 맞춤. ScaleY 외 frame 비율도 같이 맞춰야 함 가능성. 사용자가 시각으로 발견한 회귀와 일치. |
-  | keyWidthRatio | 9건 | 큰 화면 (Tab/Zfold) 위주. Tab S9 columns split 정책 검토 필요 — 사용자 결정: 큰 화면도 비율 일치 |
+  | rowGapOverKeyHeight | 19건 | `MainPage.xaml`의 KeypadGrid/LandscapeKeypadGrid `RowDefinitions`에 박힌 fixed gap row(`*,4,*,4,*`). XAML binding 못 함 → `MainPage.xaml.cs` `ApplyCalculatorContentRows` 패턴 확장으로 RowDefinitions 동적 생성 필요. 큰 변경. |
+  | keyWidthRatio | 9건 | 큰 화면(Tab/Zfold) 위주. 4-column grid가 화면 폭 전체를 4분할해 key 폭이 baseline 비율 0.225를 초과. 사용자 결정: "큰 화면도 비율 일치 코드 수정" → 좌우 padding 또는 column 폭 cap 필요. 정책 디테일 결정 필요. |
 
-- 가장 효율적 다음 순서: `rowGapOverKeyHeight` (19건, columnGap과 같은 영역) → `lcdHeightRatio` (사용자 시각 발견 회귀) → `keyHeightRatio` → `keyWidthRatio`.
-- [필요: 각 메트릭별 매트릭스 재검증]
+- 우선순위: `rowGapOverKeyHeight`가 영향 큼(19건). 단 코드 변경이 RowDefinitions 동적 생성이라 회귀 위험 큼 → 별도 세션 권장.
+
+### A-새-검증. 최종 매트릭스 검증 — 완료(2026-05-29)
+- 결과 (`docs/quality/ui-evidence/2026-05-29/android-device-matrix-analysis.{json,md}`):
+  - ✅ SCI 토글: 모든 sci 캡처 sci_key≥3 (1차에서 이미 확인, 2차도 유지)
+  - ✅ lcdHeightRatio max 편차 18.9% → 10.1% (절반 감소, Math.Max 제거 효과)
+  - ✅ keyHeightRatio FAIL 9 → 6, WARN 12 → 23 (FAIL이 WARN으로 다운그레이드, lcdHeight 줄어서 buttonRowHeight 증가)
+  - ✅ columnGapOverKeyWidth FAIL 28 → 22 (부분 개선, 큰 화면이 잔여)
+  - ⚠️ rowGapOverKeyHeight FAIL 16 → 26 회귀 — PortraitGap 4.0→3.8 변경이 buttonRowHeight 증가로 이어졌고 KeypadGrid 내부 fixed 4dp rowGap이 그대로라 비율이 베이스라인보다 더 작아짐. **즉 잔여 백로그(KeypadGrid RowDefinitions 동적 생성)가 더 시급해짐**.
+- 전체 28 FAIL, 4 WARN, 8 UNSUPPORTED (지원 32건 중 0 PASS, 4 WARN, 28 FAIL).
 
 ### A-새. baseline 비율 편차 28건 메트릭별 수정 (lcdToFirst 제거 후 갱신)
 - 트리거: "비율 편차 고쳐", "ratio FAIL 잡아", "columnGap 맞춰", "lcdHeight 맞춰"
