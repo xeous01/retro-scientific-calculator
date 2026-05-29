@@ -280,11 +280,13 @@ public sealed partial class MainViewModel : ObservableObject
 
     public double LcdContentScale => Math.Max(1.0, Math.Min(Scale.ScaleY, Scale.ScaleUniform));
 
-    public double PortraitDisplayHeight => Math.Max(
-        S22UltraSizing.PortraitDisplayHeightDp,
-        S22UltraSizing.PortraitDisplayHeightDp * Scale.ScaleY);
+    // 2026-05-29: Math.Max 제거 — baseline ScaleY 미만(작은 화면)에서 LCD가 화면 비율을 깨고
+    // baseline 208dp를 그대로 유지해 lcdHeightRatio가 13~19% 초과로 FAIL 발생 (사용자가 시각으로
+    // "lowend LCD가 baseline보다 크다"고 발견한 회귀). 비율 일치 정책 우선.
+    public double PortraitDisplayHeight => S22UltraSizing.PortraitDisplayHeightDp * Scale.ScaleY;
 
-    public double PortraitGap => 4.0 * Scale.ScaleY;
+    // 2026-05-29: baseline representativeRowGapDp = 3.8 측정값에 맞춤 (이전 4.0 고정).
+    public double PortraitGap => S22UltraSizing.PortraitKeypadRowGapDp * Scale.ScaleY;
 
     public double PortraitToolbarHeight => S22UltraSizing.PortraitToolbarHeightDp * Scale.ScaleY;
 
@@ -292,9 +294,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public double PortraitToolbarSetFontSize => ClampPortraitButtonFont(S22UltraSizing.PortraitToolbarSetFontSizeDp * Scale.ScaleY);
 
-    public double LandscapeDisplayHeight => Math.Max(
-        S22UltraSizing.LandscapeDisplayHeightDp,
-        S22UltraSizing.LandscapeDisplayHeightDp * Scale.ScaleY);
+    public double LandscapeDisplayHeight => S22UltraSizing.LandscapeDisplayHeightDp * Scale.ScaleY;
 
     public double LandscapeGap => S22UltraSizing.LandscapeGapDp * Scale.ScaleY;
 

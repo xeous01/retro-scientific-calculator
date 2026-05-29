@@ -312,7 +312,8 @@ public sealed class MainViewModelTests
 
         viewModel.SetViewportSize(widthDp: 800, heightDp: 360);
 
-        Assert.Equal(120, viewModel.LandscapeDisplayHeight, 3);
+        // 2026-05-29: Math.Max 제거 — 작은 화면에서도 비율 일치(baseline 120dp × ScaleY).
+        Assert.Equal(120 * (360.0 / 411.0), viewModel.LandscapeDisplayHeight, 3);
         Assert.Equal(36 * (360.0 / 411.0), viewModel.LandscapeToolbarHeight, 3);
         Assert.Equal(13 * (360.0 / 411.0), viewModel.LandscapeToolbarFontSize, 3);
         Assert.Equal(17 * (360.0 / 411.0), viewModel.LandscapeTopFunctionFontSize, 3);
