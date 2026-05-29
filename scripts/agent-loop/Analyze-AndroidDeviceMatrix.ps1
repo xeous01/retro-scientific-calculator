@@ -3,7 +3,9 @@ param(
     [string]$EvidenceDir,
     [string]$RunlogPath,
     [string]$OutputJson,
-    [string]$OutputMarkdown
+    [string]$OutputMarkdown,
+    [string]$BaselineRatiosPath,
+    [switch]$AsLibrary
 )
 
 $ErrorActionPreference = 'Stop'
@@ -477,6 +479,98 @@ function Test-SciVisible([xml]$Xml, [string]$Mode) {
     return [pscustomobject]@{ verdict = 'PASS'; sciKeyCount = $count; issues = @() }
 }
 
+function ConvertTo-RatioMetrics([object]$Metrics, [int]$Density) {
+    # capture metrics (dp 값들)을 무차원 비율로 변환. density 무관.
+    if (-not $Metrics) { return $null }
+    $frame = $Metrics.frameInnerBounds
+    $lcd   = $Metrics.lcdOuterBounds
+    if (-not $frame -or -not $lcd) { return $null }
+    if ($frame.Width -le 0 -or $frame.Height -le 0) { return $null }
+
+    $frameWidthDp  = [math]::Round([double]$frame.Width  * 160.0 / $Density, 3)
+    $frameHeightDp = [math]::Round([double]$frame.Height * 160.0 / $Density, 3)
+    $lcdWidthDp    = [math]::Round([double]$lcd.Width    * 160.0 / $Density, 3)
+    $lcdHeightDp   = [math]::Round([double]$lcd.Height   * 160.0 / $Density, 3)
+
+    $keyWdp = if ($null -ne $Metrics.keyMinWidthDp)  { [double]$Metrics.keyMinWidthDp }  else { $null }
+    $keyHdp = if ($null -ne $Metrics.keyMinHeightDp) { [double]$Metrics.keyMinHeightDp } else { $null }
+    $colGap = if ($null -ne $Metrics.representativeColumnGapDp) { [double]$Metrics.representativeColumnGapDp } else { $null }
+    $rowGap = if ($null -ne $Metrics.representativeRowGapDp)    { [double]$Metrics.representativeRowGapDp }    else { $null }
+    $lcdGap = if ($null -ne $Metrics.lcdToFirstRowGapDp) { [double]$Metrics.lcdToFirstRowGapDp } else { $null }
+    $topA   = if ($null -ne $Metrics.topAGapDp)    { [double]$Metrics.topAGapDp }    else { $null }
+    $botA   = if ($null -ne $Metrics.bottomAGapDp) { [double]$Metrics.bottomAGapDp } else { $null }
+
+    return [ordered]@{
+        lcdWidthRatio          = [math]::Round($lcdWidthDp  / $frameWidthDp,  5)
+        lcdHeightRatio         = [math]::Round($lcdHeightDp / $frameHeightDp, 5)
+        keyWidthRatio          = if ($null -ne $keyWdp) { [math]::Round($keyWdp / $frameWidthDp,  5) } else { $null }
+        keyHeightRatio         = if ($null -ne $keyHdp) { [math]::Round($keyHdp / $frameHeightDp, 5) } else { $null }
+        columnGapOverKeyWidth  = if ($null -ne $colGap -and $null -ne $keyWdp -and $keyWdp -gt 0) { [math]::Round($colGap / $keyWdp, 5) } else { $null }
+        rowGapOverKeyHeight    = if ($null -ne $rowGap -and $null -ne $keyHdp -and $keyHdp -gt 0) { [math]::Round($rowGap / $keyHdp, 5) } else { $null }
+        lcdToFirstOverRowGap   = if ($null -ne $lcdGap -and $null -ne $rowGap -and $rowGap -gt 0) { [math]::Round($lcdGap / $rowGap, 5) } else { $null }
+        topAOverBottomA        = if ($null -ne $topA -and $null -ne $botA -and $botA -gt 0) { [math]::Round($topA / $botA, 5) } else { $null }
+    }
+}
+
+function Get-RatioValue([object]$Container, [string]$Key) {
+    # OrderedDictionary, Hashtable, PSCustomObject 모두 지원.
+    if ($null -eq $Container) { return $null }
+    if ($Container -is [System.Collections.IDictionary]) {
+        if ($Container.Contains($Key)) { return $Container[$Key] } else { return $null }
+    }
+    $prop = $Container.PSObject.Properties[$Key]
+    if ($prop) { return $prop.Value } else { return $null }
+}
+
+function Get-RatioKeys([object]$Container) {
+    if ($null -eq $Container) { return @() }
+    if ($Container -is [System.Collections.IDictionary]) { return @($Container.Keys) }
+    return @($Container.PSObject.Properties.Name)
+}
+
+function Compare-RatiosToBaseline([object]$CurrentRatios, [object]$BaselineRatios, [double]$WarnPct = 3.0, [double]$FailPct = 7.0) {
+    # 각 비율 메트릭의 |baseline - current| / baseline * 100 = % 편차.
+    # PASS <= WarnPct, WARN <= FailPct, FAIL > FailPct.
+    if ($null -eq $CurrentRatios -or $null -eq $BaselineRatios) {
+        return [pscustomobject]@{ verdict = 'WARN'; deviations = @(); issues = @('baseline 또는 current 비율 메트릭이 없습니다.') }
+    }
+    $deviations = New-Object System.Collections.Generic.List[object]
+    $issueList = New-Object System.Collections.Generic.List[string]
+    $verdictList = New-Object System.Collections.Generic.List[string]
+    [void]$verdictList.Add('PASS')
+
+    foreach ($key in (Get-RatioKeys $BaselineRatios)) {
+        if ($key -eq 'rawDp') { continue }
+        $baseVal = Get-RatioValue $BaselineRatios $key
+        $currVal = Get-RatioValue $CurrentRatios $key
+        if ($null -eq $baseVal -or $null -eq $currVal) { continue }
+        $baseDouble = [double]$baseVal
+        $currDouble = [double]$currVal
+        if ($baseDouble -eq 0) { continue }
+        $deviationPct = [math]::Round([math]::Abs($baseDouble - $currDouble) / $baseDouble * 100.0, 2)
+        $itemVerdict = if ($deviationPct -le $WarnPct) { 'PASS' } elseif ($deviationPct -le $FailPct) { 'WARN' } else { 'FAIL' }
+        [void]$verdictList.Add($itemVerdict)
+        $deviations.Add([pscustomobject]@{
+            metric    = $key
+            baseline  = $baseDouble
+            current   = $currDouble
+            deviation = $deviationPct
+            verdict   = $itemVerdict
+        })
+        if ($itemVerdict -eq 'FAIL') {
+            [void]$issueList.Add("$key 편차 ${deviationPct}% (baseline=$baseDouble, current=$currDouble) — FAIL.")
+        } elseif ($itemVerdict -eq 'WARN') {
+            [void]$issueList.Add("$key 편차 ${deviationPct}% (baseline=$baseDouble, current=$currDouble) — WARN.")
+        }
+    }
+    $verdictArr = [string[]]@($verdictList.ToArray())
+    return [pscustomobject]@{
+        verdict    = Join-Verdict $verdictArr
+        deviations = @($deviations.ToArray())
+        issues     = @($issueList.ToArray())
+    }
+}
+
 function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, [string]$EvidenceDir) {
     $slugKebab = $Row.slug -replace '_','-'
     $prefix = "device-$slugKebab-$Mode-$Orientation"
@@ -559,6 +653,31 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
     foreach ($v in @($lcd.verdict, $button.verdict, $label.verdict, $gap.verdict, $sci.verdict)) { $verdicts.Add($v) }
     foreach ($msg in @($lcd.issues + $button.issues + $label.issues + $gap.issues + $sci.issues)) { if ($msg) { $issues.Add($msg) } }
 
+    $metricsObj = [ordered]@{
+        lcdInkHeightRatio = $lcd.inkHeightRatio
+        lcdMinInkPaddingDp = $lcd.minInkPaddingDp
+        keyMinWidthDp = $button.minWidthDp
+        keyMinHeightDp = $button.minHeightDp
+        keyMinGapDp = $button.minGapDp
+        keyOverlapCount = $button.overlapCount
+        clippedLabelCount = $label.clippedCount
+        minButtonTextPaddingDp = $label.minTextPadDp
+        keyButtonCount = @($buttons).Count
+        controlButtonCount = @($controls).Count
+        rowCount = $gap.metrics.rowCount
+        representativeRowGapDp = $gap.metrics.representativeRowGapDp
+        representativeColumnGapDp = $gap.metrics.representativeColumnGapDp
+        lcdToFirstRowGapDp = $gap.metrics.lcdToFirstRowGapDp
+        topAGapDp = $gap.metrics.topAGapDp
+        bottomAGapDp = $gap.metrics.bottomAGapDp
+        lcdOuterBounds = $gap.metrics.lcdOuterBounds
+        frameInnerBounds = $gap.metrics.frameInnerBounds
+        sciKeyCount = $sci.sciKeyCount
+    }
+    # 비율 메트릭 (density 무관). baseline-ratios.json과 비교에 사용.
+    $ratios = ConvertTo-RatioMetrics $metricsObj $density
+    $metricsObj['ratios'] = $ratios
+
     return [pscustomobject]@{
         slug = $Row.slug
         mode = $Mode
@@ -570,30 +689,12 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
         gaps = $gap.verdict
         overlap = if ($button.overlapCount -gt 0) { 'FAIL' } else { 'PASS' }
         sciVisible = $sci.verdict
-        metrics = [ordered]@{
-            lcdInkHeightRatio = $lcd.inkHeightRatio
-            lcdMinInkPaddingDp = $lcd.minInkPaddingDp
-            keyMinWidthDp = $button.minWidthDp
-            keyMinHeightDp = $button.minHeightDp
-            keyMinGapDp = $button.minGapDp
-            keyOverlapCount = $button.overlapCount
-            clippedLabelCount = $label.clippedCount
-            minButtonTextPaddingDp = $label.minTextPadDp
-            keyButtonCount = @($buttons).Count
-            controlButtonCount = @($controls).Count
-            rowCount = $gap.metrics.rowCount
-            representativeRowGapDp = $gap.metrics.representativeRowGapDp
-            representativeColumnGapDp = $gap.metrics.representativeColumnGapDp
-            lcdToFirstRowGapDp = $gap.metrics.lcdToFirstRowGapDp
-            topAGapDp = $gap.metrics.topAGapDp
-            bottomAGapDp = $gap.metrics.bottomAGapDp
-            lcdOuterBounds = $gap.metrics.lcdOuterBounds
-            frameInnerBounds = $gap.metrics.frameInnerBounds
-            sciKeyCount = $sci.sciKeyCount
-        }
+        metrics = $metricsObj
         issues = @($issues)
     }
 }
+
+if ($AsLibrary) { return }
 
 if (-not $EvidenceDir) {
     $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -614,6 +715,42 @@ foreach ($row in @($runlog.results)) {
         @{ mode = 'sci'; orientation = 'landscape' }
     )) {
         $captures.Add((New-CaptureAnalysis $row $pair.mode $pair.orientation $EvidenceDir))
+    }
+}
+
+# baseline-ratios.json 제공 시: capture별 비율 편차 verdict 합산.
+$baselineRatios = $null
+if ($BaselineRatiosPath -and (Test-Path -LiteralPath $BaselineRatiosPath)) {
+    $baselineRatios = Get-Content $BaselineRatiosPath -Raw | ConvertFrom-Json
+}
+if ($baselineRatios) {
+    $warnPct = if ($baselineRatios.thresholds.PASS) { [double]$baselineRatios.thresholds.PASS } else { 3.0 }
+    $failPct = if ($baselineRatios.thresholds.FAIL) { [double]$baselineRatios.thresholds.FAIL } else { 7.0 }
+    foreach ($cap in $captures) {
+        if ($cap.overall -eq 'UNSUPPORTED') { continue }
+        $slotKey = "$($cap.mode)-$($cap.orientation)"
+        $baseRatios = $baselineRatios.slots.$slotKey
+        if (-not $baseRatios) { continue }
+        $currRatios = $cap.metrics.ratios
+        if (-not $currRatios) { continue }
+        # baseline 비율을 hashtable로 변환 (PSCustomObject → 그대로 .key 접근).
+        $baseHash = @{}
+        foreach ($prop in $baseRatios.PSObject.Properties) {
+            if ($prop.Name -eq 'rawDp') { continue }
+            $baseHash[$prop.Name] = $prop.Value
+        }
+        $compareResult = Compare-RatiosToBaseline $currRatios $baseHash $warnPct $failPct
+        Add-Member -InputObject $cap -NotePropertyName 'ratioVerdict' -NotePropertyValue $compareResult.verdict -Force
+        Add-Member -InputObject $cap -NotePropertyName 'ratioDeviations' -NotePropertyValue $compareResult.deviations -Force
+        # overall 합산: 기존 overall + ratioVerdict 둘 중 더 심한 것.
+        $newOverall = Join-Verdict @($cap.overall, $compareResult.verdict)
+        if ($newOverall -ne $cap.overall) {
+            $cap.overall = $newOverall
+        }
+        if ($compareResult.issues -and $compareResult.issues.Count -gt 0) {
+            $existing = @($cap.issues)
+            $cap.issues = @($existing + @($compareResult.issues))
+        }
     }
 }
 
@@ -639,8 +776,10 @@ $lines.Add("**생성:** $($summary.generated)")
 $lines.Add("**총평:** $overall")
 $lines.Add("**규칙:** 이 파일의 FAIL/WARN은 심각도 하한입니다. 이후 시각 검토에서 더 올릴 수는 있지만 OK로 낮추면 안 됩니다.")
 $lines.Add('')
-$lines.Add('| 슬러그 | 모드 | 방향 | 총평 | LCD 클리핑 | 키 크기 | 라벨 clipping | A/C gap | 겹침 | SCI+ 표시 | 키 최소(dp) | LCD 패딩(dp) | 라벨 패딩(dp) | C/LCD/A gap(dp) | 이슈 |')
-$lines.Add('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
+$ratioHeader = if ($baselineRatios) { ' | 비율 편차 |' } else { '' }
+$ratioSep = if ($baselineRatios) { '|---' } else { '' }
+$lines.Add("| 슬러그 | 모드 | 방향 | 총평 | LCD 클리핑 | 키 크기 | 라벨 clipping | A/C gap | 겹침 | SCI+ 표시$ratioHeader | 키 최소(dp) | LCD 패딩(dp) | 라벨 패딩(dp) | C/LCD/A gap(dp) | 이슈 |")
+$lines.Add("|---|---|---|---|---|---|---|---|---|---$ratioSep|---|---|---|---|---|")
 foreach ($c in $captures) {
     $issueText = (@($c.issues) -join '<br>')
     $keyMin = if ($null -ne $c.metrics.keyMinWidthDp -and $null -ne $c.metrics.keyMinHeightDp) { "$($c.metrics.keyMinWidthDp)x$($c.metrics.keyMinHeightDp)" } else { '' }
@@ -649,10 +788,39 @@ foreach ($c in $captures) {
     $gapText = if ($null -ne $c.metrics.representativeRowGapDp -or $null -ne $c.metrics.lcdToFirstRowGapDp -or $null -ne $c.metrics.topAGapDp -or $null -ne $c.metrics.bottomAGapDp) {
         "C=$($c.metrics.representativeRowGapDp), LCD-C=$($c.metrics.lcdToFirstRowGapDp), A=$($c.metrics.topAGapDp)/$($c.metrics.bottomAGapDp)"
     } else { '' }
-    $lines.Add("| $($c.slug) | $($c.mode) | $($c.orientation) | $($c.overall) | $($c.lcd) | $($c.buttons) | $($c.labels) | $($c.gaps) | $($c.overlap) | $($c.sciVisible) | $keyMin | $lcdPad | $labelPad | $gapText | $issueText |")
+    $ratioCell = ''
+    if ($baselineRatios) {
+        $rv = if ($c.PSObject.Properties.Match('ratioVerdict').Count -gt 0) { $c.ratioVerdict } else { '—' }
+        $maxDev = ''
+        if ($c.PSObject.Properties.Match('ratioDeviations').Count -gt 0 -and $c.ratioDeviations) {
+            $sorted = @($c.ratioDeviations | Sort-Object deviation -Descending)
+            if ($sorted.Count -gt 0) { $maxDev = " (max $($sorted[0].deviation)%)" }
+        }
+        $ratioCell = " | $rv$maxDev"
+    }
+    $lines.Add("| $($c.slug) | $($c.mode) | $($c.orientation) | $($c.overall) | $($c.lcd) | $($c.buttons) | $($c.labels) | $($c.gaps) | $($c.overlap) | $($c.sciVisible)$ratioCell | $keyMin | $lcdPad | $labelPad | $gapText | $issueText |")
 }
 [System.IO.File]::WriteAllLines($OutputMarkdown, $lines.ToArray(), [System.Text.UTF8Encoding]::new($false))
 
 Write-Host "Analysis: $OutputJson"
 Write-Host "Report:   $OutputMarkdown"
 Write-Host "Overall:  $overall"
+
+# baseline-ratios.json 제공 시 비율 비교용 시각 자료(upscale-pairs)도 자동 생성.
+# 사용자가 baseline-calconly와 current-upscaled 두 PNG를 같은 크기로 직접 비교할 수 있게.
+if ($baselineRatios) {
+    $extractScript = Join-Path $PSScriptRoot 'Extract-CalcUpscalePair.ps1'
+    if (Test-Path -LiteralPath $extractScript) {
+        Write-Host ''
+        Write-Host '시각 비교용 upscale-pairs 자동 생성 시작...'
+        try {
+            & $extractScript -CaptureDir $EvidenceDir -BaselineRatiosJson $BaselineRatiosPath
+        }
+        catch {
+            Write-Host "WARNING: Extract-CalcUpscalePair 실행 실패: $($_.Exception.Message)"
+            Write-Host '         숫자 게이트는 정상 처리됐으니 분석 결과는 그대로 사용할 수 있다.'
+        }
+    } else {
+        Write-Host "WARNING: $extractScript not found; upscale-pairs 생성 생략."
+    }
+}

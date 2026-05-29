@@ -16,6 +16,10 @@
 
 ## 직전 세션 요약
 
+2026-05-29 Claude baseline 비율 비교 게이트 도입 세션: 사용자가 "다른 해상도 PNG 두 장이 같은 디자인이면 동일이라고 판정해야 한다"는 요청을 했다. 1차로 SSIM 기반 비교(`compare_ssim.py` + `Compare-PngScaled.ps1`)를 시도했으나 32건 dry-run에서 SSIM이 0.49~0.86 범위에 머물러 임계값(0.98)을 어떤 식으로 조정해도 의미 없음을 확인했다. 원인은 우리 정책 자체가 `scaleX≠scaleY`로 의도적 비율 차이를 만들어 SSIM이 본질적으로 적합하지 않은 것 + baseline(실기기)와 current(AVD)의 환경 차이. SSIM 도구는 삭제하고 폐기 경위만 `docs/quality/ui-evidence/2026-05-29/ssim-baseline-rollout.md`에 기록했다. 2차로 사용자 의도("동일 X/Y 비율로 만들어 놓고 각 모듈별 사이즈 비교")에 맞춰 무차원 비율 메트릭 비교로 전환: `Calculate-BaselineRatios.ps1`로 baseline 4슬롯의 비율(`lcdWidthRatio` 0.931, `keyWidthRatio` 0.225 등 8개 메트릭)을 추출해 `docs/quality/ui-baseline/galaxy-s22-ultra-user-2026-05-25/baseline-ratios.json`에 저장. `Analyze-AndroidDeviceMatrix.ps1`에 `-BaselineRatiosPath` 옵션을 추가해 capture별 비율 편차 verdict를 자동 합산(PASS≤3%, WARN≤7%, FAIL>7%, 엄격). 수동 검토용 `Compare-LayoutRatio.ps1` 별도 작성. 2026-05-28 evidence dry-run 결과 32건 모두 비율 편차 FAIL — 사용자가 임계값 7%를 유지하고 코드 수정으로 통과시키기로 결정. `baseline-ratio-compare` 스킬(.claude + .codex)을 만들고 `android-ui-visual-qa` 스킬은 픽셀 동일 확인(같은 환경 한정) 분담으로 좁혔다. `CLAUDE.md`/`AGENTS.md` 라우팅 + `docs/agents/emulator-loop.md` 9.8.1절에 임계값 SSOT 명시.
+
+2026-05-29 Codex current-code evidence 재생성 세션: 사용자 요청 "만들어"에 따라 현재 커밋 `4539975` 기준 Debug x64 APK를 새로 빌드하고 전체 Android device matrix를 다시 캡처했다. 새 evidence는 `docs/quality/ui-evidence/2026-05-29/`이며, runlog 기준 지원 캡처 32개 PASS, 정책상 미지원 8개, failed 0, OK 9, 총 44.4분이다. PNG는 최신 runlog의 최종 32장만 남아 있고, high-risk 원본 PNG(lowend/S22/Fold outer/Fold inner/Tab)를 직접 확인해 LCD clipping, 버튼/라벨 clipping, Fold inner 라벨 문제 재발이 없음을 확인했다.
+
 2026-05-29 Codex 모델 호환성 베타 마감 세션: Fold inner 라벨 clipping 수정 후, 사용자 지적에 따라 corner radius와 shadow offset/radius도 S22 기준값 × `ScaleUniform = min(scaleX, scaleY)` 바인딩으로 전환했다. strict 룰은 `AGENTS.md`/`CLAUDE.md`/`docs/agents/emulator-loop.md`/Codex·Claude Android 스킬에 박아 두었고, `MainViewModelTests`에 radius/shadow uniform scale 회귀 테스트를 추가했다. targeted tests 88/88 PASS. 2026-05-28 최종 전체 matrix는 `20:46` 자동 분석 기준 지원 캡처 32개 PASS, 정책상 미지원 8개이며, evidence PNG는 최신 runlog 기준 32장만 남긴 상태다.
 
 2026-05-28 Codex A/C gap 강제 룰 구현 세션: 사용자가 `프레임 상단 A / LCD / C / 버튼행... / A / 프레임 하단` 규칙을 강한 룰로 박으라고 요청했다. `AGENTS.md`, `CLAUDE.md`, `docs/agents/emulator-loop.md`, Codex/Claude Android 스킬에 LCD 외곽 기준, shadow 제외 버튼 본체 기준, `LCD→첫 버튼=C`, row/column gap scale, 상하 A gap 숫자 게이트를 명시했다. `Analyze-AndroidDeviceMatrix.ps1`에 `A/C gap` 자동 판정을 추가했고, landscape XAML 구조를 `Grid.Row=1`, `RowSpan=6`, 첫 내부 gap `0`, top margin `-2dp`로 정리해 S22/Pixel/전체 매트릭스에서 `LCD-C`가 대표 `C`와 맞도록 수정했다. Fold/Tablet 캡처 stale 원인은 `Deploy-AndCapture.ps1` 호출에 `-DeviceSerial`이 없어 다중 emulator 상태에서 캡처가 실패한 것이어서 `Capture-AndroidDeviceMatrix.ps1`도 수정했다. 최종 전체 matrix는 `2026-05-28T17:05:18+09:00` 기준 `Overall: PASS`, 지원 캡처 32개 PASS, 정책상 미지원 8개다.
@@ -57,6 +61,11 @@
 ## 현재 상태
 
 - 브랜치: `feat/observability-smoke` (push 안 됨, 로컬 only)
+- 최신 커밋: `4539975` (`docs(agents): 인수인계 커밋 해시 갱신`).
+- 최신 완료 상태: 2026-05-29 현재 커밋 코드로 Debug x64 APK를 새로 빌드하고 전체 matrix를 재생성했다. Evidence 폴더는 `docs/quality/ui-evidence/2026-05-29/`, 자동 분석 생성 시각은 `2026-05-29T11:18:19+09:00`, 총평 `PASS`, 지원 캡처 32개 PASS, 정책상 미지원 8개, WARN/FAIL/누락 0이다.
+- 최신 Debug x64 APK: `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-x64/com.seongji.retroscicalc-Signed.apk`, SHA-256 `B5E74FC8B9696F4BC8C3D3588B960F6D196B8B3F8B37399C505B779F633107B9`.
+- 최신 PNG 정리 상태: `docs/quality/ui-evidence/2026-05-29/`에는 runlog가 가리키는 최종 PNG 32장만 남아 있다. 정리 확인 결과 `PngBefore=32`, `Kept=32`, `Deleted=0`, `PngAfter=32`.
+- 최신 수동 시각 QA: 원본 해상도 기준으로 lowend compact 4장, S22 Ultra 4장, Z Fold outer 2장, Z Fold inner 2장, Tab S9 4장을 직접 확인했다. Fold inner `device-zfold7-inner-split-basic-111237-current.png`/`device-zfold7-inner-split-sci-111253-current.png`는 라벨 clipping 없이 통과했고, Tab S9 portrait의 LCD 상단 문구는 실제 clipping이 아니라 도트 폰트 표시 특성으로 판단했다.
 - 최신 완료 상태: 2026-05-28 Fold inner 라벨 clipping 수정 후 전체 매트릭스 재실행 완료. 최신 자동 분석은 `docs/quality/ui-evidence/2026-05-28/android-device-matrix-analysis.md` 생성 `2026-05-28T20:46:22+09:00`, 총평 `PASS`, 지원 캡처 32개 PASS, 정책상 미지원 8개, WARN/FAIL/누락 0. 같은 날짜 PNG는 최신 runlog 기준 32장만 남긴 상태다.
 - 최신 원인 점검: `OuterShellStrokeThickness`/`InnerShellStrokeThickness`/`DisplayFrameStrokeThickness`/`DisplayInnerStrokeThickness`/`KeyBorderWidth`/divider/corner radius/shadow offset/radius는 `ScaleUniform = min(scaleX, scaleY)` 적용 중. 텍스트에는 `ScaleX`/`CharacterSpacing` 적용이 없어 glyph 자체를 가로로 늘리는 코드는 없다.
 - 최신 완료 상태: 2026-05-28 A/C gap 강제 룰 문서화, 자동 분석 게이트 추가, landscape `LCD-C` gap 구조 수정, stale capture 방지용 `-DeviceSerial` 전달 및 AVD 이름 기반 serial 선택 수정 완료.
@@ -123,10 +132,50 @@
 
 각 항목 끝의 `[필요: ...]`는 폰/에뮬레이터/외부 인프라 의존성.
 
+### A-새0. 비율 정규화 시각 비교 워크플로 표준화 — 완료(2026-05-29)
+- 배경: 2026-05-29 사용자가 `Extract-CalcUpscalePair.ps1` 한 케이스(lowend basic portrait)로 시각 비교한 결과, baseline 대비 LCD 창이 큼을 즉시 확인했다(`lcdHeightRatio` 18.58% 메트릭 게이트와 일치).
+- **Step 1 — AVD 한국어 통일**: `Capture-AndroidDeviceMatrix.ps1`이 APK install 직후 `cmd locale set-app-locales --user current com.seongji.retroscicalc --locales ko-KR`를 자동 호출. SSOT: 9.8.0절.
+- **Step 2 — Extract-CalcUpscalePair 자동화**: `Analyze-AndroidDeviceMatrix.ps1`에 `-BaselineRatiosPath` 주면 분석 끝에 `Extract-CalcUpscalePair.ps1`을 자동 호출해 `upscale-pairs/` 폴더에 PNG 68장(baseline 4 + 슬러그×슬롯 32×2) 생성.
+- **Step 3 — 시각 비교 룰 SSOT/스킬**: `docs/agents/emulator-loop.md` 9.8.2절 추가. `android-ui-visual-qa` 스킬(.claude/.codex)에 upscale-pairs 비교 절차 추가.
+- 검증 필요: 다음 전체 매트릭스 캡처 시 (1) 한국어 라벨로 캡처되는지, (2) upscale-pairs가 자동 생성되는지 두 가지 확인.
+
+### A-새0.1. 다음 매트릭스 한 번 돌려서 워크플로 end-to-end 검증
+- 트리거: "전체 매트릭스 돌려서 한글 + upscale-pairs 확인", "한 번 더 전체"
+- 스코프: 40~50분 (매트릭스 + 분석).
+- 명령: `pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1 -IncludeBaseline` → `pwsh -NoProfile -File .\scripts\agent-loop\Analyze-AndroidDeviceMatrix.ps1 -EvidenceDir docs\quality\ui-evidence\<오늘> -BaselineRatiosPath docs\quality\ui-baseline\galaxy-s22-ultra-user-2026-05-25\baseline-ratios.json`
+- 확인 사항: capture PNG에 한국어 라벨(`기록`/`메모`/`설정`), `upscale-pairs/` 자동 생성, 비율 편차 verdict.
+- [필요: AVD 매트릭스 전체]
+
+### A-새. baseline 비율 편차 32건 해결
+- 트리거: "비율 편차 고쳐", "ratio FAIL 잡아", "lcdHeight/columnGap 맞춰", "baseline 비율 통과"
+- 스코프: 중간~큼. 일부 메트릭별로 코드 경로가 다름.
+- 2026-05-28 evidence에 대해 새 비율 게이트가 32건 모두 FAIL을 잡았다. 자세한 편차는 `docs/quality/ui-evidence/2026-05-29/analyze-with-ratios.md`. 자주 등장하는 메트릭:
+  - `columnGapOverKeyWidth` 10~57% (lowend/Pixel7a/Samsung S24/Zfold inner/Tab S9)
+  - `rowGapOverKeyHeight` 17~67% (landscape, Tab S9 가장 큼)
+  - `lcdHeightRatio` 8~19% (lowend/Pixel7a/Samsung S24)
+  - `lcdToFirstOverRowGap` 7~11% (대부분 capture)
+- 큰 화면(Zfold inner/Tab S9)의 column/row gap 편차는 정책상 의도 가능성도 검토. 의도면 baseline 또는 정책을 갱신, 의도 아니면 코드 수정.
+- S22 자기 비교(실기기 baseline vs AVD current)도 ~10% 편차가 있어 측정/렌더링 노이즈도 일부 섞임.
+- [필요: 디바이스 매트릭스 일부 재검증]
+
+### A-새2. baseline 비율 게이트 정합 커밋
+- 트리거: "비율 게이트 커밋해", "compare 도구 저장"
+- 스코프: 5~10분.
+- 새 도구·스킬·라우팅·SSOT·handoff 변경을 한 번에 커밋.
+  - 변경 파일: `scripts/agent-loop/Calculate-BaselineRatios.ps1`(신규), `scripts/agent-loop/Compare-LayoutRatio.ps1`(신규), `scripts/agent-loop/Analyze-AndroidDeviceMatrix.ps1`(통합), `docs/quality/ui-baseline/galaxy-s22-ultra-user-2026-05-25/baseline-ratios.json`(신규), `.claude/skills/baseline-ratio-compare/SKILL.md`/`.codex/skills/baseline-ratio-compare/SKILL.md`(신규), `.claude/skills/android-ui-visual-qa/SKILL.md`/`.codex/skills/android-ui-visual-qa/SKILL.md`(분담 룰), `CLAUDE.md`/`AGENTS.md` 라우팅, `docs/agents/emulator-loop.md` 9.8.1절, `docs/agents/handoff.md`(이 갱신).
+  - evidence: `docs/quality/ui-evidence/2026-05-29/ssim-baseline-rollout.md`(폐기 경위), `docs/quality/ui-evidence/2026-05-29/analyze-with-ratios.*`(dry-run 결과).
+- [필요: git만]
+
 ### A. 이번 전체 매트릭스 수정분 커밋
 - 트리거: "커밋해", "현재 상태 저장", "최종 검증분 커밋"
 - 스코프: 5~10분.
 - 이번 세션의 A/C gap 룰 문서, analyzer, landscape layout, matrix stale-capture fix, tests/report/memory 변경을 선별 stage 후 커밋한다. 2026-05-28 최신 evidence(`android-device-matrix-analysis.md`, `android-device-matrix-report.md`, `android-device-matrix-runlog.json`, 관련 PNG/meta/uidump`)를 포함할지 사용자 의도에 맞춰 확인한다. untracked evidence 대량 파일과 `.claude/*`는 요청 없으면 제외한다.
+- [필요: git만]
+
+### A-최신. 2026-05-29 current-code evidence 커밋 여부 결정
+- 트리거: "evidence도 커밋해", "5/29 캡처 포함해서 저장", "현재 캡처 기준으로 남겨"
+- 스코프: 5분.
+- 현재 커밋 `4539975`와 동일한 코드로 만든 `docs/quality/ui-evidence/2026-05-29/` 산출물을 커밋에 포함할지 결정한다. 사용자가 단순 확인만 원하면 evidence는 untracked로 둘 수 있고, baseline 갱신을 원하면 별도 기준 갱신 플로우로 진행한다.
 - [필요: git만]
 
 ### B. 전체 매트릭스 재검증 반복
@@ -218,6 +267,7 @@
 (updated: 2026-05-28, by Codex, commit pending — lowend landscape 두 PNG 분석: 자동 PASS이나 모든 요소가 S22 baseline X/Y PNG scale로 적용된 것은 아님. LCD/button/border/gap 중 일부는 fixed dp/star grid이며 LCD border thickness도 현재 `min(scaleX, scaleY)` 적용이 아님)
 (updated: 2026-05-28, by Codex, commit pending — 사용자 확정에 따라 Android scale 룰 변경: 계산기 외곽/LCD/버튼 테두리와 divider 선 굵기는 고정값이 아니라 `scaleUniform = min(scaleX, scaleY)` 등방 스케일 필수. `AGENTS.md`/`CLAUDE.md`/SSOT/양쪽 스킬 갱신 완료)
 (updated: 2026-05-28, by Codex, commit pending — 사용자 정정에 따라 Android font scale 룰 변경: LCD/버튼/toolbar 컨트롤 크기에 비례해 폰트 크기도 증감해야 함. glyph 가로 찌그러짐은 금지, width clamp는 clipping 방지 예외)
+(updated: 2026-05-29, by Codex, commit 4539975 — 현재 커밋 코드로 Debug x64 APK 재빌드 및 `docs/quality/ui-evidence/2026-05-29/` 전체 matrix 재생성. 지원 캡처 32개 PASS, 정책상 미지원 8개, PNG 최종 32장만 유지)
 (updated: 2026-05-28, by Codex, commit pending — scale/font/border 구현 후 Debug x64 APK 명시 빌드, 전체 Android device matrix 재캡처 완료. `2026-05-28T11:49` 자동 분석 기준 지원 캡처 32개 PASS, 정책상 미지원 8개, WARN/FAIL/누락 0)
 (updated: 2026-05-28, by Codex, commit pending — A/C gap 강제 룰 문서/스킬/자동 게이트 추가, landscape gap 구조 수정, stale capture 방지 `-DeviceSerial` 및 AVD 이름 기반 serial 선택 패치, final 전체 matrix `2026-05-28T18:07` Overall PASS)
 (updated: 2026-05-28, by Codex, commit pending — 사용자 요청으로 `docs/quality/ui-evidence/2026-05-28/`의 PNG를 final runlog 기준 최신 32장만 남기고 이전 PNG 266장 삭제. meta/json/xml/report는 유지)

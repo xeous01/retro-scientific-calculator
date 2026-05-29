@@ -1,0 +1,176 @@
+{
+  "generated": "2026-05-29T13:04:34.2394599+09:00",
+  "source": "galaxy-s22-ultra-user-2026-05-25",
+  "density": 420,
+  "slots": {
+    "basic-portrait": {
+      "lcdWidthRatio": 0.93114,
+      "lcdHeightRatio": 0.26883,
+      "keyWidthRatio": 0.22451,
+      "keyHeightRatio": 0.08168,
+      "columnGapOverKeyWidth": 0.04434,
+      "rowGapOverKeyHeight": 0.06013,
+      "lcdToFirstOverRowGap": 1.10526,
+      "topAOverBottomA": 1.02308,
+      "rawDp": {
+        "frameWidthDp": 381.714,
+        "frameHeightDp": 773.714,
+        "lcdWidthDp": 355.429,
+        "lcdHeightDp": 208.0,
+        "keyMinWidthDp": 85.7,
+        "keyMinHeightDp": 63.2,
+        "representativeColumnGapDp": 3.8,
+        "representativeRowGapDp": 3.8,
+        "lcdToFirstRowGapDp": 4.2,
+        "topAGapDp": 13.3,
+        "bottomAGapDp": 13.0
+      },
+      "framePx": {
+        "Left": 40,
+        "Top": 115,
+        "Right": 1042,
+        "Bottom": 2146,
+        "Width": 1002,
+        "Height": 2031
+      },
+      "lcdOuterPx": {
+        "Left": 75,
+        "Top": 150,
+        "Right": 1008,
+        "Bottom": 696,
+        "Width": 933,
+        "Height": 546
+      },
+      "png": "main-basic-portrait.png",
+      "xml": "_ui_main_basic_portrait.xml"
+    },
+    "basic-landscape": {
+      "lcdWidthRatio": 0.96613,
+      "lcdHeightRatio": 0.33152,
+      "keyWidthRatio": 0.0982,
+      "keyHeightRatio": 0.10134,
+      "columnGapOverKeyWidth": 0.10499,
+      "rowGapOverKeyHeight": 0.17232,
+      "lcdToFirstOverRowGap": 0.93443,
+      "topAOverBottomA": 1.02308,
+      "rawDp": {
+        "frameWidthDp": 776.0,
+        "frameHeightDp": 349.333,
+        "lcdWidthDp": 749.714,
+        "lcdHeightDp": 115.81,
+        "keyMinWidthDp": 76.2,
+        "keyMinHeightDp": 35.4,
+        "representativeColumnGapDp": 8.0,
+        "representativeRowGapDp": 6.1,
+        "lcdToFirstRowGapDp": 5.7,
+        "topAGapDp": 13.3,
+        "bottomAGapDp": 13.0
+      },
+      "framePx": {
+        "Left": 115,
+        "Top": 119,
+        "Right": 2152,
+        "Bottom": 1036,
+        "Width": 2037,
+        "Height": 917
+      },
+      "lcdOuterPx": {
+        "Left": 150,
+        "Top": 154,
+        "Right": 2118,
+        "Bottom": 458,
+        "Width": 1968,
+        "Height": 304
+      },
+      "png": "main-basic-landscape.png",
+      "xml": "_ui_main_basic_landscape.xml"
+    },
+    "sci-portrait": {
+      "lcdWidthRatio": 0.93114,
+      "lcdHeightRatio": 0.26883,
+      "keyWidthRatio": 0.17762,
+      "keyHeightRatio": 0.06398,
+      "columnGapOverKeyWidth": 0.05605,
+      "rowGapOverKeyHeight": 0.08081,
+      "lcdToFirstOverRowGap": 1.05,
+      "topAOverBottomA": 1.02308,
+      "rawDp": {
+        "frameWidthDp": 381.714,
+        "frameHeightDp": 773.714,
+        "lcdWidthDp": 355.429,
+        "lcdHeightDp": 208.0,
+        "keyMinWidthDp": 67.8,
+        "keyMinHeightDp": 49.5,
+        "representativeColumnGapDp": 3.8,
+        "representativeRowGapDp": 4.0,
+        "lcdToFirstRowGapDp": 4.2,
+        "topAGapDp": 13.3,
+        "bottomAGapDp": 13.0
+      },
+      "framePx": {
+        "Left": 40,
+        "Top": 115,
+        "Right": 1042,
+        "Bottom": 2146,
+        "Width": 1002,
+        "Height": 2031
+      },
+      "lcdOuterPx": {
+        "Left": 75,
+        "Top": 150,
+        "Right": 1008,
+        "Bottom": 696,
+        "Width": 933,
+        "Height": 546
+      },
+      "png": "main-sci-portrait.png",
+      "xml": "_ui_main_sci_portrait.xml"
+    },
+    "sci-landscape": {
+      "lcdWidthRatio": 0.96613,
+      "lcdHeightRatio": 0.33152,
+      "keyWidthRatio": 0.0982,
+      "keyHeightRatio": 0.0959,
+      "columnGapOverKeyWidth": 0.10499,
+      "rowGapOverKeyHeight": 0.17612,
+      "lcdToFirstOverRowGap": 0.9661,
+      "topAOverBottomA": 1.02308,
+      "rawDp": {
+        "frameWidthDp": 776.0,
+        "frameHeightDp": 349.333,
+        "lcdWidthDp": 749.714,
+        "lcdHeightDp": 115.81,
+        "keyMinWidthDp": 76.2,
+        "keyMinHeightDp": 33.5,
+        "representativeColumnGapDp": 8.0,
+        "representativeRowGapDp": 5.9,
+        "lcdToFirstRowGapDp": 5.7,
+        "topAGapDp": 13.3,
+        "bottomAGapDp": 13.0
+      },
+      "framePx": {
+        "Left": 115,
+        "Top": 119,
+        "Right": 2152,
+        "Bottom": 1036,
+        "Width": 2037,
+        "Height": 917
+      },
+      "lcdOuterPx": {
+        "Left": 150,
+        "Top": 154,
+        "Right": 2118,
+        "Bottom": 458,
+        "Width": 1968,
+        "Height": 304
+      },
+      "png": "main-sci-landscape.png",
+      "xml": "_ui_main_sci_landscape.xml"
+    }
+  },
+  "thresholds": {
+    "PASS": 3.0,
+    "WARN": 7.0,
+    "FAIL": 7.0
+  }
+}

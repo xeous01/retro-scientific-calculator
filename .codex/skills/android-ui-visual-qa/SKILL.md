@@ -17,9 +17,11 @@ The numeric verdict is a floor. A human/LLM visual pass may raise severity, but 
 
 `Overall: PASS` from the matrix analyzer means only "the implemented numeric gates passed." It is not final visual approval. Final approval of Android layout requires both numeric gates and original-resolution PNG inspection.
 
-## Pixel Diff Rule (필수)
+## Pixel Diff Rule (같은 환경/해상도 한정)
 
 두 PNG가 "동일/픽셀 동일/no-op/identical/same"이라고 주장하기 전에 반드시 `scripts/agent-loop/Compare-PngPair.ps1`을 돌려 JSON 결과를 보고에 포함한다. 눈으로 훑은 결과만으로 "동일" 단어를 쓰면 안 된다.
+
+이 도구는 **같은 디바이스/같은 해상도** 두 캡처에만 의미가 있다 (예: 같은 AVD에서 코드 수정 전/후, baseline 갱신 전 무변경 확인). **해상도가 다른 두 캡처(기종 간 비교)에는 쓰지 않는다** — 즉시 `method=dim`으로 무효 처리된다.
 
 ```powershell
 pwsh -NoProfile -File .\scripts\agent-loop\Compare-PngPair.ps1 `
@@ -31,10 +33,26 @@ pwsh -NoProfile -File .\scripts\agent-loop\Compare-PngPair.ps1 `
 
 - `equal=true, diffPercent=0` → "픽셀 동일" 사용 가능.
 - `diffPercent > 0` (어떤 값이든) → "동일/identical/no-op" 금지. 대신 "픽셀 N개 (X%) 다름, 큰 차이는 [요소]에 있음"으로 적는다.
-- 해상도 다름 (`method=dim`) → 비교 자체 무효, 같은 환경에서 다시 캡처한다.
+- 해상도 다름 (`method=dim`) → **비교 자체 무효**. 같은 환경에서 다시 캡처하거나, 기종 간 비례 동일성 검증이라면 `baseline-ratio-compare` 스킬을 쓴다.
 - 환경 차이(시계, 상태바 아이콘, 카톡 배지)를 무시하고 싶을 때만 `-Tolerance <0~1>` 사용. 사용한 값을 보고에 같이 적는다.
 
-이 룰은 단계 2~6의 "ViewModel dp 이전이 시각 no-op이다" 같은 주장, baseline 회귀 확인, 에뮬레이터/실기기 일치성 확인에 모두 적용한다.
+이 룰은 "ViewModel dp 이전이 시각 no-op이다" 같은 단계 주장, baseline 갱신 전 무변경 확인 등 **같은 환경 비교**에만 적용한다.
+
+## Ratio Diff Rule (기종 간 비례 동일성)
+
+S22 Ultra baseline과 다른 기종 current가 같은 디자인의 비례 스케일인지 검증해야 할 때(해상도가 다른 두 캡처)는 `baseline-ratio-compare` 스킬을 쓴다. 픽셀이 아니라 LCD/키/gap의 무차원 비율을 비교한다.
+
+기본 호출은 매트릭스 분석 통합 형태:
+
+```powershell
+pwsh -NoProfile -File .\scripts\agent-loop\Analyze-AndroidDeviceMatrix.ps1 `
+  -EvidenceDir docs\quality\ui-evidence\<날짜> `
+  -BaselineRatiosPath docs\quality\ui-baseline\galaxy-s22-ultra-user-2026-05-25\baseline-ratios.json
+```
+
+`-BaselineRatiosPath`를 빠뜨리면 기존 LCD/키/gap dp 게이트만 돌고 비율 편차는 안 검사된다. 전체 사이즈 검증 시에는 항상 함께 넘긴다.
+
+SSIM 같은 픽셀 구조 유사도로 같은 검증을 다시 시도하지 않는다 — 폐기 경위는 `docs/quality/ui-evidence/2026-05-29/ssim-baseline-rollout.md` 참조.
 
 ## Protected Behaviors
 
@@ -64,10 +82,11 @@ Do not write "문제없음", "OK", "통과", or "good" for a capture with `WARN`
 
 ## Workflow
 
-1. Run or read `Analyze-AndroidDeviceMatrix.ps1` output for the evidence date.
+1. Run or read `Analyze-AndroidDeviceMatrix.ps1` output for the evidence date. **`-BaselineRatiosPath docs\quality\ui-baseline\galaxy-s22-ultra-user-2026-05-25\baseline-ratios.json`을 같이 넘긴다** — 그러면 비율 편차 게이트가 합산되고 `upscale-pairs/` 폴더도 자동 생성된다.
 2. Open the screenshot only after reading the numeric verdict.
 3. For any final approval, inspect original-resolution PNGs, not resized thumbnails. At minimum inspect high-risk buckets: `lowend_compact`, `galaxy_s22_ultra_user`, `zfold7_outer_narrow`, `zfold7_inner_split`, and `tab_s9_tablet` in every captured supported mode/orientation. If the user names a specific PNG, open that exact PNG before answering.
-4. Check button label fit explicitly: `SCI/DEG/HIST/MEMO/SET`, memory keys, function keys, numeric keys, operators, and `=`. Text clipped by the button body is `FAIL`.
-5. Before final approval/reporting, remove stale intermediate PNGs from the evidence date folder. Keep only PNGs referenced by the latest `android-device-matrix-runlog.json`; do not keep older same-date PNGs beside the final set unless the user explicitly asks to preserve them.
-6. Explain user-visible impact: LCD text clipping, button text clipping, cramped buttons, overlap, missing SCI keys, or excessive scaling drift.
-7. Recommend fixes in priority order.
+4. Check button label fit explicitly: `SCI/DEG/HIST/MEMO/SET`(또는 한국어 `기록`/`메모`/`설정`), memory keys, function keys, numeric keys, operators, and `=`. Text clipped by the button body is `FAIL`.
+5. **`upscale-pairs/` 비교 (필수)**: 전체 사이즈 검증 마지막 단계에서는 각 슬러그·슬롯마다 `baseline-<mode>-<orientation>-calconly.png`와 `<slug>-<mode>-<orientation>-current-upscaled.png`를 같은 크기로 띄워 시각 비교한다. 어긋난 항목(LCD 창 크기, 키 색·radius·gap)을 슬러그별로 보고한다. 같은 디자인의 비례 스케일이면 두 PNG는 거의 같아야 한다 (system bar, 폰트 미세 차이 제외).
+6. Before final approval/reporting, remove stale intermediate PNGs from the evidence date folder. Keep only PNGs referenced by the latest `android-device-matrix-runlog.json` and the `upscale-pairs/` polder; do not keep older same-date PNGs beside the final set unless the user explicitly asks to preserve them.
+7. Explain user-visible impact: LCD text clipping, button text clipping, cramped buttons, overlap, missing SCI keys, or excessive scaling drift.
+8. Recommend fixes in priority order.

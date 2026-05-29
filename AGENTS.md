@@ -21,6 +21,7 @@
 |---|---|
 | "에뮬레이터에 올려줘", "확인해줘", "빠르게 봐줘", "갤럭시 S22 기준", "전체 폰 캡처" — Android UI 확인/캡처/분석 | [.codex/skills/android-emulator-fast-loop/SKILL.md](.codex/skills/android-emulator-fast-loop/SKILL.md) |
 | Android 캡처 판정, LCD 잘림, 버튼 과밀/협소, “문제없음?” 확인 | [.codex/skills/android-ui-visual-qa/SKILL.md](.codex/skills/android-ui-visual-qa/SKILL.md) |
+| 기종 간 비례 스케일 동일성 검증 ("비율 동일?", "다른 기종 디자인 같아?", "다른 해상도 같은 디자인?", baseline-vs-current 비율 편차) | [.codex/skills/baseline-ratio-compare/SKILL.md](.codex/skills/baseline-ratio-compare/SKILL.md) |
 | "출시 가능?", "출시 전 점검", "앱 평가" | [.codex/skills/app-release-readiness-review/SKILL.md](.codex/skills/app-release-readiness-review/SKILL.md) |
 | 갤럭시(또는 임의 실기기) 30분 검증 | [.codex/skills/galaxy-30min-verify/SKILL.md](.codex/skills/galaxy-30min-verify/SKILL.md) |
 | "기억해", "메모리에 남겨", "다음에도", "반복 실수", "Codex/Claude 메모리", "프로젝트 로컬 지침/스킬", 또는 에이전트가 작업 중 재발 가능한 실수/교훈을 발견한 경우 | [.codex/skills/project-memory-loop/SKILL.md](.codex/skills/project-memory-loop/SKILL.md) |

@@ -362,6 +362,48 @@ pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
 
 숫자 게이트 verdict는 최소 심각도다. 이후 LLM/사람 시각 검토가 더 심각하게 올릴 수는 있지만, `FAIL`/`WARN`을 `OK`로 낮춰 말하면 안 된다.
 
+### 9.8.0 한국어 라벨 통일 (자동)
+
+baseline은 한국어로 캡처돼 있어 라벨이 `기록`/`메모`/`설정`이다. AVD system image는 `ro.product.locale=en-US`로 빌드돼 시스템 UI를 ko-KR로 바꿀 수 없지만, **앱 단위 locale**은 Android 13+ LocaleManager API로 강제 가능하다. `Capture-AndroidDeviceMatrix.ps1`은 APK 설치 직후 다음 명령을 자동 호출한다:
+
+```
+adb shell "cmd locale set-app-locales com.seongji.retroscicalc --user current --locales ko-KR"
+```
+
+이 설정은 persist되므로 한 번 호출 후 emulator 재부팅에도 유지된다(wipe-data 시 사라짐). 매트릭스 흐름에서는 매 AVD마다 install 직후 한 번 호출되어 모든 캡처가 한국어 라벨로 통일된다.
+
+emulator의 system UI(시계, Play Store 아이콘 등)는 여전히 영어로 보이지만, 우리 앱이 한국어로 그려지므로 baseline과의 시각 비교에서 라벨 차이 문제는 없다.
+
+### 9.8.1 baseline 비율 편차 게이트 (필수)
+
+전체 사이즈 검증에서는 `Analyze-AndroidDeviceMatrix.ps1`에 `-BaselineRatiosPath docs\quality\ui-baseline\galaxy-s22-ultra-user-2026-05-25\baseline-ratios.json`을 같이 넘긴다. 이 옵션이 주어지면 capture별로 LCD/key/gap의 **무차원 비율**을 baseline과 비교해 다음 verdict를 합산한다:
+
+- **PASS** ≤ 3% 편차
+- **WARN** ≤ 7% 편차
+- **FAIL**  > 7% 편차
+
+비교 메트릭: `lcdWidthRatio`, `lcdHeightRatio`, `keyWidthRatio`, `keyHeightRatio`, `columnGapOverKeyWidth`, `rowGapOverKeyHeight`, `lcdToFirstOverRowGap`, `topAOverBottomA` (모두 무차원, density/해상도 무관).
+
+이 게이트가 도입된 이유: 해상도가 다른 기종(S22 1080×2316 vs lowend 720×1600 등)의 "비례 스케일 디자인 동일성"을 SSIM 같은 픽셀 구조 유사도로 검증하면 의도된 `scaleX≠scaleY`를 "다른 사진"으로 잡아서 의미 없는 숫자만 나온다. 픽셀이 아니라 메트릭 단위로 비교하는 것이 유일한 의미 있는 방법이다. SSIM 폐기 경위는 [docs/quality/ui-evidence/2026-05-29/ssim-baseline-rollout.md](../quality/ui-evidence/2026-05-29/ssim-baseline-rollout.md) 참조.
+
+baseline 비율은 baseline PNG/XML이 갱신될 때만 [scripts/agent-loop/Calculate-BaselineRatios.ps1](../../scripts/agent-loop/Calculate-BaselineRatios.ps1)로 다시 추출한다. baseline PNG와 ratios.json이 어긋나면 게이트 전체가 잘못된 기준으로 돈다.
+
+단일 capture를 빠르게 검토하려면 [scripts/agent-loop/Compare-LayoutRatio.ps1](../../scripts/agent-loop/Compare-LayoutRatio.ps1)을 쓴다 (수동 호출용).
+
+### 9.8.2 계산기 영역 시각 비교 (upscale-pairs 필수)
+
+전체 사이즈 검증 마지막 단계에서는 매트릭스 분석의 숫자 게이트와 별도로 **계산기 영역만 잘라낸 두 PNG를 같은 크기로 직접 비교**한다. 숫자 게이트가 잡지 못하는 시각적 어긋남(LCD 창 크기, 키 비율, 색·텍스처 등)을 사람이 잡는 단계다.
+
+`Analyze-AndroidDeviceMatrix.ps1`에 `-BaselineRatiosPath`를 주면 분석 끝에 [scripts/agent-loop/Extract-CalcUpscalePair.ps1](../../scripts/agent-loop/Extract-CalcUpscalePair.ps1)을 자동 호출해 `upscale-pairs/` 폴더에 다음을 생성한다:
+
+- `baseline-<mode>-<orientation>-calconly.png` — S22 baseline에서 계산기 영역만 crop (mode/orientation별 1장)
+- `<slug>-<mode>-<orientation>-current-calconly.png` — 각 슬러그 current에서 계산기 영역만 crop (원본 크기)
+- `<slug>-<mode>-<orientation>-current-upscaled.png` — 위를 baseline 크기로 `scaleX`/`scaleY` 다르게 강제 늘림 (baseline-calconly와 동일 픽셀 사이즈)
+
+같은 디자인의 비례 스케일이면 `baseline-calconly`와 `<slug>-current-upscaled`가 시각적으로 거의 같아야 한다. 어긋난 부분(예: LCD 창 크기, 버튼 색·radius·gap)을 눈으로 확인한 결과는 `android-device-matrix-report.md`의 "정성 룰 위반 PNG 점검" 절에 슬러그별로 기록한다.
+
+LocaleManager 자동 통일(9.8.0)로 라벨이 한국어로 통일되므로, baseline과 비교 시 텍스트가 같은 언어로 그려져 시각 비교 효율이 좋다.
+
 ### 9.9 회전 / orientation 주의
 
 일반 폰 매트릭스는 portrait → landscape 순으로 회전한다. Fold outer/inner는 landscape 미지원이므로 portrait만 검증한다. `zflip6_cover_square`는 앱 실행 자체를 하지 않는다. 매트릭스가 끝난 직후 사용자가 에뮬레이터로 단일 AVD 작업을 이어가려 하면 회전이 자유로운 상태인지 한 번 확인한다. 필요하면 `Deploy-AndCapture.ps1 -Action orientation -Target emulator`로 명시 복구.

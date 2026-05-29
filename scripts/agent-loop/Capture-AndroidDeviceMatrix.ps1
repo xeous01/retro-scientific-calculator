@@ -580,6 +580,11 @@ foreach ($entry in $manifest) {
         $bootStart = Get-Date
         $emuArgs = @('-avd', $avd, '-no-snapshot-load', '-no-boot-anim', '-skip-adb-auth')
         if (-not $Headed) { $emuArgs += '-no-window' }
+        # baseline(S22 실기기, ko-KR)과 캡처 라벨을 일치시키기 위해 emulator 부팅부터 한국어로 시작.
+        # -prop persist.sys.locale 은 emulator 시작 시 init이 받아들이므로 SELinux 권한 문제 없이 적용된다.
+        # 부팅 후 settings put 만 호출하면 system_server에는 반영되지만 SystemUI/앱 등에는 즉시 반영 안 되는
+        # 이슈가 있어, 시작 prop 방식을 채택했다 (확인: 2026-05-29).
+        $emuArgs += @('-prop', 'persist.sys.locale=ko-KR', '-prop', 'persist.sys.language=ko', '-prop', 'persist.sys.country=KR')
         $emuProc = Start-Process -FilePath $Emulator -ArgumentList $emuArgs -PassThru
         # Wait until adb sees a device.
         $deadline = (Get-Date).AddMinutes(5)
@@ -607,6 +612,21 @@ foreach ($entry in $manifest) {
 
         Write-Host '    enabling emulator 3-button navigation...'
         Enable-ThreeButtonNavigation $Adb $serial
+
+        # System locale을 baseline(한글)과 같은 ko-KR로 통일.
+        # 이렇게 하면 우리 앱이 한국어 리소스(`기록`, `메모`, `설정` 등)를 사용해 캡처가 baseline과
+        # 라벨 일치한다. settings put system system_locales 만으로 충분하며,
+        # setprop persist.sys.locale 은 SELinux 권한이 부족해 거부됨 — 우리에겐 필요 없음.
+        # broadcast LOCALE_CHANGED 도 shell uid 권한 부족이라 호출하지 않는다.
+        # 우리 앱은 다음 launch 시점에 system_locales 를 따라 한국어로 표시된다.
+        Write-Host '    setting system locale to ko-KR...'
+        $localeBefore = (& $Adb -s $serial shell "settings get system system_locales" 2>$null | Out-String).Trim()
+        & $Adb -s $serial shell "settings put system system_locales ko-KR" 2>&1 | Out-Null
+        $localeAfter = (& $Adb -s $serial shell "settings get system system_locales" 2>$null | Out-String).Trim()
+        Write-Host "    locale: $localeBefore -> $localeAfter"
+        if ($localeAfter -ne 'ko-KR') {
+            Write-Host "    WARNING: locale 변경 실패 (expected ko-KR, got '$localeAfter'). 캡처는 진행하되 라벨이 영어로 나올 수 있음."
+        }
 
         # Read dp size.
         $wmSize = ((& $Adb -s $serial shell wm size) -join '').Trim()
@@ -675,6 +695,14 @@ foreach ($entry in $manifest) {
             throw 'install failed'
         }
         Write-Host '    apk installed'
+
+        # 우리 앱에만 ko-KR per-app locale 적용 (Android 13+ LocaleManager).
+        # baseline은 한국어 라벨(`기록`/`메모`/`설정`)로 캡처돼 있는데 AVD system image는 `ro.product.locale=en-US`로 빌드돼
+        # 시스템 UI를 한국어로 못 바꾼다. 다만 LocaleManager API로 앱 단위 locale을 강제하면 우리 앱만 한국어로 뜬다.
+        # 확인 2026-05-29: cmd locale set-app-locales --user current ... 한 줄이면 다음 launch부터 한국어 라벨이 나온다.
+        & $Adb -s $serial shell "cmd locale set-app-locales com.seongji.retroscicalc --user current --locales ko-KR" 2>&1 | Out-Null
+        $appLocale = (& $Adb -s $serial shell "cmd locale get-app-locales com.seongji.retroscicalc --user current" 2>$null | Out-String).Trim()
+        Write-Host "    app locale: $appLocale"
 
         # Launch app — simple linear flow that mirrors what works manually.
         # Large/Fold-class AVDs frequently throw a "System UI isn't responding" ANR right after
