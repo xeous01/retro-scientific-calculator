@@ -966,7 +966,13 @@ $runlog | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $runlogPath -Encodi
 $analysisScript = Join-Path $PSScriptRoot 'Analyze-AndroidDeviceMatrix.ps1'
 if (Test-Path -LiteralPath $analysisScript) {
     try {
-        & pwsh -NoProfile -File $analysisScript -EvidenceDir $evidenceDir -RunlogPath $runlogPath | Write-Host
+        # baseline-ratios.json 이 있으면 자동으로 같이 넘겨서 비율 편차 게이트 + upscale-pairs 생성을 한 번에.
+        $analyzeArgs = @('-NoProfile', '-File', $analysisScript, '-EvidenceDir', $evidenceDir, '-RunlogPath', $runlogPath)
+        $baselineRatiosJson = Join-Path $RepoRoot 'docs\quality\ui-baseline\galaxy-s22-ultra-user-2026-05-25\baseline-ratios.json'
+        if (Test-Path -LiteralPath $baselineRatiosJson) {
+            $analyzeArgs += @('-BaselineRatiosPath', $baselineRatiosJson)
+        }
+        & pwsh @analyzeArgs | Write-Host
     } catch {
         Write-Warning "Matrix numeric analysis failed: $($_.Exception.Message)"
     }

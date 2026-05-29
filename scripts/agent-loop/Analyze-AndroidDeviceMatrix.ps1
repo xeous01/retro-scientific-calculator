@@ -500,6 +500,10 @@ function ConvertTo-RatioMetrics([object]$Metrics, [int]$Density) {
     $topA   = if ($null -ne $Metrics.topAGapDp)    { [double]$Metrics.topAGapDp }    else { $null }
     $botA   = if ($null -ne $Metrics.bottomAGapDp) { [double]$Metrics.bottomAGapDp } else { $null }
 
+    # lcdToFirstOverRowGap 은 정책상 1.0 이어야 하지만 baseline 측정에 4.2dp/3.8dp=1.105 노이즈가 있어
+    # 모든 current 가 정확한 1.0 으로 동작하면 오히려 FAIL 이 나오는 역설이 발생한다. 따라서 이 메트릭은
+    # 비율 게이트에서 제외하고, 기존 숫자 게이트(lcdToFirstRowGapDp vs representativeRowGapDp 절대값 비교)에 맡긴다.
+    # 사용자 결정 2026-05-29.
     return [ordered]@{
         lcdWidthRatio          = [math]::Round($lcdWidthDp  / $frameWidthDp,  5)
         lcdHeightRatio         = [math]::Round($lcdHeightDp / $frameHeightDp, 5)
@@ -507,7 +511,6 @@ function ConvertTo-RatioMetrics([object]$Metrics, [int]$Density) {
         keyHeightRatio         = if ($null -ne $keyHdp) { [math]::Round($keyHdp / $frameHeightDp, 5) } else { $null }
         columnGapOverKeyWidth  = if ($null -ne $colGap -and $null -ne $keyWdp -and $keyWdp -gt 0) { [math]::Round($colGap / $keyWdp, 5) } else { $null }
         rowGapOverKeyHeight    = if ($null -ne $rowGap -and $null -ne $keyHdp -and $keyHdp -gt 0) { [math]::Round($rowGap / $keyHdp, 5) } else { $null }
-        lcdToFirstOverRowGap   = if ($null -ne $lcdGap -and $null -ne $rowGap -and $rowGap -gt 0) { [math]::Round($lcdGap / $rowGap, 5) } else { $null }
         topAOverBottomA        = if ($null -ne $topA -and $null -ne $botA -and $botA -gt 0) { [math]::Round($topA / $botA, 5) } else { $null }
     }
 }

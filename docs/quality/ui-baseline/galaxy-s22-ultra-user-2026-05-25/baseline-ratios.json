@@ -1,5 +1,5 @@
 {
-  "generated": "2026-05-29T13:04:34.2394599+09:00",
+  "generated": "2026-05-29T17:00:30.4599997+09:00",
   "source": "galaxy-s22-ultra-user-2026-05-25",
   "density": 420,
   "slots": {
@@ -10,7 +10,6 @@
       "keyHeightRatio": 0.08168,
       "columnGapOverKeyWidth": 0.04434,
       "rowGapOverKeyHeight": 0.06013,
-      "lcdToFirstOverRowGap": 1.10526,
       "topAOverBottomA": 1.02308,
       "rawDp": {
         "frameWidthDp": 381.714,
@@ -51,7 +50,6 @@
       "keyHeightRatio": 0.10134,
       "columnGapOverKeyWidth": 0.10499,
       "rowGapOverKeyHeight": 0.17232,
-      "lcdToFirstOverRowGap": 0.93443,
       "topAOverBottomA": 1.02308,
       "rawDp": {
         "frameWidthDp": 776.0,
@@ -92,7 +90,6 @@
       "keyHeightRatio": 0.06398,
       "columnGapOverKeyWidth": 0.05605,
       "rowGapOverKeyHeight": 0.08081,
-      "lcdToFirstOverRowGap": 1.05,
       "topAOverBottomA": 1.02308,
       "rawDp": {
         "frameWidthDp": 381.714,
@@ -133,7 +130,6 @@
       "keyHeightRatio": 0.0959,
       "columnGapOverKeyWidth": 0.10499,
       "rowGapOverKeyHeight": 0.17612,
-      "lcdToFirstOverRowGap": 0.9661,
       "topAOverBottomA": 1.02308,
       "rawDp": {
         "frameWidthDp": 776.0,

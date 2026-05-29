@@ -16,6 +16,8 @@
 
 ## 직전 세션 요약
 
+2026-05-29 Claude 비율 비교 워크플로 표준화 + 전체 매트릭스 검증 세션: 같은 날 두 번째 세션. 직전 세션이 만든 비율 편차 게이트 + Extract-CalcUpscalePair 도구를 끝까지 자동화/표준화하고, 새 매트릭스를 돌려 end-to-end 검증했다. ① Step 1 — AVD 한국어 통일: `Capture-AndroidDeviceMatrix.ps1`이 APK install 직후 `cmd locale set-app-locales --user current com.seongji.retroscicalc --locales ko-KR`을 자동 호출. `-prop persist.sys.locale`, `settings put system_locales` 모두 시스템 UI에는 영향 없지만 LocaleManager 호출은 우리 앱만 깔끔히 ko-KR로 강제 (확인: emulator-5554에서 `text="기록"/"메모"/"설정"` 모두 한글 표시). ② Step 2 — Extract-CalcUpscalePair 자동화: `Analyze-AndroidDeviceMatrix.ps1`에 `-BaselineRatiosPath` 주면 분석 끝에 `upscale-pairs/`를 자동 생성. `Capture-AndroidDeviceMatrix.ps1`이 Analyze 호출 시 baseline-ratios가 있으면 자동으로 같이 넘기도록 통합. ③ Step 3 — SSOT/스킬: `emulator-loop.md` 9.8.0/9.8.2 신설, `android-ui-visual-qa` 스킬에 upscale-pairs 비교 절차 추가(.claude + .codex). ④ 전체 매트릭스 검증: 41.9분, 9 OK, 한국어 라벨 캡처 OK. 다만 SCI sci 모드에서 SCI 토글 실패로 sci 키가 2개만 보임(원인 미상, 백로그 등록). ⑤ 메트릭 정리: `lcdToFirstOverRowGap` baseline 1.105가 측정 노이즈라 정책상 1.0 코드와 불일치 → 메트릭 제거(28건 → 18건 감소 효과 + 정책 단순화). ⑥ 28건 잔여 FAIL 분석: `columnGapOverKeyWidth` 26건이 가장 영향 큼(KeypadGrid의 ColumnSpacing이 portrait 4/landscape 6 고정값, scaleX 미적용이 근본 원인). 코드 수정은 매트릭스 재검증 비용 때문에 다음 세션으로 위임. 커밋 `0bcfabf`로 게이트 + 워크플로 통합.
+
 2026-05-29 Claude baseline 비율 비교 게이트 도입 세션: 사용자가 "다른 해상도 PNG 두 장이 같은 디자인이면 동일이라고 판정해야 한다"는 요청을 했다. 1차로 SSIM 기반 비교(`compare_ssim.py` + `Compare-PngScaled.ps1`)를 시도했으나 32건 dry-run에서 SSIM이 0.49~0.86 범위에 머물러 임계값(0.98)을 어떤 식으로 조정해도 의미 없음을 확인했다. 원인은 우리 정책 자체가 `scaleX≠scaleY`로 의도적 비율 차이를 만들어 SSIM이 본질적으로 적합하지 않은 것 + baseline(실기기)와 current(AVD)의 환경 차이. SSIM 도구는 삭제하고 폐기 경위만 `docs/quality/ui-evidence/2026-05-29/ssim-baseline-rollout.md`에 기록했다. 2차로 사용자 의도("동일 X/Y 비율로 만들어 놓고 각 모듈별 사이즈 비교")에 맞춰 무차원 비율 메트릭 비교로 전환: `Calculate-BaselineRatios.ps1`로 baseline 4슬롯의 비율(`lcdWidthRatio` 0.931, `keyWidthRatio` 0.225 등 8개 메트릭)을 추출해 `docs/quality/ui-baseline/galaxy-s22-ultra-user-2026-05-25/baseline-ratios.json`에 저장. `Analyze-AndroidDeviceMatrix.ps1`에 `-BaselineRatiosPath` 옵션을 추가해 capture별 비율 편차 verdict를 자동 합산(PASS≤3%, WARN≤7%, FAIL>7%, 엄격). 수동 검토용 `Compare-LayoutRatio.ps1` 별도 작성. 2026-05-28 evidence dry-run 결과 32건 모두 비율 편차 FAIL — 사용자가 임계값 7%를 유지하고 코드 수정으로 통과시키기로 결정. `baseline-ratio-compare` 스킬(.claude + .codex)을 만들고 `android-ui-visual-qa` 스킬은 픽셀 동일 확인(같은 환경 한정) 분담으로 좁혔다. `CLAUDE.md`/`AGENTS.md` 라우팅 + `docs/agents/emulator-loop.md` 9.8.1절에 임계값 SSOT 명시.
 
 2026-05-29 Codex current-code evidence 재생성 세션: 사용자 요청 "만들어"에 따라 현재 커밋 `4539975` 기준 Debug x64 APK를 새로 빌드하고 전체 Android device matrix를 다시 캡처했다. 새 evidence는 `docs/quality/ui-evidence/2026-05-29/`이며, runlog 기준 지원 캡처 32개 PASS, 정책상 미지원 8개, failed 0, OK 9, 총 44.4분이다. PNG는 최신 runlog의 최종 32장만 남아 있고, high-risk 원본 PNG(lowend/S22/Fold outer/Fold inner/Tab)를 직접 확인해 LCD clipping, 버튼/라벨 clipping, Fold inner 라벨 문제 재발이 없음을 확인했다.
@@ -146,25 +148,29 @@
 - 확인 사항: capture PNG에 한국어 라벨(`기록`/`메모`/`설정`), `upscale-pairs/` 자동 생성, 비율 편차 verdict.
 - [필요: AVD 매트릭스 전체]
 
-### A-새. baseline 비율 편차 32건 해결
-- 트리거: "비율 편차 고쳐", "ratio FAIL 잡아", "lcdHeight/columnGap 맞춰", "baseline 비율 통과"
-- 스코프: 중간~큼. 일부 메트릭별로 코드 경로가 다름.
-- 2026-05-28 evidence에 대해 새 비율 게이트가 32건 모두 FAIL을 잡았다. 자세한 편차는 `docs/quality/ui-evidence/2026-05-29/analyze-with-ratios.md`. 자주 등장하는 메트릭:
-  - `columnGapOverKeyWidth` 10~57% (lowend/Pixel7a/Samsung S24/Zfold inner/Tab S9)
-  - `rowGapOverKeyHeight` 17~67% (landscape, Tab S9 가장 큼)
-  - `lcdHeightRatio` 8~19% (lowend/Pixel7a/Samsung S24)
-  - `lcdToFirstOverRowGap` 7~11% (대부분 capture)
-- 큰 화면(Zfold inner/Tab S9)의 column/row gap 편차는 정책상 의도 가능성도 검토. 의도면 baseline 또는 정책을 갱신, 의도 아니면 코드 수정.
-- S22 자기 비교(실기기 baseline vs AVD current)도 ~10% 편차가 있어 측정/렌더링 노이즈도 일부 섞임.
-- [필요: 디바이스 매트릭스 일부 재검증]
+### A-새. baseline 비율 편차 28건 메트릭별 수정 (lcdToFirst 제거 후 갱신)
+- 트리거: "비율 편차 고쳐", "ratio FAIL 잡아", "columnGap 맞춰", "lcdHeight 맞춰"
+- 스코프: 큼. 메트릭별 코드 경로 + 매트릭스 재검증 1회/메트릭.
+- 최신 통계 (2026-05-29 매트릭스 + 새 baseline-ratios, `docs/quality/ui-evidence/2026-05-29/android-device-matrix-analysis.{json,md}`):
 
-### A-새2. baseline 비율 게이트 정합 커밋
-- 트리거: "비율 게이트 커밋해", "compare 도구 저장"
-- 스코프: 5~10분.
-- 새 도구·스킬·라우팅·SSOT·handoff 변경을 한 번에 커밋.
-  - 변경 파일: `scripts/agent-loop/Calculate-BaselineRatios.ps1`(신규), `scripts/agent-loop/Compare-LayoutRatio.ps1`(신규), `scripts/agent-loop/Analyze-AndroidDeviceMatrix.ps1`(통합), `docs/quality/ui-baseline/galaxy-s22-ultra-user-2026-05-25/baseline-ratios.json`(신규), `.claude/skills/baseline-ratio-compare/SKILL.md`/`.codex/skills/baseline-ratio-compare/SKILL.md`(신규), `.claude/skills/android-ui-visual-qa/SKILL.md`/`.codex/skills/android-ui-visual-qa/SKILL.md`(분담 룰), `CLAUDE.md`/`AGENTS.md` 라우팅, `docs/agents/emulator-loop.md` 9.8.1절, `docs/agents/handoff.md`(이 갱신).
-  - evidence: `docs/quality/ui-evidence/2026-05-29/ssim-baseline-rollout.md`(폐기 경위), `docs/quality/ui-evidence/2026-05-29/analyze-with-ratios.*`(dry-run 결과).
-- [필요: git만]
+  | 메트릭 | FAIL | WARN | max | 추정 위치 |
+  |---|---|---|---|---|
+  | columnGapOverKeyWidth | 26 | 2 | 66.0% | `MainPage.xaml` KeypadGrid `ColumnSpacing="4"`/landscape `8`/`6` 고정값. `MainViewModel`에 `ScaledColumnGap` 추가 + 바인딩 필요 |
+  | rowGapOverKeyHeight | 19 | 6 | 67.8% | `KeypadGrid.RowSpacing`/landscape grid RowSpacing 고정값. 같은 패턴 |
+  | keyHeightRatio | 18 | 8 | 36.1% | 키 높이가 baseline 0.082 비율 못 맞춤. portrait row 높이 계산(`MainPage.xaml.cs`) 검토 |
+  | lcdHeightRatio | 14 | 10 | 18.9% | LCD가 프레임 대비 0.269 비율을 넘김. `DisplayPanel.HeightRequest` 또는 `LcdHeightRatio` 바인딩 |
+  | keyWidthRatio | 9 | 4 | 34.1% | 큰 화면(Tab/Zfold) 위주. 큰 화면 column-span 정책 검토 |
+  | lcdWidthRatio | 0 | 4 | 3.9% | 모두 WARN 이내, 우선순위 낮음 |
+
+- 가장 효율적인 단일 수정 1순위: **`columnGapOverKeyWidth`** — 26건 한 번에 해결. portrait/landscape Keypad의 ColumnSpacing을 baseline 3.8dp × `ScaleX` 바인딩으로 변경.
+- 큰 화면 정책: 사용자 결정(2026-05-29) — 큰 화면(Tab S9, Zfold)도 비율 일치하도록 코드 수정. 즉 슬러그별 임계값 완화 안 함.
+- [필요: 매트릭스 메트릭별 재검증]
+
+### A-새-bug. SCI 토글 실패 조사
+- 트리거: "sci 토글 안 됨", "sci key 2개", "sciVisible FAIL"
+- 스코프: 디버깅 + 매트릭스 한 번.
+- 2026-05-29 매트릭스에서 모든 슬러그 sci 모드 캡처가 `sci key count = 2`로 FAIL(과학 키 sin/cos/tan/log/ln 등이 안 보임). 한국어 라벨 도입과 동시에 발생했으나 토글 버튼 텍스트는 `SCI` 유지라 라벨 변경이 직접 원인은 아닐 수 있음. uidump 확인 결과 sci 모드 캡처의 `Key_*` resource-id에 sci 키들이 없음 — 캡처 시점에 SCI 토글이 안 됐다는 뜻. landscape에서 "WARNING: SCI toggle button not found in landscape" 로그도 나옴. 매트릭스의 SCI 토글 절차(`Capture-AndroidDeviceMatrix.ps1` 캡처 단계) 검토 필요.
+- [필요: 매트릭스 한 번]
 
 ### A. 이번 전체 매트릭스 수정분 커밋
 - 트리거: "커밋해", "현재 상태 저장", "최종 검증분 커밋"
