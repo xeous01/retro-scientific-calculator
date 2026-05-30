@@ -85,10 +85,14 @@ public partial class MainPage : ContentPage
 
     private void ApplyCalculatorContentRows()
     {
+        ApplyShellPaddings();
         if (ViewModel.IsLandscape)
         {
             ViewModel.PortraitButtonRowHeight = 0;
             ApplyLcdContentRows(isLandscape: true);
+            ApplyLandscapeButtonRowGaps();
+            ApplyLandscapeColumnGaps();
+            QueueLandscapeGapRefresh();
             CalculatorDisplayRow.Height = new GridLength(ViewModel.LandscapeDisplayHeight);
             CalculatorDisplayGapRow.Height = new GridLength(ViewModel.LandscapeGap);
             CalculatorToolbarRow.Height = new GridLength(0);
@@ -102,6 +106,7 @@ public partial class MainPage : ContentPage
         }
 
         ApplyLcdContentRows(isLandscape: false);
+        ApplyPortraitColumnGaps();
         var visibleScientificRows = ViewModel.IsPortraitScientificMode ? 2 : 0;
         var visibleButtonRows = 1 + visibleScientificRows + PortraitKeypadButtonRows;
         var visibleGaps = visibleButtonRows;
@@ -136,11 +141,32 @@ public partial class MainPage : ContentPage
         DisplayPanel.TranslationY = 0;
     }
 
+    private void ApplyShellPaddings()
+    {
+        // 외곽 셸 → LCD 사이 frame band inset(셸 padding, LCD 베젤 padding)을 stroke처럼 ScaleUniform 등방
+        // 스케일한다. 고정 dp면 작은 기기에서 띠가 비례적으로 두꺼워 보인다. ViewModel은 Microsoft.Maui.Thickness를
+        // 못 쓰므로(테스트 net9.0 빌드) 여기 코드비하인드(android)에서 적용한다. 가로=세로 동일 폭(등방).
+        var u = ViewModel.ScaleUniform;
+        CalculatorShell.Padding = new Thickness(S22UltraSizing.OuterShellPaddingDp * u);
+        InnerShell.Padding = new Thickness(S22UltraSizing.InnerShellPaddingDp * u);
+        DisplayPanel.Padding = new Thickness(S22UltraSizing.DisplayFramePaddingDp * u);
+    }
+
     private void ApplyLcdContentRows(bool isLandscape)
     {
         if (LcdContent.RowDefinitions.Count < 4)
         {
             return;
+        }
+
+        // 미니히스토리 행 높이를 폰트와 같은 LcdContentScale 배율로 스케일한다. XAML 고정 16dp 행이면
+        // 큰/고밀도 화면(ScaleUniform>1)에서 스케일된 폰트가 행을 넘쳐 텍스트 하단이 잘린다(s24 등).
+        if (MiniHistoryGrid.RowDefinitions.Count >= 3)
+        {
+            var miniRow = new GridLength(S22UltraSizing.LcdMiniHistoryRowHeightDp * ViewModel.LcdContentScale);
+            MiniHistoryGrid.RowDefinitions[0].Height = miniRow;
+            MiniHistoryGrid.RowDefinitions[1].Height = miniRow;
+            MiniHistoryGrid.RowDefinitions[2].Height = miniRow;
         }
 
         if (isLandscape)
@@ -210,6 +236,73 @@ public partial class MainPage : ContentPage
         for (var i = 0; i < KeypadGrid.RowDefinitions.Count; i++)
         {
             KeypadGrid.RowDefinitions[i].Height = new GridLength(i % 2 == 0 ? buttonRowHeight : portraitGap);
+        }
+    }
+
+    private void ApplyLandscapeButtonRowGaps()
+    {
+        var landscapeGap = ViewModel.LandscapeKeypadRowGap;
+        ApplyEvenGapRows(LandscapeBasicKeypadGrid, landscapeGap, firstGapIndex: 2);
+        ApplyEvenGapRows(LandscapeScientificKeypadGrid, landscapeGap, firstGapIndex: 2);
+        ApplyOddGapRows(LandscapeScientificTopRows, landscapeGap);
+        ApplyOddGapRows(LandscapeScientificMainRows, landscapeGap);
+
+        ApplyLandscapeKeypadStart(LandscapeBasicKeypadGrid);
+        ApplyLandscapeKeypadStart(LandscapeScientificKeypadGrid);
+    }
+
+    private void QueueLandscapeGapRefresh()
+    {
+        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(60), () =>
+        {
+            if (!ViewModel.IsLandscape)
+            {
+                return;
+            }
+
+            ApplyLandscapeButtonRowGaps();
+            ApplyLandscapeColumnGaps();
+        });
+    }
+
+    private void ApplyLandscapeKeypadStart(Grid grid)
+    {
+        Grid.SetRow(grid, 1);
+        Grid.SetRowSpan(grid, 6);
+        var topGapOffset = Math.Max(0, ViewModel.LandscapeKeypadRowGap - S22UltraSizing.LandscapeKeypadRowGapDp);
+        grid.Margin = new Thickness(0, topGapOffset, 0, 0);
+    }
+
+    private void ApplyPortraitColumnGaps()
+    {
+        var portraitGap = ViewModel.PortraitKeypadColumnGap;
+        ToolbarPanel.ColumnSpacing = portraitGap;
+        PortraitScientificPanel.ColumnSpacing = portraitGap;
+        KeypadGrid.ColumnSpacing = portraitGap;
+    }
+
+    private void ApplyLandscapeColumnGaps()
+    {
+        var landscapeGap = ViewModel.LandscapeKeypadColumnGap;
+        LandscapeBasicKeypadGrid.ColumnSpacing = landscapeGap;
+        LandscapeScientificKeypadGrid.ColumnSpacing = landscapeGap;
+        LandscapeScientificTopRows.ColumnSpacing = landscapeGap;
+        LandscapeScientificMainRows.ColumnSpacing = landscapeGap;
+    }
+
+    private static void ApplyEvenGapRows(Grid grid, double gap, int firstGapIndex)
+    {
+        for (var i = firstGapIndex; i < grid.RowDefinitions.Count; i += 2)
+        {
+            grid.RowDefinitions[i].Height = new GridLength(gap);
+        }
+    }
+
+    private static void ApplyOddGapRows(Grid grid, double gap)
+    {
+        for (var i = 1; i < grid.RowDefinitions.Count; i += 2)
+        {
+            grid.RowDefinitions[i].Height = new GridLength(gap);
         }
     }
 

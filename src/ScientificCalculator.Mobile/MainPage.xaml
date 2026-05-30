@@ -87,7 +87,8 @@
                 <Shadow Brush="{DynamicResource ClassicOuterShadowBrush}" Offset="{Binding OuterShadowOffset}" Radius="{Binding OuterShadowRadius}" Opacity="0.35" />
             </Border.Shadow>
 
-            <Border Stroke="{DynamicResource ClassicInnerShellStroke}"
+            <Border x:Name="InnerShell"
+                    Stroke="{DynamicResource ClassicInnerShellStroke}"
                     StrokeThickness="{Binding InnerShellStrokeThickness}"
                     Background="{DynamicResource ClassicInnerShellBrush}"
                     Padding="10"
@@ -363,6 +364,17 @@
                                     <Setter TargetName="LandscapeScientificKeypadGrid" Property="HeightRequest" Value="-1" />
                                     <Setter TargetName="LandscapeScientificKeypadGrid" Property="RowSpacing" Value="0" />
                                     <Setter TargetName="LandscapeScientificKeypadGrid" Property="VerticalOptions" Value="Fill" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                        <VisualStateGroup x:Name="LargeLandscapeGap">
+                            <VisualState x:Name="LargeLandscapeGapActive">
+                                <VisualState.StateTriggers>
+                                    <StateTrigger IsActive="{Binding IsLargeLandscape}" />
+                                </VisualState.StateTriggers>
+                                <VisualState.Setters>
+                                    <Setter TargetName="LandscapeBasicKeypadGrid" Property="Margin" Value="0,5,0,0" />
+                                    <Setter TargetName="LandscapeScientificKeypadGrid" Property="Margin" Value="0,5,0,0" />
                                 </VisualState.Setters>
                             </VisualState>
                         </VisualStateGroup>
@@ -885,7 +897,7 @@
                               Grid.Row="1"
                               ColumnDefinitions="*,*,*,*,*,*,*,*,*"
                               RowDefinitions="*,6,*"
-                              ColumnSpacing="8"
+                              ColumnSpacing="{Binding LandscapeKeypadColumnGap}"
                               RowSpacing="0">
                             <Button AutomationId="Toolbar_Sci_ScientificLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Sci}" Text="{Binding ScientificModeText}" Grid.Row="0" Grid.Column="0" Command="{Binding ToggleScientificCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="{Binding LandscapeToolbarFontSize}" MinimumHeightRequest="0" VerticalOptions="Fill" />
                             <Button AutomationId="Toolbar_Deg_ScientificLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Angle}" Text="{Binding AngleModeText}" Grid.Row="0" Grid.Column="1" Command="{Binding ToggleAngleCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="{Binding LandscapeToolbarFontSize}" MinimumHeightRequest="0" VerticalOptions="Fill" />

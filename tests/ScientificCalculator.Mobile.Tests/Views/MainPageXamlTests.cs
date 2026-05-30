@@ -314,7 +314,7 @@ public sealed class MainPageXamlTests
         Assert.Equal("0", GetAttribute(basicKeypad, "RowSpacing"));
         Assert.Equal(GetAttribute(basicKeypad, "ColumnSpacing"), GetAttribute(scientificKeypad, "ColumnSpacing"));
         Assert.Equal("0", GetAttribute(scientificKeypad, "RowSpacing"));
-        // scientificTopRows는 아직 고정 ColumnSpacing 유지 (sci 최상단 함수 행, 별도 백로그). basicKeypad와 동일성 단언 제외.
+        Assert.Equal(GetAttribute(basicKeypad, "ColumnSpacing"), GetAttribute(scientificTopRows, "ColumnSpacing"));
         Assert.Equal("0", GetAttribute(scientificTopRows, "RowSpacing"));
         Assert.Equal(GetAttribute(basicKeypad, "ColumnSpacing"), GetAttribute(scientificMainRows, "ColumnSpacing"));
         Assert.Equal("0", GetAttribute(scientificMainRows, "RowSpacing"));

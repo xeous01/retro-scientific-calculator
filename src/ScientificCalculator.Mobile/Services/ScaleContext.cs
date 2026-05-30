@@ -6,6 +6,8 @@ public static class S22UltraBaseline
     public const double PortraitHeightDp = 882.0;
     public const double LandscapeWidthDp = 882.0;
     public const double LandscapeHeightDp = 411.0;
+    public const double PortraitViewportHeightDp = 811.0;
+    public const double LandscapeViewportHeightDp = 388.0;
 }
 
 public readonly record struct ScaleContext(
@@ -33,7 +35,7 @@ public readonly record struct ScaleContext(
 
         var isLandscape = widthDp > heightDp;
         var baseW = isLandscape ? S22UltraBaseline.LandscapeWidthDp : S22UltraBaseline.PortraitWidthDp;
-        var baseH = isLandscape ? S22UltraBaseline.LandscapeHeightDp : S22UltraBaseline.PortraitHeightDp;
+        var baseH = isLandscape ? S22UltraBaseline.LandscapeViewportHeightDp : S22UltraBaseline.PortraitViewportHeightDp;
         var scaleX = widthDp / baseW;
         var scaleY = heightDp / baseH;
         var scaleUniform = Math.Min(scaleX, scaleY);

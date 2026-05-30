@@ -8,15 +8,15 @@ namespace ScientificCalculator.Mobile.Tests.Layout;
 //
 // 단계 1.5에서는 ViewModel에 sizing 속성이 아직 없으므로, 인프라가 살아있다는
 // 것만 검증하는 두 개의 sanity 테스트만 둔다 (Scale=Identity일 때 1.0, baseline
-// 크기 호출 후에도 Scale.ScaleX/Y가 1.0 그대로).
+// MAUI viewport baseline 크기 호출 후에도 Scale.ScaleX/Y가 1.0 그대로).
 //
 // 단계 2~6에서 ViewModel에 sizing 속성이 한 줄 추가될 때마다 본 파일에 대응
 // [Fact] 하나가 추가된다. 각 [Fact]는 다음 패턴이다:
 //
 //   1) MainViewModel 인스턴스를 만들고
-//   2) vm.SetScreenSize(411, 882)로 S22 Ultra portrait baseline에 맞추고
+//   2) vm.SetScreenSize(411, 811)로 S22 Ultra portrait MAUI viewport baseline에 맞추고
 //   3) vm.<속성> 반환값이 BaselineSnapshot.json의 대응 setter/inline 값과 같음을 단언
-//   4) vm.SetScreenSize(882, 411)로 landscape에 맞추고
+//   4) vm.SetScreenSize(882, 388)로 landscape MAUI viewport baseline에 맞추고
 //   5) landscape 전용 속성도 동일하게 단언
 //
 // 이 검증이 통과한다는 것 = "S22 Ultra에서 ViewModel이 baseline과 픽셀 동일한
@@ -40,7 +40,7 @@ public sealed class MainViewModelBaselineTests
     {
         var scale = ScaleContext.FromScreen(
             S22UltraSizing.PortraitWidthDp,
-            S22UltraSizing.PortraitHeightDp);
+            S22UltraBaseline.PortraitViewportHeightDp);
 
         Assert.Equal(1.0, scale.ScaleX, 6);
         Assert.Equal(1.0, scale.ScaleY, 6);
@@ -53,7 +53,7 @@ public sealed class MainViewModelBaselineTests
     {
         var scale = ScaleContext.FromScreen(
             S22UltraSizing.LandscapeWidthDp,
-            S22UltraSizing.LandscapeHeightDp);
+            S22UltraBaseline.LandscapeViewportHeightDp);
 
         Assert.Equal(1.0, scale.ScaleX, 6);
         Assert.Equal(1.0, scale.ScaleY, 6);

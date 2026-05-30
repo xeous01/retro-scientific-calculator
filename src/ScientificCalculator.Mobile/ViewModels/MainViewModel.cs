@@ -135,6 +135,8 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsLargeLandscape))]
     [NotifyPropertyChangedFor(nameof(IsLargePortrait))]
+    [NotifyPropertyChangedFor(nameof(PortraitKeypadColumnGap))]
+    [NotifyPropertyChangedFor(nameof(LandscapeKeypadColumnGap))]
     private bool isLargeScreen;
 
     [ObservableProperty]
@@ -143,6 +145,10 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PortraitToolbarSetFontSize))]
     [NotifyPropertyChangedFor(nameof(LandscapeDisplayHeight))]
     [NotifyPropertyChangedFor(nameof(LandscapeGap))]
+    [NotifyPropertyChangedFor(nameof(PortraitKeypadColumnGap))]
+    [NotifyPropertyChangedFor(nameof(PortraitKeypadRowGap))]
+    [NotifyPropertyChangedFor(nameof(LandscapeKeypadColumnGap))]
+    [NotifyPropertyChangedFor(nameof(LandscapeKeypadRowGap))]
     [NotifyPropertyChangedFor(nameof(LandscapeToolbarHeight))]
     [NotifyPropertyChangedFor(nameof(LandscapeToolbarFontSize))]
     [NotifyPropertyChangedFor(nameof(LandscapeTopFunctionFontSize))]
@@ -278,7 +284,12 @@ public sealed partial class MainViewModel : ObservableObject
 
     public double ScaleUniform => Scale.ScaleUniform;
 
-    public double LcdContentScale => Math.Max(1.0, Math.Min(Scale.ScaleY, Scale.ScaleUniform));
+    // 2026-05-30: Math.Max(1.0) floor 제거 — compact(ScaleUniform<1)에서 LCD 외곽 패널은
+    // PortraitDisplayHeight=baseline×ScaleY로 줄지만, LcdContentScale이 1.0에 막혀 LCD 내부
+    // divider 바 위치((58+38)×scale)와 수식/미니히스토리 폰트(=baseline×scale)가 안 줄어들어
+    // 작은 LCD에 내부 콘텐츠가 과대 → 결과 텍스트 패딩 0dp FAIL. 결과 폰트용 형제 속성
+    // LcdFontScale은 이미 floor가 없으므로 동일 식으로 통일한다 (S22·큰 화면은 ScaleUniform≥1이라 영향 0).
+    public double LcdContentScale => Math.Min(Scale.ScaleY, Scale.ScaleUniform);
 
     // 2026-05-29: Math.Max 제거 — baseline ScaleY 미만(작은 화면)에서 LCD가 화면 비율을 깨고
     // baseline 208dp를 그대로 유지해 lcdHeightRatio가 13~19% 초과로 FAIL 발생 (사용자가 시각으로
@@ -296,13 +307,15 @@ public sealed partial class MainViewModel : ObservableObject
 
     public double LandscapeDisplayHeight => S22UltraSizing.LandscapeDisplayHeightDp * Scale.ScaleY;
 
-    public double LandscapeGap => S22UltraSizing.LandscapeGapDp * Scale.ScaleY;
+    public double LandscapeGap => LandscapeKeypadRowGap;
 
     // KeypadGrid spacing — baseline 비율 유지를 위해 scaleX/scaleY 적용 (2026-05-29 columnGap 26건 FAIL 대응).
-    public double PortraitKeypadColumnGap => S22UltraSizing.PortraitKeypadColumnGapDp * Scale.ScaleX;
+    public double PortraitKeypadColumnGap => S22UltraSizing.PortraitKeypadColumnGapDp * Scale.ScaleX * LargeScreenColumnGapScale;
     public double PortraitKeypadRowGap => S22UltraSizing.PortraitKeypadRowGapDp * Scale.ScaleY;
-    public double LandscapeKeypadColumnGap => S22UltraSizing.LandscapeKeypadColumnGapDp * Scale.ScaleX;
+    public double LandscapeKeypadColumnGap => S22UltraSizing.LandscapeKeypadColumnGapDp * Scale.ScaleX * LargeScreenColumnGapScale;
     public double LandscapeKeypadRowGap => S22UltraSizing.LandscapeKeypadRowGapDp * Scale.ScaleY;
+
+    private double LargeScreenColumnGapScale => IsLargeScreen ? S22UltraSizing.LargeScreenColumnGapMultiplier : 1.0;
 
     public double LandscapeToolbarHeight => S22UltraSizing.LandscapeToolbarHeightDp * Scale.ScaleY;
 

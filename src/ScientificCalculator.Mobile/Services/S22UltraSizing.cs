@@ -32,6 +32,7 @@ public static class S22UltraSizing
     public const double PortraitKeypadRowGapDp = 3.8;
     public const double LandscapeKeypadColumnGapDp = 8.0;
     public const double LandscapeKeypadRowGapDp = 6.0;
+    public const double LargeScreenColumnGapMultiplier = 1.14;
     public const double LandscapeToolbarHeightDp = 36.0;
     public const double LandscapeToolbarFontSizeDp = 13.0;
     public const double LandscapeTopFunctionFontSizeDp = 17.0;
@@ -39,6 +40,11 @@ public static class S22UltraSizing
     public const double DisplayInnerStrokeThicknessDp = 1.5;
     public const double OuterShellStrokeThicknessDp = 1.0;
     public const double InnerShellStrokeThicknessDp = 3.0;
+    // 외곽 셸 → LCD 사이 frame band를 만드는 padding(테두리류 inset). stroke처럼 ScaleUniform 등방 스케일한다
+    // (고정 dp면 작은 기기에서 띠가 비례적으로 두꺼워 보임). 가로=세로 동일 폭. LCD 글래스 내부 padding은 제외.
+    public const double OuterShellPaddingDp = 8.0;
+    public const double InnerShellPaddingDp = 10.0;
+    public const double DisplayFramePaddingDp = 8.0;
     public const double KeyBorderWidthDp = 1.2;
     public const double ActiveSecondModeBorderWidthDp = 1.4;
     public const double InactiveSecondModeBorderWidthDp = 2.2;
@@ -57,6 +63,9 @@ public static class S22UltraSizing
     public const double LcdExpressionFontSizeDp = 22.0;
     public const double LcdStatusFontSizeDp = 10.0;
     public const double LcdMiniHistoryFontSizeDp = 13.0;
+    // 미니히스토리 3행 그리드의 한 행 높이(S22 baseline). 폰트가 LcdContentScale로 스케일되므로 행 높이도
+    // 같은 배율로 스케일해야 큰/고밀도 화면(ScaleUniform>1)에서 폰트가 행을 넘쳐 하단이 잘리지 않는다.
+    public const double LcdMiniHistoryRowHeightDp = 16.0;
     public const double LcdToastFontSizeDp = 12.0;
     public const double KeyNumberFontSizeDp = 31.0;
     public const double KeyOperatorFontSizeDp = 31.0;
