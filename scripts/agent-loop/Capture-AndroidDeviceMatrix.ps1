@@ -234,7 +234,9 @@ function Dismiss-SystemDialogs([string]$adb, [string]$serial) {
             'Always allow', 'Got it', 'GOT IT',
             "Don't ask again",
             'Continue', 'CONTINUE',
-            'Done', 'DONE'
+            'Done', 'DONE',
+            # 한국어 (ko-KR 매트릭스): 코치마크 "확인", 권한 "허용/항상 허용", "계속/완료".
+            '^확인$', '^허용$', '항상 허용', '^계속$', '^완료$', '다시 묻지 않음'
         )
         # Note: 'Wait' is intentionally removed from this list. SystemUI-ANR Wait taps are
         # handled by Handle-SystemUiAnr (with 30s settle), not by this dialog dismiss path.
@@ -244,13 +246,17 @@ function Dismiss-SystemDialogs([string]$adb, [string]$serial) {
         foreach ($node in $xml.SelectNodes('//node')) {
             $text = $node.GetAttribute('text')
             $desc = $node.GetAttribute('content-desc')
+            $rid = $node.GetAttribute('resource-id')
             $clickable = $node.GetAttribute('clickable')
             if ($clickable -ne 'true') { continue }
             $label = if ($text) { $text } else { $desc }
-            if (-not $label) { continue }
-            $matched = $false
-            foreach ($p in $patterns) { if ($label -match $p) { $matched = $true; break } }
+            # resource-id 매칭이 locale 무관 (Tap-SciToggle 패턴). 코치마크 "확인"은 :id/Coachmark_Got_It.
+            $matched = ($rid -like '*:id/Coachmark_Got_It')
+            if (-not $matched -and $label) {
+                foreach ($p in $patterns) { if ($label -match $p) { $matched = $true; break } }
+            }
             if (-not $matched) { continue }
+            if (-not $label) { $label = $rid }
             $bounds = $node.GetAttribute('bounds')
             if ($bounds -match '^\[(\d+),(\d+)\]\[(\d+),(\d+)\]$') {
                 $cx = [int](([int]$matches[1] + [int]$matches[3]) / 2)
@@ -370,7 +376,8 @@ function Extract-Meta([string]$adb, [string]$serial, [string]$slug, [string]$ori
         elseif ($desc -match 'equal|Equals|=' -or $text -eq '=') {
             if (-not $keyEqualsBounds) { $keyEqualsBounds = Parse-Bounds $b }
         }
-        if ($text -match 'Welcome' -or $desc -match 'Welcome') { $welcomePresent = $true }
+        # welcome 코치마크 감지: 영어 'Welcome' + 한국어 '환영' + locale 무관 resource-id (ko-KR 회귀 방지).
+        if ($text -match 'Welcome' -or $desc -match 'Welcome' -or $text -match '환영' -or $rid -like '*:id/CoachmarkOverlay') { $welcomePresent = $true }
         if ($text -match 'Application Not Responding' -or $text -match "isn't responding") { $anrPresent = $true }
     }
 

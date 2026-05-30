@@ -1,5 +1,5 @@
 {
-  "generated": "2026-05-29T17:00:30.4599997+09:00",
+  "generated": "2026-05-30T16:04:57.2310209+09:00",
   "source": "galaxy-s22-ultra-user-2026-05-25",
   "density": 420,
   "slots": {
@@ -11,6 +11,9 @@
       "columnGapOverKeyWidth": 0.04434,
       "rowGapOverKeyHeight": 0.06013,
       "topAOverBottomA": 1.02308,
+      "lcdResultTopOverLcdHeight": 0.61905,
+      "miniHistoryHeightOverLcdHeight": 0.23077,
+      "lcdInsetLeftOverTopInset": 1.0,
       "rawDp": {
         "frameWidthDp": 381.714,
         "frameHeightDp": 773.714,
@@ -51,6 +54,9 @@
       "columnGapOverKeyWidth": 0.10499,
       "rowGapOverKeyHeight": 0.17232,
       "topAOverBottomA": 1.02308,
+      "lcdResultTopOverLcdHeight": 0.48684,
+      "miniHistoryHeightOverLcdHeight": null,
+      "lcdInsetLeftOverTopInset": 1.0,
       "rawDp": {
         "frameWidthDp": 776.0,
         "frameHeightDp": 349.333,
@@ -91,6 +97,9 @@
       "columnGapOverKeyWidth": 0.05605,
       "rowGapOverKeyHeight": 0.08081,
       "topAOverBottomA": 1.02308,
+      "lcdResultTopOverLcdHeight": 0.61905,
+      "miniHistoryHeightOverLcdHeight": 0.23077,
+      "lcdInsetLeftOverTopInset": 1.0,
       "rawDp": {
         "frameWidthDp": 381.714,
         "frameHeightDp": 773.714,
@@ -131,6 +140,9 @@
       "columnGapOverKeyWidth": 0.10499,
       "rowGapOverKeyHeight": 0.17612,
       "topAOverBottomA": 1.02308,
+      "lcdResultTopOverLcdHeight": 0.48684,
+      "miniHistoryHeightOverLcdHeight": null,
+      "lcdInsetLeftOverTopInset": 1.0,
       "rawDp": {
         "frameWidthDp": 776.0,
         "frameHeightDp": 349.333,

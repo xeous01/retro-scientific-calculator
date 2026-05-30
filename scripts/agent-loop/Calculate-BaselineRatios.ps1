@@ -80,6 +80,7 @@ function Measure-BaselineSlot([string]$PngPath, [string]$XmlPath, [string]$Mode,
 
     [xml]$xml = Get-Content $XmlPath -Raw -Encoding UTF8
     $resultBounds = Get-NodeBounds $xml ':id/Lcd_Result'
+    $miniHistoryBounds = Get-NodeBounds $xml ':id/Lcd_MiniHistory'
     $buttons  = Get-KeyButtons $xml
     $controls = Get-CalculatorControls $xml
     $button   = Test-ButtonLayout $buttons $Density
@@ -95,6 +96,8 @@ function Measure-BaselineSlot([string]$PngPath, [string]$XmlPath, [string]$Mode,
         bottomAGapDp              = $gap.metrics.bottomAGapDp
         lcdOuterBounds            = $gap.metrics.lcdOuterBounds
         frameInnerBounds          = $gap.metrics.frameInnerBounds
+        resultBounds              = $resultBounds
+        miniHistoryBounds         = $miniHistoryBounds
     }
 }
 

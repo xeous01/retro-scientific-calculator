@@ -5,7 +5,8 @@ param(
     [string]$OutputJson,
     [string]$OutputMarkdown,
     [string]$BaselineRatiosPath,
-    [switch]$AsLibrary
+    [switch]$AsLibrary,
+    [switch]$FailuresOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -512,6 +513,15 @@ function ConvertTo-RatioMetrics([object]$Metrics, [int]$Density) {
         columnGapOverKeyWidth  = if ($null -ne $colGap -and $null -ne $keyWdp -and $keyWdp -gt 0) { [math]::Round($colGap / $keyWdp, 5) } else { $null }
         rowGapOverKeyHeight    = if ($null -ne $rowGap -and $null -ne $keyHdp -and $keyHdp -gt 0) { [math]::Round($rowGap / $keyHdp, 5) } else { $null }
         topAOverBottomA        = if ($null -ne $topA -and $null -ne $botA -and $botA -gt 0) { [math]::Round($topA / $botA, 5) } else { $null }
+        # LCD 내부 레이아웃 게이트 (divider/내부-상단 위치, 미니히스토리 행 스케일). px/px = 무차원.
+        # resultBounds/miniHistoryBounds/lcdOuterBounds 픽셀 좌표만 사용. 누락 시 null → baseline 비교에서 자동 skip.
+        lcdResultTopOverLcdHeight = if ($null -ne $Metrics.resultBounds -and $null -ne $lcd -and [double]$lcd.Height -gt 0) { [math]::Round(([double]$Metrics.resultBounds.Top - [double]$lcd.Top) / [double]$lcd.Height, 5) } else { $null }
+        miniHistoryHeightOverLcdHeight = if ($null -ne $Metrics.miniHistoryBounds -and $null -ne $lcd -and [double]$lcd.Height -gt 0) { [math]::Round([double]$Metrics.miniHistoryBounds.Height / [double]$lcd.Height, 5) } else { $null }
+        # frame band 등방(가로=세로) 게이트: 외곽 프레임→LCD 외곽 사이 좌측 inset / 상단 inset ≈ 1.0.
+        # frame band를 stroke처럼 scaleUniform 등방 스케일하면 가로 inset = 세로 inset이라 1.0 유지.
+        # scaleX/scaleY로 따로 스케일(비등방)하면 비정사각 기기에서 1.0에서 벗어나 FAIL. (정책: inset은 등방.)
+        # 주의: inset/frameWidth 비례 게이트는 등방 inset을 넓은 기기에서 false-FAIL시키므로 쓰지 않는다.
+        lcdInsetLeftOverTopInset = if ($null -ne $frame -and $null -ne $lcd -and ([double]$lcd.Top - [double]$frame.Top) -gt 0) { [math]::Round(([double]$lcd.Left - [double]$frame.Left) / ([double]$lcd.Top - [double]$frame.Top), 5) } else { $null }
     }
 }
 
@@ -642,6 +652,7 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
     }
     $resultBounds = Get-NodeBounds $xml ':id/Lcd_Result'
     if (-not $resultBounds -and $meta -and $meta.resultBoundsPx) { $resultBounds = $meta.resultBoundsPx }
+    $miniHistoryBounds = Get-NodeBounds $xml ':id/Lcd_MiniHistory'
 
     $lcd = Test-LcdClipping $imagePath $resultBounds $density
     $buttons = Get-KeyButtons $xml
@@ -675,6 +686,8 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
         bottomAGapDp = $gap.metrics.bottomAGapDp
         lcdOuterBounds = $gap.metrics.lcdOuterBounds
         frameInnerBounds = $gap.metrics.frameInnerBounds
+        resultBounds = $resultBounds
+        miniHistoryBounds = $miniHistoryBounds
         sciKeyCount = $sci.sciKeyCount
     }
     # 비율 메트릭 (density 무관). baseline-ratios.json과 비교에 사용.
@@ -695,6 +708,37 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
         metrics = $metricsObj
         issues = @($issues)
     }
+}
+
+function Format-CompactSummary([object]$Capture) {
+    # 캡처별 전체 게이트를 한 줄로. overall(맨 앞) + 모든 non-PASS 게이트(lcd/buttons/labels/gaps/
+    # overlap/sciVisible/ratio)를 빠짐없이 나열한다. 보고 무결성: 이 줄을 인용하면 게이트를 손으로
+    # 빠뜨릴 수 없다. ratioDeviations만 뽑는 부분 추출을 대체한다. (2026-05-30 lcd 게이트 누락 사건 대응.)
+    if ($Capture.overall -eq 'UNSUPPORTED') {
+        return "$($Capture.slug) $($Capture.mode) $($Capture.orientation) UNSUPPORTED"
+    }
+    $parts = New-Object System.Collections.Generic.List[string]
+    $gateMap = [ordered]@{ lcd = $Capture.lcd; buttons = $Capture.buttons; labels = $Capture.labels; gaps = $Capture.gaps; overlap = $Capture.overlap; sciVisible = $Capture.sciVisible }
+    foreach ($g in $gateMap.Keys) {
+        $v = $gateMap[$g]
+        if (-not $v -or $v -eq 'PASS' -or $v -eq 'UNSUPPORTED') { continue }
+        $detail = ''
+        if ($g -eq 'lcd' -and $null -ne $Capture.metrics.lcdMinInkPaddingDp) { $detail = "(pad=$($Capture.metrics.lcdMinInkPaddingDp))" }
+        elseif ($g -eq 'overlap' -and $Capture.metrics.keyOverlapCount -gt 0) { $detail = "(count=$($Capture.metrics.keyOverlapCount))" }
+        elseif ($g -eq 'labels' -and $Capture.metrics.clippedLabelCount -gt 0) { $detail = "(clipped=$($Capture.metrics.clippedLabelCount))" }
+        $parts.Add("$g=$v$detail")
+    }
+    if ($Capture.PSObject.Properties.Match('ratioVerdict').Count -gt 0 -and $Capture.ratioVerdict -and $Capture.ratioVerdict -ne 'PASS') {
+        $devNames = @()
+        if ($Capture.PSObject.Properties.Match('ratioDeviations').Count -gt 0 -and $Capture.ratioDeviations) {
+            $devNames = @($Capture.ratioDeviations | Where-Object { $_.verdict -ne 'PASS' } | Sort-Object deviation -Descending | ForEach-Object { "$($_.metric)=$($_.deviation)%$($_.verdict)" })
+        }
+        $ratioPart = "ratio=$($Capture.ratioVerdict)"
+        if ($devNames.Count -gt 0) { $ratioPart += '[' + ($devNames -join ', ') + ']' }
+        $parts.Add($ratioPart)
+    }
+    $suffix = if ($parts.Count -gt 0) { ' | non-PASS: ' + ($parts -join ', ') } else { '' }
+    return "$($Capture.slug) $($Capture.mode) $($Capture.orientation) $($Capture.overall)$suffix"
 }
 
 if ($AsLibrary) { return }
@@ -808,6 +852,17 @@ foreach ($c in $captures) {
 Write-Host "Analysis: $OutputJson"
 Write-Host "Report:   $OutputMarkdown"
 Write-Host "Overall:  $overall"
+
+# 캡처별 전체 게이트 한 줄 요약 (보고 무결성). 에이전트/사람은 판정 보고 시 이 줄을 인용한다.
+# 게이트 부분집합(예: ratioDeviations만)을 손으로 추출해 판정을 만들지 말 것 — lcd 등 별도 게이트가 누락된다.
+Write-Host ''
+Write-Host '# 캡처별 전체 게이트 요약 (gates checked: lcd,buttons,labels,gaps,overlap,sciVisible,ratio)'
+if ($FailuresOnly) { Write-Host '# (-FailuresOnly 모드: non-PASS 캡처만 표시)' }
+foreach ($c in $captures) {
+    if ($c.overall -eq 'UNSUPPORTED') { continue }
+    if ($FailuresOnly -and $c.overall -eq 'PASS') { continue }
+    Write-Host (Format-CompactSummary $c)
+}
 
 # baseline-ratios.json 제공 시 비율 비교용 시각 자료(upscale-pairs)도 자동 생성.
 # 사용자가 baseline-calconly와 current-upscaled 두 PNG를 같은 크기로 직접 비교할 수 있게.
