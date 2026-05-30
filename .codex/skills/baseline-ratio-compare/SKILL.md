@@ -92,3 +92,7 @@ pwsh -NoProfile -File .\scripts\agent-loop\Calculate-BaselineRatios.ps1
 - 정책상 미지원(Z Flip cover, Z Fold landscape) capture는 ratio 비교에서 자동 제외된다.
 - baseline-ratios.json은 baseline PNG/XML과 같은 폴더(`docs/quality/ui-baseline/galaxy-s22-ultra-user-2026-05-25/`)에 두는 게 SSOT다. baseline 갱신 시 `Calculate-BaselineRatios.ps1`을 같이 돌려 ratios도 갱신한다. 잊으면 갱신 전 비율로 매트릭스 게이트가 돈다.
 - SSIM 같은 픽셀 구조 유사도로 같은 검증을 다시 시도하지 않는다. `docs/quality/ui-evidence/2026-05-29/ssim-baseline-rollout.md`에 폐기 이유가 정량적으로 기록됨.
+
+## 보고 무결성
+
+판정 표현은 `android-ui-visual-qa`의 **보고 무결성 (Reporting Integrity)** 룰을 따른다. 핵심: 캡처 판정은 analyzer의 캡처별 **전체 게이트 한 줄**(`Analyze-AndroidDeviceMatrix.ps1`의 per-capture 요약, non-PASS만 `-FailuresOnly`)을 인용하고, `ratioDeviations`만 뽑는 부분 추출로 판정을 만들지 않는다. 비율이 PASS라도 `lcd`/`gaps` 등 다른 게이트가 FAIL일 수 있으므로 `overall != PASS`인 캡처에 `양호/OK/클리핑 없음`을 쓰지 않는다.

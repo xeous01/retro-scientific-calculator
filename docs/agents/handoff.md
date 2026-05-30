@@ -16,6 +16,10 @@
 
 ## 직전 세션 요약
 
+2026-05-30~31 Claude LCD 내부 스케일·frame band 등방·QA 게이트 세션: ① 코드 4건 — `LcdContentScale` floor 제거(compact LCD 내부 divider/폰트 비례 축소), `MiniHistoryGrid` 행을 `LcdContentScale`로 스케일(큰 화면 미니히스토리 클리핑 해소), 외곽 셸·내곽·LCD 베젤 `Padding`을 `ApplyShellPaddings()`에서 `scaleUniform` 등방 적용(frame 띠 가로=세로·기기 비례 — 사용자가 classic_16x9에서 "띠가 두껍다" 지적), welcome 코치마크 닫기 ko-KR/resource-id 회귀 수정. ② 검증 게이트 3 — `lcdResultTopOverLcdHeight`/`miniHistoryHeightOverLcdHeight`/`lcdInsetLeftOverTopInset`(≈1.0) + `Format-CompactSummary`(`-FailuresOnly`, 캡처별 전체 게이트 한 줄, 보고 무결성). ③ 매트릭스 15종 확장(비율 16:9·18:9 + 밀도 mdpi/hdpi/xxxhdpi AVD 5종). ④ 전체 15종 매트릭스 재검증: 72분, 14 OK/0 failed, **2 PASS/11 WARN/39 FAIL/8 미지원**. inset 등방 **전 기기 1.0**·A/C gap 전 기기 PASS(무회귀), classic_16x9 frame 띠 비례 일치(시각 확인). 단위 66/66 PASS, APK `2A2FFCFF`. **교훈**: classic_16x9 보고 시 `lcd` 클리핑 FAIL을 빠뜨리고 "양호"라 한 실수 → 보고 무결성 룰(부분추출 금지·금지어 확장)을 스킬+학습문서에 박음. 잔존 1순위 **columnGapOverKeyWidth**(가로 전 기기 8~13%, S22 가로도 FAIL → 공식 문제), classic_16x9 짧은 LCD 결과 텍스트 클리핑(pad0), rowGap(SCI/가로). 커밋: `c726ea7` fix(mobile), `acca857` feat(qa), + docs.
+
+2026-05-30 Codex evidence PNG 정리 세션: 사용자 요청으로 `docs/quality/ui-evidence/2026-05-29/`의 중간 `*-current.png` 96장을 삭제하고, 최신 `android-device-matrix-runlog.json`이 참조하는 마지막 전체 매트릭스 PNG 32장만 남겼다. runlog 참조 PNG 누락 0개 확인. 리포트/메타/XML/upscale-pairs는 삭제하지 않았다.
+
 2026-05-29 Claude 메트릭 일괄 수정 + 매트릭스 재검증 세션 (같은 날 네 번째, "모두 진행"): 직전 세션이 columnGap + SCI 토글만 끝낸 것을 이어받아 lcdHeight + portraitGap도 같이 수정. ① 1차 매트릭스(`172dd9e` 시점) 결과: SCI 토글 ✅ 완전 회복(모든 sci 캡처 sci_key≥3), 그러나 columnGap 26→28 FAIL — 원인은 매트릭스가 APK 빌드 단계를 갖지 않고 기존 APK 그대로 사용해서 binding 변경 미반영(PowerShell 변경만 적용됨). ② 추가 코드 수정 `b24e30f`: `PortraitDisplayHeight`/`LandscapeDisplayHeight`의 `Math.Max(baseline, baseline*ScaleY)` 제거 — 작은 화면(ScaleY<1)에서 LCD가 화면 비율을 깨고 baseline 크기를 그대로 유지하던 회귀(사용자가 시각으로 "lowend LCD가 baseline보다 크다" 발견한 것과 정확히 일치)를 비율 일치로 변경. `PortraitGap`도 4.0 고정에서 baseline 측정값 3.8(`PortraitKeypadRowGapDp`)로 변경. keyHeight는 lcdHeight 변경 효과로 자동 부분 개선 기대. ③ 테스트 갱신: `LandscapeToolbarSizingFollowsS22ScaleY`의 LandscapeDisplayHeight 단언을 비율 적용 값으로 변경. 69/69 PASS. ④ Debug x64 APK 재빌드 후 최종 매트릭스 재실행으로 모든 수정(columnGap + SCI + lcdHeight + portraitGap) 한 번에 검증. 잔여 메트릭(rowGap 19건 KeypadGrid 내부 fixed row, keyWidth 9건 큰 화면 정책)은 큰 회귀 위험으로 다음 세션 백로그. 커밋 5개: `0bcfabf`, `34ff220`, `172dd9e`, `8e183ef`, `b24e30f`.
 
 2026-05-29 Claude columnGap 비율 적용 + SCI 토글 locale 회귀 수정 세션 (같은 날 세 번째 세션): 직전 세션이 발견한 28건 비율 편차 FAIL 중 가장 큰 영향(26건)인 `columnGapOverKeyWidth` 메트릭을 코드 수정으로 해결. ① `S22UltraSizing`에 PortraitKeypadColumnGapDp=3.8 / LandscapeKeypadColumnGapDp=8.0 등 baseline 측정값 상수 추가. ② `MainViewModel`에 PortraitKeypadColumnGap, LandscapeKeypadColumnGap (각각 ScaleX 적용) 속성 추가. ③ `MainPage.xaml`의 KeypadGrid / LandscapeBasicKeypadGrid / LandscapeScientificKeypadGrid / LandscapeScientificMainRows / PortraitScientificPanel 5곳 ColumnSpacing을 고정값에서 binding으로 전환. ④ VSM Setter에 박혀 있던 redundant `ColumnSpacing="4"` 2건 제거 (기본 binding이 자동 처리하도록). ⑤ 부수 발견: SCI 토글 실패(매 sci 캡처 키 2개)가 한국어 통일 회귀임을 정확히 짚음 — `Tap-SciToggle`이 영어 `content-desc="Toggle scientific functions"`로만 매칭해 ko-KR `"공학용 함수 켜기/끄기"`로 바뀐 뒤 토글 실패. resource-id(*:id/Toolbar_Sci) 기반으로 변경 + 영어/한국어 content-desc fallback. ⑥ 테스트 갱신: MainPageXamlTests의 ColumnSpacing 정확값 단언 변경 + `UPDATE_BASELINE_SNAPSHOT=1`로 BaselineSnapshot.json 재생성. 관련 단위 테스트 69/69 PASS. 커밋 `172dd9e`. 매트릭스 재검증은 다음 세션(rowGap/keyHeight/lcdHeight 수정과 묶어서).
@@ -67,10 +71,11 @@
 ## 현재 상태
 
 - 브랜치: `feat/observability-smoke` (push 안 됨, 로컬 only)
-- 최신 커밋: `4539975` (`docs(agents): 인수인계 커밋 해시 갱신`).
-- 최신 완료 상태: 2026-05-29 현재 커밋 코드로 Debug x64 APK를 새로 빌드하고 전체 matrix를 재생성했다. Evidence 폴더는 `docs/quality/ui-evidence/2026-05-29/`, 자동 분석 생성 시각은 `2026-05-29T11:18:19+09:00`, 총평 `PASS`, 지원 캡처 32개 PASS, 정책상 미지원 8개, WARN/FAIL/누락 0이다.
-- 최신 Debug x64 APK: `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-x64/com.seongji.retroscicalc-Signed.apk`, SHA-256 `B5E74FC8B9696F4BC8C3D3588B960F6D196B8B3F8B37399C505B779F633107B9`.
-- 최신 PNG 정리 상태: `docs/quality/ui-evidence/2026-05-29/`에는 runlog가 가리키는 최종 PNG 32장만 남아 있다. 정리 확인 결과 `PngBefore=32`, `Kept=32`, `Deleted=0`, `PngAfter=32`.
+- 최신 커밋: `acca857` (`feat(qa): LCD 내부·inset 등방 게이트 …`), `c726ea7` (`fix(mobile): LCD 내부 스케일·frame band inset 등방화`) + 이번 docs 커밋. (push 안 됨)
+- 최신 완료 상태: 2026-05-30~31 현재 코드로 Debug x64 APK 빌드 후 **전체 15종 매트릭스** 재검증. Evidence 폴더 `docs/quality/ui-evidence/2026-05-30/`, 총평 `FAIL`, **2 PASS / 11 WARN / 39 FAIL / 8 미지원**(지원 52). inset 등방 `lcdInsetLeftOverTopInset` 전 기기 1.0, A/C gap 전 기기 PASS(무회귀). 주요 잔여: `columnGapOverKeyWidth`(가로 전 기기 8~13%, S22 가로도 FAIL), `classic_16x9` 짧은 LCD 결과 텍스트 클리핑(`lcd`=FAIL pad0), `rowGapOverKeyHeight`(SCI/가로), `zfold7_outer_narrow` 미니히스토리/resultTop.
+- 최신 Debug x64 APK: `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-x64/com.seongji.retroscicalc-Signed.apk`, SHA-256 `2A2FFCFF06DB92A1...`(앞 16자).
+- 보고 규칙(필수): 캡처 판정은 `Analyze-AndroidDeviceMatrix.ps1 -FailuresOnly`의 캡처별 전체 게이트 한 줄을 인용한다. `ratioDeviations`만 뽑는 부분추출 금지, `overall != PASS`인 캡처에 `양호/OK/클리핑 없음` 금지(보고 무결성 — `docs/solutions/ui-verification/analyzer-verdict-quotability-2026-05-30.md`).
+- 최신 PNG 정리 상태: `docs/quality/ui-evidence/2026-05-29/`에는 runlog가 가리키는 최종 PNG 32장만 남아 있다. 2026-05-30 정리 확인 결과 `PngBefore=128`, `Kept=32`, `Deleted=96`, `PngAfter=32`, `MissingRunlogPng=0`.
 - 최신 수동 시각 QA: 원본 해상도 기준으로 lowend compact 4장, S22 Ultra 4장, Z Fold outer 2장, Z Fold inner 2장, Tab S9 4장을 직접 확인했다. Fold inner `device-zfold7-inner-split-basic-111237-current.png`/`device-zfold7-inner-split-sci-111253-current.png`는 라벨 clipping 없이 통과했고, Tab S9 portrait의 LCD 상단 문구는 실제 clipping이 아니라 도트 폰트 표시 특성으로 판단했다.
 - 최신 완료 상태: 2026-05-28 Fold inner 라벨 clipping 수정 후 전체 매트릭스 재실행 완료. 최신 자동 분석은 `docs/quality/ui-evidence/2026-05-28/android-device-matrix-analysis.md` 생성 `2026-05-28T20:46:22+09:00`, 총평 `PASS`, 지원 캡처 32개 PASS, 정책상 미지원 8개, WARN/FAIL/누락 0. 같은 날짜 PNG는 최신 runlog 기준 32장만 남긴 상태다.
 - 최신 원인 점검: `OuterShellStrokeThickness`/`InnerShellStrokeThickness`/`DisplayFrameStrokeThickness`/`DisplayInnerStrokeThickness`/`KeyBorderWidth`/divider/corner radius/shadow offset/radius는 `ScaleUniform = min(scaleX, scaleY)` 적용 중. 텍스트에는 `ScaleX`/`CharacterSpacing` 적용이 없어 glyph 자체를 가로로 늘리는 코드는 없다.
@@ -137,6 +142,17 @@
 ## 백로그 (다음에 할 수 있는 일)
 
 각 항목 끝의 `[필요: ...]`는 폰/에뮬레이터/외부 인프라 의존성.
+
+### ★1순위. columnGapOverKeyWidth (가로 전 기기 8~13% FAIL)
+- 트리거: "columnGap 잡아", "가로 열 간격 맞춰", "1순위 잔존"
+- 증상: 가로모드 열 간격/키 폭 비율이 baseline(0.10499)보다 작음(버튼이 가로로 빽빽). **기준기기 S22 가로도 8.19% FAIL** → AVD 노이즈 아니라 공식 자체 문제. 2026-05-30 매트릭스에서 가장 많이 나타난 잔존 FAIL.
+- 추정 위치: 가로 `ColumnSpacing = LandscapeKeypadColumnGapDp(8.0) × ScaleX`인데 star-grid 키 폭 분배로 비율이 안 맞음. `MainViewModel.LandscapeKeypadColumnGap` + 키 폭 계산 점검 필요.
+- 스코프: 큼(가로 키패드 구조), 회귀 위험. [필요: 매트릭스 재검증]
+
+### ★2순위. classic_16x9 짧은 LCD 결과 텍스트 클리핑 (`lcd`=FAIL pad0)
+- 트리거: "classic_16x9 클리핑", "16:9 LCD 잘림", "짧은 LCD 결과 패딩"
+- 증상: 16:9(ScaleY 최소)에서 결과 칸이 좁아 결과 텍스트가 LCD 가장자리에 0dp로 붙음. floor 수정은 세로 긴 compact는 잡았으나 짧은 LCD는 미해결. 실제 시각 결함.
+- 수정 방향(미정): 짧은 LCD에서 결과 영역 하단 여백 확보 또는 결과 폰트를 LCD 높이에 더 강하게 종속. [필요: 매트릭스/시각 확인]
 
 ### A-새0. 비율 정규화 시각 비교 워크플로 표준화 — 완료(2026-05-29)
 - 배경: 2026-05-29 사용자가 `Extract-CalcUpscalePair.ps1` 한 케이스(lowend basic portrait)로 시각 비교한 결과, baseline 대비 LCD 창이 큼을 즉시 확인했다(`lcdHeightRatio` 18.58% 메트릭 게이트와 일치).
@@ -306,3 +322,4 @@
 (updated: 2026-05-28, by Codex, commit pending — 사용자 요청으로 Android evidence PNG 정리 룰 추가: 최종 보고 전 최신 `android-device-matrix-runlog.json`이 참조하는 PNG만 남기고 같은 날짜 중간 PNG는 삭제. meta/json/xml/report는 기본 보존)
 (updated: 2026-05-28, by Codex, commit pending — Fold inner 버튼 라벨 clipping 수정: portrait 실제 button row height를 ViewModel에 전달하고 portrait 버튼/toolbar/scientific 폰트를 row height × 0.62로 clamp. targeted tests 87/87 PASS, Debug x64 build PASS, `zfold7_inner_split` subset 재캡처 PASS. 새 PNG `device-zfold7-inner-split-basic-195853-current.png`, `device-zfold7-inner-split-sci-195909-current.png` 원본 눈검사에서 라벨 잘림 해소 확인)
 (updated: 2026-05-29, by Codex, commit 5e746cd — 모델 호환성 베타 마감: Fold inner 라벨 clipping 수정, stroke/font/radius/shadow strict scale 룰 구현/문서화, targeted tests 88/88 PASS, evidence PNG 최신 32장 유지)
+(updated: 2026-05-30, by Codex, commit 7cd9b17 — `docs/quality/ui-evidence/2026-05-29/` 중간 PNG 96장 삭제, 최신 runlog 참조 PNG 32장만 유지)

@@ -67,6 +67,7 @@ SSIM 같은 픽셀 구조 유사도로 같은 검증을 다시 시도하지 않�
 - Other supported device sizes must be judged against S22 Ultra using non-uniform `scaleX` and `scaleY` for layout boxes: coordinates, area width/height, padding, and gaps scale.
 - Strong A/C gap rule: LCD bounds mean the LCD outer panel/frame, not the inner glass/result text bounds. Button bounds mean the visible button body, excluding shadow. In every supported orientation/mode, the gap from the LCD outer panel bottom to the first button-row body top must match the representative button row gap `C` for that capture, and row/column gaps must match the S22 baseline scaled by `scaleY`/`scaleX`. The bottom `A` gap is measured from the last button body bottom to the inner frame bottom and compared with the top frame-to-LCD-outer `A`. These gap checks are numeric gates; do not downgrade them by visual impression alone.
 - Box areas may stretch. Calculator rounded outer border thickness, LCD border thickness, button border thickness, divider strokes, calculator/LCD/button corner radius, and shadow offset/radius must scale from the S22 baseline with `scaleUniform = min(scaleX, scaleY)`, not with independent X/Y values. The calculator rounded outer border, LCD border, and button border must each keep equal horizontal and vertical stroke thickness within the same model. The calculator/LCD/button round shape and corner radius must remain isotropic, not elliptical. Text glyph dimensions must not stretch with `scaleX` or `scaleY`; glyph shape remains unwarped.
+- The frame band inset between the outer calculator shell and the LCD outer border (shell `Padding`) is border-like and must also scale isotropically with `scaleUniform`, like the strokes. Horizontal inset must equal vertical inset — gate `lcdInsetLeftOverTopInset ≈ 1.0`. Fixed-dp insets look proportionally too thick on small devices; `scaleX`/`scaleY`-independent insets become anisotropic on non-square devices. The LCD glass inner text padding (`DisplayInnerPadding`) is excluded (it is result-text margin, handled separately).
 - Font size must scale with the scaled LCD/button/control size. By default, LCD result/expression fonts follow the LCD height ratio, and button/toolbar/scientific key fonts follow their button row height ratio. Text containers, horizontal padding, and available width follow `scaleX`. Glyph shape remains unwarped; never call horizontally stretched text OK. If width becomes the limiting factor, font clamp may reduce size, but fixed baseline font sizes across devices are not OK.
 - Font scaling must still fit inside the visible control body. A font-size rule that makes Fold/Tablet button text clip vertically is wrong; clamp by both height and width before approval. Large-screen captures are not allowed to pass with oversized toolbar/memory/numeric labels.
 - In landscape, every non-`=` button within the same capture must have the same vertical height. This includes `SCI/DEG/HIST/MEMO/SET`, memory keys, function keys, numeric keys, and operators. Model-to-model height differences are allowed.
@@ -79,6 +80,17 @@ SSIM 같은 픽셀 구조 유사도로 같은 검증을 다시 시도하지 않�
 If any numeric gate is `FAIL`, the overall capture is `FAIL`.
 If any numeric gate is `WARN` and none are `FAIL`, the capture is at best `WARN`.
 Do not write "문제없음", "OK", "통과", or "good" for a capture with `WARN`/`FAIL`. State the exact gate and the visible symptom.
+
+## 보고 무결성 (Reporting Integrity)
+
+2026-05-30 사건: classic_16x9 캡처를 "5종 모두 클리핑 없음/비례 OK/양호"로 보고했으나 실제 `lcd` 클리핑 게이트가 FAIL(결과 텍스트 패딩 0dp)이었다. 원인은 ① `ratioDeviations`만 뽑는 즉석 추출로 `lcd` 등 별도 게이트를 통째로 누락, ② "miniHistory PASS" + 스크린샷만 보고 "양호"로 일반화. 재발 방지 하드 룰:
+
+- **전체 verdict 인용 의무**: 캡처 판정은 analyzer의 캡처별 **전체 게이트 한 줄**을 인용한다 — `Analyze-AndroidDeviceMatrix.ps1`이 콘솔에 출력하는 `slug mode orient OVERALL | non-PASS: lcd=..., gaps=..., ratio=...[...]` 줄(전부 보려면 그대로, non-PASS만 보려면 `-FailuresOnly`), 또는 `analysis.md`의 해당 행.
+- **부분 추출 금지**: `ratioDeviations`만 뽑거나 일부 게이트만 보는 즉석 jq/py/Select 필터로 판정을 만들지 않는다. 즉석 추출이 불가피하면 반드시 `overall` + **7개 게이트 전부**(lcd, buttons, labels, gaps, overlap, sciVisible, ratio)를 포함한다.
+- **금지어 확장**: `문제없음/OK/통과/good`에 더해 **`양호`/`클리핑 없음`/`비례 OK`/`깨끗함`/`정상`/`이상 없음`** 같은 긍정 단정은 그 캡처의 `overall == PASS`일 때만 쓴다. WARN/FAIL이면 정확한 게이트명 + 보이는 증상을 쓴다.
+- **게이트 독립성**: 한 게이트 PASS가 다른 게이트 PASS를 뜻하지 않는다. **`miniHistory` PASS ≠ LCD 클리핑 없음.** "클리핑 없음"은 `lcd == PASS`일 때만 쓴다.
+- **다건 요약**: N개 캡처를 요약할 때 PASS 아닌 캡처는 각각 `overall` + **모든 non-PASS 게이트명**을 명시한다. "주요 FAIL" 같은 칸에서 비율 외 게이트(특히 `lcd`)를 생략하지 않는다.
+- **세로/가로 모두 확인**: 한 방향만 보고 캡처 전체를 OK라 하지 않는다(가로 `lcd` FAIL을 세로만 보고 놓치지 않는다).
 
 ## Workflow
 
