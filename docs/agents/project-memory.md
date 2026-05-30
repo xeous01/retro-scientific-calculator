@@ -20,6 +20,7 @@
 
 - 반복 회귀나 보호 동작을 발견하면 이 문서 또는 `docs/solutions/`에 검증 방법과 함께 남긴다.
 - Android 화면 크기/캡처/설치 관련 보호 동작은 기존 `docs/agents/emulator-loop.md`와 Android 로컬 스킬을 우선한다.
+- 계산기 UI 디자인 용어는 `docs/agents/ui-layout-terminology.md`를 따른다. `테두리`, `LCD`, `간격`, `버튼`처럼 모호한 표현은 `Outer shell stroke`, `LCD outer frame`, `LCD stroke`, `Button body`, `A gap`, `C gap`, `Column gap` 등으로 구체화한 뒤 분석/수정한다.
 - 사용자가 어떤 도구/에이전트 관련 항목을 "지우고 사용하지 않는다"고 정하면, "기본으로 쓰지 않음"처럼 약하게 남기지 말고 라우팅, 스킬 폴더, 템플릿, 보조 문구까지 검색해 제거한다.
 - Fold inner 세로 캡처는 Android system bar를 뺀 앱 영역에서 `width > height`가 될 수 있다. Fold/Tablet 방향 판정은 단순 `width > height`가 아니라 near-square 큰 화면을 portrait로 남기는 ratio threshold를 둬야 하며, 검증은 `zfold7_inner_split` PNG에서 landscape toolbar가 뜨지 않는지 직접 확인한다.
 - Fold/Tablet에서 split 패널을 금지한다는 말은 계산기를 폰 폭으로 letterbox하라는 뜻이 아니다. 큰 화면은 `LargeScreenHost`/`CalculatorShell`을 `Fill`로 두고, side panel column만 `0`으로 닫아 계산기 본체가 가용 폭을 써야 한다.
@@ -33,6 +34,7 @@
 - 회전 관련 레이아웃 수정은 첫 세로 화면만 보지 말고 반드시 `portrait → landscape → portrait` 복귀 캡처를 확인한다. MAUI에서 회전 직후 `Height`가 중간값인 상태로 row를 계산하면 버튼 행이 얇게 찌그러지는 stale layout 회귀가 생길 수 있다.
 - `Capture-AndroidDeviceMatrix.ps1`는 기존 Debug x64 APK를 재사용할 수 있다. C#/XAML을 수정한 뒤 전체 매트릭스 판정에 쓰려면 먼저 Debug x64 APK를 명시적으로 재빌드하고 APK SHA-256/타임스탬프를 확인한다. 오래된 APK로 캡처하면 코드 수정 효과가 없는 같은 실패가 반복된다.
 - 매트릭스 캡처에서 `Deploy-AndCapture.ps1`를 서브프로세스로 호출할 때는 현재 매트릭스가 추적 중인 `$serial`을 `-DeviceSerial`로 반드시 넘긴다. Fold/Tablet AVD처럼 `emulator-5554`와 `emulator-5556`가 잠시 함께 보이면 `-Target emulator`만으로는 캡처가 실패하고, 이후 파일 탐색이 같은 날짜 폴더의 오래된 PNG를 주워 stale 분석을 만들 수 있다.
+- `adb -e`는 이 프로젝트에서 금지다. 매트릭스/visible 루프 중 두 개 이상의 에뮬레이터가 동시에 떠 있으면 `adb.exe: more than one emulator`가 반복되므로, 모든 ADB 호출은 `-s <serial>` 또는 스크립트의 `-DeviceSerial`로 대상 serial을 명시해야 한다. 단일 visible 작업 전에는 stale `DeviceMatrix_*` AVD가 남아 있는지 확인한다.
 - portrait 버튼 행 계산은 `CalculatorContent.Height` 같은 자기 자신 row 합계에 의존하면 안 된다. 초기 Basic 화면에서 줄어든 row 합계를 다시 기준으로 삼아 버튼 본체가 4~16dp로 붕괴할 수 있으므로, 부모 host 가용 높이를 기준으로 계산하고 20dp 미만 키 높이는 레이아웃 붕괴로 FAIL 처리한다.
 - Android 전체 사이즈 정책에서 영역/좌표/간격은 S22 기준 `scaleX`/`scaleY`를 따르되, 계산기 외곽/LCD/버튼 테두리, divider 선 굵기, corner radius, shadow offset/radius는 고정값이 아니라 `scaleUniform = min(scaleX, scaleY)`로 등방 스케일한다. `scaleX`와 `scaleY`를 따로 적용해 가로/세로 stroke/radius/shadow가 달라지면 실패다.
 - 폰트 크기는 고정값으로 두면 안 된다. LCD 창/버튼/toolbar 컨트롤이 S22 기준보다 줄거나 커지면 해당 컨트롤의 스케일된 높이 비율에 맞춰 폰트 크기도 비례 증감해야 한다. 글자 glyph 자체를 가로로 찌그러뜨리는 것은 여전히 금지다.

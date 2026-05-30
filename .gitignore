@@ -22,6 +22,9 @@ tombstone_*.txt
 # 다른 디바이스 시점 캡처(docs/quality/ui-evidence/...)는 위 *.png 규칙 그대로 추적 제외.
 !docs/quality/ui-baseline/**/*.png
 
+# Agent UI terminology reference images: 문서에서 직접 참조하는 고정 설명 PNG.
+!docs/agents/ui-layout-terminology-*.png
+
 # Coverage outputs
 TestResults/
 coverage-report/

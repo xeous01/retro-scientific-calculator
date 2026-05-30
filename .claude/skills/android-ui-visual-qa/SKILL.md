@@ -17,6 +17,8 @@ The numeric verdict is a floor. A human/LLM visual pass may raise severity, but 
 
 `Overall: PASS` from the matrix analyzer means only "the implemented numeric gates passed." It is not final visual approval. Final approval of Android layout requires both numeric gates and original-resolution PNG inspection.
 
+When discussing calculator UI parts, use `docs/agents/ui-layout-terminology.md` as the shared terminology source. Clarify vague Korean words such as `테두리`, `LCD`, `간격`, and `버튼` into terms like `Outer shell stroke`, `LCD outer frame`, `LCD stroke`, `Button body`, `A gap`, `C gap`, and `Column gap` before judging or proposing a change.
+
 ## Pixel Diff Rule (같은 환경/해상도 한정)
 
 두 PNG가 "동일/픽셀 동일/no-op/identical/same"이라고 주장하기 전에 반드시 `scripts/agent-loop/Compare-PngPair.ps1`을 돌려 JSON 결과를 보고에 포함한다. 눈으로 훑은 결과만으로 "동일" 단어를 쓰면 안 된다.

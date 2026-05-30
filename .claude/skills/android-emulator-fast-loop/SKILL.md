@@ -11,6 +11,8 @@ Use `scripts/agent-loop/Capture-AndroidDeviceMatrix.ps1` for Android UI verifica
 
 Read `.agent-loop/last-run.json` at the start when timing or previous emulator state matters.
 
+Never use `adb -e` in this project. Matrix and visible loops can leave more than one emulator connected (`emulator-5554`, `emulator-5556`, etc.), so `adb -e shell ...` can loop with `adb.exe: more than one emulator`. Every ADB command, including script additions, must target `-s <serial>` or pass the script's `-DeviceSerial`/current `$serial`. Before a single visible-emulator task, check for stale `DeviceMatrix_*` headless AVDs and either select the exact serial or clean up the unnecessary AVD first.
+
 ## Build-Skip Rule
 
 If the user asks to put an already-built app on an emulator/phone for confirmation, do not rebuild just out of habit. When no code/resources changed after the last suitable APK was built and the APK matches the target ABI, use `-SkipBuild` and reuse it. Build only when the user asks for a fresh current-code build, when code/resources changed, or when the target APK is missing/stale/wrong ABI.

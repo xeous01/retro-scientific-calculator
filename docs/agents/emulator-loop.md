@@ -10,8 +10,10 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 
 ## 0. 절대 규칙
 
+- 계산기 UI 영역/간격/테두리 용어는 [ui-layout-terminology.md](ui-layout-terminology.md)를 따른다. `LCD`, `테두리`, `간격`, `버튼`처럼 모호한 표현은 문서의 `LCD outer frame`, `LCD stroke`, `Button body`, `A gap`, `C gap`, `Column gap` 등으로 구체화한 뒤 분석/수정/보고한다.
 - 단일 디바이스/visible 루프의 빌드/설치/실행/앱 종료/앱 삭제/캡처 호출은 [scripts/agent-loop/Deploy-AndCapture.ps1](../../scripts/agent-loop/Deploy-AndCapture.ps1)을 통해서만 한다. Android UI 확인/캡처/분석은 기본적으로 [scripts/agent-loop/Capture-AndroidDeviceMatrix.ps1](../../scripts/agent-loop/Capture-AndroidDeviceMatrix.ps1) 매트릭스 또는 `-Slugs` subset을 사용한다.
 - `adb install`, `adb shell`, `adb exec-out`, `aapt dump badging`을 에이전트가 직접 호출해 루프를 흉내내지 않는다. 사용자가 명시적으로 "수동으로 adb …" 같이 요청했을 때만 예외. 매트릭스용 APK 빌드와 스크립트 내부 호출은 이 문서의 절차를 따른다.
+- `adb -e` 사용은 금지한다. 이 프로젝트는 매트릭스/visible 루프 중 `emulator-5554`, `emulator-5556`처럼 여러 에뮬레이터가 동시에 떠 있을 수 있으므로 `adb -e shell ...`은 `adb.exe: more than one emulator`를 반복 발생시킨다. 스크립트 내부를 포함한 모든 ADB 호출은 반드시 `-s <serial>`을 사용한다. 단일 visible 에뮬레이터 작업을 시작하기 전 `adb devices`에 `DeviceMatrix_*` 같은 stale/headless AVD가 남아 있으면 대상 serial을 명시적으로 고르거나 불필요한 매트릭스 AVD를 정리한 뒤 진행한다. 새 ADB 명령을 추가할 때도 `-e`/implicit target을 쓰지 않고 현재 루프가 추적 중인 `$serial`/`-DeviceSerial`을 전달한다.
 - 헤드리스 에뮬레이터(`-no-window`)는 **단일 AVD 개발 루프(`Deploy-AndCapture.ps1`)에서는 사용하지 않는다**. 사용자가 마우스로 직접 컨트롤하는 GUI 창을 항상 띄워둔다. 반대로 **무인 매트릭스(`Capture-AndroidDeviceMatrix.ps1`)는 기본 `-no-window`로 부팅**해 사용자 데스크탑을 가리지 않는다. 매트릭스 디버깅이 필요해 GUI를 보고 싶으면 `-Headed` 플래그로 override.
 - visible 단일 에뮬레이터 작업(`Deploy-AndCapture.ps1 -Target emulator`)을 수행해야 하는데 `adb devices`에 에뮬레이터가 없으면, 에이전트가 직접 `emulator.exe -avd <AVD> -netdelay none -netspeed full`로 일반 창모드 부팅을 시작한다. 매트릭스 작업은 `Capture-AndroidDeviceMatrix.ps1`가 대상 AVD를 직접 cold-boot한다. **사용자에게 부팅을 떠넘기지 않는다.**
 - 에뮬레이터는 사용자가 항상 마우스로 **회전, 이전(Back), 홈(Home), 최근 앱(Recents)** 을 조작할 수 있는 상태여야 한다. 앱 설치/실행/재실행을 수행할 때는 `Deploy-AndCapture.ps1`이 먼저 `nav3` 상태를 적용해 화면 하단에 큰 `△ ○ □` 3-button navigation bar가 보이게 한다. 오른쪽 툴바의 작은 `△ ○ □`만 믿지 않는다.
