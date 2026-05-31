@@ -51,6 +51,22 @@ public static class MauiProgram
                 handler.PlatformView.Gravity = Android.Views.GravityFlags.CenterVertical | Android.Views.GravityFlags.Start;
             }
         });
+
+        // LCD 결과 라벨(DSEG7Classic)에는 콤마 글리프가 없어, 천 단위 콤마가 들어가면 시스템 폰트로
+        // 폴백된다. Android 기본 fallbackLineSpacing이 줄 높이를 폴백 폰트 메트릭까지 팽창시키면
+        // 결과 숫자 baseline이 아래로 끌려 내려가고(꺼짐), 짧은 가로 결과 행에서는 하단이 잘린다.
+        // 줄 메트릭을 주 폰트(DSEG)에 고정해 콤마 유무와 무관하게 숫자 세로 위치를 안정시킨다.
+        LabelHandler.Mapper.AppendToMapping("LcdResultLineMetrics", (handler, view) =>
+        {
+            if (view.AutomationId == "Lcd_Result")
+            {
+                handler.PlatformView.SetIncludeFontPadding(false);
+                if (OperatingSystem.IsAndroidVersionAtLeast(28))
+                {
+                    handler.PlatformView.FallbackLineSpacing = false;
+                }
+            }
+        });
 #endif
 
 #if DEBUG
