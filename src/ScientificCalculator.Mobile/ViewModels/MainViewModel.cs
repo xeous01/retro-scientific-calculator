@@ -458,9 +458,12 @@ public sealed partial class MainViewModel : ObservableObject
     public void SetViewportSize(double widthDp, double heightDp)
     {
         var largeScreen = Math.Min(widthDp, heightDp) >= 520;
-        SetIsLandscape(ShouldUseLandscapeLayout(widthDp, heightDp, largeScreen));
+        var landscape = ShouldUseLandscapeLayout(widthDp, heightDp, largeScreen);
+        SetIsLandscape(landscape);
         SetIsLargeScreen(largeScreen);
-        SetScreenSize(widthDp, heightDp);
+        // near-square 큰 화면은 width>height라도 portrait 레이아웃이므로, 스케일 baseline도
+        // 레이아웃 판정(landscape)을 그대로 따라가야 LCD/키 비례가 portrait 기준으로 계산된다.
+        SetScreenSize(widthDp, heightDp, landscape);
     }
 
     private static bool ShouldUseLandscapeLayout(double widthDp, double heightDp, bool largeScreen)
@@ -474,8 +477,11 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     public void SetScreenSize(double widthDp, double heightDp)
+        => SetScreenSize(widthDp, heightDp, widthDp > heightDp);
+
+    public void SetScreenSize(double widthDp, double heightDp, bool isLandscape)
     {
-        Scale = ScaleContext.FromScreen(widthDp, heightDp);
+        Scale = ScaleContext.FromScreen(widthDp, heightDp, isLandscape);
     }
 
     partial void OnScaleChanged(ScaleContext value)

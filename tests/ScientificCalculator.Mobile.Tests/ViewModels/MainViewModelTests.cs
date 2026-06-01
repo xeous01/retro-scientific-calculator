@@ -242,6 +242,13 @@ public sealed class MainViewModelTests
         Assert.False(viewModel.IsLandscape);
         Assert.True(viewModel.IsLargePortrait);
         Assert.False(viewModel.IsLargeLandscape);
+        // 회귀: near-square 큰 화면은 width>height라도 portrait 레이아웃이므로 ScaleY는 portrait
+        // viewport(811) 기준이어야 한다. 과거 ScaleContext가 width>height만 보고 landscape
+        // viewport(388)로 ScaleY를 계산해 PortraitDisplayHeight가 약 2배(LCD 과대)였다(zfold inner 붕괴).
+        Assert.Equal(
+            S22UltraSizing.PortraitDisplayHeightDp * (1917.0 / S22UltraBaseline.PortraitViewportHeightDp),
+            viewModel.PortraitDisplayHeight,
+            3);
     }
 
     [Fact]
