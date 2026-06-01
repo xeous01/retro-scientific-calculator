@@ -144,6 +144,8 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PortraitToolbarFontSize))]
     [NotifyPropertyChangedFor(nameof(PortraitToolbarSetFontSize))]
     [NotifyPropertyChangedFor(nameof(LandscapeDisplayHeight))]
+    [NotifyPropertyChangedFor(nameof(PortraitAGap))]
+    [NotifyPropertyChangedFor(nameof(LandscapeAGap))]
     [NotifyPropertyChangedFor(nameof(LandscapeGap))]
     [NotifyPropertyChangedFor(nameof(PortraitKeypadColumnGap))]
     [NotifyPropertyChangedFor(nameof(PortraitKeypadRowGap))]
@@ -296,7 +298,13 @@ public sealed partial class MainViewModel : ObservableObject
     // "lowend LCD가 baseline보다 크다"고 발견한 회귀). 비율 일치 정책 우선.
     public double PortraitDisplayHeight => S22UltraSizing.PortraitDisplayHeightDp * Scale.ScaleY;
 
+    // A gap은 frame inset과 같은 계열이라 scaleUniform으로 맞춘다.
+    public double PortraitAGap => S22UltraSizing.PortraitLayoutAGapDp * ScaleUniform;
+
+    public double LandscapeAGap => S22UltraSizing.LandscapeLayoutAGapDp * ScaleUniform;
+
     // 2026-05-29: baseline representativeRowGapDp = 3.8 측정값에 맞춤 (이전 4.0 고정).
+    // 2026-05-31: LCD→첫 버튼 행은 A gap으로 분리했으므로 PortraitGap은 버튼 행 사이 C로만 사용한다.
     public double PortraitGap => S22UltraSizing.PortraitKeypadRowGapDp * Scale.ScaleY;
 
     public double PortraitToolbarHeight => S22UltraSizing.PortraitToolbarHeightDp * Scale.ScaleY;
@@ -307,15 +315,15 @@ public sealed partial class MainViewModel : ObservableObject
 
     public double LandscapeDisplayHeight => S22UltraSizing.LandscapeDisplayHeightDp * Scale.ScaleY;
 
-    public double LandscapeGap => LandscapeKeypadRowGap;
+    public double LandscapeGap => S22UltraSizing.LandscapeGapDp * Scale.ScaleY;
 
     // KeypadGrid spacing — baseline 비율 유지를 위해 scaleX/scaleY 적용 (2026-05-29 columnGap 26건 FAIL 대응).
-    public double PortraitKeypadColumnGap => S22UltraSizing.PortraitKeypadColumnGapDp * Scale.ScaleX * LargeScreenColumnGapScale;
+    // 2026-06-01: 큰 화면 LargeScreenColumnGapMultiplier(1.14) 제거 — 충실한 비례 스트레치에서 column gap은
+    // 큰 화면에서도 순수 ×scaleX여야 columnGapOverKeyWidth 비율이 보존된다(1.14는 큰 화면에서만 gap을 키워 FAIL 유발).
+    public double PortraitKeypadColumnGap => S22UltraSizing.PortraitKeypadColumnGapDp * Scale.ScaleX;
     public double PortraitKeypadRowGap => S22UltraSizing.PortraitKeypadRowGapDp * Scale.ScaleY;
-    public double LandscapeKeypadColumnGap => S22UltraSizing.LandscapeKeypadColumnGapDp * Scale.ScaleX * LargeScreenColumnGapScale;
+    public double LandscapeKeypadColumnGap => S22UltraSizing.LandscapeKeypadColumnGapDp * Scale.ScaleX;
     public double LandscapeKeypadRowGap => S22UltraSizing.LandscapeKeypadRowGapDp * Scale.ScaleY;
-
-    private double LargeScreenColumnGapScale => IsLargeScreen ? S22UltraSizing.LargeScreenColumnGapMultiplier : 1.0;
 
     public double LandscapeToolbarHeight => S22UltraSizing.LandscapeToolbarHeightDp * Scale.ScaleY;
 

@@ -211,22 +211,25 @@ function Test-GapLayout([xml]$Xml, [object]$ResultBounds, [object[]]$Controls, [
 
     $lcdOuter = Get-LcdOuterBounds $Xml $ResultBounds $rows
     $lcdToFirstGapPx = if ($lcdOuter) { $rows[0].top - $lcdOuter.Bottom } else { $null }
-    if (-not $lcdOuter) {
-        $verdicts.Add('WARN')
-        $issues.Add('LCD 외곽 패널 bounds를 찾지 못해 LCD→첫 버튼 gap을 판정하지 못했습니다.')
-    } elseif ($null -ne $representativeRowGapPx) {
-        $delta = [math]::Abs($lcdToFirstGapPx - $representativeRowGapPx)
-        $deltaDp = Convert-PxToDp $delta $Density
-        $tolerancePx = [math]::Max(4.0, $representativeRowGapPx * 0.35)
-        if ($delta -gt $tolerancePx) {
-            $verdicts.Add('WARN')
-            $issues.Add("LCD 외곽→첫 버튼 행 gap이 대표 C gap과 다릅니다: LCD gap=$(Convert-PxToDp $lcdToFirstGapPx $Density)dp, C=$(Convert-PxToDp $representativeRowGapPx $Density)dp, 차이=${deltaDp}dp.")
-        }
-    }
-
     $frame = Get-FrameInnerBounds $Xml $lcdOuter $rows
     $topAGapPx = if ($frame -and $lcdOuter) { $lcdOuter.Top - $frame.Top } else { $null }
     $bottomAGapPx = if ($frame) { $frame.Bottom - (($rows | ForEach-Object { $_.bottom } | Measure-Object -Maximum).Maximum) } else { $null }
+    if (-not $lcdOuter) {
+        $verdicts.Add('WARN')
+        $issues.Add('LCD 외곽 패널 bounds를 찾지 못해 LCD→첫 버튼 gap을 판정하지 못했습니다.')
+    } elseif ($null -ne $topAGapPx -and $null -ne $bottomAGapPx) {
+        $referenceAGapPx = Get-MedianNumber @([double]$topAGapPx, [double]$bottomAGapPx)
+        $delta = [math]::Abs($lcdToFirstGapPx - $referenceAGapPx)
+        $deltaDp = Convert-PxToDp $delta $Density
+        $tolerancePx = [math]::Max(4.0, $referenceAGapPx * 0.35)
+        if ($delta -gt $tolerancePx) {
+            $verdicts.Add('WARN')
+            $issues.Add("LCD 외곽→첫 버튼 행 gap이 A gap과 다릅니다: LCD-A=$(Convert-PxToDp $lcdToFirstGapPx $Density)dp, A=$(Convert-PxToDp $referenceAGapPx $Density)dp, 차이=${deltaDp}dp.")
+        }
+    } else {
+        $verdicts.Add('WARN')
+        $issues.Add('프레임 A bounds를 찾지 못해 LCD→첫 버튼 A gap을 판정하지 못했습니다.')
+    }
     if ($frame -and $null -ne $topAGapPx -and $null -ne $bottomAGapPx) {
         $deltaA = [math]::Abs($topAGapPx - $bottomAGapPx)
         $deltaADp = Convert-PxToDp $deltaA $Density
@@ -501,10 +504,9 @@ function ConvertTo-RatioMetrics([object]$Metrics, [int]$Density) {
     $topA   = if ($null -ne $Metrics.topAGapDp)    { [double]$Metrics.topAGapDp }    else { $null }
     $botA   = if ($null -ne $Metrics.bottomAGapDp) { [double]$Metrics.bottomAGapDp } else { $null }
 
-    # lcdToFirstOverRowGap 은 정책상 1.0 이어야 하지만 baseline 측정에 4.2dp/3.8dp=1.105 노이즈가 있어
-    # 모든 current 가 정확한 1.0 으로 동작하면 오히려 FAIL 이 나오는 역설이 발생한다. 따라서 이 메트릭은
-    # 비율 게이트에서 제외하고, 기존 숫자 게이트(lcdToFirstRowGapDp vs representativeRowGapDp 절대값 비교)에 맡긴다.
-    # 사용자 결정 2026-05-29.
+    # lcdToFirstOverRowGap은 예전 정책(LCD→첫 행=C) 메트릭이다. 현재 정책은 LCD→첫 행=A이므로
+    # 비율 게이트에서 제외하고, 숫자 게이트(lcdToFirstRowGapDp vs A gap 절대값 비교)에 맡긴다.
+    # 사용자 결정 2026-05-31.
     return [ordered]@{
         lcdWidthRatio          = [math]::Round($lcdWidthDp  / $frameWidthDp,  5)
         lcdHeightRatio         = [math]::Round($lcdHeightDp / $frameHeightDp, 5)
@@ -541,9 +543,13 @@ function Get-RatioKeys([object]$Container) {
     return @($Container.PSObject.Properties.Name)
 }
 
-function Compare-RatiosToBaseline([object]$CurrentRatios, [object]$BaselineRatios, [double]$WarnPct = 3.0, [double]$FailPct = 7.0) {
+function Compare-RatiosToBaseline([object]$CurrentRatios, [object]$BaselineRatios, [double]$WarnPct = 3.0, [double]$FailPct = 7.0, [object]$CurrentMetrics = $null, [double]$GapAbsToleranceDp = 0.6) {
     # 각 비율 메트릭의 |baseline - current| / baseline * 100 = % 편차.
     # PASS <= WarnPct, WARN <= FailPct, FAIL > FailPct.
+    # columnGap/rowGap 절대허용오차: baseline 간격이 3~4dp로 작아 실기기↔에뮬 서브픽셀 렌더/측정차
+    # (~0.3~0.5dp)가 7% 임계를 쉽게 넘긴다(작은 분모 효과). 절대 간격 편차(dp)가 GapAbsToleranceDp
+    # 이내이면 측정차로 보고 PASS로 내린다. 진짜 divergence(예: 큰 화면 키 거대화)는 절대 편차가
+    # 커서(수 dp) 그대로 FAIL로 남는다. 사용자 결정 2026-06-01.
     if ($null -eq $CurrentRatios -or $null -eq $BaselineRatios) {
         return [pscustomobject]@{ verdict = 'WARN'; deviations = @(); issues = @('baseline 또는 current 비율 메트릭이 없습니다.') }
     }
@@ -562,6 +568,19 @@ function Compare-RatiosToBaseline([object]$CurrentRatios, [object]$BaselineRatio
         if ($baseDouble -eq 0) { continue }
         $deviationPct = [math]::Round([math]::Abs($baseDouble - $currDouble) / $baseDouble * 100.0, 2)
         $itemVerdict = if ($deviationPct -le $WarnPct) { 'PASS' } elseif ($deviationPct -le $FailPct) { 'WARN' } else { 'FAIL' }
+        # 작은 간격(columnGap/rowGap) 절대허용오차: 절대 간격 편차(dp) = |curr-base| * 현재 키 크기(dp).
+        $absGapDevDp = $null
+        if (($key -eq 'columnGapOverKeyWidth' -or $key -eq 'rowGapOverKeyHeight') -and $itemVerdict -ne 'PASS' -and $null -ne $CurrentMetrics) {
+            $keyDpName = if ($key -eq 'columnGapOverKeyWidth') { 'keyMinWidthDp' } else { 'keyMinHeightDp' }
+            $keyDp = Get-RatioValue $CurrentMetrics $keyDpName
+            if ($null -ne $keyDp -and [double]$keyDp -gt 0) {
+                $absGapDevDp = [math]::Round([math]::Abs($currDouble - $baseDouble) * [double]$keyDp, 3)
+                if ($absGapDevDp -le $GapAbsToleranceDp) {
+                    [void]$issueList.Add("$key 편차 ${deviationPct}%이나 절대 간격차 ${absGapDevDp}dp ≤ ${GapAbsToleranceDp}dp(서브픽셀 측정차) → PASS.")
+                    $itemVerdict = 'PASS'
+                }
+            }
+        }
         [void]$verdictList.Add($itemVerdict)
         $deviations.Add([pscustomobject]@{
             metric    = $key
@@ -786,7 +805,7 @@ if ($baselineRatios) {
             if ($prop.Name -eq 'rawDp') { continue }
             $baseHash[$prop.Name] = $prop.Value
         }
-        $compareResult = Compare-RatiosToBaseline $currRatios $baseHash $warnPct $failPct
+        $compareResult = Compare-RatiosToBaseline $currRatios $baseHash $warnPct $failPct $cap.metrics
         Add-Member -InputObject $cap -NotePropertyName 'ratioVerdict' -NotePropertyValue $compareResult.verdict -Force
         Add-Member -InputObject $cap -NotePropertyName 'ratioDeviations' -NotePropertyValue $compareResult.deviations -Force
         # overall 합산: 기존 overall + ratioVerdict 둘 중 더 심한 것.
@@ -825,7 +844,7 @@ $lines.Add("**규칙:** 이 파일의 FAIL/WARN은 심각도 하한입니다. �
 $lines.Add('')
 $ratioHeader = if ($baselineRatios) { ' | 비율 편차 |' } else { '' }
 $ratioSep = if ($baselineRatios) { '|---' } else { '' }
-$lines.Add("| 슬러그 | 모드 | 방향 | 총평 | LCD 클리핑 | 키 크기 | 라벨 clipping | A/C gap | 겹침 | SCI+ 표시$ratioHeader | 키 최소(dp) | LCD 패딩(dp) | 라벨 패딩(dp) | C/LCD/A gap(dp) | 이슈 |")
+$lines.Add("| 슬러그 | 모드 | 방향 | 총평 | LCD 클리핑 | 키 크기 | 라벨 clipping | A/C gap | 겹침 | SCI+ 표시$ratioHeader | 키 최소(dp) | LCD 패딩(dp) | 라벨 패딩(dp) | C/LCD-A/A gap(dp) | 이슈 |")
 $lines.Add("|---|---|---|---|---|---|---|---|---|---$ratioSep|---|---|---|---|---|")
 foreach ($c in $captures) {
     $issueText = (@($c.issues) -join '<br>')
@@ -833,7 +852,7 @@ foreach ($c in $captures) {
     $lcdPad = if ($null -ne $c.metrics.lcdMinInkPaddingDp) { "$($c.metrics.lcdMinInkPaddingDp)" } else { '' }
     $labelPad = if ($null -ne $c.metrics.minButtonTextPaddingDp) { "$($c.metrics.minButtonTextPaddingDp)" } else { '' }
     $gapText = if ($null -ne $c.metrics.representativeRowGapDp -or $null -ne $c.metrics.lcdToFirstRowGapDp -or $null -ne $c.metrics.topAGapDp -or $null -ne $c.metrics.bottomAGapDp) {
-        "C=$($c.metrics.representativeRowGapDp), LCD-C=$($c.metrics.lcdToFirstRowGapDp), A=$($c.metrics.topAGapDp)/$($c.metrics.bottomAGapDp)"
+        "C=$($c.metrics.representativeRowGapDp), LCD-A=$($c.metrics.lcdToFirstRowGapDp), A=$($c.metrics.topAGapDp)/$($c.metrics.bottomAGapDp)"
     } else { '' }
     $ratioCell = ''
     if ($baselineRatios) {

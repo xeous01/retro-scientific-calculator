@@ -13,7 +13,7 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 - 계산기 UI 영역/간격/테두리 용어는 [ui-layout-terminology.md](ui-layout-terminology.md)를 따른다. `LCD`, `테두리`, `간격`, `버튼`처럼 모호한 표현은 문서의 `LCD outer frame`, `LCD stroke`, `Button body`, `A gap`, `C gap`, `Column gap` 등으로 구체화한 뒤 분석/수정/보고한다.
 - 단일 디바이스/visible 루프의 빌드/설치/실행/앱 종료/앱 삭제/캡처 호출은 [scripts/agent-loop/Deploy-AndCapture.ps1](../../scripts/agent-loop/Deploy-AndCapture.ps1)을 통해서만 한다. Android UI 확인/캡처/분석은 기본적으로 [scripts/agent-loop/Capture-AndroidDeviceMatrix.ps1](../../scripts/agent-loop/Capture-AndroidDeviceMatrix.ps1) 매트릭스 또는 `-Slugs` subset을 사용한다.
 - `adb install`, `adb shell`, `adb exec-out`, `aapt dump badging`을 에이전트가 직접 호출해 루프를 흉내내지 않는다. 사용자가 명시적으로 "수동으로 adb …" 같이 요청했을 때만 예외. 매트릭스용 APK 빌드와 스크립트 내부 호출은 이 문서의 절차를 따른다.
-- `adb -e` 사용은 금지한다. 이 프로젝트는 매트릭스/visible 루프 중 `emulator-5554`, `emulator-5556`처럼 여러 에뮬레이터가 동시에 떠 있을 수 있으므로 `adb -e shell ...`은 `adb.exe: more than one emulator`를 반복 발생시킨다. 스크립트 내부를 포함한 모든 ADB 호출은 반드시 `-s <serial>`을 사용한다. 단일 visible 에뮬레이터 작업을 시작하기 전 `adb devices`에 `DeviceMatrix_*` 같은 stale/headless AVD가 남아 있으면 대상 serial을 명시적으로 고르거나 불필요한 매트릭스 AVD를 정리한 뒤 진행한다. 새 ADB 명령을 추가할 때도 `-e`/implicit target을 쓰지 않고 현재 루프가 추적 중인 `$serial`/`-DeviceSerial`을 전달한다.
+- `adb -e` 사용은 금지한다. 이 프로젝트는 매트릭스/visible 루프 중 `emulator-5554`, `emulator-5556`처럼 여러 에뮬레이터가 동시에 떠 있을 수 있으므로 `adb -e shell ...`은 `adb.exe: more than one emulator`를 반복 발생시킨다. 스크립트 내부를 포함한 모든 ADB 호출은 반드시 `-s <serial>`을 사용한다. 자동 캡처/매트릭스 전에는 `adb devices`로 emulator inventory를 먼저 확인한다. `Capture-AndroidDeviceMatrix.ps1`는 무인 매트릭스 lifecycle을 소유하므로 boot 전 기존 emulator serial을 모두 자동 종료한 뒤 대상 AVD를 시작한다. `Deploy-AndCapture.ps1 -Target emulator` 또는 visible 단일 루프는 `-DeviceSerial`이 없을 때 stale `DeviceMatrix_*` AVD를 자동 종료하고, 그래도 일반 visible emulator가 2대 이상이면 임의 선택하지 말고 serial 목록을 보고해 `-DeviceSerial`로 고정한다. 새 ADB 명령을 추가할 때도 `-e`/implicit target을 쓰지 않고 현재 루프가 추적 중인 `$serial`/`-DeviceSerial`을 전달한다.
 - 헤드리스 에뮬레이터(`-no-window`)는 **단일 AVD 개발 루프(`Deploy-AndCapture.ps1`)에서는 사용하지 않는다**. 사용자가 마우스로 직접 컨트롤하는 GUI 창을 항상 띄워둔다. 반대로 **무인 매트릭스(`Capture-AndroidDeviceMatrix.ps1`)는 기본 `-no-window`로 부팅**해 사용자 데스크탑을 가리지 않는다. 매트릭스 디버깅이 필요해 GUI를 보고 싶으면 `-Headed` 플래그로 override.
 - visible 단일 에뮬레이터 작업(`Deploy-AndCapture.ps1 -Target emulator`)을 수행해야 하는데 `adb devices`에 에뮬레이터가 없으면, 에이전트가 직접 `emulator.exe -avd <AVD> -netdelay none -netspeed full`로 일반 창모드 부팅을 시작한다. 매트릭스 작업은 `Capture-AndroidDeviceMatrix.ps1`가 대상 AVD를 직접 cold-boot한다. **사용자에게 부팅을 떠넘기지 않는다.**
 - 에뮬레이터는 사용자가 항상 마우스로 **회전, 이전(Back), 홈(Home), 최근 앱(Recents)** 을 조작할 수 있는 상태여야 한다. 앱 설치/실행/재실행을 수행할 때는 `Deploy-AndCapture.ps1`이 먼저 `nav3` 상태를 적용해 화면 하단에 큰 `△ ○ □` 3-button navigation bar가 보이게 한다. 오른쪽 툴바의 작은 `△ ○ □`만 믿지 않는다.
@@ -384,7 +384,9 @@ emulator의 system UI(시계, Play Store 아이콘 등)는 여전히 영어로 �
 - **WARN** ≤ 7% 편차
 - **FAIL**  > 7% 편차
 
-비교 메트릭: `lcdWidthRatio`, `lcdHeightRatio`, `keyWidthRatio`, `keyHeightRatio`, `columnGapOverKeyWidth`, `rowGapOverKeyHeight`, `lcdToFirstOverRowGap`, `topAOverBottomA` (모두 무차원, density/해상도 무관).
+비교 메트릭: `lcdWidthRatio`, `lcdHeightRatio`, `keyWidthRatio`, `keyHeightRatio`, `columnGapOverKeyWidth`, `rowGapOverKeyHeight`, `topAOverBottomA` (모두 무차원, density/해상도 무관). `lcdToFirstOverRowGap`은 예전 `LCD→첫 행=C` 정책용 메트릭이므로 새 `LCD→첫 행=A` 정책에서는 비율 게이트로 쓰지 않는다.
+
+**columnGap/rowGap 절대허용오차(2026-06-01 도입):** baseline 간격이 3~4dp로 작아, 실기기↔에뮬레이터 서브픽셀 렌더/측정차(~0.3~0.5dp)만으로도 7% 임계를 넘겨 false-FAIL이 난다(작은 분모 효과). 그래서 `columnGapOverKeyWidth`/`rowGapOverKeyHeight`는 **절대 간격 편차(dp) = |현재비율 − 기준비율| × 현재 키 크기(dp)**가 `GapAbsToleranceDp`(기본 0.6dp) 이내이면 PASS로 내린다. 진짜 divergence(예: 큰 화면에서 키가 거대해져 gap/key가 무너지는 경우)는 절대 편차가 수 dp라 그대로 FAIL로 남는다. 게이트는 이때 "편차 X%이나 절대 간격차 Y dp ≤ 0.6dp(서브픽셀 측정차) → PASS"를 명시 기록해 무결성을 유지한다(눈대중 하향이 아니라 측정 기반).
 
 이 게이트가 도입된 이유: 해상도가 다른 기종(S22 1080×2316 vs lowend 720×1600 등)의 "비례 스케일 디자인 동일성"을 SSIM 같은 픽셀 구조 유사도로 검증하면 의도된 `scaleX≠scaleY`를 "다른 사진"으로 잡아서 의미 없는 숫자만 나온다. 픽셀이 아니라 메트릭 단위로 비교하는 것이 유일한 의미 있는 방법이다. SSIM 폐기 경위는 [docs/quality/ui-evidence/2026-05-29/ssim-baseline-rollout.md](../quality/ui-evidence/2026-05-29/ssim-baseline-rollout.md) 참조.
 
@@ -463,7 +465,7 @@ Galaxy S22 Ultra 사용자 기기 프로필(`galaxy_s22_ultra_user`, SM-S908N, 1
 - `scaleY = currentSupportedContentHeight / s22UltraBaselineContentHeight`
 - X 좌표, 영역 width, 좌우 padding, column gap은 `scaleX`를 따른다.
 - Y 좌표, 영역 height, 상하 padding, row gap, 버튼 높이는 `scaleY`를 따른다.
-- **강한 A/C gap 룰은 자동 게이트다.** LCD 기준은 안쪽 유리 영역이나 `Lcd_Result` 텍스트 bounds가 아니라 LCD 외곽 패널/테두리다. 버튼 기준은 shadow가 아니라 실제 버튼 본체 bounds다. 모든 지원 방향/모드에서 `LCD 외곽 하단 → 첫 버튼 행 본체 상단` gap은 같은 화면의 대표 버튼 row gap `C`와 같아야 한다. 버튼 row 사이 gap은 S22 baseline의 해당 row gap에 `scaleY`를 곱한 값이어야 하고, 같은 행의 column gap은 S22 baseline의 해당 column gap에 `scaleX`를 곱한 값이어야 한다. 마지막 버튼 본체 하단 → 프레임 안쪽 하단 `A`는 프레임 상단 → LCD 외곽 상단 `A`와 같은 기준으로 계측한다. 이 값들은 `Analyze-AndroidDeviceMatrix.ps1` 리포트에 기록하고 허용 오차를 넘으면 `WARN`/`FAIL`로 올린다. 눈대중이나 PNG만 보고 이 게이트를 `PASS`로 낮추지 않는다.
+- **강한 A/C gap 룰은 자동 게이트다.** LCD 기준은 안쪽 유리 영역이나 `Lcd_Result` 텍스트 bounds가 아니라 LCD 외곽 패널/테두리다. 버튼 기준은 shadow가 아니라 실제 버튼 본체 bounds다. 모든 지원 방향/모드에서 `LCD 외곽 하단 → 첫 버튼 행 본체 상단` gap은 `A gap`으로 본다. 따라서 `Top A gap`, `LCD-to-first-row A gap`, `Bottom A gap`은 같은 기준으로 맞춰야 한다. 버튼 row 사이 gap은 `C gap`으로만 보며 S22 baseline의 해당 row gap에 `scaleY`를 곱한 값이어야 하고, 같은 행의 column gap은 S22 baseline의 해당 column gap에 `scaleX`를 곱한 값이어야 한다. 이 값들은 `Analyze-AndroidDeviceMatrix.ps1` 리포트에 기록하고 허용 오차를 넘으면 `WARN`/`FAIL`로 올린다. 눈대중이나 PNG만 보고 이 게이트를 `PASS`로 낮추지 않는다.
 - **박스는 X/Y로 늘리고, 선은 `min(scaleX, scaleY)`로 등방 스케일한다.** Z Fold/Tablet처럼 화면이 좌우로 넓어져도 LCD/버튼 영역은 X/Y 비율대로 넓어지지만, 계산기 라운드 외곽 테두리 굵기, LCD 테두리 굵기, 버튼 테두리 굵기, divider/BoxView 선 굵기는 S22 기준값에 `scaleUniform = min(scaleX, scaleY)`를 곱한 등방성 두께를 따른다. 선 굵기에 `scaleX`와 `scaleY`를 따로 적용해 가로선/세로선이 서로 달라지면 안 된다. shadow/radius 시각 굵기와 텍스트 glyph의 수평 너비는 `scaleX`나 `scaleY`로 따로 늘어나면 안 된다. 어떤 경우에도 같은 모델 안에서 계산기 라운드 외곽 테두리, LCD 창 테두리, 버튼 테두리는 각각 가로선 굵기와 세로선 굵기가 같아야 하며, 계산기 외곽/LCD 창/버튼의 라운드 형상도 X/Y 한쪽으로 찌그러지면 안 된다.
 - 폰트 크기는 해당 텍스트가 들어가는 LCD/버튼/toolbar 컨트롤의 스케일된 크기에 비례해 증감해야 한다. LCD 결과/수식 폰트는 LCD 결과/수식 영역 높이 비율을 따르고, 버튼/toolbar/scientific key 폰트는 해당 버튼 행 높이 비율을 따른다. 일반적인 경우 이는 `baselineFontSize * scaleY`와 같지만, 행 높이를 별도로 산출한 화면에서는 실제 행 높이 비율을 기준으로 한다. 글자 자체의 가로 폭은 폰트 원형을 유지하고, 컨테이너 폭 증가로 여유를 흡수한다.
 - 텍스트가 들어가는 버튼/LCD/toolbar 컨테이너의 width와 좌우 padding은 `scaleX`를 따른다. 가로 방향 차이는 컨테이너 폭으로 흡수한다.
@@ -524,7 +526,7 @@ LLM/사람 시각 검토는 숫자 판정을 낮출 수 없다. 즉 `android-dev
 |---|---|---|
 | S22 Ultra baseline drift | 주요 bounds가 baseline 대비 허용 오차를 넘을 조짐 | `galaxy_s22_ultra_user`에서 shell/LCD/key 기준값 변경 |
 | non-uniform ratio consistency | shell/LCD/key 비율 편차가 작은 범위 초과 | 한 요소만 기준 대비 독립적으로 커지거나 줄어듦 |
-| A/C gap consistency | `LCD 외곽 → 첫 버튼 행` gap이 대표 row gap `C`와 다르거나, row/column gap이 S22 기준 `scaleY`/`scaleX`에서 벗어남 | LCD 안쪽 유리가 아니라 외곽 패널 기준, 버튼 shadow가 아니라 본체 bounds 기준 |
+| A/C gap consistency | `LCD 외곽 → 첫 버튼 행` gap이 `A gap`과 다르거나, row/column gap이 S22 기준 `scaleY`/`scaleX`에서 벗어남 | LCD 안쪽 유리가 아니라 외곽 패널 기준, 버튼 shadow가 아니라 본체 bounds 기준 |
 | unsupported policy | report 표기가 누락됨 | Flip cover 실행, Fold landscape 실행, Fold/Tablet split 부활 |
 | font scaling | 일부 텍스트 clamp가 발생했지만 잘림 없음 | S22 Ultra 폰트 drift, 작은 화면 읽기 불가, 버튼/LCD 텍스트 clipping |
 | border/glyph distortion | Fold/Tablet에서 선 굵기나 glyph 폭이 약간 달라 보임 | 계산기 라운드 외곽/LCD/버튼 테두리와 divider 선이 `scaleUniform = min(scaleX, scaleY)`가 아니라 `scaleX`/`scaleY`로 따로 늘어남. 같은 모델 안에서 계산기 라운드 외곽, LCD, 버튼 테두리 가로/세로 굵기가 다르거나 계산기 외곽/LCD/버튼 radius가 타원형으로 찌그러짐. shadow/radius 시각 굵기나 글자 glyph가 `scaleX` 또는 `scaleY`로 명백히 늘어남 |

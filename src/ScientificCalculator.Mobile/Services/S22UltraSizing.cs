@@ -18,21 +18,25 @@ public static class S22UltraSizing
     public const double LandscapeWidthDp = S22UltraBaseline.LandscapeWidthDp;
     public const double LandscapeHeightDp = S22UltraBaseline.LandscapeHeightDp;
 
-    public const double PortraitDisplayHeightDp = 208.0;
+    public const double PortraitDisplayHeightDp = 212.0;
     public const double PortraitToolbarHeightDp = 48.0;
     public const double PortraitToolbarFontSizeDp = 16.0;
     public const double PortraitToolbarSetFontSizeDp = 15.0;
-    public const double LandscapeDisplayHeightDp = 120.0;
-    public const double LandscapeGapDp = 2.0;
+    // 가로 LCD 창 높이. 줄이면 LCD 창 하단이 위로 올라가 결과 글자 하단 ↔ LCD 하단 내부 여백이 좁아진다
+    // (결과 폰트는 LcdFontScale 기반이라 높이와 독립 → 폰트는 유지되고 여백만 좁아짐). S22 가로 캡처로 튜닝.
+    public const double LandscapeDisplayHeightDp = 108.0;
+    public const double LandscapeGapDp = 0.0;
 
     // baseline-ratios.json (galaxy-s22-ultra-user-2026-05-25) representativeColumnGap/RowGap 측정값.
     // 다른 기종에서 KeypadGrid ColumnSpacing/RowSpacing이 고정값 (4/8)으로 박혀 있어
     // columnGapOverKeyWidth 비율이 baseline 0.04434를 못 맞췄음 — 2026-05-29 매트릭스 26건 FAIL.
     public const double PortraitKeypadColumnGapDp = 3.8;
     public const double PortraitKeypadRowGapDp = 3.8;
-    public const double LandscapeKeypadColumnGapDp = 8.0;
-    public const double LandscapeKeypadRowGapDp = 6.0;
-    public const double LargeScreenColumnGapMultiplier = 1.14;
+    // 2026-05-31 baseline redesign:
+    // - A gap은 outer/inner shell 사이 inset과 같은 체감 폭이 되도록 inner padding을 줄인다.
+    // - landscape C/column gap은 portrait와 같은 밀도에 가깝게 맞춰 버튼 사이가 과하게 벌어지지 않게 한다.
+    public const double LandscapeKeypadColumnGapDp = 4.0;
+    public const double LandscapeKeypadRowGapDp = 4.0;
     public const double LandscapeToolbarHeightDp = 36.0;
     public const double LandscapeToolbarFontSizeDp = 13.0;
     public const double LandscapeTopFunctionFontSizeDp = 17.0;
@@ -43,7 +47,9 @@ public static class S22UltraSizing
     // 외곽 셸 → LCD 사이 frame band를 만드는 padding(테두리류 inset). stroke처럼 ScaleUniform 등방 스케일한다
     // (고정 dp면 작은 기기에서 띠가 비례적으로 두꺼워 보임). 가로=세로 동일 폭. LCD 글래스 내부 padding은 제외.
     public const double OuterShellPaddingDp = 8.0;
-    public const double InnerShellPaddingDp = 10.0;
+    public const double InnerShellPaddingDp = 6.0;
+    public const double PortraitLayoutAGapDp = 9.0;
+    public const double LandscapeLayoutAGapDp = InnerShellPaddingDp;
     public const double DisplayFramePaddingDp = 8.0;
     public const double KeyBorderWidthDp = 1.2;
     public const double ActiveSecondModeBorderWidthDp = 1.4;
