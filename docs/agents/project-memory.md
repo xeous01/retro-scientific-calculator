@@ -28,13 +28,13 @@
 - S22 기준 비율 적용을 세로 toolbar에만 넣으면 lowend landscape에서 `SCI` 행이 숫자키 대비 과대해질 수 있다. 가로모드의 `DisplayPanel` 높이, `SCI/DEG/HIST/MEMO/SET` toolbar 행 높이, 관련 font도 S22 기준값을 `ScaleY`로 적용해야 baseline 대비 세로 비율이 유지된다.
 - 버튼 하단 기준은 shadow가 아니라 버튼 본체다. 다만 landscape grid row span이나 explicit gap row 구조를 바꾼 뒤 기존 shadow 보정용 음수 bottom margin을 그대로 두면 버튼 본체가 프레임에 잘릴 수 있으므로, 음수 margin은 재검증 없이 유지하지 말고 실제 캡처에서 0행 버튼 본체 하단을 확인한다.
 - `MainPage.xaml.cs`에서 모드별 `RowDefinition.Height`를 직접 제어할 때는 `OnSizeAllocated`만 믿으면 안 된다. `SCI`/Basic 토글처럼 viewport 크기가 그대로인 상태에서 `IsPortraitScientificMode`가 바뀌면 row height가 stale 상태로 남아 패널이 겹칠 수 있으므로, 관련 `PropertyChanged`에서도 `ApplyCalculatorContentRows()`를 호출해야 한다.
-- 수직 간격 용어: `A`는 프레임 상단↔LCD, 마지막 버튼 본체↔프레임 하단만 의미한다. `LCD` 하단↔`SCI`/toolbar 행 상단 사이 간격은 반드시 `C`로 본다. shadow는 간격 판정에서 제외한다.
+- 수직 간격 용어: `A`는 프레임 상단↔LCD, `LCD` 하단↔첫 `SCI`/toolbar/button 행, 마지막 버튼 본체↔프레임 하단을 의미한다. `C`는 버튼 행 사이 간격으로만 본다. shadow는 간격 판정에서 제외한다.
 - 계산기 버튼 행 높이 정책: 세로/가로, Basic/SCI 모드 모두에서 버튼 행 높이는 모드 안에서 동일해야 한다. SCI 모드라고 scientific 행, toolbar 행, keypad 행 높이를 따로 두지 않는다. 예외는 `=`처럼 명시적으로 여러 행을 span하는 버튼뿐이며, 간격은 모든 버튼 행 사이에서 동일한 `C`를 유지한다.
 - 실기기 baseline 갱신 캡처는 전화/알림/시스템 팝업 오염 여부를 주요 PNG로 반드시 눈검사한다. 개인정보가 들어간 중간 산출물을 만들었으면 최종 baseline 재캡처 후 해당 임시 evidence/backup만 안전 범위 확인 후 삭제하고, 원본 baseline 백업은 보존한다.
 - 회전 관련 레이아웃 수정은 첫 세로 화면만 보지 말고 반드시 `portrait → landscape → portrait` 복귀 캡처를 확인한다. MAUI에서 회전 직후 `Height`가 중간값인 상태로 row를 계산하면 버튼 행이 얇게 찌그러지는 stale layout 회귀가 생길 수 있다.
 - `Capture-AndroidDeviceMatrix.ps1`는 기존 Debug x64 APK를 재사용할 수 있다. C#/XAML을 수정한 뒤 전체 매트릭스 판정에 쓰려면 먼저 Debug x64 APK를 명시적으로 재빌드하고 APK SHA-256/타임스탬프를 확인한다. 오래된 APK로 캡처하면 코드 수정 효과가 없는 같은 실패가 반복된다.
 - 매트릭스 캡처에서 `Deploy-AndCapture.ps1`를 서브프로세스로 호출할 때는 현재 매트릭스가 추적 중인 `$serial`을 `-DeviceSerial`로 반드시 넘긴다. Fold/Tablet AVD처럼 `emulator-5554`와 `emulator-5556`가 잠시 함께 보이면 `-Target emulator`만으로는 캡처가 실패하고, 이후 파일 탐색이 같은 날짜 폴더의 오래된 PNG를 주워 stale 분석을 만들 수 있다.
-- `adb -e`는 이 프로젝트에서 금지다. 매트릭스/visible 루프 중 두 개 이상의 에뮬레이터가 동시에 떠 있으면 `adb.exe: more than one emulator`가 반복되므로, 모든 ADB 호출은 `-s <serial>` 또는 스크립트의 `-DeviceSerial`로 대상 serial을 명시해야 한다. 단일 visible 작업 전에는 stale `DeviceMatrix_*` AVD가 남아 있는지 확인한다.
+- `adb -e`는 이 프로젝트에서 금지다. 매트릭스/visible 루프 중 두 개 이상의 에뮬레이터가 동시에 떠 있으면 `adb.exe: more than one emulator`가 반복되므로, 모든 ADB 호출은 `-s <serial>` 또는 스크립트의 `-DeviceSerial`로 대상 serial을 명시해야 한다. 자동 캡처/매트릭스는 시작 전 기존 emulator serial을 정리하고, 단일 visible 작업은 stale `DeviceMatrix_*` AVD를 자동 종료한 뒤에도 일반 emulator가 2대 이상이면 serial을 명시한다.
 - portrait 버튼 행 계산은 `CalculatorContent.Height` 같은 자기 자신 row 합계에 의존하면 안 된다. 초기 Basic 화면에서 줄어든 row 합계를 다시 기준으로 삼아 버튼 본체가 4~16dp로 붕괴할 수 있으므로, 부모 host 가용 높이를 기준으로 계산하고 20dp 미만 키 높이는 레이아웃 붕괴로 FAIL 처리한다.
 - Android 전체 사이즈 정책에서 영역/좌표/간격은 S22 기준 `scaleX`/`scaleY`를 따르되, 계산기 외곽/LCD/버튼 테두리, divider 선 굵기, corner radius, shadow offset/radius는 고정값이 아니라 `scaleUniform = min(scaleX, scaleY)`로 등방 스케일한다. `scaleX`와 `scaleY`를 따로 적용해 가로/세로 stroke/radius/shadow가 달라지면 실패다.
 - 폰트 크기는 고정값으로 두면 안 된다. LCD 창/버튼/toolbar 컨트롤이 S22 기준보다 줄거나 커지면 해당 컨트롤의 스케일된 높이 비율에 맞춰 폰트 크기도 비례 증감해야 한다. 글자 glyph 자체를 가로로 찌그러뜨리는 것은 여전히 금지다.

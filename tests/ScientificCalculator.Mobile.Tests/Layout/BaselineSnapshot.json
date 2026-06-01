@@ -14,12 +14,12 @@
     {
       "Name": "CalculatorContent",
       "Property": "ColumnSpacing",
-      "Value": "8"
+      "Value": "0"
     },
     {
       "Name": "CalculatorContent",
       "Property": "RowSpacing",
-      "Value": "8"
+      "Value": "0"
     },
     {
       "Name": "CalculatorShell",
@@ -35,6 +35,11 @@
       "Name": "ExpressionEntry",
       "Property": "Margin",
       "Value": "0"
+    },
+    {
+      "Name": "InnerShell",
+      "Property": "Padding",
+      "Value": "6"
     },
     {
       "Name": "Key_Cos",
@@ -210,11 +215,6 @@
       "Name": "LandscapeScientificTopRows",
       "Property": "ColumnDefinitions",
       "Value": "*,*,*,*,*,*,*,*,*"
-    },
-    {
-      "Name": "LandscapeScientificTopRows",
-      "Property": "ColumnSpacing",
-      "Value": "8"
     },
     {
       "Name": "LandscapeScientificTopRows",
@@ -1884,13 +1884,6 @@
       "Group": "ScientificLandscapeSpacing",
       "State": "ScientificLandscapeActive",
       "Target": "LandscapeBasicKeypadGrid",
-      "Property": "Margin",
-      "Value": "0,-2,0,0"
-    },
-    {
-      "Group": "ScientificLandscapeSpacing",
-      "State": "ScientificLandscapeActive",
-      "Target": "LandscapeBasicKeypadGrid",
       "Property": "RowSpacing",
       "Value": "0"
     },
@@ -1907,13 +1900,6 @@
       "Target": "LandscapeScientificKeypadGrid",
       "Property": "HeightRequest",
       "Value": "-1"
-    },
-    {
-      "Group": "ScientificLandscapeSpacing",
-      "State": "ScientificLandscapeActive",
-      "Target": "LandscapeScientificKeypadGrid",
-      "Property": "Margin",
-      "Value": "0,-2,0,0"
     },
     {
       "Group": "ScientificLandscapeSpacing",
@@ -1940,13 +1926,6 @@
       "Group": "ScientificLandscapeSpacing",
       "State": "ScientificLandscapeInactive",
       "Target": "LandscapeBasicKeypadGrid",
-      "Property": "Margin",
-      "Value": "0,-2,0,0"
-    },
-    {
-      "Group": "ScientificLandscapeSpacing",
-      "State": "ScientificLandscapeInactive",
-      "Target": "LandscapeBasicKeypadGrid",
       "Property": "RowSpacing",
       "Value": "0"
     },
@@ -1963,13 +1942,6 @@
       "Target": "LandscapeScientificKeypadGrid",
       "Property": "HeightRequest",
       "Value": "-1"
-    },
-    {
-      "Group": "ScientificLandscapeSpacing",
-      "State": "ScientificLandscapeInactive",
-      "Target": "LandscapeScientificKeypadGrid",
-      "Property": "Margin",
-      "Value": "0,-2,0,0"
     },
     {
       "Group": "ScientificLandscapeSpacing",

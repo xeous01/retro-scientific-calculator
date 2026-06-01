@@ -53,8 +53,8 @@
 |---|---|---|
 | `Top A gap` | 프레임 안쪽 상단에서 `LCD outer frame` 상단까지의 세로 간격 | `Calculator shell` 안쪽 기준선 → `LCD outer frame` top |
 | `Bottom A gap` | 마지막 버튼 행의 `Button body` 하단에서 프레임 안쪽 하단까지의 세로 간격 | 마지막 `Button body` bottom → `Calculator shell` 안쪽 기준선 |
-| `C gap` | 세로 방향의 표준 행 간격 | `LCD outer frame` bottom → 첫 `Button body` row top, 또는 버튼 row 사이 |
-| `LCD-to-first-row C gap` | LCD와 첫 버튼 행 사이 C | `LCD outer frame` bottom → 첫 row `Button body` top |
+| `C gap` | 버튼 행 사이의 표준 세로 간격 | 위 row `Button body` bottom → 아래 row `Button body` top |
+| `LCD-to-first-row A gap` | LCD와 첫 버튼 행 사이 A | `LCD outer frame` bottom → 첫 row `Button body` top |
 | `Row C gap` | 버튼 행 사이 C | 위 row `Button body` bottom → 아래 row `Button body` top |
 | `Column gap` | 같은 행 버튼 사이 좌우 간격 | 왼쪽 `Button body` right → 오른쪽 `Button body` left |
 | `Frame inset` | shell 안쪽에서 LCD/버튼 레이아웃까지 들어온 거리 | frame band의 좌/우/상/하 inset |
@@ -62,9 +62,10 @@
 
 주의:
 
-- 사용자가 `LCD와 버튼 간격`이라고 말하면 기본적으로 `LCD-to-first-row C gap`으로 해석한다.
+- 사용자가 `LCD와 버튼 간격`이라고 말하면 기본적으로 `LCD-to-first-row A gap`으로 해석한다.
 - 사용자가 `버튼 간격`이라고 말하면 문맥에 따라 `Row C gap` 또는 `Column gap`을 확인한다.
 - 사용자가 `상하 여백`이라고 말하면 기본적으로 `Top A gap`과 `Bottom A gap`을 뜻한다.
+- 현재 기준에서 `Top A gap`, `LCD-to-first-row A gap`, `Bottom A gap`은 같은 A 계열로 맞춘다.
 - `Frame band`와 `A gap`은 다르다. `Frame band`는 shell 내부의 띠/배경 영역 전체 개념이고, `A gap`은 그중 상단/하단 기준선 사이의 계측값이다.
 
 ## 크기와 두께 용어
@@ -99,7 +100,7 @@ Landscape도 공통 용어를 그대로 쓰되, 첫 행 구조를 명확히 하�
 | `Landscape equal-height rows` | landscape에서 `=`처럼 span하는 버튼을 제외한 모든 `Button body` 높이가 같아야 한다는 규칙 |
 | `Landscape operator column` | landscape 오른쪽의 연산/AC/등호 쪽 열 |
 
-Landscape에서 `LCD-to-first-row C gap`은 `LCD outer frame` 하단에서 `Landscape first button row`의 `Button body` 상단까지다.
+Landscape에서 `LCD-to-first-row A gap`은 `LCD outer frame` 하단에서 `Landscape first button row`의 `Button body` 상단까지다.
 
 ## Scientific 모드 보조 용어
 
@@ -116,7 +117,7 @@ SCI 모드에서도 `SCI toolbar row`, `Scientific function rows`, `Numeric keyp
 좋은 요청 예:
 
 - "`main-basic-portrait.png` 기준으로 `LCD outer size`의 height를 키우고, `LCD stroke thickness`는 유지해줘."
-- "`LCD-to-first-row C gap`은 유지하고 `Button body height`만 줄여줘."
+- "`LCD-to-first-row A gap`은 유지하고 `Button body height`만 줄여줘."
 - "`Frame band`를 줄이되 `Top A gap`과 `Bottom A gap`은 동일하게 맞춰줘."
 - "`main-basic-landscape.png`에서 `Landscape first button row`와 숫자 row의 `Button row height`가 같은지 봐줘."
 - "`Column gap`은 유지하고 `Button body width`만 키워줘."
@@ -132,7 +133,7 @@ SCI 모드에서도 `SCI toolbar row`, `Scientific function rows`, `Numeric keyp
 
 | Analyzer/리포트 표현 | 이 문서 용어 |
 |---|---|
-| `A/C gap` | `Top A gap`, `Bottom A gap`, `LCD-to-first-row C gap`, `Row C gap` |
+| `A/C gap` | `Top A gap`, `LCD-to-first-row A gap`, `Bottom A gap`, `Row C gap` |
 | `LCD clipping` | `LCD content`가 `LCD glass`/결과 영역 안에서 잘리는지 |
 | `key size` | `Button body size` |
 | `label clipping` | `Button label`이 `Button body` 안에서 잘리는지 |

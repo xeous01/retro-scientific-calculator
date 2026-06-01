@@ -109,8 +109,8 @@ public partial class MainPage : ContentPage
         ApplyPortraitColumnGaps();
         var visibleScientificRows = ViewModel.IsPortraitScientificMode ? 2 : 0;
         var visibleButtonRows = 1 + visibleScientificRows + PortraitKeypadButtonRows;
-        var visibleGaps = visibleButtonRows;
-        var portraitGap = ViewModel.PortraitGap;
+        var portraitAGap = ViewModel.PortraitAGap;
+        var portraitRowCGap = ViewModel.PortraitKeypadRowGap;
         var portraitDisplayHeight = ViewModel.PortraitDisplayHeight;
         var contentHeight = GetPortraitContentHeight();
         if (!IsUsablePortraitContentHeight(contentHeight))
@@ -124,19 +124,19 @@ public partial class MainPage : ContentPage
         lastAppliedPortraitContentHeight = contentHeight;
         var buttonRowHeight = Math.Max(
             0,
-            (contentHeight - portraitDisplayHeight - (visibleGaps * portraitGap)) / visibleButtonRows);
+            (contentHeight - portraitDisplayHeight - portraitAGap - ((visibleButtonRows - 1) * portraitRowCGap)) / visibleButtonRows);
         ViewModel.PortraitButtonRowHeight = buttonRowHeight;
 
         CalculatorDisplayRow.Height = new GridLength(portraitDisplayHeight);
-        CalculatorDisplayGapRow.Height = new GridLength(portraitGap);
+        CalculatorDisplayGapRow.Height = new GridLength(portraitAGap);
         CalculatorToolbarRow.Height = new GridLength(buttonRowHeight);
-        CalculatorToolbarGapRow.Height = new GridLength(portraitGap);
+        CalculatorToolbarGapRow.Height = new GridLength(portraitRowCGap);
         CalculatorScientificRow.Height = ViewModel.IsPortraitScientificMode
-            ? new GridLength((2 * buttonRowHeight) + portraitGap)
+            ? new GridLength((2 * buttonRowHeight) + portraitRowCGap)
             : new GridLength(0);
-        CalculatorScientificGapRow.Height = ViewModel.IsPortraitScientificMode ? new GridLength(portraitGap) : new GridLength(0);
-        CalculatorKeypadRow.Height = new GridLength((PortraitKeypadButtonRows * buttonRowHeight) + ((PortraitKeypadButtonRows - 1) * portraitGap));
-        ApplyPortraitButtonRowHeights(buttonRowHeight, portraitGap);
+        CalculatorScientificGapRow.Height = ViewModel.IsPortraitScientificMode ? new GridLength(portraitRowCGap) : new GridLength(0);
+        CalculatorKeypadRow.Height = new GridLength((PortraitKeypadButtonRows * buttonRowHeight) + ((PortraitKeypadButtonRows - 1) * portraitRowCGap));
+        ApplyPortraitButtonRowHeights(buttonRowHeight, portraitRowCGap);
         DisplayPanel.HeightRequest = portraitDisplayHeight;
         DisplayPanel.TranslationY = 0;
     }
@@ -199,8 +199,7 @@ public partial class MainPage : ContentPage
 
         var visibleScientificRows = ViewModel.IsPortraitScientificMode ? 2 : 0;
         var visibleButtonRows = 1 + visibleScientificRows + PortraitKeypadButtonRows;
-        var visibleGaps = visibleButtonRows;
-        var buttonRowHeight = (contentHeight - ViewModel.PortraitDisplayHeight - (visibleGaps * ViewModel.PortraitGap)) / visibleButtonRows;
+        var buttonRowHeight = (contentHeight - ViewModel.PortraitDisplayHeight - ViewModel.PortraitAGap - ((visibleButtonRows - 1) * ViewModel.PortraitKeypadRowGap)) / visibleButtonRows;
         return buttonRowHeight >= MinimumPortraitButtonRowHeightDp;
     }
 
@@ -269,8 +268,7 @@ public partial class MainPage : ContentPage
     {
         Grid.SetRow(grid, 1);
         Grid.SetRowSpan(grid, 6);
-        var topGapOffset = Math.Max(0, ViewModel.LandscapeKeypadRowGap - S22UltraSizing.LandscapeKeypadRowGapDp);
-        grid.Margin = new Thickness(0, topGapOffset, 0, 0);
+        grid.Margin = new Thickness(0, ViewModel.LandscapeAGap, 0, 0);
     }
 
     private void ApplyPortraitColumnGaps()
@@ -356,9 +354,12 @@ public partial class MainPage : ContentPage
             or nameof(MainViewModel.IsPortraitBasicMode)
             or nameof(MainViewModel.IsLandscapeScientificMode)
             or nameof(MainViewModel.IsLandscapeBasicMode)
+            or nameof(MainViewModel.IsLargeLandscape)
             or nameof(MainViewModel.PortraitToolbarHeight)
             or nameof(MainViewModel.PortraitDisplayHeight)
             or nameof(MainViewModel.PortraitGap)
+            or nameof(MainViewModel.PortraitAGap)
+            or nameof(MainViewModel.LandscapeAGap)
             or nameof(MainViewModel.LandscapeGap)
             or nameof(MainViewModel.LcdContentScale)
             or nameof(MainViewModel.ScaledDividerThickness)

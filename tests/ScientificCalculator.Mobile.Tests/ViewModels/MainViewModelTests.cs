@@ -264,9 +264,26 @@ public sealed class MainViewModelTests
 
         viewModel.SetViewportSize(widthDp: 360, heightDp: 800);
 
+        Assert.Equal(S22UltraSizing.PortraitDisplayHeightDp * (800.0 / S22UltraBaseline.PortraitViewportHeightDp), viewModel.PortraitDisplayHeight, 3);
+        Assert.Equal(S22UltraSizing.PortraitLayoutAGapDp * viewModel.ScaleUniform, viewModel.PortraitAGap, 3);
         Assert.Equal(48 * (800.0 / S22UltraBaseline.PortraitViewportHeightDp), viewModel.PortraitToolbarHeight, 3);
         Assert.Equal(16 * (800.0 / S22UltraBaseline.PortraitViewportHeightDp), viewModel.PortraitToolbarFontSize, 3);
         Assert.Equal(15 * (800.0 / S22UltraBaseline.PortraitViewportHeightDp), viewModel.PortraitToolbarSetFontSize, 3);
+    }
+
+    [Fact]
+    public void BaselineRedesign_CompactsAAndLandscapeGaps()
+    {
+        Assert.Equal(6.0, S22UltraSizing.InnerShellPaddingDp);
+        Assert.Equal(212.0, S22UltraSizing.PortraitDisplayHeightDp);
+        Assert.Equal(108.0, S22UltraSizing.LandscapeDisplayHeightDp);
+        Assert.Equal(9.0, S22UltraSizing.PortraitLayoutAGapDp);
+        Assert.Equal(6.0, S22UltraSizing.LandscapeLayoutAGapDp);
+        Assert.Equal(0.0, S22UltraSizing.LandscapeGapDp);
+        Assert.Equal(4.0, S22UltraSizing.LandscapeKeypadColumnGapDp);
+        Assert.Equal(4.0, S22UltraSizing.LandscapeKeypadRowGapDp);
+        Assert.Equal(3.8, S22UltraSizing.PortraitKeypadColumnGapDp);
+        Assert.Equal(3.8, S22UltraSizing.PortraitKeypadRowGapDp);
     }
 
     [Fact]
@@ -312,8 +329,10 @@ public sealed class MainViewModelTests
 
         viewModel.SetViewportSize(widthDp: 800, heightDp: 360);
 
-        // 2026-05-29: Math.Max 제거 — 작은 화면에서도 비율 일치(baseline 120dp × ScaleY).
-        Assert.Equal(120 * (360.0 / S22UltraBaseline.LandscapeViewportHeightDp), viewModel.LandscapeDisplayHeight, 3);
+        // 2026-05-29: Math.Max 제거 — 작은 화면에서도 비율 일치(baseline display dp × ScaleY).
+        Assert.Equal(S22UltraSizing.LandscapeDisplayHeightDp * (360.0 / S22UltraBaseline.LandscapeViewportHeightDp), viewModel.LandscapeDisplayHeight, 3);
+        Assert.Equal(S22UltraSizing.LandscapeLayoutAGapDp * viewModel.ScaleUniform, viewModel.LandscapeAGap, 3);
+        Assert.Equal(S22UltraSizing.LandscapeGapDp * (360.0 / S22UltraBaseline.LandscapeViewportHeightDp), viewModel.LandscapeGap, 3);
         Assert.Equal(36 * (360.0 / S22UltraBaseline.LandscapeViewportHeightDp), viewModel.LandscapeToolbarHeight, 3);
         Assert.Equal(13 * (360.0 / S22UltraBaseline.LandscapeViewportHeightDp), viewModel.LandscapeToolbarFontSize, 3);
         Assert.Equal(17 * (360.0 / S22UltraBaseline.LandscapeViewportHeightDp), viewModel.LandscapeTopFunctionFontSize, 3);

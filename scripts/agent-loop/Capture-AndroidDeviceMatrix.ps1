@@ -124,6 +124,37 @@ function Get-EmulatorAvdName([string]$adb, [string]$serial) {
     return ($lines[0].ToString()).Trim()
 }
 
+function Stop-ConnectedEmulatorsForMatrix([string]$adb, [string]$reason) {
+    $existing = @((& $adb devices 2>$null) | Where-Object { $_ -match '^emulator-\d+\s+device' })
+    if ($existing.Count -eq 0) { return }
+
+    Write-Host "    emulator cleanup [$reason]: stopping $($existing.Count) connected emulator(s)"
+    foreach ($line in $existing) {
+        $serial = ($line -split '\s+')[0]
+        $avdName = Get-EmulatorAvdName $adb $serial
+        if ($avdName) {
+            Write-Host "      kill $serial ($avdName)"
+        } else {
+            Write-Host "      kill $serial"
+        }
+        try { & $adb -s $serial emu kill 2>$null | Out-Null } catch {}
+    }
+
+    $deadline = (Get-Date).AddSeconds(45)
+    do {
+        Start-Sleep -Seconds 3
+        $remaining = @((& $adb devices 2>$null) | Where-Object { $_ -match '^emulator-\d+\s+device' })
+    } while ($remaining.Count -gt 0 -and (Get-Date) -lt $deadline)
+
+    if ($remaining.Count -gt 0) {
+        Write-Host "    WARNING: emulator cleanup [$reason] still sees $($remaining.Count) emulator(s); killing stray emulator/qemu processes"
+        Get-Process -Name 'emulator','qemu-system-x86_64' -ErrorAction SilentlyContinue | ForEach-Object {
+            try { $_.Kill() } catch {}
+        }
+        Start-Sleep -Seconds 3
+    }
+}
+
 function Test-SurfaceFlingerReady([string]$adb, [string]$serial) {
     $sfOut = (& $adb -s $serial shell dumpsys SurfaceFlinger 2>&1 | Out-String)
     return ($sfOut -match 'GLES:')
@@ -435,6 +466,9 @@ if (-not $Adb -or -not $Emulator) { throw 'adb or emulator not found.' }
 if (-not (Test-Path $DeployScript)) { throw "Deploy-AndCapture.ps1 missing at $DeployScript." }
 Write-Host "adb       = $Adb"
 Write-Host "emulator  = $Emulator"
+if (-not $DryRun) {
+    Stop-ConnectedEmulatorsForMatrix $Adb 'matrix-preflight'
+}
 
 if (-not $Apk) {
     $Apk = Join-Path $RepoRoot 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-x64\com.seongji.retroscicalc-Signed.apk'
@@ -570,19 +604,7 @@ foreach ($entry in $manifest) {
     }
 
     try {
-        # Kill any running emulator.
-        & $Adb devices 2>$null | Out-Null
-        $existing = (& $Adb devices) | Where-Object { $_ -match '^emulator-\d+\s' }
-        foreach ($line in $existing) {
-            $serial = ($line -split '\s+')[0]
-            Write-Host "    killing existing emulator $serial"
-            & $Adb -s $serial emu kill 2>$null | Out-Null
-        }
-        $killDeadline = (Get-Date).AddSeconds(45)
-        do {
-            Start-Sleep -Seconds 3
-            $remaining = @((& $Adb devices) | Where-Object { $_ -match '^emulator-\d+\s+device' })
-        } while ($remaining.Count -gt 0 -and (Get-Date) -lt $killDeadline)
+        Stop-ConnectedEmulatorsForMatrix $Adb "before-boot-$slug"
 
         # Boot target AVD. -skip-adb-auth bypasses the "Allow USB debugging?" dialog entirely.
         # Default is headless (-no-window) so the matrix does not pop GUI windows on the user's

@@ -19,7 +19,7 @@
         </Style>
     </ContentPage.Resources>
 
-    <Grid Padding="6,6,6,8">
+    <Grid Padding="0">
         <Grid x:Name="LargeScreenHost"
               ColumnDefinitions="*,0"
               ColumnSpacing="0"
@@ -91,7 +91,7 @@
                     Stroke="{DynamicResource ClassicInnerShellStroke}"
                     StrokeThickness="{Binding InnerShellStrokeThickness}"
                     Background="{DynamicResource ClassicInnerShellBrush}"
-                    Padding="10"
+                    Padding="6"
                     HorizontalOptions="Fill"
                     VerticalOptions="Fill">
                 <Border.StrokeShape>
@@ -110,8 +110,8 @@
 
                     <Grid x:Name="CalculatorContent"
                       ColumnDefinitions="*"
-                      RowSpacing="8"
-                      ColumnSpacing="8">
+                      RowSpacing="0"
+                      ColumnSpacing="0">
                     <Grid.RowDefinitions>
                         <RowDefinition x:Name="CalculatorDisplayRow" Height="188" />
                         <RowDefinition x:Name="CalculatorDisplayGapRow" Height="4" />
@@ -340,12 +340,12 @@
                                 <VisualState.StateTriggers>
                                     <StateTrigger IsActive="{Binding IsLandscapeScientificMode}" />
                                 </VisualState.StateTriggers>
+                                <!-- 가로 LCD→첫 행 A gap(top margin)은 code-behind ApplyLandscapeKeypadStart가 단독 소유한다.
+                                     여기서 Margin을 setter로 박으면 SCI 토글/큰 화면 트리거마다 A gap을 0으로 덮어쓴다. -->
                                 <VisualState.Setters>
-                                    <Setter TargetName="LandscapeBasicKeypadGrid" Property="Margin" Value="0,-2,0,0" />
                                     <Setter TargetName="LandscapeBasicKeypadGrid" Property="HeightRequest" Value="-1" />
                                     <Setter TargetName="LandscapeBasicKeypadGrid" Property="RowSpacing" Value="0" />
                                     <Setter TargetName="LandscapeBasicKeypadGrid" Property="VerticalOptions" Value="Fill" />
-                                    <Setter TargetName="LandscapeScientificKeypadGrid" Property="Margin" Value="0,-2,0,0" />
                                     <Setter TargetName="LandscapeScientificKeypadGrid" Property="HeightRequest" Value="-1" />
                                     <Setter TargetName="LandscapeScientificKeypadGrid" Property="RowSpacing" Value="0" />
                                     <Setter TargetName="LandscapeScientificKeypadGrid" Property="VerticalOptions" Value="Fill" />
@@ -356,25 +356,12 @@
                                     <StateTrigger IsActive="{Binding IsLandscapeScientificMode, Converter={StaticResource InvertedBoolConverter}}" />
                                 </VisualState.StateTriggers>
                                 <VisualState.Setters>
-                                    <Setter TargetName="LandscapeBasicKeypadGrid" Property="Margin" Value="0,-2,0,0" />
                                     <Setter TargetName="LandscapeBasicKeypadGrid" Property="HeightRequest" Value="-1" />
                                     <Setter TargetName="LandscapeBasicKeypadGrid" Property="RowSpacing" Value="0" />
                                     <Setter TargetName="LandscapeBasicKeypadGrid" Property="VerticalOptions" Value="Fill" />
-                                    <Setter TargetName="LandscapeScientificKeypadGrid" Property="Margin" Value="0,-2,0,0" />
                                     <Setter TargetName="LandscapeScientificKeypadGrid" Property="HeightRequest" Value="-1" />
                                     <Setter TargetName="LandscapeScientificKeypadGrid" Property="RowSpacing" Value="0" />
                                     <Setter TargetName="LandscapeScientificKeypadGrid" Property="VerticalOptions" Value="Fill" />
-                                </VisualState.Setters>
-                            </VisualState>
-                        </VisualStateGroup>
-                        <VisualStateGroup x:Name="LargeLandscapeGap">
-                            <VisualState x:Name="LargeLandscapeGapActive">
-                                <VisualState.StateTriggers>
-                                    <StateTrigger IsActive="{Binding IsLargeLandscape}" />
-                                </VisualState.StateTriggers>
-                                <VisualState.Setters>
-                                    <Setter TargetName="LandscapeBasicKeypadGrid" Property="Margin" Value="0,5,0,0" />
-                                    <Setter TargetName="LandscapeScientificKeypadGrid" Property="Margin" Value="0,5,0,0" />
                                 </VisualState.Setters>
                             </VisualState>
                         </VisualStateGroup>

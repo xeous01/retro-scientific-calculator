@@ -11,7 +11,7 @@ Use `scripts/agent-loop/Capture-AndroidDeviceMatrix.ps1` for Android UI verifica
 
 Read `.agent-loop/last-run.json` at the start when timing or previous emulator state matters.
 
-Never use `adb -e` in this project. Matrix and visible loops can leave more than one emulator connected (`emulator-5554`, `emulator-5556`, etc.), so `adb -e shell ...` can loop with `adb.exe: more than one emulator`. Every ADB command, including script additions, must target `-s <serial>` or pass the script's `-DeviceSerial`/current `$serial`. Before a single visible-emulator task, check for stale `DeviceMatrix_*` headless AVDs and either select the exact serial or clean up the unnecessary AVD first.
+Never use `adb -e` in this project. Matrix and visible loops can leave more than one emulator connected (`emulator-5554`, `emulator-5556`, etc.), so `adb -e shell ...` can loop with `adb.exe: more than one emulator`. Every ADB command, including script additions, must target `-s <serial>` or pass the script's `-DeviceSerial`/current `$serial`. Before automated capture/matrix work, clean up connected emulator serials so the matrix owns the AVD lifecycle before booting the target AVD. Before a single visible-emulator task without `-DeviceSerial`, automatically clean stale `DeviceMatrix_*` headless AVDs; if more than one normal visible emulator remains, do not pick one arbitrarily and require an exact serial.
 
 ## Build-Skip Rule
 

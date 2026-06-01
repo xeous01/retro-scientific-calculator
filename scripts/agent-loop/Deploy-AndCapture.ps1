@@ -267,6 +267,44 @@ function Get-EmulatorAvdName([string]$serial) {
     return $null
 }
 
+function Stop-StaleMatrixEmulatorsForVisibleLoop {
+    if ($DeviceSerial) { return }
+    if ($Target -eq 'galaxy') { return }
+    if ($Target -eq 'both') { return }
+    $emulatorActions = @('install','launch','run','stop','uninstall','packages','nav3','orientation','tap','capture','device-state','logcat','all')
+    if ($emulatorActions -notcontains $Action) { return }
+
+    # Get-Devices는 ,$list로 감싸 반환하므로 0-device일 때 직접 파이프하면 StrictMode에서
+    # 빈 배열에 $_.Kind 접근으로 throw한다. 변수에 먼저 받은 뒤 파이프하면 0/1/N 모두 안전하다.
+    $allDevices = Get-Devices
+    $emulators = @($allDevices | Where-Object { $_.Kind -eq 'emulator' })
+    if ($emulators.Count -le 1) { return }
+
+    $killed = 0
+    foreach ($emu in $emulators) {
+        $avdName = Get-EmulatorAvdName $emu.Serial
+        if ($avdName -and $avdName -like 'DeviceMatrix_*') {
+            Write-Warn2 "stale matrix emulator cleanup: killing $($emu.Serial) ($avdName)"
+            try { & $AdbPath -s $emu.Serial emu kill 2>$null | Out-Null } catch {}
+            $killed++
+        }
+    }
+
+    if ($killed -eq 0) { return }
+
+    $deadline = (Get-Date).AddSeconds(45)
+    do {
+        Start-Sleep -Seconds 3
+        $allRemaining = Get-Devices
+        $remaining = @($allRemaining | Where-Object { $_.Kind -eq 'emulator' })
+    } while ($remaining.Count -gt 1 -and (Get-Date) -lt $deadline)
+
+    $remainingSerials = @($remaining | ForEach-Object { $_.Serial })
+    if ($remainingSerials.Count -gt 0) {
+        Write-Info ("remaining emulator(s): " + ($remainingSerials -join ', '))
+    }
+}
+
 function Invoke-EmuColdBoot([string]$serial) {
     $avd = Get-EmulatorAvdName $serial
     if (-not $avd) {
@@ -801,6 +839,7 @@ function Save-LastRun([string]$action, [object[]]$results, [object]$captures) {
 
 if ($Action -eq 'doctor') { exit (Invoke-Doctor) }
 
+Stop-StaleMatrixEmulatorsForVisibleLoop
 $devices = Get-Devices
 $picks = Plan-Targets $Action $devices
 

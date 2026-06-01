@@ -17,11 +17,11 @@ public sealed class MainPageXamlTests
         var innerShell = shell.Elements()
             .First(element => element.Name.LocalName == "Border");
 
-        // 2026-05-25 S22 Ultra 실기기 baseline(`docs/quality/ui-baseline/galaxy-s22-ultra-user-2026-05-25/`)에서 확정된 외곽 여백.
-        // 잠긴 PNG가 진실이므로 이전 driver test의 0/3/5 기대치 대신 실제 값을 그대로 검증한다.
-        Assert.Equal("6,6,6,8", GetAttribute(rootGrid, "Padding"));
+        // 외곽(앱 ↔ 화면 가장자리) 여백 제거: 계산기 셸이 화면 좌/우 끝과 시스템 바 경계까지 꽉 차도록
+        // 루트 Grid padding을 0으로 둔다. 셸/내곽/LCD 베젤 padding(아래)은 내부 frame band라 유지한다.
+        Assert.Equal("0", GetAttribute(rootGrid, "Padding"));
         Assert.Equal("8", GetAttribute(shell, "Padding"));
-        Assert.Equal("10", GetAttribute(innerShell, "Padding"));
+        Assert.Equal("6", GetAttribute(innerShell, "Padding"));
     }
 
     [Fact]
@@ -58,6 +58,12 @@ public sealed class MainPageXamlTests
         AssertVisualStateSetter(document, "ScientificLandscapeActive", "LandscapeScientificKeypadGrid", "RowSpacing", "0");
         AssertVisualStateSetter(document, "ScientificLandscapeInactive", "LandscapeBasicKeypadGrid", "RowSpacing", "0");
         AssertVisualStateSetter(document, "ScientificLandscapeInactive", "LandscapeScientificKeypadGrid", "RowSpacing", "0");
+        // 가로 LCD→첫 행 A gap은 code-behind ApplyLandscapeKeypadStart가 단독 소유한다.
+        // VSM에 Margin setter가 재도입되면 SCI 토글/큰 화면 트리거마다 A gap이 0으로 덮이는 회귀가 재발하므로 차단한다.
+        AssertVisualStateHasNoSetter(document, "ScientificLandscapeActive", "LandscapeBasicKeypadGrid", "Margin");
+        AssertVisualStateHasNoSetter(document, "ScientificLandscapeActive", "LandscapeScientificKeypadGrid", "Margin");
+        AssertVisualStateHasNoSetter(document, "ScientificLandscapeInactive", "LandscapeBasicKeypadGrid", "Margin");
+        AssertVisualStateHasNoSetter(document, "ScientificLandscapeInactive", "LandscapeScientificKeypadGrid", "Margin");
 
         var landscapeFunctionPanel = FindNamedElement(document, "LandscapeFunctionPanel");
         var basicKeypad = FindNamedElement(document, "LandscapeBasicKeypadGrid");
@@ -154,6 +160,8 @@ public sealed class MainPageXamlTests
         var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
         var calculatorContent = FindNamedElement(document, "CalculatorContent");
 
+        Assert.Equal("0", GetAttribute(calculatorContent, "RowSpacing"));
+        Assert.Equal("0", GetAttribute(calculatorContent, "ColumnSpacing"));
         Assert.Equal("188", GetAttribute(FindNamedElement(document, "CalculatorDisplayRow"), "Height"));
         Assert.Equal("{Binding PortraitToolbarHeight}", GetAttribute(FindNamedElement(document, "CalculatorToolbarRow"), "Height"));
         Assert.Equal("Auto", GetAttribute(FindNamedElement(document, "CalculatorScientificRow"), "Height"));

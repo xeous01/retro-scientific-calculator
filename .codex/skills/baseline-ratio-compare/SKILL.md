@@ -67,7 +67,7 @@ pwsh -NoProfile -File .\scripts\agent-loop\Calculate-BaselineRatios.ps1
 | `keyHeightRatio` | 키 최소 높이 / 프레임 내부 높이 | 0.082 |
 | `columnGapOverKeyWidth` | 열 간격 / 키 폭 | 0.044 |
 | `rowGapOverKeyHeight` | 행 간격 / 키 높이 | 0.060 |
-| `lcdToFirstOverRowGap` | LCD↔첫 행 gap / 대표 행 gap | ~1.0 (정책상) |
+| `lcdToFirstOverRowGap` | 예전 LCD↔첫 행 gap / 대표 행 gap | 현재 정책에서는 제외: LCD↔첫 행은 A gap |
 | `topAOverBottomA` | 상단 A gap / 하단 A gap | ~1.0 (정책상) |
 
 ## 임계값
