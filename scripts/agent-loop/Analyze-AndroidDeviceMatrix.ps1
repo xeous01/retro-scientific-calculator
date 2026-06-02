@@ -543,7 +543,7 @@ function Get-RatioKeys([object]$Container) {
     return @($Container.PSObject.Properties.Name)
 }
 
-function Compare-RatiosToBaseline([object]$CurrentRatios, [object]$BaselineRatios, [double]$WarnPct = 3.0, [double]$FailPct = 7.0, [object]$CurrentMetrics = $null, [double]$GapAbsToleranceDp = 0.6) {
+function Compare-RatiosToBaseline([object]$CurrentRatios, [object]$BaselineRatios, [double]$WarnPct = 3.0, [double]$FailPct = 7.0, [object]$CurrentMetrics = $null, [double]$GapAbsToleranceDp = 0.6, [double]$AGapAbsToleranceDp = 1.2) {
     # 각 비율 메트릭의 |baseline - current| / baseline * 100 = % 편차.
     # PASS <= WarnPct, WARN <= FailPct, FAIL > FailPct.
     # columnGap/rowGap 절대허용오차: baseline 간격이 3~4dp로 작아 실기기↔에뮬 서브픽셀 렌더/측정차
@@ -577,6 +577,21 @@ function Compare-RatiosToBaseline([object]$CurrentRatios, [object]$BaselineRatio
                 $absGapDevDp = [math]::Round([math]::Abs($currDouble - $baseDouble) * [double]$keyDp, 3)
                 if ($absGapDevDp -le $GapAbsToleranceDp) {
                     [void]$issueList.Add("$key 편차 ${deviationPct}%이나 절대 간격차 ${absGapDevDp}dp ≤ ${GapAbsToleranceDp}dp(서브픽셀 측정차) → PASS.")
+                    $itemVerdict = 'PASS'
+                }
+            }
+        }
+        # 상/하 A gap 대칭 절대허용오차: S22 셸 padding은 사방 균일(대칭)이라 topAOverBottomA의 설계 목표는 1.0이다.
+        # 하지만 프레임↔내용물 여유가 홀수 px면 정수 픽셀로 반(예: 23.5)을 못 그려 24/23으로 갈리고, 이 ±1px가
+        # 밀도마다 독립적으로 비율 편차로 나타난다(저밀도일수록 증폭). 절대 A 편차(dp) = |curr-base| * 현재 하단 A(dp)가
+        # AGapAbsToleranceDp 이내이면 정수-px 반올림으로 보고 PASS로 내린다. 진짜 비대칭(수 dp, 레이아웃 버그)은
+        # 절대 편차가 커서 FAIL로 남는다. 사용자 결정 2026-06-02.
+        if ($key -eq 'topAOverBottomA' -and $itemVerdict -ne 'PASS' -and $null -ne $CurrentMetrics) {
+            $botADp = Get-RatioValue $CurrentMetrics 'bottomAGapDp'
+            if ($null -ne $botADp -and [double]$botADp -gt 0) {
+                $absADevDp = [math]::Round([math]::Abs($currDouble - $baseDouble) * [double]$botADp, 3)
+                if ($absADevDp -le $AGapAbsToleranceDp) {
+                    [void]$issueList.Add("$key 편차 ${deviationPct}%이나 상/하 A 절대차 ${absADevDp}dp ≤ ${AGapAbsToleranceDp}dp(정수-px 반올림) → PASS.")
                     $itemVerdict = 'PASS'
                 }
             }
