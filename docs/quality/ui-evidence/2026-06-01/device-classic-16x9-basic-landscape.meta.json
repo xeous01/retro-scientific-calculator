@@ -1,0 +1,26 @@
+{
+  "slug": "classic-16x9-basic",
+  "orientation": "landscape",
+  "density": 480,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 233,
+    "Top": 250,
+    "Right": 1683,
+    "Bottom": 332,
+    "Width": 1450,
+    "Height": 82
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 1488,
+    "Top": 795,
+    "Right": 1744,
+    "Bottom": 1048,
+    "Width": 256,
+    "Height": 253
+  },
+  "keyEqualsBottomPx": 1048
+}

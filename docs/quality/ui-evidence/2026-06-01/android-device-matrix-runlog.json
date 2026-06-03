@@ -1,0 +1,1740 @@
+{
+  "apk": "E:\\workspace\\TEST\\src\\ScientificCalculator.Mobile\\bin\\Debug\\net9.0-android\\android-x64\\com.seongji.retroscicalc-Signed.apk",
+  "runStart": "2026-06-01T15:54:37.6633921+09:00",
+  "runEnd": "2026-06-01T16:49:56.5793790+09:00",
+  "totalMinutes": 55.3,
+  "avdHome": "E:\\workspace\\TEST\\.android-device-matrix",
+  "results": [
+    {
+      "slug": "lowend_compact",
+      "avdName": "DeviceMatrix_lowend_compact",
+      "label": "Low-end Compact (Redmi 9 / Galaxy A03 class)",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-01T15:54:37.6767769+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-lowend-compact-basic-155724-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-lowend-compact-sci-155739-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-lowend-compact-basic-155811-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-lowend-compact-sci-155756-current.png",
+      "portraitBasicMeta": {
+        "slug": "lowend-compact-basic",
+        "orientation": "portrait",
+        "density": 320,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 82,
+          "Top": 390,
+          "Right": 642,
+          "Bottom": 482,
+          "Width": 560,
+          "Height": 92
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 531,
+          "Top": 1247,
+          "Right": 690,
+          "Bottom": 1474,
+          "Width": 159,
+          "Height": 227
+        },
+        "keyEqualsBottomPx": 1474
+      },
+      "portraitSciMeta": {
+        "slug": "lowend-compact-sci",
+        "orientation": "portrait",
+        "density": 320,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 82,
+          "Top": 390,
+          "Right": 642,
+          "Bottom": 482,
+          "Width": 560,
+          "Height": 92
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 531,
+          "Top": 1294,
+          "Right": 690,
+          "Bottom": 1474,
+          "Width": 159,
+          "Height": 180
+        },
+        "keyEqualsBottomPx": 1474
+      },
+      "landscapeBasicMeta": {
+        "slug": "lowend-compact-basic",
+        "orientation": "landscape",
+        "density": 320,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 212,
+          "Top": 173,
+          "Right": 1432,
+          "Bottom": 222,
+          "Width": 1220,
+          "Height": 49
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1265,
+          "Top": 530,
+          "Right": 1478,
+          "Bottom": 694,
+          "Width": 213,
+          "Height": 164
+        },
+        "keyEqualsBottomPx": 694
+      },
+      "landscapeSciMeta": {
+        "slug": "lowend-compact-sci",
+        "orientation": "landscape",
+        "density": 320,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 212,
+          "Top": 173,
+          "Right": 1432,
+          "Bottom": 222,
+          "Width": 1220,
+          "Height": 49
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1320,
+          "Top": 615,
+          "Right": 1478,
+          "Bottom": 682,
+          "Width": 158,
+          "Height": 67
+        },
+        "keyEqualsBottomPx": 682
+      },
+      "bootSeconds": 50.0,
+      "captureSeconds": 121.0,
+      "totalSeconds": 227.2,
+      "dumpCalls": 7,
+      "notes": [],
+      "wmSize": "Physical size: 720x1600",
+      "wmDensity": "Physical density: 320"
+    },
+    {
+      "slug": "pixel_7a_compact",
+      "avdName": "DeviceMatrix_pixel_7a_compact",
+      "label": "Pixel 7a / OnePlus Nord small / Galaxy S22",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-01T15:58:24.8711784+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-pixel-7a-compact-basic-160122-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-pixel-7a-compact-sci-160137-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-pixel-7a-compact-basic-160209-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-pixel-7a-compact-sci-160154-current.png",
+      "portraitBasicMeta": {
+        "slug": "pixel-7a-compact-basic",
+        "orientation": "portrait",
+        "density": 480,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 124,
+          "Top": 526,
+          "Right": 960,
+          "Bottom": 671,
+          "Width": 836,
+          "Height": 145
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 795,
+          "Top": 1856,
+          "Right": 1034,
+          "Bottom": 2210,
+          "Width": 239,
+          "Height": 354
+        },
+        "keyEqualsBottomPx": 2210
+      },
+      "portraitSciMeta": {
+        "slug": "pixel-7a-compact-sci",
+        "orientation": "portrait",
+        "density": 480,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 124,
+          "Top": 526,
+          "Right": 960,
+          "Bottom": 671,
+          "Width": 836,
+          "Height": 145
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 795,
+          "Top": 1930,
+          "Right": 1034,
+          "Bottom": 2210,
+          "Width": 239,
+          "Height": 280
+        },
+        "keyEqualsBottomPx": 2210
+      },
+      "landscapeBasicMeta": {
+        "slug": "pixel-7a-compact-basic",
+        "orientation": "landscape",
+        "density": 480,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 253,
+          "Top": 261,
+          "Right": 2143,
+          "Bottom": 332,
+          "Width": 1890,
+          "Height": 71
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1884,
+          "Top": 794,
+          "Right": 2214,
+          "Bottom": 1038,
+          "Width": 330,
+          "Height": 244
+        },
+        "keyEqualsBottomPx": 1038
+      },
+      "landscapeSciMeta": {
+        "slug": "pixel-7a-compact-sci",
+        "orientation": "landscape",
+        "density": 480,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 253,
+          "Top": 261,
+          "Right": 2143,
+          "Bottom": 332,
+          "Width": 1890,
+          "Height": 71
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1969,
+          "Top": 919,
+          "Right": 2214,
+          "Bottom": 1020,
+          "Width": 245,
+          "Height": 101
+        },
+        "keyEqualsBottomPx": 1020
+      },
+      "bootSeconds": 49.9,
+      "captureSeconds": 120.4,
+      "totalSeconds": 237.4,
+      "dumpCalls": 7,
+      "notes": [],
+      "wmSize": "Physical size: 1080x2400",
+      "wmDensity": "Physical density: 480"
+    },
+    {
+      "slug": "pixel_8_standard",
+      "avdName": "DeviceMatrix_pixel_8_standard",
+      "label": "Pixel 8 / Galaxy S24 / Xiaomi 14 / OnePlus 12",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-01T16:02:22.2979996+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-pixel-8-standard-basic-160529-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-pixel-8-standard-sci-160545-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-pixel-8-standard-basic-160617-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-pixel-8-standard-sci-160602-current.png",
+      "portraitBasicMeta": {
+        "slug": "pixel-8-standard-basic",
+        "orientation": "portrait",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 122,
+          "Top": 523,
+          "Right": 962,
+          "Bottom": 677,
+          "Width": 840,
+          "Height": 154
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 795,
+          "Top": 1871,
+          "Right": 1034,
+          "Bottom": 2228,
+          "Width": 239,
+          "Height": 357
+        },
+        "keyEqualsBottomPx": 2228
+      },
+      "portraitSciMeta": {
+        "slug": "pixel-8-standard-sci",
+        "orientation": "portrait",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 122,
+          "Top": 523,
+          "Right": 962,
+          "Bottom": 677,
+          "Width": 840,
+          "Height": 154
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 795,
+          "Top": 1944,
+          "Right": 1034,
+          "Bottom": 2228,
+          "Width": 239,
+          "Height": 284
+        },
+        "keyEqualsBottomPx": 2228
+      },
+      "landscapeBasicMeta": {
+        "slug": "pixel-8-standard-basic",
+        "orientation": "landscape",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 249,
+          "Top": 252,
+          "Right": 2165,
+          "Bottom": 329,
+          "Width": 1916,
+          "Height": 77
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1899,
+          "Top": 792,
+          "Right": 2232,
+          "Bottom": 1038,
+          "Width": 333,
+          "Height": 246
+        },
+        "keyEqualsBottomPx": 1038
+      },
+      "landscapeSciMeta": {
+        "slug": "pixel-8-standard-sci",
+        "orientation": "landscape",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 249,
+          "Top": 252,
+          "Right": 2165,
+          "Bottom": 329,
+          "Width": 1916,
+          "Height": 77
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1984,
+          "Top": 918,
+          "Right": 2232,
+          "Bottom": 1023,
+          "Width": 248,
+          "Height": 105
+        },
+        "keyEqualsBottomPx": 1023
+      },
+      "bootSeconds": 54.9,
+      "captureSeconds": 124.8,
+      "totalSeconds": 248.5,
+      "dumpCalls": 7,
+      "notes": [],
+      "wmSize": "Physical size: 1080x2400",
+      "wmDensity": "Physical density: 420"
+    },
+    {
+      "slug": "galaxy_s22_ultra_user",
+      "avdName": "DeviceMatrix_galaxy_s22_ultra_user",
+      "label": "Galaxy S22 Ultra user profile (SM-S908N @ 1080x2316 / 420dpi)",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-01T16:06:30.7581096+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-galaxy-s22-ultra-user-basic-160936-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-galaxy-s22-ultra-user-sci-160951-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-galaxy-s22-ultra-user-basic-161024-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-galaxy-s22-ultra-user-sci-161009-current.png",
+      "portraitBasicMeta": {
+        "slug": "galaxy-s22-ultra-user-basic",
+        "orientation": "portrait",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 118,
+          "Top": 510,
+          "Right": 966,
+          "Bottom": 655,
+          "Width": 848,
+          "Height": 145
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 796,
+          "Top": 1803,
+          "Right": 1036,
+          "Bottom": 2146,
+          "Width": 240,
+          "Height": 343
+        },
+        "keyEqualsBottomPx": 2146
+      },
+      "portraitSciMeta": {
+        "slug": "galaxy-s22-ultra-user-sci",
+        "orientation": "portrait",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 118,
+          "Top": 510,
+          "Right": 966,
+          "Bottom": 655,
+          "Width": 848,
+          "Height": 145
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 796,
+          "Top": 1873,
+          "Right": 1036,
+          "Bottom": 2146,
+          "Width": 240,
+          "Height": 273
+        },
+        "keyEqualsBottomPx": 2146
+      },
+      "landscapeBasicMeta": {
+        "slug": "galaxy-s22-ultra-user-basic",
+        "orientation": "landscape",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 246,
+          "Top": 250,
+          "Right": 2084,
+          "Bottom": 328,
+          "Width": 1838,
+          "Height": 78
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1830,
+          "Top": 792,
+          "Right": 2150,
+          "Bottom": 1040,
+          "Width": 320,
+          "Height": 248
+        },
+        "keyEqualsBottomPx": 1040
+      },
+      "landscapeSciMeta": {
+        "slug": "galaxy-s22-ultra-user-sci",
+        "orientation": "landscape",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 246,
+          "Top": 250,
+          "Right": 2084,
+          "Bottom": 328,
+          "Width": 1838,
+          "Height": 78
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1912,
+          "Top": 919,
+          "Right": 2150,
+          "Bottom": 1025,
+          "Width": 238,
+          "Height": 106
+        },
+        "keyEqualsBottomPx": 1025
+      },
+      "bootSeconds": 53.9,
+      "captureSeconds": 124.1,
+      "totalSeconds": 246.9,
+      "dumpCalls": 7,
+      "notes": [],
+      "wmSize": "Physical size: 1080x2316",
+      "wmDensity": "Physical density: 420"
+    },
+    {
+      "slug": "samsung_s24_ultra_dense",
+      "avdName": "DeviceMatrix_samsung_s24_ultra_dense",
+      "label": "Galaxy S24/S25 Ultra (dense)",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-01T16:10:37.6913254+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-samsung-s24-ultra-dense-basic-161342-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-samsung-s24-ultra-dense-sci-161358-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-samsung-s24-ultra-dense-basic-161431-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-samsung-s24-ultra-dense-sci-161415-current.png",
+      "portraitBasicMeta": {
+        "slug": "samsung-s24-ultra-dense-basic",
+        "orientation": "portrait",
+        "density": 505,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 157,
+          "Top": 645,
+          "Right": 1287,
+          "Bottom": 856,
+          "Width": 1130,
+          "Height": 211
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1060,
+          "Top": 2434,
+          "Right": 1378,
+          "Bottom": 2906,
+          "Width": 318,
+          "Height": 472
+        },
+        "keyEqualsBottomPx": 2906
+      },
+      "portraitSciMeta": {
+        "slug": "samsung-s24-ultra-dense-sci",
+        "orientation": "portrait",
+        "density": 505,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 157,
+          "Top": 645,
+          "Right": 1287,
+          "Bottom": 856,
+          "Width": 1130,
+          "Height": 211
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1060,
+          "Top": 2531,
+          "Right": 1378,
+          "Bottom": 2906,
+          "Width": 318,
+          "Height": 375
+        },
+        "keyEqualsBottomPx": 2906
+      },
+      "landscapeBasicMeta": {
+        "slug": "samsung-s24-ultra-dense-basic",
+        "orientation": "landscape",
+        "density": 505,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 283,
+          "Top": 326,
+          "Right": 2825,
+          "Bottom": 433,
+          "Width": 2542,
+          "Height": 107
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 2470,
+          "Top": 1053,
+          "Right": 2912,
+          "Bottom": 1384,
+          "Width": 442,
+          "Height": 331
+        },
+        "keyEqualsBottomPx": 1384
+      },
+      "landscapeSciMeta": {
+        "slug": "samsung-s24-ultra-dense-sci",
+        "orientation": "landscape",
+        "density": 505,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 283,
+          "Top": 326,
+          "Right": 2825,
+          "Bottom": 433,
+          "Width": 2542,
+          "Height": 107
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 2584,
+          "Top": 1223,
+          "Right": 2912,
+          "Bottom": 1366,
+          "Width": 328,
+          "Height": 143
+        },
+        "keyEqualsBottomPx": 1366
+      },
+      "bootSeconds": 54.0,
+      "captureSeconds": 123.4,
+      "totalSeconds": 246.7,
+      "dumpCalls": 7,
+      "notes": [],
+      "wmSize": "Physical size: 1440x3120",
+      "wmDensity": "Physical density: 505"
+    },
+    {
+      "slug": "xperia_1v_long_21x9",
+      "avdName": "DeviceMatrix_xperia_1v_long_21x9",
+      "label": "Sony Xperia 1 V / Motorola Edge 21:9",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-01T16:14:44.4065655+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-xperia-1v-long-21x9-basic-161743-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-xperia-1v-long-21x9-sci-161759-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-xperia-1v-long-21x9-basic-161830-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-xperia-1v-long-21x9-sci-161816-current.png",
+      "portraitBasicMeta": {
+        "slug": "xperia-1v-long-21x9-basic",
+        "orientation": "portrait",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 122,
+          "Top": 523,
+          "Right": 962,
+          "Bottom": 709,
+          "Width": 840,
+          "Height": 186
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 795,
+          "Top": 1969,
+          "Right": 1034,
+          "Bottom": 2348,
+          "Width": 239,
+          "Height": 379
+        },
+        "keyEqualsBottomPx": 2348
+      },
+      "portraitSciMeta": {
+        "slug": "xperia-1v-long-21x9-sci",
+        "orientation": "portrait",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 122,
+          "Top": 523,
+          "Right": 962,
+          "Bottom": 709,
+          "Width": 840,
+          "Height": 186
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 795,
+          "Top": 2048,
+          "Right": 1034,
+          "Bottom": 2348,
+          "Width": 239,
+          "Height": 300
+        },
+        "keyEqualsBottomPx": 2348
+      },
+      "landscapeBasicMeta": {
+        "slug": "xperia-1v-long-21x9-basic",
+        "orientation": "landscape",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 256,
+          "Top": 256,
+          "Right": 2278,
+          "Bottom": 331,
+          "Width": 2022,
+          "Height": 75
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1996,
+          "Top": 791,
+          "Right": 2348,
+          "Bottom": 1034,
+          "Width": 352,
+          "Height": 243
+        },
+        "keyEqualsBottomPx": 1034
+      },
+      "landscapeSciMeta": {
+        "slug": "xperia-1v-long-21x9-sci",
+        "orientation": "landscape",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 256,
+          "Top": 256,
+          "Right": 2278,
+          "Bottom": 331,
+          "Width": 2022,
+          "Height": 75
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 2087,
+          "Top": 916,
+          "Right": 2348,
+          "Bottom": 1019,
+          "Width": 261,
+          "Height": 103
+        },
+        "keyEqualsBottomPx": 1019
+      },
+      "bootSeconds": 49.9,
+      "captureSeconds": 120.6,
+      "totalSeconds": 239.7,
+      "dumpCalls": 7,
+      "notes": [],
+      "wmSize": "Physical size: 1080x2520",
+      "wmDensity": "Physical density: 420"
+    },
+    {
+      "slug": "zflip6_cover_square",
+      "avdName": "DeviceMatrix_zflip6_cover_square",
+      "label": "Z Flip 6 / Razr 50 outer cover (square-ish)",
+      "supportPolicy": {
+        "runDevice": false,
+        "unsupportedCaptures": [
+          "portraitBasic",
+          "portraitSci",
+          "landscapeBasic",
+          "landscapeSci"
+        ]
+      },
+      "unsupportedCaptures": [
+        "portraitBasic",
+        "portraitSci",
+        "landscapeBasic",
+        "landscapeSci"
+      ],
+      "startTime": "2026-06-01T16:18:44.1226129+09:00",
+      "status": "unsupported_by_policy",
+      "portraitBasic": null,
+      "portraitSci": null,
+      "landscapeBasic": null,
+      "landscapeSci": null,
+      "portraitBasicMeta": null,
+      "portraitSciMeta": null,
+      "landscapeBasicMeta": null,
+      "landscapeSciMeta": null,
+      "bootSeconds": null,
+      "captureSeconds": null,
+      "totalSeconds": 0,
+      "dumpCalls": null,
+      "notes": [
+        "unsupported_by_policy: Z Flip cover screen is not a supported app target; skipped without launch."
+      ]
+    },
+    {
+      "slug": "zfold7_outer_narrow",
+      "avdName": "DeviceMatrix_zfold7_outer_narrow",
+      "label": "Z Fold 7 / Pixel Fold folded outer",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": [
+          "landscapeBasic",
+          "landscapeSci"
+        ]
+      },
+      "unsupportedCaptures": [
+        "landscapeBasic",
+        "landscapeSci"
+      ],
+      "startTime": "2026-06-01T16:18:44.1272713+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-zfold7-outer-narrow-basic-162150-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-zfold7-outer-narrow-sci-162205-current.png",
+      "landscapeBasic": null,
+      "landscapeSci": null,
+      "portraitBasicMeta": {
+        "slug": "zfold7-outer-narrow-basic",
+        "orientation": "portrait",
+        "density": 411,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 112,
+          "Top": 487,
+          "Right": 860,
+          "Bottom": 673,
+          "Width": 748,
+          "Height": 186
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 713,
+          "Top": 1855,
+          "Right": 926,
+          "Bottom": 2211,
+          "Width": 213,
+          "Height": 356
+        },
+        "keyEqualsBottomPx": 2211
+      },
+      "portraitSciMeta": {
+        "slug": "zfold7-outer-narrow-sci",
+        "orientation": "portrait",
+        "density": 411,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 112,
+          "Top": 487,
+          "Right": 860,
+          "Bottom": 673,
+          "Width": 748,
+          "Height": 186
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 713,
+          "Top": 1929,
+          "Right": 926,
+          "Bottom": 2211,
+          "Width": 213,
+          "Height": 282
+        },
+        "keyEqualsBottomPx": 2211
+      },
+      "landscapeBasicMeta": null,
+      "landscapeSciMeta": null,
+      "bootSeconds": 53.9,
+      "captureSeconds": 92.3,
+      "totalSeconds": 215.3,
+      "dumpCalls": 4,
+      "notes": [
+        "unsupported_by_policy: Z Fold landscape captures are intentionally skipped; portrait calculator-only is the supported target."
+      ],
+      "wmSize": "Physical size: 968x2376",
+      "wmDensity": "Physical density: 411"
+    },
+    {
+      "slug": "zfold7_inner_split",
+      "avdName": "DeviceMatrix_zfold7_inner_split",
+      "label": "Z Fold 7 / Pixel Fold unfolded inner",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": [
+          "landscapeBasic",
+          "landscapeSci"
+        ]
+      },
+      "unsupportedCaptures": [
+        "landscapeBasic",
+        "landscapeSci"
+      ],
+      "startTime": "2026-06-01T16:22:19.4244213+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-zfold7-inner-split-basic-162523-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-zfold7-inner-split-sci-162539-current.png",
+      "landscapeBasic": null,
+      "landscapeSci": null,
+      "portraitBasicMeta": {
+        "slug": "zfold7-inner-split-basic",
+        "orientation": "portrait",
+        "density": 374,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 109,
+          "Top": 485,
+          "Right": 1863,
+          "Bottom": 623,
+          "Width": 1754,
+          "Height": 138
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1470,
+          "Top": 1692,
+          "Right": 1926,
+          "Bottom": 2011,
+          "Width": 456,
+          "Height": 319
+        },
+        "keyEqualsBottomPx": 2011
+      },
+      "portraitSciMeta": {
+        "slug": "zfold7-inner-split-sci",
+        "orientation": "portrait",
+        "density": 374,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 109,
+          "Top": 485,
+          "Right": 1863,
+          "Bottom": 623,
+          "Width": 1754,
+          "Height": 138
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1470,
+          "Top": 1758,
+          "Right": 1926,
+          "Bottom": 2011,
+          "Width": 456,
+          "Height": 253
+        },
+        "keyEqualsBottomPx": 2011
+      },
+      "landscapeBasicMeta": null,
+      "landscapeSciMeta": null,
+      "bootSeconds": 54.2,
+      "captureSeconds": 91.6,
+      "totalSeconds": 213.1,
+      "dumpCalls": 4,
+      "notes": [
+        "unsupported_by_policy: Z Fold landscape captures are intentionally skipped; portrait calculator-only is the supported target."
+      ],
+      "wmSize": "Physical size: 1968x2184",
+      "wmDensity": "Physical density: 374"
+    },
+    {
+      "slug": "tab_s9_tablet",
+      "avdName": "DeviceMatrix_tab_s9_tablet",
+      "label": "Galaxy Tab S9 / Pixel Tablet / Xiaomi Pad 6",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-01T16:25:52.5011170+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-tab-s9-tablet-basic-162851-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-tab-s9-tablet-sci-162906-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-tab-s9-tablet-basic-162938-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-tab-s9-tablet-sci-162923-current.png",
+      "portraitBasicMeta": {
+        "slug": "tab-s9-tablet-basic",
+        "orientation": "portrait",
+        "density": 274,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 120,
+          "Top": 542,
+          "Right": 1484,
+          "Bottom": 734,
+          "Width": 1364,
+          "Height": 192
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1187,
+          "Top": 2025,
+          "Right": 1550,
+          "Bottom": 2414,
+          "Width": 363,
+          "Height": 389
+        },
+        "keyEqualsBottomPx": 2414
+      },
+      "portraitSciMeta": {
+        "slug": "tab-s9-tablet-sci",
+        "orientation": "portrait",
+        "density": 274,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 120,
+          "Top": 542,
+          "Right": 1484,
+          "Bottom": 734,
+          "Width": 1364,
+          "Height": 192
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1187,
+          "Top": 2104,
+          "Right": 1550,
+          "Bottom": 2414,
+          "Width": 363,
+          "Height": 310
+        },
+        "keyEqualsBottomPx": 2414
+      },
+      "landscapeBasicMeta": {
+        "slug": "tab-s9-tablet-basic",
+        "orientation": "landscape",
+        "density": 274,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 252,
+          "Top": 291,
+          "Right": 2448,
+          "Bottom": 439,
+          "Width": 2196,
+          "Height": 148
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 2134,
+          "Top": 1089,
+          "Right": 2512,
+          "Bottom": 1456,
+          "Width": 378,
+          "Height": 367
+        },
+        "keyEqualsBottomPx": 1456
+      },
+      "landscapeSciMeta": {
+        "slug": "tab-s9-tablet-sci",
+        "orientation": "landscape",
+        "density": 274,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 252,
+          "Top": 291,
+          "Right": 2448,
+          "Bottom": 439,
+          "Width": 2196,
+          "Height": 148
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 2231,
+          "Top": 1278,
+          "Right": 2512,
+          "Bottom": 1446,
+          "Width": 281,
+          "Height": 168
+        },
+        "keyEqualsBottomPx": 1446
+      },
+      "bootSeconds": 49.8,
+      "captureSeconds": 120.6,
+      "totalSeconds": 239.2,
+      "dumpCalls": 7,
+      "notes": [],
+      "wmSize": "Physical size: 1600x2560",
+      "wmDensity": "Physical density: 274"
+    },
+    {
+      "slug": "classic_16x9",
+      "avdName": "DeviceMatrix_classic_16x9",
+      "label": "Classic 16:9 FHD (older flagship / Xperia XZ class)",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-01T16:29:51.7370853+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-classic-16x9-basic-163249-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-classic-16x9-sci-163304-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-classic-16x9-basic-163336-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-classic-16x9-sci-163321-current.png",
+      "portraitBasicMeta": {
+        "slug": "classic-16x9-basic",
+        "orientation": "portrait",
+        "density": 480,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 105,
+          "Top": 450,
+          "Right": 979,
+          "Bottom": 544,
+          "Width": 874,
+          "Height": 94
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 800,
+          "Top": 1467,
+          "Right": 1044,
+          "Bottom": 1740,
+          "Width": 244,
+          "Height": 273
+        },
+        "keyEqualsBottomPx": 1740
+      },
+      "portraitSciMeta": {
+        "slug": "classic-16x9-sci",
+        "orientation": "portrait",
+        "density": 480,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 105,
+          "Top": 450,
+          "Right": 979,
+          "Bottom": 544,
+          "Width": 874,
+          "Height": 94
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 800,
+          "Top": 1524,
+          "Right": 1044,
+          "Bottom": 1740,
+          "Width": 244,
+          "Height": 216
+        },
+        "keyEqualsBottomPx": 1740
+      },
+      "landscapeBasicMeta": {
+        "slug": "classic-16x9-basic",
+        "orientation": "landscape",
+        "density": 480,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 233,
+          "Top": 250,
+          "Right": 1683,
+          "Bottom": 332,
+          "Width": 1450,
+          "Height": 82
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1488,
+          "Top": 795,
+          "Right": 1744,
+          "Bottom": 1048,
+          "Width": 256,
+          "Height": 253
+        },
+        "keyEqualsBottomPx": 1048
+      },
+      "landscapeSciMeta": {
+        "slug": "classic-16x9-sci",
+        "orientation": "landscape",
+        "density": 480,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 233,
+          "Top": 250,
+          "Right": 1683,
+          "Bottom": 332,
+          "Width": 1450,
+          "Height": 82
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1554,
+          "Top": 925,
+          "Right": 1744,
+          "Bottom": 1030,
+          "Width": 190,
+          "Height": 105
+        },
+        "keyEqualsBottomPx": 1030
+      },
+      "bootSeconds": 49.7,
+      "captureSeconds": 120.9,
+      "totalSeconds": 238.2,
+      "dumpCalls": 7,
+      "notes": [],
+      "wmSize": "Physical size: 1080x1920",
+      "wmDensity": "Physical density: 480"
+    },
+    {
+      "slug": "midrange_18x9",
+      "avdName": "DeviceMatrix_midrange_18x9",
+      "label": "Mid-range 18:9 (Galaxy S8/S9 / LG G6 class)",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-01T16:33:49.9356344+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-midrange-18x9-basic-163657-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-midrange-18x9-sci-163713-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-midrange-18x9-basic-163746-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-midrange-18x9-sci-163730-current.png",
+      "portraitBasicMeta": {
+        "slug": "midrange-18x9-basic",
+        "orientation": "portrait",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 112,
+          "Top": 486,
+          "Right": 972,
+          "Bottom": 616,
+          "Width": 860,
+          "Height": 130
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 797,
+          "Top": 1677,
+          "Right": 1038,
+          "Bottom": 1992,
+          "Width": 241,
+          "Height": 315
+        },
+        "keyEqualsBottomPx": 1992
+      },
+      "portraitSciMeta": {
+        "slug": "midrange-18x9-sci",
+        "orientation": "portrait",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 112,
+          "Top": 486,
+          "Right": 972,
+          "Bottom": 616,
+          "Width": 860,
+          "Height": 130
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 797,
+          "Top": 1742,
+          "Right": 1038,
+          "Bottom": 1992,
+          "Width": 241,
+          "Height": 250
+        },
+        "keyEqualsBottomPx": 1992
+      },
+      "landscapeBasicMeta": {
+        "slug": "midrange-18x9-basic",
+        "orientation": "landscape",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 241,
+          "Top": 248,
+          "Right": 1933,
+          "Bottom": 329,
+          "Width": 1692,
+          "Height": 81
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1700,
+          "Top": 792,
+          "Right": 1996,
+          "Bottom": 1042,
+          "Width": 296,
+          "Height": 250
+        },
+        "keyEqualsBottomPx": 1042
+      },
+      "landscapeSciMeta": {
+        "slug": "midrange-18x9-sci",
+        "orientation": "landscape",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 241,
+          "Top": 248,
+          "Right": 1933,
+          "Bottom": 329,
+          "Width": 1692,
+          "Height": 81
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1777,
+          "Top": 920,
+          "Right": 1996,
+          "Bottom": 1027,
+          "Width": 219,
+          "Height": 107
+        },
+        "keyEqualsBottomPx": 1027
+      },
+      "bootSeconds": 55.0,
+      "captureSeconds": 124.8,
+      "totalSeconds": 249.3,
+      "dumpCalls": 7,
+      "notes": [],
+      "wmSize": "Physical size: 1080x2160",
+      "wmDensity": "Physical density: 420"
+    },
+    {
+      "slug": "budget_hdpi",
+      "avdName": "DeviceMatrix_budget_hdpi",
+      "label": "Budget hdpi low-res (Android Go / Galaxy A0x class)",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-01T16:37:59.2280246+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-budget-hdpi-basic-164055-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-budget-hdpi-sci-164110-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-budget-hdpi-basic-164142-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-budget-hdpi-sci-164127-current.png",
+      "portraitBasicMeta": {
+        "slug": "budget-hdpi-basic",
+        "orientation": "portrait",
+        "density": 240,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 61,
+          "Top": 322,
+          "Right": 483,
+          "Bottom": 388,
+          "Width": 422,
+          "Height": 66
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 399,
+          "Top": 942,
+          "Right": 518,
+          "Bottom": 1106,
+          "Width": 119,
+          "Height": 164
+        },
+        "keyEqualsBottomPx": 1106
+      },
+      "portraitSciMeta": {
+        "slug": "budget-hdpi-sci",
+        "orientation": "portrait",
+        "density": 240,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 61,
+          "Top": 322,
+          "Right": 483,
+          "Bottom": 388,
+          "Width": 422,
+          "Height": 66
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 399,
+          "Top": 976,
+          "Right": 518,
+          "Bottom": 1106,
+          "Width": 119,
+          "Height": 130
+        },
+        "keyEqualsBottomPx": 1106
+      },
+      "landscapeBasicMeta": {
+        "slug": "budget-hdpi-basic",
+        "orientation": "landscape",
+        "density": 240,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 193,
+          "Top": 131,
+          "Right": 1075,
+          "Bottom": 169,
+          "Width": 882,
+          "Height": 38
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 954,
+          "Top": 398,
+          "Right": 1108,
+          "Bottom": 520,
+          "Width": 154,
+          "Height": 122
+        },
+        "keyEqualsBottomPx": 520
+      },
+      "landscapeSciMeta": {
+        "slug": "budget-hdpi-sci",
+        "orientation": "landscape",
+        "density": 240,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 193,
+          "Top": 131,
+          "Right": 1075,
+          "Bottom": 169,
+          "Width": 882,
+          "Height": 38
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 994,
+          "Top": 461,
+          "Right": 1108,
+          "Bottom": 511,
+          "Width": 114,
+          "Height": 50
+        },
+        "keyEqualsBottomPx": 511
+      },
+      "bootSeconds": 49.8,
+      "captureSeconds": 119.7,
+      "totalSeconds": 236.0,
+      "dumpCalls": 7,
+      "notes": [],
+      "wmSize": "Physical size: 540x1200",
+      "wmDensity": "Physical density: 240"
+    },
+    {
+      "slug": "legacy_mdpi",
+      "avdName": "DeviceMatrix_legacy_mdpi",
+      "label": "Legacy mdpi ultra-low density (old/ultra-budget)",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-01T16:41:55.2391192+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-legacy-mdpi-basic-164450-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-legacy-mdpi-sci-164505-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-legacy-mdpi-basic-164537-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-legacy-mdpi-sci-164522-current.png",
+      "portraitBasicMeta": {
+        "slug": "legacy-mdpi-basic",
+        "orientation": "portrait",
+        "density": 160,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 42,
+          "Top": 263,
+          "Right": 442,
+          "Bottom": 306,
+          "Width": 400,
+          "Height": 43
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 357,
+          "Top": 681,
+          "Right": 466,
+          "Bottom": 792,
+          "Width": 109,
+          "Height": 111
+        },
+        "keyEqualsBottomPx": 792
+      },
+      "portraitSciMeta": {
+        "slug": "legacy-mdpi-sci",
+        "orientation": "portrait",
+        "density": 160,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 42,
+          "Top": 263,
+          "Right": 442,
+          "Bottom": 306,
+          "Width": 400,
+          "Height": 43
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 357,
+          "Top": 704,
+          "Right": 466,
+          "Bottom": 792,
+          "Width": 109,
+          "Height": 88
+        },
+        "keyEqualsBottomPx": 792
+      },
+      "landscapeBasicMeta": {
+        "slug": "legacy-mdpi-basic",
+        "orientation": "landscape",
+        "density": 160,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 175,
+          "Top": 103,
+          "Right": 771,
+          "Bottom": 144,
+          "Width": 596,
+          "Height": 41
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 690,
+          "Top": 352,
+          "Right": 794,
+          "Bottom": 468,
+          "Width": 104,
+          "Height": 116
+        },
+        "keyEqualsBottomPx": 468
+      },
+      "landscapeSciMeta": {
+        "slug": "legacy-mdpi-sci",
+        "orientation": "landscape",
+        "density": 160,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 175,
+          "Top": 103,
+          "Right": 771,
+          "Bottom": 144,
+          "Width": 596,
+          "Height": 41
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 717,
+          "Top": 412,
+          "Right": 794,
+          "Bottom": 462,
+          "Width": 77,
+          "Height": 50
+        },
+        "keyEqualsBottomPx": 462
+      },
+      "bootSeconds": 49.7,
+      "captureSeconds": 119.8,
+      "totalSeconds": 235.6,
+      "dumpCalls": 7,
+      "notes": [],
+      "wmSize": "Physical size: 480x854",
+      "wmDensity": "Physical density: 160"
+    },
+    {
+      "slug": "flagship_xxxhdpi",
+      "avdName": "DeviceMatrix_flagship_xxxhdpi",
+      "label": "Flagship xxxhdpi QHD+ (Galaxy S20/S21 Ultra class)",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-01T16:45:50.8316698+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-flagship-xxxhdpi-basic-164855-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-flagship-xxxhdpi-sci-164910-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-flagship-xxxhdpi-basic-164943-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-01\\device-flagship-xxxhdpi-sci-164927-current.png",
+      "portraitBasicMeta": {
+        "slug": "flagship-xxxhdpi-basic",
+        "orientation": "portrait",
+        "density": 600,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 164,
+          "Top": 656,
+          "Right": 1280,
+          "Bottom": 863,
+          "Width": 1116,
+          "Height": 207
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1060,
+          "Top": 2476,
+          "Right": 1378,
+          "Bottom": 2958,
+          "Width": 318,
+          "Height": 482
+        },
+        "keyEqualsBottomPx": 2958
+      },
+      "portraitSciMeta": {
+        "slug": "flagship-xxxhdpi-sci",
+        "orientation": "portrait",
+        "density": 600,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 164,
+          "Top": 656,
+          "Right": 1280,
+          "Bottom": 863,
+          "Width": 1116,
+          "Height": 207
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1060,
+          "Top": 2576,
+          "Right": 1378,
+          "Bottom": 2958,
+          "Width": 318,
+          "Height": 382
+        },
+        "keyEqualsBottomPx": 2958
+      },
+      "landscapeBasicMeta": {
+        "slug": "flagship-xxxhdpi-basic",
+        "orientation": "landscape",
+        "density": 600,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 292,
+          "Top": 342,
+          "Right": 2868,
+          "Bottom": 440,
+          "Width": 2576,
+          "Height": 98
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 2512,
+          "Top": 1056,
+          "Right": 2962,
+          "Bottom": 1382,
+          "Width": 450,
+          "Height": 326
+        },
+        "keyEqualsBottomPx": 1382
+      },
+      "landscapeSciMeta": {
+        "slug": "flagship-xxxhdpi-sci",
+        "orientation": "landscape",
+        "density": 600,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 292,
+          "Top": 342,
+          "Right": 2868,
+          "Bottom": 440,
+          "Width": 2576,
+          "Height": 98
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 2628,
+          "Top": 1224,
+          "Right": 2962,
+          "Bottom": 1360,
+          "Width": 334,
+          "Height": 136
+        },
+        "keyEqualsBottomPx": 1360
+      },
+      "bootSeconds": 54.0,
+      "captureSeconds": 123.3,
+      "totalSeconds": 245.7,
+      "dumpCalls": 7,
+      "notes": [],
+      "wmSize": "Physical size: 1440x3200",
+      "wmDensity": "Physical density: 600"
+    }
+  ]
+}

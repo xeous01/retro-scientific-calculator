@@ -379,7 +379,8 @@
                         <Border.Shadow>
                             <Shadow Brush="{DynamicResource ClassicDisplayShadowBrush}" Offset="{Binding DisplayShadowOffset}" Radius="{Binding DisplayShadowRadius}" Opacity="0.6" />
                         </Border.Shadow>
-                        <Border Stroke="{DynamicResource ClassicDisplayInnerStroke}"
+                        <Border x:Name="DisplayGlass"
+                                Stroke="{DynamicResource ClassicDisplayInnerStroke}"
                                 StrokeThickness="{Binding DisplayInnerStrokeThickness}"
                                 Padding="{StaticResource DisplayInnerPadding}"
                                 Background="{DynamicResource ClassicDisplayGlassBrush}">
@@ -397,6 +398,7 @@
                                             </VisualState.StateTriggers>
                                             <VisualState.Setters>
                                                 <Setter TargetName="LcdContent" Property="RowDefinitions" Value="58,38,1,*" />
+                                                <Setter TargetName="DisplayGlass" Property="Padding" Value="10,8,10,1" />
                                                 <Setter TargetName="ExpressionEntry" Property="Grid.Row" Value="1" />
                                                 <Setter TargetName="LcdDivider" Property="Grid.Row" Value="2" />
                                                 <Setter TargetName="LcdResultLabel" Property="Grid.Row" Value="3" />
@@ -420,6 +422,7 @@
                                             </VisualState.StateTriggers>
                                             <VisualState.Setters>
                                                 <Setter TargetName="LcdContent" Property="RowDefinitions" Value="*,1,1.15*" />
+                                                <Setter TargetName="DisplayGlass" Property="Padding" Value="{StaticResource DisplayInnerPadding}" />
                                                 <Setter TargetName="ExpressionEntry" Property="Grid.Row" Value="0" />
                                                 <Setter TargetName="LcdDivider" Property="Grid.Row" Value="1" />
                                                 <Setter TargetName="LcdResultLabel" Property="Grid.Row" Value="2" />

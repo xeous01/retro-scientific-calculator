@@ -205,7 +205,8 @@
     "heapMb": 512,
     "ncore": 4,
     "systemImage": "system-images;android-36;google_apis_playstore;x86_64",
-    "deviceProfile": "pixel_5",
+    "deviceProfile": "pixel",
+    "deviceProfileNote": "pixel(2016)=노치/컷아웃 없음. pixel_5(펀치홀)는 480x854 저해상도에서 컷아웃이 비례상 커져 상태바가 화면의 16%(136dp)로 부풀어 보였음. 컷아웃 없는 프로파일로 교체해 상태바를 정상(~24dp)으로.",
     "avdName": "DeviceMatrix_legacy_mdpi",
     "bucket": "Legacy mdpi (160dpi)"
   },

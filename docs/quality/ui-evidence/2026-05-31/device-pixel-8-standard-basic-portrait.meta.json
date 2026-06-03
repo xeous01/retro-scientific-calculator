@@ -1,0 +1,26 @@
+{
+  "slug": "pixel-8-standard-basic",
+  "orientation": "portrait",
+  "density": 420,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 122,
+    "Top": 523,
+    "Right": 962,
+    "Bottom": 677,
+    "Width": 840,
+    "Height": 154
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 795,
+    "Top": 1871,
+    "Right": 1034,
+    "Bottom": 2228,
+    "Width": 239,
+    "Height": 357
+  },
+  "keyEqualsBottomPx": 2228
+}

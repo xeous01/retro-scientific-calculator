@@ -1,0 +1,26 @@
+{
+  "slug": "zfold7-outer-narrow-sci",
+  "orientation": "portrait",
+  "density": 411,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 137,
+    "Top": 438,
+    "Right": 836,
+    "Bottom": 632,
+    "Width": 699,
+    "Height": 194
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 701,
+    "Top": 1895,
+    "Right": 902,
+    "Bottom": 2182,
+    "Width": 201,
+    "Height": 287
+  },
+  "keyEqualsBottomPx": 2182
+}

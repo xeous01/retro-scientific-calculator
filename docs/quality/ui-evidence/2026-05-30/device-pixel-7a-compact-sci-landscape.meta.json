@@ -1,0 +1,26 @@
+{
+  "slug": "pixel-7a-compact-sci",
+  "orientation": "landscape",
+  "density": 480,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 281,
+    "Top": 303,
+    "Right": 2115,
+    "Bottom": 391,
+    "Width": 1834,
+    "Height": 88
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 1956,
+    "Top": 908,
+    "Right": 2186,
+    "Bottom": 986,
+    "Width": 230,
+    "Height": 78
+  },
+  "keyEqualsBottomPx": 986
+}

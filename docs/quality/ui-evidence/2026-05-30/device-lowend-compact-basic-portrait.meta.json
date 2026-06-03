@@ -1,0 +1,26 @@
+{
+  "slug": "lowend-compact-basic",
+  "orientation": "portrait",
+  "density": 320,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 103,
+    "Top": 329,
+    "Right": 621,
+    "Bottom": 427,
+    "Width": 518,
+    "Height": 98
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 521,
+    "Top": 1214,
+    "Right": 671,
+    "Bottom": 1451,
+    "Width": 150,
+    "Height": 237
+  },
+  "keyEqualsBottomPx": 1451
+}

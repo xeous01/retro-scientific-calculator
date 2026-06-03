@@ -1,3 +1,8 @@
+---
+name: galaxy-30min-verify
+description: Use for this MAUI Android project when the user asks to verify a Galaxy or other ARM64 Android hardware device for about 30 minutes, install and test a Debug or Release ARM64 signed APK on a real phone, run 실기기 검증, 갤럭시 폰에 올려서 30분 확인, Galaxy hardware test, 출시 전 손으로 확인, or validate real-device behavior, performance, graph rendering, sharing, accessibility, rotation, lifecycle, theme, language, history, units, stats, and crash-log workflows.
+---
+
 # Galaxy 30-min Hardware Verify
 
 사용자가 "갤럭시 폰에 올려서 30분 확인", "실기기 검증", "Galaxy hardware test", "출시 전 손으로 확인" 같은 요청을 하면 이 SKILL의 체크리스트를 따른다.

@@ -1,0 +1,26 @@
+{
+  "slug": "tab-s9-tablet-basic",
+  "orientation": "landscape",
+  "density": 274,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 274,
+    "Top": 334,
+    "Right": 2427,
+    "Bottom": 506,
+    "Width": 2153,
+    "Height": 172
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 2132,
+    "Top": 1104,
+    "Right": 2491,
+    "Bottom": 1432,
+    "Width": 359,
+    "Height": 328
+  },
+  "keyEqualsBottomPx": 1432
+}

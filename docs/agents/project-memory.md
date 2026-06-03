@@ -40,6 +40,7 @@
 - 폰트 크기는 고정값으로 두면 안 된다. LCD 창/버튼/toolbar 컨트롤이 S22 기준보다 줄거나 커지면 해당 컨트롤의 스케일된 높이 비율에 맞춰 폰트 크기도 비례 증감해야 한다. 글자 glyph 자체를 가로로 찌그러뜨리는 것은 여전히 금지다.
 - Android 매트릭스 `Overall: PASS`를 최종 승인으로 보고하지 않는다. 자동 게이트는 버튼 라벨 clipping을 놓칠 수 있으므로, 최종 보고 전 원본 PNG에서 high-risk 버킷(`lowend_compact`, `galaxy_s22_ultra_user`, `zfold7_outer_narrow`, `zfold7_inner_split`, `tab_s9_tablet`)을 직접 열어 버튼 본체 안에 모든 라벨이 들어오는지 확인한다. `device-zfold7-inner-split-basic-180125-current.png`처럼 버튼 텍스트가 잘리면 숫자 게이트가 PASS여도 FAIL이다.
 - Android evidence 폴더의 PNG는 최종 세트만 남긴다. 매트릭스 재시도 후 최종 보고 전에는 최신 `android-device-matrix-runlog.json`의 `portraitBasic`/`portraitSci`/`landscapeBasic`/`landscapeSci`에 기록된 PNG만 보존하고, 같은 날짜 폴더의 이전 PNG는 삭제한다. meta/json/xml/report는 기본 보존한다.
+- LCD 결과 글자가 잘려 보이는데 보이는 LCD glass 하단에는 여유가 있는 경우, 먼저 PNG와 uidump로 `Lcd_Result` bounds와 ink bounds를 비교한다. `Analyze-AndroidDeviceMatrix.ps1`의 `lcd` pad는 visible LCD 전체가 아니라 `Lcd_Result` bounds 기준이므로, 폰트 축소/글자 이동/LCD 창 크기 변경 전에 `LcdContent`/glass 내부 padding이 라벨 bounds를 불필요하게 짧게 만들었는지 확인한다.
 
 ## 환경 / 도구 메모리
 

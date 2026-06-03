@@ -1,0 +1,26 @@
+{
+  "slug": "xperia-1v-long-21x9-sci",
+  "orientation": "landscape",
+  "density": 420,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 256,
+    "Top": 256,
+    "Right": 2278,
+    "Bottom": 331,
+    "Width": 2022,
+    "Height": 75
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 2087,
+    "Top": 916,
+    "Right": 2348,
+    "Bottom": 1019,
+    "Width": 261,
+    "Height": 103
+  },
+  "keyEqualsBottomPx": 1019
+}

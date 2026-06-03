@@ -1,0 +1,26 @@
+{
+  "slug": "tab-s9-tablet-sci",
+  "orientation": "landscape",
+  "density": 274,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 274,
+    "Top": 334,
+    "Right": 2427,
+    "Bottom": 506,
+    "Width": 2153,
+    "Height": 172
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 2228,
+    "Top": 1278,
+    "Right": 2491,
+    "Bottom": 1422,
+    "Width": 263,
+    "Height": 144
+  },
+  "keyEqualsBottomPx": 1422
+}

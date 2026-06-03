@@ -1,0 +1,26 @@
+{
+  "slug": "flagship-xxxhdpi-basic",
+  "orientation": "landscape",
+  "density": 600,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 292,
+    "Top": 342,
+    "Right": 2868,
+    "Bottom": 440,
+    "Width": 2576,
+    "Height": 98
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 2512,
+    "Top": 1056,
+    "Right": 2962,
+    "Bottom": 1382,
+    "Width": 450,
+    "Height": 326
+  },
+  "keyEqualsBottomPx": 1382
+}

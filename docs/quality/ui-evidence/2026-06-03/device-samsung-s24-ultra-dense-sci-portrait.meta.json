@@ -1,0 +1,26 @@
+{
+  "slug": "samsung-s24-ultra-dense-sci",
+  "orientation": "portrait",
+  "density": 505,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 157,
+    "Top": 645,
+    "Right": 1287,
+    "Bottom": 878,
+    "Width": 1130,
+    "Height": 233
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 1060,
+    "Top": 2531,
+    "Right": 1378,
+    "Bottom": 2906,
+    "Width": 318,
+    "Height": 375
+  },
+  "keyEqualsBottomPx": 2906
+}

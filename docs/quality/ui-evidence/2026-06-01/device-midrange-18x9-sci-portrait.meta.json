@@ -1,0 +1,26 @@
+{
+  "slug": "midrange-18x9-sci",
+  "orientation": "portrait",
+  "density": 420,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 112,
+    "Top": 486,
+    "Right": 972,
+    "Bottom": 616,
+    "Width": 860,
+    "Height": 130
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 797,
+    "Top": 1742,
+    "Right": 1038,
+    "Bottom": 1992,
+    "Width": 241,
+    "Height": 250
+  },
+  "keyEqualsBottomPx": 1992
+}

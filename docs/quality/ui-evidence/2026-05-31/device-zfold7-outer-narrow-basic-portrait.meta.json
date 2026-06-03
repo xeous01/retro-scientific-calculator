@@ -1,0 +1,26 @@
+{
+  "slug": "zfold7-outer-narrow-basic",
+  "orientation": "portrait",
+  "density": 411,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 112,
+    "Top": 487,
+    "Right": 860,
+    "Bottom": 673,
+    "Width": 748,
+    "Height": 186
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 713,
+    "Top": 1855,
+    "Right": 926,
+    "Bottom": 2211,
+    "Width": 213,
+    "Height": 356
+  },
+  "keyEqualsBottomPx": 2211
+}

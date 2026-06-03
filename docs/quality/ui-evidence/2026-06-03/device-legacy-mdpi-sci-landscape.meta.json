@@ -1,0 +1,26 @@
+{
+  "slug": "legacy-mdpi-sci",
+  "orientation": "landscape",
+  "density": 160,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 45,
+    "Top": 107,
+    "Right": 765,
+    "Bottom": 146,
+    "Width": 720,
+    "Height": 39
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 697,
+    "Top": 410,
+    "Right": 790,
+    "Bottom": 458,
+    "Width": 93,
+    "Height": 48
+  },
+  "keyEqualsBottomPx": 458
+}
