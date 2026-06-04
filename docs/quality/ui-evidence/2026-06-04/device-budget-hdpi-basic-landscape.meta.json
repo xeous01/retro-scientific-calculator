@@ -1,0 +1,26 @@
+{
+  "slug": "budget-hdpi-basic",
+  "orientation": "landscape",
+  "density": 240,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 193,
+    "Top": 133,
+    "Right": 1075,
+    "Bottom": 179,
+    "Width": 882,
+    "Height": 46
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 954,
+    "Top": 398,
+    "Right": 1108,
+    "Bottom": 520,
+    "Width": 154,
+    "Height": 122
+  },
+  "keyEqualsBottomPx": 520
+}

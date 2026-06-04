@@ -109,7 +109,7 @@ public partial class MainPage : ContentPage
         ApplyPortraitColumnGaps();
         var visibleScientificRows = ViewModel.IsPortraitScientificMode ? 2 : 0;
         var visibleButtonRows = 1 + visibleScientificRows + PortraitKeypadButtonRows;
-        var portraitAGap = ViewModel.PortraitAGap;
+        var portraitLcdToFirstGap = ViewModel.PortraitKeypadRowGap;
         var portraitRowCGap = ViewModel.PortraitKeypadRowGap;
         var portraitDisplayHeight = ViewModel.PortraitDisplayHeight;
         var contentHeight = GetPortraitContentHeight();
@@ -124,11 +124,11 @@ public partial class MainPage : ContentPage
         lastAppliedPortraitContentHeight = contentHeight;
         var buttonRowHeight = Math.Max(
             0,
-            (contentHeight - portraitDisplayHeight - portraitAGap - ((visibleButtonRows - 1) * portraitRowCGap)) / visibleButtonRows);
+            (contentHeight - portraitDisplayHeight - portraitLcdToFirstGap - ((visibleButtonRows - 1) * portraitRowCGap)) / visibleButtonRows);
         ViewModel.PortraitButtonRowHeight = buttonRowHeight;
 
         CalculatorDisplayRow.Height = new GridLength(portraitDisplayHeight);
-        CalculatorDisplayGapRow.Height = new GridLength(portraitAGap);
+        CalculatorDisplayGapRow.Height = new GridLength(portraitLcdToFirstGap);
         CalculatorToolbarRow.Height = new GridLength(buttonRowHeight);
         CalculatorToolbarGapRow.Height = new GridLength(portraitRowCGap);
         CalculatorScientificRow.Height = ViewModel.IsPortraitScientificMode
@@ -199,7 +199,7 @@ public partial class MainPage : ContentPage
 
         var visibleScientificRows = ViewModel.IsPortraitScientificMode ? 2 : 0;
         var visibleButtonRows = 1 + visibleScientificRows + PortraitKeypadButtonRows;
-        var buttonRowHeight = (contentHeight - ViewModel.PortraitDisplayHeight - ViewModel.PortraitAGap - ((visibleButtonRows - 1) * ViewModel.PortraitKeypadRowGap)) / visibleButtonRows;
+        var buttonRowHeight = (contentHeight - ViewModel.PortraitDisplayHeight - ViewModel.PortraitKeypadRowGap - ((visibleButtonRows - 1) * ViewModel.PortraitKeypadRowGap)) / visibleButtonRows;
         return buttonRowHeight >= MinimumPortraitButtonRowHeightDp;
     }
 

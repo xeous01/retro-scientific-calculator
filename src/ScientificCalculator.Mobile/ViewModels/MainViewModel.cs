@@ -286,12 +286,10 @@ public sealed partial class MainViewModel : ObservableObject
 
     public double ScaleUniform => Scale.ScaleUniform;
 
-    // 2026-05-30: Math.Max(1.0) floor 제거 — compact(ScaleUniform<1)에서 LCD 외곽 패널은
-    // PortraitDisplayHeight=baseline×ScaleY로 줄지만, LcdContentScale이 1.0에 막혀 LCD 내부
-    // divider 바 위치((58+38)×scale)와 수식/미니히스토리 폰트(=baseline×scale)가 안 줄어들어
-    // 작은 LCD에 내부 콘텐츠가 과대 → 결과 텍스트 패딩 0dp FAIL. 결과 폰트용 형제 속성
-    // LcdFontScale은 이미 floor가 없으므로 동일 식으로 통일한다 (S22·큰 화면은 ScaleUniform≥1이라 영향 0).
-    public double LcdContentScale => Math.Min(Scale.ScaleY, Scale.ScaleUniform);
+    // Portrait LCD 내부 content는 세로 LCD 높이 비율을 따른다. 폭이 좁은 기기(zfold outer 등)에서
+    // ScaleUniform으로 줄이면 결과 폰트/mini history/divider가 좌우 폭 때문에 작고 위로 눌린다.
+    // Landscape는 결과 row 높이가 더 빡빡하므로 기존 세로 clipping 안전 스케일을 유지한다.
+    public double LcdContentScale => IsLandscape ? Math.Min(Scale.ScaleY, Scale.ScaleUniform) : Scale.ScaleY;
 
     // 2026-05-29: Math.Max 제거 — baseline ScaleY 미만(작은 화면)에서 LCD가 화면 비율을 깨고
     // baseline 208dp를 그대로 유지해 lcdHeightRatio가 13~19% 초과로 FAIL 발생 (사용자가 시각으로
@@ -369,7 +367,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public double KeyShadowRadius => S22UltraSizing.KeyShadowRadiusDp * ScaleUniform;
 
-    private double LcdFontScale => Math.Min(Scale.ScaleY, Scale.ScaleUniform);
+    private double LcdFontScale => IsLandscape ? Math.Min(Scale.ScaleY, Scale.ScaleUniform) : Scale.ScaleY;
 
     public double LcdExpressionFontSize => S22UltraSizing.LcdExpressionFontSizeDp * LcdContentScale;
 

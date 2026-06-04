@@ -413,7 +413,8 @@
                                                 <Setter TargetName="ExpressionEntry" Property="Entry.Margin" Value="0" />
                                                 <Setter TargetName="LcdResultLabel" Property="Label.VerticalTextAlignment" Value="Start" />
                                                 <Setter TargetName="LcdResultLabel" Property="Label.Padding" Value="0,8,8,0" />
-                                                <Setter TargetName="LcdResultLabel" Property="TranslationY" Value="0" />
+                                                <Setter TargetName="LcdResultLabel" Property="Label.Margin" Value="0" />
+                                                <Setter TargetName="LcdResultLabel" Property="TranslationY" Value="2" />
                                             </VisualState.Setters>
                                         </VisualState>
                                         <VisualState x:Name="LcdLandscape">
@@ -422,7 +423,7 @@
                                             </VisualState.StateTriggers>
                                             <VisualState.Setters>
                                                 <Setter TargetName="LcdContent" Property="RowDefinitions" Value="*,1,1.15*" />
-                                                <Setter TargetName="DisplayGlass" Property="Padding" Value="{StaticResource DisplayInnerPadding}" />
+                                                <Setter TargetName="DisplayGlass" Property="Padding" Value="10,4,10,1" />
                                                 <Setter TargetName="ExpressionEntry" Property="Grid.Row" Value="0" />
                                                 <Setter TargetName="LcdDivider" Property="Grid.Row" Value="1" />
                                                 <Setter TargetName="LcdResultLabel" Property="Grid.Row" Value="2" />
@@ -430,6 +431,7 @@
                                                 <Setter TargetName="ExpressionEntry" Property="Entry.Margin" Value="0,0,56,0" />
                                                 <Setter TargetName="LcdResultLabel" Property="Label.VerticalTextAlignment" Value="Start" />
                                                 <Setter TargetName="LcdResultLabel" Property="Label.Padding" Value="0,6,8,0" />
+                                                <Setter TargetName="LcdResultLabel" Property="Label.Margin" Value="0" />
                                                 <Setter TargetName="LcdStatusStrip" Property="RowDefinitions" Value="18" />
                                                 <Setter TargetName="LcdStatusStrip" Property="ColumnDefinitions" Value="*,Auto,Auto" />
                                                 <Setter TargetName="LcdMemoryIndicator" Property="Grid.Row" Value="0" />

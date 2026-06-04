@@ -3,9 +3,11 @@ param(
     [string]$ManifestPath,
     [string]$Apk,
     [string[]]$Slugs,
+    [string]$SeedDisplayValue = '1234567890',
     [switch]$DryRun,
     [switch]$Headed,
-    [switch]$IncludeBaseline
+    [switch]$IncludeBaseline,
+    [switch]$FastMatrix
 )
 
 # By default the matrix runs each AVD HEADLESS (`-no-window`) so it does not pop GUI windows
@@ -109,6 +111,113 @@ function Reset-UiDumpCache([string]$serial) {
     $script:DumpCallCount.Remove($serial) | Out-Null
 }
 
+function Start-TimingStage([System.Collections.IDictionary]$timings, [string]$name) {
+    $now = Get-Date
+    $timings["${name}Start"] = $now.ToString('o')
+    return $now
+}
+
+function Stop-TimingStage([System.Collections.IDictionary]$timings, [string]$name, [datetime]$start) {
+    $now = Get-Date
+    $timings["${name}End"] = $now.ToString('o')
+    $timings["${name}Seconds"] = [math]::Round(($now - $start).TotalSeconds, 1)
+}
+
+function Add-TimingInstant([System.Collections.IDictionary]$timings, [string]$name) {
+    $timings[$name] = (Get-Date).ToString('o')
+}
+
+function Get-FileSha256([string]$path) {
+    if (-not (Test-Path -LiteralPath $path)) { return $null }
+    return (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+}
+
+function Invoke-ProcessLinesWithTimeout([string]$filePath, [string[]]$arguments, [int]$timeoutSec = 10) {
+    $psi = [System.Diagnostics.ProcessStartInfo]::new()
+    $psi.FileName = $filePath
+    foreach ($argument in $arguments) {
+        [void]$psi.ArgumentList.Add($argument)
+    }
+    $psi.UseShellExecute = $false
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $process = [System.Diagnostics.Process]::new()
+    $process.StartInfo = $psi
+    try {
+        [void]$process.Start()
+        if (-not $process.WaitForExit($timeoutSec * 1000)) {
+            try { $process.Kill($true) } catch {}
+            return $null
+        }
+        $stdout = $process.StandardOutput.ReadToEnd()
+        if ([string]::IsNullOrWhiteSpace($stdout)) { return @() }
+        return @($stdout -split "`r?`n" | Where-Object { $_ -ne '' })
+    }
+    finally {
+        $process.Dispose()
+    }
+}
+
+function Invoke-AdbLinesWithTimeout([string]$adb, [string[]]$arguments, [int]$timeoutSec = 10) {
+    return Invoke-ProcessLinesWithTimeout $adb $arguments $timeoutSec
+}
+
+function Get-AdbDeviceRows([string]$adb, [int]$timeoutSec = 8) {
+    $out = Invoke-AdbLinesWithTimeout $adb @('devices') $timeoutSec
+    if ($null -eq $out) {
+        return [pscustomobject]@{
+            timedOut = $true
+            rows = @()
+            raw = @()
+        }
+    }
+
+    $rows = @()
+    foreach ($line in $out) {
+        if ($line -match '^(emulator-\d+)\s+(\S+)') {
+            $rows += [pscustomobject]@{
+                serial = $Matches[1]
+                state = $Matches[2]
+                raw = $line
+            }
+        }
+    }
+
+    [pscustomobject]@{
+        timedOut = $false
+        rows = @($rows)
+        raw = @($out)
+    }
+}
+
+function Get-MatrixOwnedEmulatorProcesses {
+    $processes = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
+        ($_.Name -match '^(emulator|qemu-system).*\.exe$') -and
+        ($_.CommandLine -like '*DeviceMatrix_*')
+    })
+
+    return @($processes | ForEach-Object {
+        [pscustomobject]@{
+            pid = $_.ProcessId
+            name = $_.Name
+            commandLine = $_.CommandLine
+        }
+    })
+}
+
+function Stop-MatrixOwnedEmulatorProcesses([string]$reason) {
+    $processes = @(Get-MatrixOwnedEmulatorProcesses)
+    if ($processes.Count -eq 0) { return @() }
+
+    Write-Host "    raw matrix process cleanup [$reason]: stopping $($processes.Count) process(es)"
+    foreach ($proc in $processes) {
+        Write-Host "      kill pid=$($proc.pid) $($proc.name)"
+        try { Stop-Process -Id $proc.pid -Force -ErrorAction SilentlyContinue } catch {}
+    }
+    Start-Sleep -Seconds 2
+    return @($processes)
+}
+
 function Get-Focus([string]$adb, [string]$serial) {
     # Cheap window focus check (no uiautomator dump). Returns the mCurrentFocus line text.
     $line = ((& $adb -s $serial shell dumpsys window) | Select-String 'mCurrentFocus' | Select-Object -First 1)
@@ -117,25 +226,42 @@ function Get-Focus([string]$adb, [string]$serial) {
 }
 
 function Get-EmulatorAvdName([string]$adb, [string]$serial) {
-    $out = & $adb -s $serial emu avd name 2>$null
+    $out = Invoke-ProcessLinesWithTimeout $adb @('-s', $serial, 'emu', 'avd', 'name') 6
     if ($null -eq $out) { return $null }
     $lines = @($out | Where-Object { $_ -and ($_ -notmatch '^OK$') })
     if ($lines.Count -eq 0) { return $null }
     return ($lines[0].ToString()).Trim()
 }
 
+function Find-RunningAvdSerial([string]$adb, [string]$avdName) {
+    $deviceState = Get-AdbDeviceRows $adb 8
+    if ($deviceState.timedOut) { return $null }
+    foreach ($device in @($deviceState.rows | Where-Object { $_.state -eq 'device' })) {
+        $candidateAvd = Get-EmulatorAvdName $adb $device.serial
+        if ($candidateAvd -eq $avdName) { return $device.serial }
+    }
+    return $null
+}
+
 function Stop-ConnectedEmulatorsForMatrix([string]$adb, [string]$reason) {
-    $existing = @((& $adb devices 2>$null) | Where-Object { $_ -match '^emulator-\d+\s+device' })
+    $deviceState = Get-AdbDeviceRows $adb 8
+    if ($deviceState.timedOut) {
+        Write-Host "    WARNING: adb devices timed out during cleanup [$reason]; using raw DeviceMatrix_* process cleanup"
+        Stop-MatrixOwnedEmulatorProcesses "adb-timeout-$reason" | Out-Null
+        return
+    }
+
+    $existing = @($deviceState.rows | Where-Object { $_.state -in @('device', 'offline') })
     if ($existing.Count -eq 0) { return }
 
     Write-Host "    emulator cleanup [$reason]: stopping $($existing.Count) connected emulator(s)"
-    foreach ($line in $existing) {
-        $serial = ($line -split '\s+')[0]
+    foreach ($device in $existing) {
+        $serial = $device.serial
         $avdName = Get-EmulatorAvdName $adb $serial
         if ($avdName) {
-            Write-Host "      kill $serial ($avdName)"
+            Write-Host "      kill $serial ($($device.state), $avdName)"
         } else {
-            Write-Host "      kill $serial"
+            Write-Host "      kill $serial ($($device.state))"
         }
         try { & $adb -s $serial emu kill 2>$null | Out-Null } catch {}
     }
@@ -143,14 +269,17 @@ function Stop-ConnectedEmulatorsForMatrix([string]$adb, [string]$reason) {
     $deadline = (Get-Date).AddSeconds(45)
     do {
         Start-Sleep -Seconds 3
-        $remaining = @((& $adb devices 2>$null) | Where-Object { $_ -match '^emulator-\d+\s+device' })
+        $remainingState = Get-AdbDeviceRows $adb 8
+        if ($remainingState.timedOut) {
+            $remaining = @('adb_devices_timeout')
+        } else {
+            $remaining = @($remainingState.rows | Where-Object { $_.state -in @('device', 'offline') })
+        }
     } while ($remaining.Count -gt 0 -and (Get-Date) -lt $deadline)
 
     if ($remaining.Count -gt 0) {
-        Write-Host "    WARNING: emulator cleanup [$reason] still sees $($remaining.Count) emulator(s); killing stray emulator/qemu processes"
-        Get-Process -Name 'emulator','qemu-system-x86_64' -ErrorAction SilentlyContinue | ForEach-Object {
-            try { $_.Kill() } catch {}
-        }
+        Write-Host "    WARNING: emulator cleanup [$reason] still sees $($remaining.Count) emulator(s); killing matrix-owned raw emulator/qemu processes"
+        Stop-MatrixOwnedEmulatorProcesses "connected-cleanup-timeout-$reason" | Out-Null
         Start-Sleep -Seconds 3
     }
 }
@@ -331,6 +460,132 @@ function Tap-SciToggle([string]$adb, [string]$serial) {
     return $false
 }
 
+function Format-SeedDisplayValue([string]$value) {
+    if ([string]::IsNullOrWhiteSpace($value)) { return '' }
+    $digitsOnly = ($value -replace '[^\d]', '')
+    if ([string]::IsNullOrWhiteSpace($digitsOnly)) { return $value }
+    $chars = $digitsOnly.ToCharArray()
+    [array]::Reverse($chars)
+    $reversed = -join $chars
+    $groups = New-Object System.Collections.Generic.List[string]
+    for ($i = 0; $i -lt $reversed.Length; $i += 3) {
+        $len = [math]::Min(3, $reversed.Length - $i)
+        $groups.Add($reversed.Substring($i, $len))
+    }
+    $formattedGroups = @()
+    foreach ($group in $groups) {
+        $groupChars = $group.ToCharArray()
+        [array]::Reverse($groupChars)
+        $formattedGroups += (-join $groupChars)
+    }
+    [array]::Reverse($formattedGroups)
+    return ($formattedGroups -join ',')
+}
+
+function Get-DisplayDigits([string]$adb, [string]$serial) {
+    $xmlPath = Get-UiDump $adb $serial -Force
+    if (-not $xmlPath -or -not (Test-Path -LiteralPath $xmlPath)) { return '' }
+    try { [xml]$xml = Get-Content $xmlPath -Raw -Encoding UTF8 } catch { return '' }
+    foreach ($node in $xml.SelectNodes('//node')) {
+        $rid = $node.GetAttribute('resource-id')
+        $desc = $node.GetAttribute('content-desc')
+        $text = $node.GetAttribute('text')
+        if ($rid -like '*:id/Lcd_Result' -or $desc -match '^(Result|결과)\b') {
+            $displayText = if ($text) { $text } else { $desc }
+            return ($displayText -replace '[^\d]', '')
+        }
+    }
+    return ''
+}
+
+function Get-ClickableCenterByResourceSuffix([xml]$xml, [string[]]$suffixes) {
+    foreach ($suffix in $suffixes) {
+        foreach ($node in $xml.SelectNodes('//node')) {
+            if ($node.GetAttribute('clickable') -ne 'true') { continue }
+            $rid = $node.GetAttribute('resource-id')
+            if ($rid -notlike "*:id/$suffix") { continue }
+            $bounds = $node.GetAttribute('bounds')
+            if ($bounds -match '^\[(\d+),(\d+)\]\[(\d+),(\d+)\]$') {
+                return [pscustomobject]@{
+                    x = [int](([int]$matches[1] + [int]$matches[3]) / 2)
+                    y = [int](([int]$matches[2] + [int]$matches[4]) / 2)
+                    id = $rid
+                }
+            }
+        }
+    }
+    return $null
+}
+
+function Get-ClickableCentersByResourceSuffix([xml]$xml, [hashtable]$suffixMap) {
+    $centers = @{}
+    foreach ($key in $suffixMap.Keys) {
+        $center = Get-ClickableCenterByResourceSuffix $xml ([string[]]$suffixMap[$key])
+        if ($center) { $centers[$key] = $center }
+    }
+    return $centers
+}
+
+function Set-SeedDisplayValue([string]$adb, [string]$serial, [string]$orientation, [string]$seedValue) {
+    if ([string]::IsNullOrWhiteSpace($seedValue)) { return $true }
+    $targetDigits = ($seedValue -replace '[^\d]', '')
+    if ([string]::IsNullOrWhiteSpace($targetDigits)) { return $true }
+
+    $currentDigits = Get-DisplayDigits $adb $serial
+    if ($currentDigits -eq $targetDigits) {
+        Write-Host "      seed display already set: $(Format-SeedDisplayValue $targetDigits)"
+        return $true
+    }
+
+    $xmlPath = Get-UiDump $adb $serial -Force
+    if (-not $xmlPath -or -not (Test-Path -LiteralPath $xmlPath)) {
+        Write-Host "      WARNING: seed display skipped; UI dump unavailable"
+        return $false
+    }
+    try { [xml]$xml = Get-Content $xmlPath -Raw -Encoding UTF8 } catch {
+        Write-Host "      WARNING: seed display skipped; UI dump parse failed: $($_.Exception.Message)"
+        return $false
+    }
+
+    $landscape = $orientation -eq 'landscape'
+    $clearSuffixes = if ($landscape) { @('Key_Clear_Landscape', 'Key_Clear') } else { @('Key_Clear', 'Key_Clear_Landscape') }
+    $suffixMap = @{ clear = $clearSuffixes }
+    foreach ($digit in '0','1','2','3','4','5','6','7','8','9') {
+        $key = "Key_$digit"
+        $suffixMap[$digit] = if ($landscape) { @("${key}_Landscape", $key) } else { @($key, "${key}_Landscape") }
+    }
+
+    $centers = Get-ClickableCentersByResourceSuffix $xml $suffixMap
+    $clearCenter = $centers['clear']
+    if (-not $clearCenter) {
+        Write-Host "      WARNING: seed display skipped; clear key not found"
+        return $false
+    }
+
+    Write-Host "      seed display: AC -> $(Format-SeedDisplayValue $targetDigits)"
+    try { & $adb -s $serial shell input tap $clearCenter.x $clearCenter.y *>$null } catch {}
+    Start-Sleep -Milliseconds 350
+
+    foreach ($digit in $targetDigits.ToCharArray()) {
+        $center = $centers[[string]$digit]
+        if (-not $center) {
+            Write-Host "      WARNING: seed display failed; key $digit not found"
+            return $false
+        }
+        try { & $adb -s $serial shell input tap $center.x $center.y *>$null } catch {}
+        Start-Sleep -Milliseconds 160
+    }
+
+    Start-Sleep -Milliseconds 500
+    $verifiedDigits = Get-DisplayDigits $adb $serial
+    if ($verifiedDigits -ne $targetDigits) {
+        Write-Host "      WARNING: seed display verification failed; expected $targetDigits, got $verifiedDigits"
+        return $false
+    }
+    Write-Host "      seed display verified: $(Format-SeedDisplayValue $targetDigits)"
+    return $true
+}
+
 function Dismiss-Coachmark([string]$adb, [string]$serial) {
     # Coachmark "Got it" button bottom-right of welcome dialog.
     & $adb -s $serial shell input tap 540 1500 2>$null | Out-Null
@@ -466,7 +721,11 @@ if (-not $Adb -or -not $Emulator) { throw 'adb or emulator not found.' }
 if (-not (Test-Path $DeployScript)) { throw "Deploy-AndCapture.ps1 missing at $DeployScript." }
 Write-Host "adb       = $Adb"
 Write-Host "emulator  = $Emulator"
-if (-not $DryRun) {
+if ($FastMatrix) {
+    Write-Host "mode      = FastMatrix (install current APK, full-state capture, reuse matching running AVD when safe)"
+}
+if (-not $DryRun -and -not $FastMatrix) {
+    Stop-MatrixOwnedEmulatorProcesses 'matrix-preflight-raw' | Out-Null
     Stop-ConnectedEmulatorsForMatrix $Adb 'matrix-preflight'
 }
 
@@ -476,7 +735,14 @@ if (-not $Apk) {
 if (-not (Test-Path $Apk)) {
     throw "APK not found at $Apk. Build first: dotnet publish ... -p:EmbedAssembliesIntoApk=true -p:RuntimeIdentifier=android-x64 -p:AndroidPackageFormat=apk -c Debug"
 }
+$ApkHash = Get-FileSha256 $Apk
 Write-Host "apk       = $Apk"
+Write-Host "apkHash   = $ApkHash"
+if ([string]::IsNullOrWhiteSpace($SeedDisplayValue)) {
+    Write-Host "display   = seed disabled"
+} else {
+    Write-Host "display   = $(Format-SeedDisplayValue $SeedDisplayValue) (seed from $SeedDisplayValue)"
+}
 
 $manifest = Get-Content $ManifestPath -Raw | ConvertFrom-Json
 $BaselineSlug = 'galaxy_s22_ultra_user'
@@ -573,6 +839,14 @@ foreach ($entry in $manifest) {
         captureSeconds = $null
         totalSeconds = $null
         dumpCalls   = $null
+        matrixMode  = if ($FastMatrix) { 'FastMatrix' } else { 'ColdMatrix' }
+        apkHash     = $ApkHash
+        installSkipped = $false
+        reusedAvd   = $false
+        keptAlive   = $false
+        timings     = [ordered]@{}
+        bootHeartbeats = @()
+        bootRecoveryActions = @()
         notes       = @()
     }
     foreach ($note in @($supportPolicy.notes)) {
@@ -604,48 +878,142 @@ foreach ($entry in $manifest) {
     }
 
     try {
-        Stop-ConnectedEmulatorsForMatrix $Adb "before-boot-$slug"
-
-        # Boot target AVD. -skip-adb-auth bypasses the "Allow USB debugging?" dialog entirely.
-        # Default is headless (-no-window) so the matrix does not pop GUI windows on the user's
-        # desktop. Use -Headed to override (debugging only).
-        $bootMode = if ($Headed) { 'headed' } else { 'headless' }
-        Write-Host "    booting $avd (no-snapshot-load, skip-adb-auth, $bootMode)"
-        $bootStart = Get-Date
-        $emuArgs = @('-avd', $avd, '-no-snapshot-load', '-no-boot-anim', '-skip-adb-auth')
-        if (-not $Headed) { $emuArgs += '-no-window' }
-        # baseline(S22 실기기, ko-KR)과 캡처 라벨을 일치시키기 위해 emulator 부팅부터 한국어로 시작.
-        # -prop persist.sys.locale 은 emulator 시작 시 init이 받아들이므로 SELinux 권한 문제 없이 적용된다.
-        # 부팅 후 settings put 만 호출하면 system_server에는 반영되지만 SystemUI/앱 등에는 즉시 반영 안 되는
-        # 이슈가 있어, 시작 prop 방식을 채택했다 (확인: 2026-05-29).
-        $emuArgs += @('-prop', 'persist.sys.locale=ko-KR', '-prop', 'persist.sys.language=ko', '-prop', 'persist.sys.country=KR')
-        $emuProc = Start-Process -FilePath $Emulator -ArgumentList $emuArgs -PassThru
-        # Wait until adb sees a device.
-        $deadline = (Get-Date).AddMinutes(5)
-        $serial = $null
-        while ((Get-Date) -lt $deadline) {
-            Start-Sleep -Seconds 4
-            $devLines = @((& $Adb devices) | Where-Object { $_ -match '^emulator-\d+\s+device' })
-            foreach ($devLine in $devLines) {
-                $candidateSerial = ($devLine -split '\s+')[0]
-                $candidateAvd = Get-EmulatorAvdName $Adb $candidateSerial
-                if ($candidateAvd -eq $avd) {
-                    $serial = $candidateSerial
-                    break
-                }
-            }
-            if ($serial) { break }
+        $singleSlugFastMatrix = $FastMatrix -and (@($manifest).Count -eq 1)
+        if ($FastMatrix -and -not $singleSlugFastMatrix) {
+            $row.notes = @($row.notes + 'fast_matrix_multi_slug_keepalive_disabled: sequential safety mode avoids leaving many AVDs running')
         }
-        if (-not $serial) { throw "emulator $avd did not connect within 5 minutes." }
-        Write-Host "    serial: $serial"
 
-        if (-not (Wait-Boot $Adb $serial 300)) { throw 'sys.boot_completed did not reach 1 within 5 minutes.' }
-        Write-Host '    boot complete; settling system UI 22s...'
-        Start-Sleep -Seconds 22
-        $row.bootSeconds = [math]::Round(((Get-Date) - $bootStart).TotalSeconds, 1)
+        if ($FastMatrix) {
+            $reuseStart = Start-TimingStage $row.timings 'reuseAvdProbe'
+            $serial = Find-RunningAvdSerial $Adb $avd
+            Stop-TimingStage $row.timings 'reuseAvdProbe' $reuseStart
+            if ($serial) {
+                $row.reusedAvd = $true
+                $row.bootSeconds = 0
+                $row.timings['bootSkipped'] = $true
+                Write-Host "    reusing running AVD $avd at $serial"
+            }
+        }
+
+        if (-not $serial) {
+            if (-not $FastMatrix -or -not $singleSlugFastMatrix) {
+                $rawBefore = Stop-MatrixOwnedEmulatorProcesses "raw-before-boot-$slug"
+                if (@($rawBefore).Count -gt 0) {
+                    $row.bootRecoveryActions = @($row.bootRecoveryActions + [pscustomobject]@{
+                        action = 'raw_process_cleanup_before_boot'
+                        count = @($rawBefore).Count
+                        processes = @($rawBefore)
+                        timestamp = (Get-Date).ToString('o')
+                    })
+                }
+                Stop-ConnectedEmulatorsForMatrix $Adb "before-boot-$slug"
+            }
+
+            # Boot target AVD. -skip-adb-auth bypasses the "Allow USB debugging?" dialog entirely.
+            # Default is headless (-no-window) so the matrix does not pop GUI windows on the user's
+            # desktop. Use -Headed to override (debugging only).
+            $bootMode = if ($Headed) { 'headed' } else { 'headless' }
+            Write-Host "    booting $avd (no-snapshot-load, skip-adb-auth, $bootMode)"
+            $bootStart = Start-TimingStage $row.timings 'boot'
+            $emuArgs = @('-avd', $avd, '-no-snapshot-load', '-no-boot-anim', '-skip-adb-auth')
+            if (-not $Headed) { $emuArgs += '-no-window' }
+            # baseline(S22 실기기, ko-KR)과 캡처 라벨을 일치시키기 위해 emulator 부팅부터 한국어로 시작.
+            # -prop persist.sys.locale 은 emulator 시작 시 init이 받아들이므로 SELinux 권한 문제 없이 적용된다.
+            # 부팅 후 settings put 만 호출하면 system_server에는 반영되지만 SystemUI/앱 등에는 즉시 반영 안 되는
+            # 이슈가 있어, 시작 prop 방식을 채택했다 (확인: 2026-05-29).
+            $emuArgs += @('-prop', 'persist.sys.locale=ko-KR', '-prop', 'persist.sys.language=ko', '-prop', 'persist.sys.country=KR')
+            $emuProc = Start-Process -FilePath $Emulator -ArgumentList $emuArgs -PassThru
+            # Wait until adb sees the target AVD. Each heartbeat is persisted to the runlog so
+            # boot stalls can be separated into adb command timeout, offline transport, wrong AVD,
+            # or qemu-alive-without-transport.
+            $deadline = (Get-Date).AddMinutes(5)
+            $offlineSeen = 0
+            $adbTimeoutSeen = 0
+            while ((Get-Date) -lt $deadline) {
+                Start-Sleep -Seconds 4
+                $deviceState = Get-AdbDeviceRows $Adb 8
+                $rawProcesses = @(Get-MatrixOwnedEmulatorProcesses)
+                $heartbeat = [ordered]@{
+                    timestamp = (Get-Date).ToString('o')
+                    elapsedSec = [math]::Round(((Get-Date) - $bootStart).TotalSeconds, 1)
+                    adbDevicesTimedOut = [bool]$deviceState.timedOut
+                    adbRows = @($deviceState.rows)
+                    matrixProcessCount = $rawProcesses.Count
+                    matrixProcesses = @($rawProcesses | Select-Object pid,name)
+                }
+
+                if ($deviceState.timedOut) {
+                    $adbTimeoutSeen++
+                    $heartbeat.reason = 'adb_devices_timeout'
+                    if ($adbTimeoutSeen -eq 2) {
+                        Write-Host '      adb devices timed out twice; reconnecting offline transports'
+                        & $Adb reconnect offline 2>$null | Out-Null
+                        $row.bootRecoveryActions = @($row.bootRecoveryActions + [pscustomobject]@{
+                            action = 'adb_reconnect_offline_after_devices_timeout'
+                            timestamp = (Get-Date).ToString('o')
+                        })
+                    }
+                } else {
+                    $rows = @($deviceState.rows)
+                    if ($rows.Count -eq 0) {
+                        $heartbeat.reason = 'no_emulator_transport'
+                    }
+                    foreach ($device in $rows) {
+                        if ($device.state -eq 'offline') {
+                            $offlineSeen++
+                        }
+                        if ($device.state -ne 'device') { continue }
+                        $candidateAvd = Get-EmulatorAvdName $Adb $device.serial
+                        $device | Add-Member -NotePropertyName avdNameProbe -NotePropertyValue $candidateAvd -Force
+                        if ($candidateAvd -eq $avd) {
+                            $serial = $device.serial
+                            $heartbeat.reason = 'target_adb_online'
+                            break
+                        }
+                    }
+                    if (-not $heartbeat.reason -and $offlineSeen -gt 0) {
+                        $heartbeat.reason = 'offline_transport_seen'
+                    } elseif (-not $heartbeat.reason) {
+                        $heartbeat.reason = 'wrong_or_unknown_emulator_transport'
+                    }
+                    if ($offlineSeen -eq 3) {
+                        Write-Host '      offline emulator transport repeated; reconnecting offline transports'
+                        & $Adb reconnect offline 2>$null | Out-Null
+                        $row.bootRecoveryActions = @($row.bootRecoveryActions + [pscustomobject]@{
+                            action = 'adb_reconnect_offline_after_repeated_offline'
+                            timestamp = (Get-Date).ToString('o')
+                        })
+                    }
+                }
+                $row.bootHeartbeats = @($row.bootHeartbeats + [pscustomobject]$heartbeat)
+                if ($serial) { break }
+            }
+            if (-not $serial) {
+                $failureProcesses = @(Get-MatrixOwnedEmulatorProcesses)
+                $row.bootRecoveryActions = @($row.bootRecoveryActions + [pscustomobject]@{
+                    action = 'raw_process_inventory_on_boot_connect_failure'
+                    count = $failureProcesses.Count
+                    processes = @($failureProcesses)
+                    timestamp = (Get-Date).ToString('o')
+                })
+                throw "emulator $avd did not connect within 5 minutes."
+            }
+            Add-TimingInstant $row.timings 'adbOnline'
+            Write-Host "    serial: $serial"
+
+            $sysBootStart = Start-TimingStage $row.timings 'sysBootCompleted'
+            if (-not (Wait-Boot $Adb $serial 300)) { throw 'sys.boot_completed did not reach 1 within 5 minutes.' }
+            Stop-TimingStage $row.timings 'sysBootCompleted' $sysBootStart
+            Write-Host '    boot complete; settling system UI 22s...'
+            Start-Sleep -Seconds 22
+            $row.bootSeconds = [math]::Round(((Get-Date) - $bootStart).TotalSeconds, 1)
+            Stop-TimingStage $row.timings 'boot' $bootStart
+        }
 
         Write-Host '    enabling emulator 3-button navigation...'
+        $navStart = Start-TimingStage $row.timings 'enableNavigation'
         Enable-ThreeButtonNavigation $Adb $serial
+        Stop-TimingStage $row.timings 'enableNavigation' $navStart
 
         # System locale을 baseline(한글)과 같은 ko-KR로 통일.
         # 이렇게 하면 우리 앱이 한국어 리소스(`기록`, `메모`, `설정` 등)를 사용해 캡처가 baseline과
@@ -654,9 +1022,11 @@ foreach ($entry in $manifest) {
         # broadcast LOCALE_CHANGED 도 shell uid 권한 부족이라 호출하지 않는다.
         # 우리 앱은 다음 launch 시점에 system_locales 를 따라 한국어로 표시된다.
         Write-Host '    setting system locale to ko-KR...'
+        $localeStart = Start-TimingStage $row.timings 'setLocale'
         $localeBefore = (& $Adb -s $serial shell "settings get system system_locales" 2>$null | Out-String).Trim()
         & $Adb -s $serial shell "settings put system system_locales ko-KR" 2>&1 | Out-Null
         $localeAfter = (& $Adb -s $serial shell "settings get system system_locales" 2>$null | Out-String).Trim()
+        Stop-TimingStage $row.timings 'setLocale' $localeStart
         Write-Host "    locale: $localeBefore -> $localeAfter"
         if ($localeAfter -ne 'ko-KR') {
             Write-Host "    WARNING: locale 변경 실패 (expected ko-KR, got '$localeAfter'). 캡처는 진행하되 라벨이 영어로 나올 수 있음."
@@ -675,12 +1045,14 @@ foreach ($entry in $manifest) {
         # not that the package service is accepting installs. Without this, `adb install` races and
         # dies with "Failure calling service package: Broken pipe (32)" especially when the System UI
         # ANRs during the settle window.
+        $pmStart = Start-TimingStage $row.timings 'packageManagerReady'
         $pmReady = $false
         for ($pmAttempt = 1; $pmAttempt -le 30 -and -not $pmReady; $pmAttempt++) {
             $pmCheck = (& $Adb -s $serial shell pm path android 2>&1 | Out-String).Trim()
             if ($pmCheck -match '^package:') { $pmReady = $true; break }
             Start-Sleep -Seconds 2
         }
+        Stop-TimingStage $row.timings 'packageManagerReady' $pmStart
         if (-not $pmReady) {
             Write-Host "    WARNING: pm path android never returned a package after 60s; proceeding anyway"
         } else {
@@ -690,20 +1062,25 @@ foreach ($entry in $manifest) {
         # A3 from plan: confirm SurfaceFlinger (SystemUI render pipeline) is alive before install.
         # If render thread is wedged we'll hit System UI ANR mid-install. `dumpsys SurfaceFlinger`
         # is cheap (no uiautomator dump) and the presence of a "GLES" line means GPU init succeeded.
+        $sfStart = Start-TimingStage $row.timings 'surfaceFlingerReady'
         $sfReady = $false
         for ($sfAttempt = 1; $sfAttempt -le 5 -and -not $sfReady; $sfAttempt++) {
             $sfOut = (& $Adb -s $serial shell dumpsys SurfaceFlinger 2>&1 | Out-String)
             if ($sfOut -match 'GLES:') { $sfReady = $true; break }
             Start-Sleep -Seconds 4
         }
+        Stop-TimingStage $row.timings 'surfaceFlingerReady' $sfStart
         if ($sfReady) { Write-Host '    SurfaceFlinger ready' } else { Write-Host '    WARNING: SurfaceFlinger never reported GLES; proceeding with extra settle' ; Start-Sleep -Seconds 20 }
         Start-Sleep -Seconds 5
 
         # Pre-install ANR guard: if System UI has already ANR'd at this point, wait it out (no taps).
+        $preInstallStableStart = Start-TimingStage $row.timings 'stablePostBootPreInstall'
         Handle-SystemUiAnr $Adb $serial | Out-Null
         Wait-SystemStable -adb $Adb -serial $serial -Phase 'post-boot/pre-install' -CleanSamples 3 -TimeoutSec 120 | Out-Null
+        Stop-TimingStage $row.timings 'stablePostBootPreInstall' $preInstallStableStart
 
         # Install APK with retry on broken-pipe / package-service failures.
+        $installStart = Start-TimingStage $row.timings 'install'
         $installSuccess = $false
         for ($installAttempt = 1; $installAttempt -le 3 -and -not $installSuccess; $installAttempt++) {
             $installOut = & $Adb -s $serial install --no-incremental -r $Apk 2>&1
@@ -728,6 +1105,7 @@ foreach ($entry in $manifest) {
             Write-Host "    install failed after 3 attempts: $installJoined"
             throw 'install failed'
         }
+        Stop-TimingStage $row.timings 'install' $installStart
         Write-Host '    apk installed'
 
         # 우리 앱에만 ko-KR per-app locale 적용 (Android 13+ LocaleManager).
@@ -738,6 +1116,8 @@ foreach ($entry in $manifest) {
         $appLocale = (& $Adb -s $serial shell "cmd locale get-app-locales com.seongji.retroscicalc --user current" 2>$null | Out-String).Trim()
         Write-Host "    app locale: $appLocale"
 
+        $slugKebab = $slug.Replace('_','-')
+
         # Launch app — simple linear flow that mirrors what works manually.
         # Large/Fold-class AVDs frequently throw a "System UI isn't responding" ANR right after
         # launch, which steals focus back from our app. Tapping 'Wait' usually clears it but the
@@ -745,7 +1125,9 @@ foreach ($entry in $manifest) {
         # attempt, poll focus up to 8 times, dismissing any ANR between polls and waiting longer
         # each iteration so the System UI thread can settle.
         $captureStart = Get-Date
+        $launchStart = Start-TimingStage $row.timings 'launch'
         $launchOk = $false
+        & $Adb -s $serial logcat -c 2>$null | Out-Null
         for ($attempt = 1; $attempt -le 3 -and -not $launchOk; $attempt++) {
             & $Adb -s $serial shell am force-stop com.seongji.retroscicalc 2>$null | Out-Null
             Start-Sleep -Seconds 2
@@ -789,23 +1171,42 @@ foreach ($entry in $manifest) {
             }
             Start-Sleep -Seconds 3
         }
-        if (-not $launchOk) { throw 'app did not gain focus after 3 attempts.' }
+        if (-not $launchOk) {
+            $launchLogPath = Join-Path $evidenceDir ("device-{0}-launch-failure-logcat.txt" -f $slugKebab)
+            & $Adb -s $serial logcat -d -t 300 AndroidRuntime:E mono-rt:E DOTNET:E monodroid:E ActivityTaskManager:I ActivityManager:I *:S 2>$null |
+                Set-Content -LiteralPath $launchLogPath -Encoding UTF8
+            $row.notes = @($row.notes + "launch_failure_logcat: $launchLogPath")
+            throw 'app did not gain focus after 3 attempts.'
+        }
+        Stop-TimingStage $row.timings 'launch' $launchStart
+        $preCaptureStableStart = Start-TimingStage $row.timings 'stablePostLaunchPreCaptureSequence'
         Wait-SystemStable -adb $Adb -serial $serial -Phase 'post-launch/pre-capture-sequence' -RequireAppFocus -CleanSamples 3 -TimeoutSec 120 | Out-Null
+        Stop-TimingStage $row.timings 'stablePostLaunchPreCaptureSequence' $preCaptureStableStart
 
         # Label uses kebab-case (Deploy-AndCapture enforces lower/digits/dash only).
-        $slugKebab = $slug.Replace('_','-')
         $labelBasic = "device-$slugKebab-basic"
         $labelSci   = "device-$slugKebab-sci"
 
         # Helper: invoke Deploy-AndCapture without letting its adb-pull stderr propagate as fatal here.
         $invokeCapture = {
-            param($script, $label)
+            param($script, $label, $orientation)
             $prev = $ErrorActionPreference
             $ErrorActionPreference = 'Continue'
+            $captureTimingName = ("capture_{0}_{1}" -f ($label -replace '[^A-Za-z0-9]+','_'), $orientation)
+            $captureStageStart = Start-TimingStage $row.timings $captureTimingName
             try {
+                $captureStableStart = Start-TimingStage $row.timings "${captureTimingName}_stable"
                 Handle-SystemUiAnr $Adb $serial | Out-Null
                 Wait-SystemStable -adb $Adb -serial $serial -Phase "pre-capture/$label" -RequireAppFocus -CleanSamples 3 -TimeoutSec 120 | Out-Null
+                Stop-TimingStage $row.timings "${captureTimingName}_stable" $captureStableStart
+                $seedStart = Start-TimingStage $row.timings "${captureTimingName}_seed"
+                if (-not (Set-SeedDisplayValue $Adb $serial $orientation $SeedDisplayValue)) {
+                    $row.notes = @($row.notes + "seed_display_failed: expected $(Format-SeedDisplayValue $SeedDisplayValue) before $label/$orientation")
+                }
+                Stop-TimingStage $row.timings "${captureTimingName}_seed" $seedStart
+                $pngStart = Start-TimingStage $row.timings "${captureTimingName}_png"
                 & powershell -NoProfile -ExecutionPolicy Bypass -File $script -Action capture -Target emulator -DeviceSerial $serial -Label $label *>&1 | Where-Object { $_ -match 'docs/quality|portrait|landscape|->' } | ForEach-Object { Write-Host "      $_" }
+                Stop-TimingStage $row.timings "${captureTimingName}_png" $pngStart
                 $focusAfterCapture = Get-Focus $Adb $serial
                 if ($focusAfterCapture -match 'Application Not Responding') {
                     Write-Host "      ANR appeared during capture; waiting and recapturing $label"
@@ -815,8 +1216,17 @@ foreach ($entry in $manifest) {
                         Remove-Item -LiteralPath $badCapture.FullName -Force
                     }
                     if (Handle-SystemUiAnr $Adb $serial) {
+                        $recaptureStableStart = Start-TimingStage $row.timings "${captureTimingName}_recaptureStable"
                         Wait-SystemStable -adb $Adb -serial $serial -Phase "pre-recapture/$label" -RequireAppFocus -CleanSamples 3 -TimeoutSec 120 | Out-Null
+                        Stop-TimingStage $row.timings "${captureTimingName}_recaptureStable" $recaptureStableStart
+                        $recaptureSeedStart = Start-TimingStage $row.timings "${captureTimingName}_recaptureSeed"
+                        if (-not (Set-SeedDisplayValue $Adb $serial $orientation $SeedDisplayValue)) {
+                            $row.notes = @($row.notes + "seed_display_failed: expected $(Format-SeedDisplayValue $SeedDisplayValue) before recapture $label/$orientation")
+                        }
+                        Stop-TimingStage $row.timings "${captureTimingName}_recaptureSeed" $recaptureSeedStart
+                        $recapturePngStart = Start-TimingStage $row.timings "${captureTimingName}_recapturePng"
                         & powershell -NoProfile -ExecutionPolicy Bypass -File $script -Action capture -Target emulator -DeviceSerial $serial -Label $label *>&1 | Where-Object { $_ -match 'docs/quality|portrait|landscape|->' } | ForEach-Object { Write-Host "      $_" }
+                        Stop-TimingStage $row.timings "${captureTimingName}_recapturePng" $recapturePngStart
                         $focusAfterRetry = Get-Focus $Adb $serial
                         if ($focusAfterRetry -match 'Application Not Responding') {
                             $retryCapture = Get-ChildItem $evidenceDir -Filter ("$label-*.png") -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
@@ -830,6 +1240,7 @@ foreach ($entry in $manifest) {
                 }
             }
             finally {
+                Stop-TimingStage $row.timings $captureTimingName $captureStageStart
                 $ErrorActionPreference = $prev
             }
         }
@@ -844,6 +1255,18 @@ foreach ($entry in $manifest) {
             return $hit
         }
 
+        $invokeMeta = {
+            param($slotName, $slugPart, $orientation)
+            $metaTimingName = ("meta_{0}_{1}" -f ($slotName -replace '[^A-Za-z0-9]+','_'), $orientation)
+            $metaStart = Start-TimingStage $row.timings $metaTimingName
+            try {
+                return Extract-Meta $Adb $serial $slugPart $orientation $evidenceDir $densityMatch
+            }
+            finally {
+                Stop-TimingStage $row.timings $metaTimingName $metaStart
+            }
+        }
+
         $unsupportedCaptures = @($row.unsupportedCaptures)
         $portraitSupported = -not ($unsupportedCaptures -contains 'portraitBasic' -or $unsupportedCaptures -contains 'portraitSci')
         $landscapeSupported = -not ($unsupportedCaptures -contains 'landscapeBasic' -or $unsupportedCaptures -contains 'landscapeSci')
@@ -855,37 +1278,37 @@ foreach ($entry in $manifest) {
             Write-Host '    capturing portrait (Basic)...'
             Force-Rotation $Adb $serial 0
             Start-Sleep -Seconds 3
-            & $invokeCapture $DeployScript $labelBasic
+            & $invokeCapture $DeployScript $labelBasic 'portrait'
             $hit = & $findCapture $labelBasic 'portrait'
             if ($hit) { $row.portraitBasic = $hit.FullName }
-            try { $row.portraitBasicMeta = Extract-Meta $Adb $serial "$slugKebab-basic" 'portrait' $evidenceDir $densityMatch } catch { Write-Host "    portrait-basic meta extract warning: $_" }
+            try { $row.portraitBasicMeta = & $invokeMeta 'portraitBasic' "$slugKebab-basic" 'portrait' } catch { Write-Host "    portrait-basic meta extract warning: $_" }
 
             Write-Host '    toggling SCI on...'
             if (-not (Tap-SciToggle $Adb $serial)) { Write-Host "    WARNING: SCI toggle button not found in portrait" }
             Start-Sleep -Seconds 2
             Write-Host '    capturing portrait (SCI+)...'
-            & $invokeCapture $DeployScript $labelSci
+            & $invokeCapture $DeployScript $labelSci 'portrait'
             $hit = & $findCapture $labelSci 'portrait'
             if ($hit) { $row.portraitSci = $hit.FullName }
-            try { $row.portraitSciMeta = Extract-Meta $Adb $serial "$slugKebab-sci" 'portrait' $evidenceDir $densityMatch } catch { Write-Host "    portrait-sci meta extract warning: $_" }
+            try { $row.portraitSciMeta = & $invokeMeta 'portraitSci' "$slugKebab-sci" 'portrait' } catch { Write-Host "    portrait-sci meta extract warning: $_" }
 
             if ($landscapeSupported) {
                 Write-Host '    capturing landscape (SCI+)...'
                 Force-Rotation $Adb $serial 1
                 Start-Sleep -Seconds 4
-                & $invokeCapture $DeployScript $labelSci
+                & $invokeCapture $DeployScript $labelSci 'landscape'
                 $hit = & $findCapture $labelSci 'landscape'
                 if ($hit) { $row.landscapeSci = $hit.FullName }
-                try { $row.landscapeSciMeta = Extract-Meta $Adb $serial "$slugKebab-sci" 'landscape' $evidenceDir $densityMatch } catch { Write-Host "    landscape-sci meta extract warning: $_" }
+                try { $row.landscapeSciMeta = & $invokeMeta 'landscapeSci' "$slugKebab-sci" 'landscape' } catch { Write-Host "    landscape-sci meta extract warning: $_" }
 
                 Write-Host '    toggling SCI off...'
                 if (-not (Tap-SciToggle $Adb $serial)) { Write-Host "    WARNING: SCI toggle button not found in landscape" }
                 Start-Sleep -Seconds 2
                 Write-Host '    capturing landscape (Basic)...'
-                & $invokeCapture $DeployScript $labelBasic
+                & $invokeCapture $DeployScript $labelBasic 'landscape'
                 $hit = & $findCapture $labelBasic 'landscape'
                 if ($hit) { $row.landscapeBasic = $hit.FullName }
-                try { $row.landscapeBasicMeta = Extract-Meta $Adb $serial "$slugKebab-basic" 'landscape' $evidenceDir $densityMatch } catch { Write-Host "    landscape-basic meta extract warning: $_" }
+                try { $row.landscapeBasicMeta = & $invokeMeta 'landscapeBasic' "$slugKebab-basic" 'landscape' } catch { Write-Host "    landscape-basic meta extract warning: $_" }
             } else {
                 Write-Host "    skipping landscape captures (unsupported_by_policy): $($unsupportedCaptures -join ',')"
             }
@@ -896,19 +1319,19 @@ foreach ($entry in $manifest) {
             Start-Sleep -Seconds 4
 
             Write-Host '    capturing landscape (Basic)...'
-            & $invokeCapture $DeployScript $labelBasic
+            & $invokeCapture $DeployScript $labelBasic 'landscape'
             $hit = & $findCapture $labelBasic 'landscape'
             if ($hit) { $row.landscapeBasic = $hit.FullName }
-            try { $row.landscapeBasicMeta = Extract-Meta $Adb $serial "$slugKebab-basic" 'landscape' $evidenceDir $densityMatch } catch { Write-Host "    landscape-basic meta extract warning: $_" }
+            try { $row.landscapeBasicMeta = & $invokeMeta 'landscapeBasic' "$slugKebab-basic" 'landscape' } catch { Write-Host "    landscape-basic meta extract warning: $_" }
 
             Write-Host '    toggling SCI on...'
             if (-not (Tap-SciToggle $Adb $serial)) { Write-Host "    WARNING: SCI toggle button not found in landscape" }
             Start-Sleep -Seconds 2
             Write-Host '    capturing landscape (SCI+)...'
-            & $invokeCapture $DeployScript $labelSci
+            & $invokeCapture $DeployScript $labelSci 'landscape'
             $hit = & $findCapture $labelSci 'landscape'
             if ($hit) { $row.landscapeSci = $hit.FullName }
-            try { $row.landscapeSciMeta = Extract-Meta $Adb $serial "$slugKebab-sci" 'landscape' $evidenceDir $densityMatch } catch { Write-Host "    landscape-sci meta extract warning: $_" }
+            try { $row.landscapeSciMeta = & $invokeMeta 'landscapeSci' "$slugKebab-sci" 'landscape' } catch { Write-Host "    landscape-sci meta extract warning: $_" }
         }
 
         # Restore portrait + auto rotation for next AVD cleanliness.
@@ -930,25 +1353,36 @@ foreach ($entry in $manifest) {
             Write-Host ("    uiautomator dump calls this AVD: {0}" -f $row.dumpCalls)
         }
         if ($serial) { Reset-UiDumpCache $serial }
-        # Kill emulator before next: try graceful adb emu kill, then process kill, then any stray emulator.exe.
-        Write-Host '    killing emulator...'
-        try {
-            $devLines = @((& $Adb devices) | Where-Object { $_ -match '^emulator-\d+\s+device' })
-            foreach ($line in $devLines) {
-                $s = ($line -split '\s+')[0]
-                & $Adb -s $s emu kill 2>$null | Out-Null
+        if ($FastMatrix -and $singleSlugFastMatrix -and $serial -and $row.status -eq 'ok') {
+            Write-Host '    FastMatrix: keeping emulator alive for next same-slug run'
+            $row.keptAlive = $true
+            $row.timings['killSkipped'] = $true
+        } else {
+            # Kill emulator before next: try graceful adb emu kill, then process kill, then matrix-owned raw qemu cleanup.
+            Write-Host '    killing emulator...'
+            $killStart = Start-TimingStage $row.timings 'kill'
+            try {
+                $devRows = @((Get-AdbDeviceRows $Adb 8).rows | Where-Object { $_.state -in @('device', 'offline') })
+                foreach ($device in $devRows) {
+                    & $Adb -s $($device.serial) emu kill 2>$null | Out-Null
+                }
+            } catch {}
+            Start-Sleep -Seconds 2
+            if ($emuProc -and -not $emuProc.HasExited) {
+                try { $emuProc.Kill() } catch {}
             }
-        } catch {}
-        Start-Sleep -Seconds 2
-        if ($emuProc -and -not $emuProc.HasExited) {
-            try { $emuProc.Kill() } catch {}
+            Stop-MatrixOwnedEmulatorProcesses "finally-$slug" | Out-Null
+            Start-Sleep -Seconds 3
+            Stop-TimingStage $row.timings 'kill' $killStart
         }
-        # Last resort: any stray emulator.exe process still around (e.g., from boot timeout).
-        Get-Process -Name 'emulator','qemu-system-x86_64' -ErrorAction SilentlyContinue | ForEach-Object {
-            try { $_.Kill() } catch {}
-        }
-        Start-Sleep -Seconds 5
         $row.totalSeconds = [math]::Round(((Get-Date) - $modelStart).TotalSeconds, 1)
+        if ($row.totalSeconds -ge 1800) {
+            $row.notes = @($row.notes + "timing_sla_failed: model took $($row.totalSeconds)s (>= 1800s)")
+        } elseif ($row.totalSeconds -ge 1200) {
+            $row.notes = @($row.notes + "timing_warn_20min: model took $($row.totalSeconds)s")
+        } elseif ($row.totalSeconds -ge 600) {
+            $row.notes = @($row.notes + "timing_warn_10min: model took $($row.totalSeconds)s")
+        }
         $results.Add([pscustomobject]$row)
         Write-Host "    done in $($row.totalSeconds)s (status=$($row.status))"
         Write-Host ''
@@ -989,6 +1423,10 @@ foreach ($r in $results) { $mergedResults.Add($r) }
 
 $runlog = [ordered]@{
     apk         = $Apk
+    apkHash     = $ApkHash
+    matrixMode  = if ($FastMatrix) { 'FastMatrix' } else { 'ColdMatrix' }
+    seedDisplayValue = $SeedDisplayValue
+    seedDisplayFormatted = (Format-SeedDisplayValue $SeedDisplayValue)
     runStart    = $runStart.ToString('o')
     runEnd      = $runEnd.ToString('o')
     totalMinutes = $totalMin
@@ -1049,6 +1487,13 @@ function New-MatrixReport {
         $lines.Add("**숫자 분석:** [android-device-matrix-analysis.md](android-device-matrix-analysis.md)")
     }
     if ($RunLog.apk) { $lines.Add("**APK:** ``$($RunLog.apk)``") }
+    if ($RunLog.seedDisplayFormatted) {
+        $lines.Add("**LCD seed:** ``$($RunLog.seedDisplayFormatted)``")
+    } elseif ($RunLog.seedDisplayValue) {
+        $lines.Add("**LCD seed:** ``$($RunLog.seedDisplayValue)``")
+    } else {
+        $lines.Add("**LCD seed:** 비활성화")
+    }
     if ($RunLog.totalMinutes) { $lines.Add("**전체 실행:** $($RunLog.totalMinutes)분") }
     $lines.Add('')
 
@@ -1058,6 +1503,9 @@ function New-MatrixReport {
     $missingCount = 0
     $unsupportedCount = 0
     $highDumpCount = 0
+    $slow10Count = 0
+    $slow20Count = 0
+    $slow30Count = 0
     $models = @($RunLog.results)
 
     $lines.Add('## 모델별 판정')
@@ -1086,6 +1534,9 @@ function New-MatrixReport {
             $dumpNote = "$($r.dumpCalls)"
         }
         if ($null -ne $r.dumpCalls -and $r.dumpCalls -gt 7) { $highDumpCount++ }
+        if ($null -ne $r.totalSeconds -and $r.totalSeconds -ge 600) { $slow10Count++ }
+        if ($null -ne $r.totalSeconds -and $r.totalSeconds -ge 1200) { $slow20Count++ }
+        if ($null -ne $r.totalSeconds -and $r.totalSeconds -ge 1800) { $slow30Count++ }
         $lines.Add("| $($r.slug) | $($r.status) | $(& $emojiFor $pB) | $(& $emojiFor $pS) | $(& $emojiFor $lB) | $(& $emojiFor $lS) | $($r.bootSeconds) | $($r.captureSeconds) | $dumpNote |")
     }
 
@@ -1098,7 +1549,25 @@ function New-MatrixReport {
     $lines.Add("- 정책상 미지원 캡처: $unsupportedCount")
     $lines.Add("- 실패 모델 행: $failCount")
     $lines.Add("- uiautomator dump 7회 초과 모델(SSOT 10.1 목표): $highDumpCount")
+    $lines.Add("- 10분 초과 모델: $slow10Count")
+    $lines.Add("- 20분 초과 모델: $slow20Count")
+    $lines.Add("- 30분 초과 모델(SLA 실패): $slow30Count")
     $lines.Add('')
+
+    $slowRows = @($models | Where-Object { $null -ne $_.totalSeconds -and $_.totalSeconds -ge 600 } | Sort-Object totalSeconds -Descending)
+    if ($slowRows.Count -gt 0) {
+        $lines.Add('## 시간 경고 모델')
+        $lines.Add('')
+        $lines.Add('| 슬러그 | 총 초 | boot | install | launch | capture | dump | notes |')
+        $lines.Add('|---|---:|---:|---:|---:|---:|---:|---|')
+        foreach ($r in $slowRows) {
+            $installSec = if ($r.timings) { $r.timings.installSeconds } else { $null }
+            $launchSec = if ($r.timings) { $r.timings.launchSeconds } else { $null }
+            $notes = if ($r.notes) { (@($r.notes) -join '<br>') } else { '' }
+            $lines.Add("| $($r.slug) | $($r.totalSeconds) | $($r.bootSeconds) | $installSec | $launchSec | $($r.captureSeconds) | $($r.dumpCalls) | $notes |")
+        }
+        $lines.Add('')
+    }
 
     $failedSlugs = @($models | Where-Object { $_.status -eq 'failed' } | ForEach-Object { $_.slug })
     if ($failedSlugs.Count -gt 0) {
@@ -1113,6 +1582,8 @@ function New-MatrixReport {
     $lines.Add('## 참고')
     $lines.Add('')
     $lines.Add('- 이 리포트는 `Capture-AndroidDeviceMatrix.ps1`가 자동 생성한다(SSOT 9.8).')
+    $lines.Add('- 기본 매트릭스 캡처는 LCD 결과에 `1,234,567,890`을 표시해 콤마와 긴 결과 텍스트 여백을 검증한다. 필요할 때만 `-SeedDisplayValue ''''`로 비활성화한다.')
+    $lines.Add('- 한 모델이 30분 이상 걸리면 정상 완료로만 보고하지 않고 `timings`와 `notes[]`로 병목을 확인한다. 전체 매트릭스 목표 시간은 30~50분대다.')
     $lines.Add('- `android-device-matrix-analysis.md`의 숫자 게이트는 심각도 하한이다. FAIL/WARN은 이후 시각 검토에서 OK로 낮춰 말하면 안 된다.')
     $lines.Add('- 시각 검증은 숫자 게이트를 대체하지 않고, 그 위에 설명과 우선순위를 덧붙인다.')
     $lines.Add('- 모델별 참고 사항은 `android-device-matrix-runlog.json`의 `notes[]` 필드를 본다.')

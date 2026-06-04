@@ -28,7 +28,7 @@
 - S22 기준 비율 적용을 세로 toolbar에만 넣으면 lowend landscape에서 `SCI` 행이 숫자키 대비 과대해질 수 있다. 가로모드의 `DisplayPanel` 높이, `SCI/DEG/HIST/MEMO/SET` toolbar 행 높이, 관련 font도 S22 기준값을 `ScaleY`로 적용해야 baseline 대비 세로 비율이 유지된다.
 - 버튼 하단 기준은 shadow가 아니라 버튼 본체다. 다만 landscape grid row span이나 explicit gap row 구조를 바꾼 뒤 기존 shadow 보정용 음수 bottom margin을 그대로 두면 버튼 본체가 프레임에 잘릴 수 있으므로, 음수 margin은 재검증 없이 유지하지 말고 실제 캡처에서 0행 버튼 본체 하단을 확인한다.
 - `MainPage.xaml.cs`에서 모드별 `RowDefinition.Height`를 직접 제어할 때는 `OnSizeAllocated`만 믿으면 안 된다. `SCI`/Basic 토글처럼 viewport 크기가 그대로인 상태에서 `IsPortraitScientificMode`가 바뀌면 row height가 stale 상태로 남아 패널이 겹칠 수 있으므로, 관련 `PropertyChanged`에서도 `ApplyCalculatorContentRows()`를 호출해야 한다.
-- 수직 간격 용어: `A`는 프레임 상단↔LCD, `LCD` 하단↔첫 `SCI`/toolbar/button 행, 마지막 버튼 본체↔프레임 하단을 의미한다. `C`는 버튼 행 사이 간격으로만 본다. shadow는 간격 판정에서 제외한다.
+- 수직 간격 용어: `A`는 프레임 상단↔LCD, 마지막 버튼 본체↔프레임 하단의 프레임 여백을 의미한다. `LCD` 하단↔첫 `SCI`/toolbar/button 행은 버튼 행 사이와 같은 `C` 계열로 본다. shadow는 간격 판정에서 제외한다.
 - 계산기 버튼 행 높이 정책: 세로/가로, Basic/SCI 모드 모두에서 버튼 행 높이는 모드 안에서 동일해야 한다. SCI 모드라고 scientific 행, toolbar 행, keypad 행 높이를 따로 두지 않는다. 예외는 `=`처럼 명시적으로 여러 행을 span하는 버튼뿐이며, 간격은 모든 버튼 행 사이에서 동일한 `C`를 유지한다.
 - 실기기 baseline 갱신 캡처는 전화/알림/시스템 팝업 오염 여부를 주요 PNG로 반드시 눈검사한다. 개인정보가 들어간 중간 산출물을 만들었으면 최종 baseline 재캡처 후 해당 임시 evidence/backup만 안전 범위 확인 후 삭제하고, 원본 baseline 백업은 보존한다.
 - 회전 관련 레이아웃 수정은 첫 세로 화면만 보지 말고 반드시 `portrait → landscape → portrait` 복귀 캡처를 확인한다. MAUI에서 회전 직후 `Height`가 중간값인 상태로 row를 계산하면 버튼 행이 얇게 찌그러지는 stale layout 회귀가 생길 수 있다.
@@ -37,10 +37,14 @@
 - `adb -e`는 이 프로젝트에서 금지다. 매트릭스/visible 루프 중 두 개 이상의 에뮬레이터가 동시에 떠 있으면 `adb.exe: more than one emulator`가 반복되므로, 모든 ADB 호출은 `-s <serial>` 또는 스크립트의 `-DeviceSerial`로 대상 serial을 명시해야 한다. 자동 캡처/매트릭스는 시작 전 기존 emulator serial을 정리하고, 단일 visible 작업은 stale `DeviceMatrix_*` AVD를 자동 종료한 뒤에도 일반 emulator가 2대 이상이면 serial을 명시한다.
 - portrait 버튼 행 계산은 `CalculatorContent.Height` 같은 자기 자신 row 합계에 의존하면 안 된다. 초기 Basic 화면에서 줄어든 row 합계를 다시 기준으로 삼아 버튼 본체가 4~16dp로 붕괴할 수 있으므로, 부모 host 가용 높이를 기준으로 계산하고 20dp 미만 키 높이는 레이아웃 붕괴로 FAIL 처리한다.
 - Android 전체 사이즈 정책에서 영역/좌표/간격은 S22 기준 `scaleX`/`scaleY`를 따르되, 계산기 외곽/LCD/버튼 테두리, divider 선 굵기, corner radius, shadow offset/radius는 고정값이 아니라 `scaleUniform = min(scaleX, scaleY)`로 등방 스케일한다. `scaleX`와 `scaleY`를 따로 적용해 가로/세로 stroke/radius/shadow가 달라지면 실패다.
-- 폰트 크기는 고정값으로 두면 안 된다. LCD 창/버튼/toolbar 컨트롤이 S22 기준보다 줄거나 커지면 해당 컨트롤의 스케일된 높이 비율에 맞춰 폰트 크기도 비례 증감해야 한다. 글자 glyph 자체를 가로로 찌그러뜨리는 것은 여전히 금지다.
+- 폰트 크기는 고정값으로 두면 안 된다. LCD 창/버튼/toolbar 컨트롤이 S22 기준보다 줄거나 커지면 해당 컨트롤의 스케일된 높이 비율에 맞춰 폰트 크기도 비례 증감해야 한다. 글자 glyph 자체를 가로로 찌그러뜨리는 것은 여전히 금지다. `Lcd_Result` 결과 폰트는 상하폭/결과 영역 높이가 좁아질 때만 줄이고, 좌우 폭 부족만으로는 줄이지 않는다.
 - Android 매트릭스 `Overall: PASS`를 최종 승인으로 보고하지 않는다. 자동 게이트는 버튼 라벨 clipping을 놓칠 수 있으므로, 최종 보고 전 원본 PNG에서 high-risk 버킷(`lowend_compact`, `galaxy_s22_ultra_user`, `zfold7_outer_narrow`, `zfold7_inner_split`, `tab_s9_tablet`)을 직접 열어 버튼 본체 안에 모든 라벨이 들어오는지 확인한다. `device-zfold7-inner-split-basic-180125-current.png`처럼 버튼 텍스트가 잘리면 숫자 게이트가 PASS여도 FAIL이다.
+- LCD 내부 비율 게이트인 `miniHistoryHeightOverLcdHeight` / `lcdResultTopOverLcdHeight` WARN/FAIL은 숫자만 보고하지 않는다. current 값이 baseline보다 낮으면 결과 폰트/미니히스토리 row scale이 작아 보이거나 `LcdDivider` 가로바가 위로 올라간 시각 증상일 수 있으므로, 원본 PNG에서 보이는 증상을 함께 검수/보고한다.
 - Android evidence 폴더의 PNG는 최종 세트만 남긴다. 매트릭스 재시도 후 최종 보고 전에는 최신 `android-device-matrix-runlog.json`의 `portraitBasic`/`portraitSci`/`landscapeBasic`/`landscapeSci`에 기록된 PNG만 보존하고, 같은 날짜 폴더의 이전 PNG는 삭제한다. meta/json/xml/report는 기본 보존한다.
+- Android 매트릭스 캡처 후에는 `android-device-matrix-report.md`뿐 아니라 `fail-list-YYYY-MM-DD.md`도 항상 만든다. 형식은 `docs/quality/ui-evidence/2026-06-02/fail-list-2026-06-02.md` 기준이며, 최종 게이트 집계, FAIL 클러스터별 PNG/현상 표, 클러스터 요약, 신규/기존 회귀 구분, evidence 절대경로를 포함한다. FAIL이 0건이어도 `FAIL 캡처 없음` 리포트를 남긴다.
 - LCD 결과 글자가 잘려 보이는데 보이는 LCD glass 하단에는 여유가 있는 경우, 먼저 PNG와 uidump로 `Lcd_Result` bounds와 ink bounds를 비교한다. `Analyze-AndroidDeviceMatrix.ps1`의 `lcd` pad는 visible LCD 전체가 아니라 `Lcd_Result` bounds 기준이므로, 폰트 축소/글자 이동/LCD 창 크기 변경 전에 `LcdContent`/glass 내부 padding이 라벨 bounds를 불필요하게 짧게 만들었는지 확인한다.
+- Android 매트릭스가 AVD 전환에서 오래 멈추면 앱/UI 문제로 추정하지 말고 먼저 `DeviceMatrix_*` raw `qemu-system-x86_64-headless.exe` 잔류, `adb devices` timeout/offline transport, AVD userdata storage full을 분리한다. `INSTALL_FAILED_INSUFFICIENT_STORAGE`는 해당 slug의 `userdata-qemu.img.qcow2`만 확인/정리하고 subset 재시도한다.
+- `-FastMatrix`는 개발 루프용 빠른 매트릭스다. 캡처 수를 줄이지 않고 지원 기기별 4상태 캡처와 현재 Debug x64 APK 설치를 유지한다(`installSkipped=false`). 속도 개선은 같은 slug AVD 재사용/단일 slug keep-alive에서만 기대하고, full/multi-slug는 여러 AVD를 남기지 않는 순차 안전 모드가 기본이다. 최종 릴리즈 증거와 baseline 갱신은 cold matrix를 사용한다.
 
 ## 환경 / 도구 메모리
 

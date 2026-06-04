@@ -34,15 +34,18 @@ public sealed class MainPageXamlTests
         AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "WidthRequest", "-1");
         AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "HeightRequest", "{Binding LandscapeDisplayHeight}");
         AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "HorizontalOptions", "Fill");
+        AssertVisualStateSetter(document, "LcdLandscape", "DisplayGlass", "Padding", "10,4,10,1");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdContent", "RowDefinitions", "*,1,1.15*");
         AssertVisualStateSetter(document, "LcdLandscape", "ExpressionEntry", "Grid.Row", "0");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdDivider", "Grid.Row", "1");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Grid.Row", "2");
+        AssertVisualStateHasNoSetter(document, "LcdLandscape", "LcdResultLabel", "Grid.RowSpan");
         AssertVisualStateHasNoSetter(document, "LcdLandscape", "ExpressionEntry", "Entry.FontSize");
         AssertVisualStateSetter(document, "LcdLandscape", "ExpressionEntry", "Entry.Margin", "0,0,56,0");
         AssertVisualStateHasNoSetter(document, "LcdLandscape", "LcdResultLabel", "Label.FontSize");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.VerticalTextAlignment", "Start");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Padding", "0,6,8,0");
+        AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Margin", "0");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "TranslationY", "0");
         AssertVisualStateSetter(document, "LcdLandscape", "MiniHistoryGrid", "IsVisible", "False");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdStatusStrip", "RowDefinitions", "18");
@@ -53,7 +56,8 @@ public sealed class MainPageXamlTests
         AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "Grid.Row", "3");
         AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "Label.VerticalTextAlignment", "Start");
         AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "Label.Padding", "0,8,8,0");
-        AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "TranslationY", "0");
+        AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "Label.Margin", "0");
+        AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "TranslationY", "2");
         AssertVisualStateSetter(document, "ScientificLandscapeActive", "LandscapeBasicKeypadGrid", "RowSpacing", "0");
         AssertVisualStateSetter(document, "ScientificLandscapeActive", "LandscapeScientificKeypadGrid", "RowSpacing", "0");
         AssertVisualStateSetter(document, "ScientificLandscapeInactive", "LandscapeBasicKeypadGrid", "RowSpacing", "0");

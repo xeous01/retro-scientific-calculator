@@ -279,6 +279,21 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
+    public void LcdResultAndContentScaleFollowVerticalHeightNotNarrowWidth()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.SetViewportSize(widthDp: 360, heightDp: 900);
+        viewModel.PressKeyCommand.Execute("9");
+
+        var expectedScaleY = 900.0 / S22UltraBaseline.PortraitViewportHeightDp;
+        Assert.True(viewModel.ScaleUniform < viewModel.Scale.ScaleY);
+        Assert.Equal(expectedScaleY, viewModel.LcdContentScale, 6);
+        Assert.Equal(S22UltraSizing.LcdMiniHistoryFontSizeDp * expectedScaleY, viewModel.LcdMiniHistoryFontSize, 3);
+        Assert.Equal(34 * expectedScaleY, viewModel.DisplayFontSize, 3);
+    }
+
+    [Fact]
     public void BaselineRedesign_CompactsAAndLandscapeGaps()
     {
         Assert.Equal(6.0, S22UltraSizing.InnerShellPaddingDp);

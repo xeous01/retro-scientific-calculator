@@ -157,6 +157,50 @@ public sealed class AgentLoopScriptTests
     }
 
     [Fact]
+    public void MatrixCaptureDefaultsToCommaStressDisplayAndGeneratesUpscalePairs()
+    {
+        var captureScript = File.ReadAllText(FindRepoFile("scripts/agent-loop/Capture-AndroidDeviceMatrix.ps1"));
+        var analysisScript = File.ReadAllText(FindRepoFile("scripts/agent-loop/Analyze-AndroidDeviceMatrix.ps1"));
+
+        Assert.Contains("[string]$SeedDisplayValue = '1234567890'", captureScript, StringComparison.Ordinal);
+        Assert.Contains("[switch]$FastMatrix", captureScript, StringComparison.Ordinal);
+        Assert.Contains("matrixMode  = if ($FastMatrix) { 'FastMatrix' } else { 'ColdMatrix' }", captureScript, StringComparison.Ordinal);
+        Assert.Contains("apkHash", captureScript, StringComparison.Ordinal);
+        Assert.Contains("installSkipped = $false", captureScript, StringComparison.Ordinal);
+        Assert.Contains("Find-RunningAvdSerial", captureScript, StringComparison.Ordinal);
+        Assert.Contains("fast_matrix_multi_slug_keepalive_disabled", captureScript, StringComparison.Ordinal);
+        Assert.Contains("FastMatrix: keeping emulator alive for next same-slug run", captureScript, StringComparison.Ordinal);
+        Assert.Contains("Format-SeedDisplayValue", captureScript, StringComparison.Ordinal);
+        Assert.Contains("Set-SeedDisplayValue", captureScript, StringComparison.Ordinal);
+        Assert.Contains("Get-ClickableCentersByResourceSuffix", captureScript, StringComparison.Ordinal);
+        Assert.Contains("Key_Clear_Landscape", captureScript, StringComparison.Ordinal);
+        Assert.Contains("${key}_Landscape", captureScript, StringComparison.Ordinal);
+        Assert.Contains("$targetDigits = ($seedValue -replace '[^\\d]', '')", captureScript, StringComparison.Ordinal);
+        Assert.Contains("seedDisplayFormatted", captureScript, StringComparison.Ordinal);
+        Assert.Contains("LCD 결과에 `1,234,567,890`", captureScript, StringComparison.Ordinal);
+        Assert.Contains("Start-TimingStage", captureScript, StringComparison.Ordinal);
+        Assert.Contains("surfaceFlingerReady", captureScript, StringComparison.Ordinal);
+        Assert.Contains("capture_", captureScript, StringComparison.Ordinal);
+        Assert.Contains("Invoke-ProcessLinesWithTimeout", captureScript, StringComparison.Ordinal);
+        Assert.Contains("Invoke-AdbLinesWithTimeout", captureScript, StringComparison.Ordinal);
+        Assert.Contains("Get-AdbDeviceRows", captureScript, StringComparison.Ordinal);
+        Assert.Contains("Get-MatrixOwnedEmulatorProcesses", captureScript, StringComparison.Ordinal);
+        Assert.Contains("Stop-MatrixOwnedEmulatorProcesses", captureScript, StringComparison.Ordinal);
+        Assert.Contains("bootHeartbeats", captureScript, StringComparison.Ordinal);
+        Assert.Contains("bootRecoveryActions", captureScript, StringComparison.Ordinal);
+        Assert.Contains("adb_devices_timeout", captureScript, StringComparison.Ordinal);
+        Assert.Contains("offline_transport_seen", captureScript, StringComparison.Ordinal);
+        Assert.Contains("raw_process_cleanup_before_boot", captureScript, StringComparison.Ordinal);
+        Assert.Contains("'emu', 'avd', 'name'", captureScript, StringComparison.Ordinal);
+        Assert.Contains("timing_sla_failed", captureScript, StringComparison.Ordinal);
+        Assert.Contains("30분 초과 모델", captureScript, StringComparison.Ordinal);
+
+        Assert.Contains("Extract-CalcUpscalePair.ps1", analysisScript, StringComparison.Ordinal);
+        Assert.Contains("upscale-pairs 자동 생성", analysisScript, StringComparison.Ordinal);
+        Assert.Contains("-BaselineRatiosPath", captureScript, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void ProjectRulesProtectS22BaselineButRequireCurrentComparisonCaptures()
     {
         var agents = File.ReadAllText(FindRepoFile("AGENTS.md"));

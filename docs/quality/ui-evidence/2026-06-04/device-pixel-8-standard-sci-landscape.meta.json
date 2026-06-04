@@ -1,0 +1,26 @@
+{
+  "slug": "pixel-8-standard-sci",
+  "orientation": "landscape",
+  "density": 420,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 249,
+    "Top": 255,
+    "Right": 2165,
+    "Bottom": 347,
+    "Width": 1916,
+    "Height": 92
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 1984,
+    "Top": 918,
+    "Right": 2232,
+    "Bottom": 1023,
+    "Width": 248,
+    "Height": 105
+  },
+  "keyEqualsBottomPx": 1023
+}

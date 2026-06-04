@@ -45,9 +45,10 @@ public sealed class DisplayFormatterSanityTests
     }
 
     [Fact]
-    public void GetResultFontSize_ShrinksLongValues()
+    public void GetResultFontSize_KeepsPortraitSizeForLongValues()
     {
-        Assert.True(formatter.GetResultFontSize("123456789012345678901") < formatter.GetResultFontSize("12345678"));
+        Assert.Equal(formatter.GetResultFontSize("12345678"), formatter.GetResultFontSize("123456789012345678901"));
+        Assert.Equal(34, formatter.GetResultFontSize("1,234,567,890"));
     }
 
     [Fact]

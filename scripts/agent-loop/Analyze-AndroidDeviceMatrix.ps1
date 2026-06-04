@@ -217,18 +217,17 @@ function Test-GapLayout([xml]$Xml, [object]$ResultBounds, [object[]]$Controls, [
     if (-not $lcdOuter) {
         $verdicts.Add('WARN')
         $issues.Add('LCD 외곽 패널 bounds를 찾지 못해 LCD→첫 버튼 gap을 판정하지 못했습니다.')
-    } elseif ($null -ne $topAGapPx -and $null -ne $bottomAGapPx) {
-        $referenceAGapPx = Get-MedianNumber @([double]$topAGapPx, [double]$bottomAGapPx)
-        $delta = [math]::Abs($lcdToFirstGapPx - $referenceAGapPx)
+    } elseif ($null -ne $representativeRowGapPx) {
+        $delta = [math]::Abs($lcdToFirstGapPx - $representativeRowGapPx)
         $deltaDp = Convert-PxToDp $delta $Density
-        $tolerancePx = [math]::Max(4.0, $referenceAGapPx * 0.35)
+        $tolerancePx = [math]::Max(4.0, $representativeRowGapPx * 0.35)
         if ($delta -gt $tolerancePx) {
             $verdicts.Add('WARN')
-            $issues.Add("LCD 외곽→첫 버튼 행 gap이 A gap과 다릅니다: LCD-A=$(Convert-PxToDp $lcdToFirstGapPx $Density)dp, A=$(Convert-PxToDp $referenceAGapPx $Density)dp, 차이=${deltaDp}dp.")
+            $issues.Add("LCD 외곽→첫 버튼 행 gap이 C gap과 다릅니다: LCD-C=$(Convert-PxToDp $lcdToFirstGapPx $Density)dp, C=$(Convert-PxToDp $representativeRowGapPx $Density)dp, 차이=${deltaDp}dp.")
         }
     } else {
         $verdicts.Add('WARN')
-        $issues.Add('프레임 A bounds를 찾지 못해 LCD→첫 버튼 A gap을 판정하지 못했습니다.')
+        $issues.Add('버튼 C gap을 찾지 못해 LCD→첫 버튼 C gap을 판정하지 못했습니다.')
     }
     if ($frame -and $null -ne $topAGapPx -and $null -ne $bottomAGapPx) {
         $deltaA = [math]::Abs($topAGapPx - $bottomAGapPx)
@@ -519,6 +518,10 @@ function ConvertTo-RatioMetrics([object]$Metrics, [int]$Density) {
         # resultBounds/miniHistoryBounds/lcdOuterBounds 픽셀 좌표만 사용. 누락 시 null → baseline 비교에서 자동 skip.
         lcdResultTopOverLcdHeight = if ($null -ne $Metrics.resultBounds -and $null -ne $lcd -and [double]$lcd.Height -gt 0) { [math]::Round(([double]$Metrics.resultBounds.Top - [double]$lcd.Top) / [double]$lcd.Height, 5) } else { $null }
         miniHistoryHeightOverLcdHeight = if ($null -ne $Metrics.miniHistoryBounds -and $null -ne $lcd -and [double]$lcd.Height -gt 0) { [math]::Round([double]$Metrics.miniHistoryBounds.Height / [double]$lcd.Height, 5) } else { $null }
+        # 결과 폰트 시각 크기 게이트. Result label bounds 안에서 실제 digit ink가 차지하는 높이.
+        # 좌우 폭 때문에 폰트를 줄이지 않는 정책을 지키면서도, S22 baseline보다 과소/과대하게
+        # 보이는 결과 폰트를 자동 리포트가 놓치지 않게 한다.
+        lcdInkHeightRatio = if ($null -ne $Metrics.lcdInkHeightRatio) { [math]::Round([double]$Metrics.lcdInkHeightRatio, 5) } else { $null }
         # frame band 등방(가로=세로) 게이트: 외곽 프레임→LCD 외곽 사이 좌측 inset / 상단 inset ≈ 1.0.
         # frame band를 stroke처럼 scaleUniform 등방 스케일하면 가로 inset = 세로 inset이라 1.0 유지.
         # scaleX/scaleY로 따로 스케일(비등방)하면 비정사각 기기에서 1.0에서 벗어나 FAIL. (정책: inset은 등방.)
@@ -541,6 +544,29 @@ function Get-RatioKeys([object]$Container) {
     if ($null -eq $Container) { return @() }
     if ($Container -is [System.Collections.IDictionary]) { return @($Container.Keys) }
     return @($Container.PSObject.Properties.Name)
+}
+
+function Format-RatioIssue([string]$Key, [double]$DeviationPct, [double]$Baseline, [double]$Current, [string]$Verdict) {
+    $baseMessage = "$Key 편차 ${DeviationPct}% (baseline=$Baseline, current=$Current) — $Verdict."
+    if ($Key -eq 'miniHistoryHeightOverLcdHeight') {
+        if ($Current -lt $Baseline) {
+            return "$baseMessage 미니히스토리 영역이 S22 baseline보다 LCD 높이 대비 작습니다. 결과 폰트/미니히스토리 row scale이 작게 보이는지 원본 PNG로 확인해야 합니다."
+        }
+        return "$baseMessage 미니히스토리 영역이 S22 baseline보다 LCD 높이 대비 큽니다. LCD 내부 content scale과 row 높이를 원본 PNG로 확인해야 합니다."
+    }
+    if ($Key -eq 'lcdResultTopOverLcdHeight') {
+        if ($Current -lt $Baseline) {
+            return "$baseMessage 결과 영역 시작점이 S22 baseline보다 LCD 위쪽에 있습니다. divider 가로바와 결과 텍스트 블록이 위로 올라가 보이는지 원본 PNG로 확인해야 합니다."
+        }
+        return "$baseMessage 결과 영역 시작점이 S22 baseline보다 LCD 아래쪽에 있습니다. divider 가로바와 결과 텍스트 블록이 아래로 밀려 보이는지 원본 PNG로 확인해야 합니다."
+    }
+    if ($Key -eq 'lcdInkHeightRatio') {
+        if ($Current -lt $Baseline) {
+            return "$baseMessage 결과 digit 잉크 높이가 S22 baseline보다 작습니다. 결과 폰트가 작게 보이는지 원본 PNG로 확인해야 합니다."
+        }
+        return "$baseMessage 결과 digit 잉크 높이가 S22 baseline보다 큽니다. 결과 폰트가 과대하거나 가로 말줄임이 과하게 보이는지 원본 PNG로 확인해야 합니다."
+    }
+    return $baseMessage
 }
 
 function Compare-RatiosToBaseline([object]$CurrentRatios, [object]$BaselineRatios, [double]$WarnPct = 3.0, [double]$FailPct = 7.0, [object]$CurrentMetrics = $null, [double]$GapAbsToleranceDp = 0.6, [double]$AGapAbsToleranceDp = 1.2) {
@@ -605,9 +631,9 @@ function Compare-RatiosToBaseline([object]$CurrentRatios, [object]$BaselineRatio
             verdict   = $itemVerdict
         })
         if ($itemVerdict -eq 'FAIL') {
-            [void]$issueList.Add("$key 편차 ${deviationPct}% (baseline=$baseDouble, current=$currDouble) — FAIL.")
+            [void]$issueList.Add((Format-RatioIssue $key $deviationPct $baseDouble $currDouble 'FAIL'))
         } elseif ($itemVerdict -eq 'WARN') {
-            [void]$issueList.Add("$key 편차 ${deviationPct}% (baseline=$baseDouble, current=$currDouble) — WARN.")
+            [void]$issueList.Add((Format-RatioIssue $key $deviationPct $baseDouble $currDouble 'WARN'))
         }
     }
     $verdictArr = [string[]]@($verdictList.ToArray())

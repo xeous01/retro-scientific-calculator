@@ -6,11 +6,11 @@
   "welcomePresent": false,
   "resultBoundsPx": {
     "Left": 283,
-    "Top": 326,
+    "Top": 330,
     "Right": 2825,
-    "Bottom": 433,
+    "Bottom": 456,
     "Width": 2542,
-    "Height": 107
+    "Height": 126
   },
   "historyBtnBoundsPx": null,
   "key5BoundsPx": null,

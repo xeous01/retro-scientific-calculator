@@ -85,8 +85,10 @@ function Measure-BaselineSlot([string]$PngPath, [string]$XmlPath, [string]$Mode,
     $controls = Get-CalculatorControls $xml
     $button   = Test-ButtonLayout $buttons $Density
     $gap      = Test-GapLayout $xml $resultBounds $controls $Density
+    $lcd      = Test-LcdClipping $PngPath $resultBounds $Density
 
     return [ordered]@{
+        lcdInkHeightRatio         = $lcd.inkHeightRatio
         keyMinWidthDp             = $button.minWidthDp
         keyMinHeightDp            = $button.minHeightDp
         representativeRowGapDp    = $gap.metrics.representativeRowGapDp

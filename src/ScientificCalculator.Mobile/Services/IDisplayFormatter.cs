@@ -47,14 +47,7 @@ public sealed class DisplayFormatter : IDisplayFormatter
             return 22;
         }
 
-        return value.Length switch
-        {
-            <= 8 => 38,
-            <= 12 => 34,
-            <= 16 => 30,
-            <= 20 => 26,
-            _ => 22
-        };
+        return 34;
     }
 
     private static string FormatDecimalForDisplay(decimal number)

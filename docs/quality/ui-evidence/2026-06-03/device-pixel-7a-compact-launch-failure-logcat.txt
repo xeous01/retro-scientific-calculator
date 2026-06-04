@@ -1,0 +1,7 @@
+--------- beginning of main
+06-03 07:16:20.049  4849  4849 F monodroid: No assemblies found in '/data/user/0/com.seongji.retroscicalc/files/.__override__/x86_64' or '<unavailable>'. Assuming this is part of Fast Deployment. Exiting...
+06-03 07:16:20.049  4849  4849 F monodroid: ALL entries in APK named `lib/x86_64/` MUST be STORED. Gradle's minification may COMPRESS such entries.
+06-03 07:16:20.049  4849  4849 F monodroid: Abort at monodroid-glue.cc:740:3 ('MonoDomain *xamarin::android::internal::MonodroidRuntime::create_domain(JNIEnv *, jstring_array_wrapper &, bool, bool)')
+--------- beginning of system
+06-03 07:16:20.275   685   713 I ActivityManager: Process com.seongji.retroscicalc (pid 4849) has died: fg  TOP 
+06-03 07:16:20.276   685   713 W ActivityTaskManager: ProcessRecord{da424fd 4849:com.seongji.retroscicalc/u0a217} is removed with pending start ActivityRecord{172977601 u0 com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity t64}

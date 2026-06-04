@@ -287,6 +287,30 @@ pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1 -Slug
 
 각 AVD는 지원 정책을 먼저 적용한다. 일반 폰은 portrait/landscape Basic/SCI+를 캡처한다. `zflip6_cover_square`는 앱을 실행하지 않고 `unsupported_by_policy`로 남긴다. Fold outer/inner는 landscape를 캡처하지 않고 portrait Basic/SCI+만 검증한다. 예상 시간은 지원 대상 수와 skip 정책에 따라 달라진다.
 
+### 9.4.1 매트릭스 시간 SLA와 boot stall 처리
+
+- 전체 매트릭스 목표 시간은 30~50분이다. cold boot 기반 전체 매트릭스가 이를 넘으면 runlog의 단계별 timing(`boot`, `adbOnline`, `sysBootCompleted`, `surfaceFlingerReady`, `install`, `launch`, `capture_*`, `meta_*`, `kill`)으로 병목을 분리한다.
+- 단일 모델이 10분을 넘기면 `timing_warn_10min`, 20분을 넘기면 `timing_warn_20min`, 30분을 넘기면 `timing_sla_failed`로 기록한다. 30분 이상 걸린 모델은 정상 evidence로 묻지 말고 별도 병목으로 보고한다.
+- AVD boot/connect 단계가 10분 안에 `adbOnline`까지 가지 못하면 해당 모델을 `failed`로 기록하고 다음 모델로 넘어간다. 한 모델 boot stall이 전체 매트릭스를 30분 이상 잡아먹게 두면 안 된다.
+- `adb emu avd name` 같은 emulator-console 호출은 반드시 짧은 timeout으로 감싼다. 이 호출이 무기한 대기하면 runlog stage도 남지 않고 전체 매트릭스가 멈춘다.
+- 매트릭스 timeout이나 부모 프로세스 종료 후뿐 아니라 **각 row 시작 전에도** `DeviceMatrix_*` headless `emulator.exe`/`qemu-system-x86_64-headless.exe` raw process를 확인한다. 2026-06-04 검증에서 `adb emu kill` 뒤 다음 row 시작 시 이전 row의 `qemu-system-x86_64-headless.exe`가 2개씩 반복 잔류했고, 이를 정리하지 않으면 다음 boot/connect가 stale transport에 걸릴 수 있었다. 남아 있으면 해당 `DeviceMatrix_*` 프로세스만 종료하고, 일반 visible emulator는 임의로 죽이지 않는다.
+- boot/connect loop는 `adb devices` 자체도 timeout wrapper로 감싸고, runlog의 `bootHeartbeats[]`에 `adbDevicesTimedOut`, `adbRows.state(device/offline)`, `matrixProcessCount`, `reason`을 남긴다. `offline` transport가 반복되면 `adb reconnect offline`을 1회 수행하고, 그래도 `adbOnline`에 도달하지 못하면 raw process inventory를 남긴 뒤 해당 row를 실패 처리한다.
+- `INSTALL_FAILED_INSUFFICIENT_STORAGE`는 boot/connect 문제가 아니라 AVD userdata 상태 문제다. 이 경우 해당 AVD의 `userdata-qemu.img.qcow2` 크기와 data partition 상태를 확인하고, storage full이 확정된 slug만 userdata overlay를 삭제한 뒤 `-Slugs <slug>`로 재시도한다. storage full이 아닌 AVD를 습관적으로 wipe하지 않는다.
+
+### 9.4.2 FastMatrix 개발 루프
+
+`-FastMatrix`는 캡처 수를 줄이는 옵션이 아니다. 모든 지원 기기는 기존과 같이 `portraitBasic`, `portraitSci`, `landscapeBasic`, `landscapeSci` 4상태를 캡처한다. Fold처럼 landscape가 정책상 미지원인 기기만 기존처럼 `unsupported_by_policy`로 skip한다.
+
+```powershell
+pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1 -FastMatrix -Slugs pixel_7a_compact
+```
+
+FastMatrix에서도 각 AVD에는 현재 Debug x64 APK를 설치한다. `installSkipped`는 기본 `false`이며, runlog에는 `matrixMode=FastMatrix`, `apkHash`, row별 `reusedAvd`, `keptAlive`를 기록한다. "모든 AVD에 최종 앱이 올라가야 한다"는 조건을 위해 APK hash가 같더라도 install skip을 기본으로 쓰지 않는다.
+
+속도 개선 대상은 boot/kill/reuse 비용이다. 같은 slug의 AVD가 이미 정상 실행 중이면 재사용할 수 있고, 단일 slug FastMatrix가 성공하면 다음 같은 slug 실행을 위해 emulator를 keep-alive로 둘 수 있다. 반대로 full/multi-slug FastMatrix는 여러 AVD를 동시에 남기지 않는 순차 안전 모드가 기본이다. 15개 AVD를 keep-alive로 쌓으면 호스트 RAM 압박과 SystemUI ANR 가능성이 커지므로, runlog에 `fast_matrix_multi_slug_keepalive_disabled` note를 남기고 row 사이에서는 기존처럼 정리한다.
+
+FastMatrix 결과는 개발 중 빠른 반복 확인용이다. 최종 릴리즈 증거, baseline 갱신, 또는 이전 실행 상태 오염 가능성을 완전히 배제해야 하는 판단은 기존 cold matrix(`-FastMatrix` 없음)를 사용한다.
+
 백그라운드 실행 (사용자가 다른 작업 동시 진행 시):
 
 ```powershell
@@ -339,10 +363,13 @@ pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
 - `device-<slug>-{basic|sci}-{portrait|landscape}.meta.json` — DisplayPanel/key 픽셀/dp 정보
 - `android-device-matrix-runlog.json` — 모델별 status, 캡처 경로, 부팅/캡처 시간, dump 호출 카운트 등
 - `android-device-matrix-report.md` — Claude가 작성하는 시각 검증 리포트 (아래)
+- `fail-list-<YYYY-MM-DD>.md` — `fail-list-2026-06-02.md` 형식의 FAIL 캡처 클러스터 요약 리포트
 
 ### 9.8 리포트 자동 작성 의무
 
-매트릭스 실행이 끝나면 사용자가 별도 요청하지 않아도 **Claude는 항상** `android-device-matrix-report.md`를 작성한다. 리포트에 포함할 항목:
+매트릭스 실행이 끝나면 사용자가 별도 요청하지 않아도 **Claude/Codex는 항상** `android-device-matrix-report.md`와 `fail-list-<YYYY-MM-DD>.md`를 작성한다. 두 리포트 모두 한글로 작성한다.
+
+`android-device-matrix-report.md`에 포함할 항목:
 
 - 매트릭스 표: 모델 × 지원 캡처 verdict. 지원하지 않는 폼팩터/방향은 실패가 아니라 `unsupported_by_policy`로 별도 표시한다.
 - SCI/SCI+ 구분: SCI+ 캡처에 추가 함수 키가 실제로 표시되는지 시각 검증.
@@ -356,6 +383,19 @@ pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
 - 이전 매트릭스(가능하면 직전 날짜)와 비교한 변화 (Phase 진행 시).
 - 기존 Galaxy S22 Ultra baseline 대비 각 지원 캡처의 `scaleX`, `scaleY`, shell/LCD/key 비율 편차. 이 비교를 위해 S22 기준 증거를 새로 캡처하지 않는다.
 - 다음 액션 권장 (commit할 핵심 캡처, 별도 작업 필요 항목 등).
+
+`fail-list-<YYYY-MM-DD>.md`는 [docs/quality/ui-evidence/2026-06-02/fail-list-2026-06-02.md](../quality/ui-evidence/2026-06-02/fail-list-2026-06-02.md)의 형식을 따른다. 목적은 사용자가 "현재 최종 문제점"을 바로 볼 수 있게 하는 것이다.
+
+필수 구성:
+
+- 제목: `매트릭스 FAIL 캡처 목록 — <YYYY-MM-DD>`
+- 대상 evidence 경로, 출처(`android-device-matrix-analysis.md` / `android-device-matrix-runlog.json`), 캡처 코드/APK hash 또는 커밋, 최종 게이트 집계(`PASS/WARN/FAIL/UNSUPPORTED`, Overall).
+- FAIL 총평: 신규 회귀인지, 기존 백로그 클러스터인지, 실행 인프라 실패인지 구분한다. 알 수 없으면 "신규/기존 여부 미확정"이라고 쓴다.
+- FAIL 클러스터별 섹션: 예) `LCD 결과 텍스트 패딩`, `큰화면 columnGap/rowGap`, `legacy_mdpi`, `zfold_outer LCD 내부 세로위치`. 클러스터명은 실제 분석 결과에 맞게 바꾼다.
+- 각 클러스터에는 `# / PNG / 현상` 표를 두고, PNG 파일명 링크와 핵심 수치(`pad=0dp`, `columnGapOverKeyWidth 11.1%`, `lcdResultTop 8.8%` 등)를 적는다.
+- 마지막에 클러스터 요약 표와 절대 evidence 경로를 둔다.
+- `unsupported_by_policy`는 FAIL로 세지 않고 별도 참고로만 쓴다.
+- FAIL이 0건이어도 파일을 만들고, 제목/집계/`FAIL 캡처 없음`/evidence 경로를 남긴다.
 
 매트릭스 실행 후에는 [scripts/agent-loop/Analyze-AndroidDeviceMatrix.ps1](../../scripts/agent-loop/Analyze-AndroidDeviceMatrix.ps1) 숫자 게이트도 실행한다. 산출물:
 
@@ -384,7 +424,7 @@ emulator의 system UI(시계, Play Store 아이콘 등)는 여전히 영어로 �
 - **WARN** ≤ 7% 편차
 - **FAIL**  > 7% 편차
 
-비교 메트릭: `lcdWidthRatio`, `lcdHeightRatio`, `keyWidthRatio`, `keyHeightRatio`, `columnGapOverKeyWidth`, `rowGapOverKeyHeight`, `topAOverBottomA` (모두 무차원, density/해상도 무관). `lcdToFirstOverRowGap`은 예전 `LCD→첫 행=C` 정책용 메트릭이므로 새 `LCD→첫 행=A` 정책에서는 비율 게이트로 쓰지 않는다.
+비교 메트릭: `lcdWidthRatio`, `lcdHeightRatio`, `keyWidthRatio`, `keyHeightRatio`, `columnGapOverKeyWidth`, `rowGapOverKeyHeight`, `topAOverBottomA`, `lcdToFirstOverRowGap` (모두 무차원, density/해상도 무관). `lcdToFirstOverRowGap`은 `LCD→첫 행` gap이 버튼 행 사이 `C gap`과 같은지 확인하는 게이트다.
 
 **columnGap/rowGap 절대허용오차(2026-06-01 도입):** baseline 간격이 3~4dp로 작아, 실기기↔에뮬레이터 서브픽셀 렌더/측정차(~0.3~0.5dp)만으로도 7% 임계를 넘겨 false-FAIL이 난다(작은 분모 효과). 그래서 `columnGapOverKeyWidth`/`rowGapOverKeyHeight`는 **절대 간격 편차(dp) = |현재비율 − 기준비율| × 현재 키 크기(dp)**가 `GapAbsToleranceDp`(기본 0.6dp) 이내이면 PASS로 내린다. 진짜 divergence(예: 큰 화면에서 키가 거대해져 gap/key가 무너지는 경우)는 절대 편차가 수 dp라 그대로 FAIL로 남는다. 게이트는 이때 "편차 X%이나 절대 간격차 Y dp ≤ 0.6dp(서브픽셀 측정차) → PASS"를 명시 기록해 무결성을 유지한다(눈대중 하향이 아니라 측정 기반).
 
@@ -467,14 +507,14 @@ Galaxy S22 Ultra 사용자 기기 프로필(`galaxy_s22_ultra_user`, SM-S908N, 1
 - `scaleY = currentSupportedContentHeight / s22UltraBaselineContentHeight`
 - X 좌표, 영역 width, 좌우 padding, column gap은 `scaleX`를 따른다.
 - Y 좌표, 영역 height, 상하 padding, row gap, 버튼 높이는 `scaleY`를 따른다.
-- **강한 A/C gap 룰은 자동 게이트다.** LCD 기준은 안쪽 유리 영역이나 `Lcd_Result` 텍스트 bounds가 아니라 LCD 외곽 패널/테두리다. 버튼 기준은 shadow가 아니라 실제 버튼 본체 bounds다. 모든 지원 방향/모드에서 `LCD 외곽 하단 → 첫 버튼 행 본체 상단` gap은 `A gap`으로 본다. 따라서 `Top A gap`, `LCD-to-first-row A gap`, `Bottom A gap`은 같은 기준으로 맞춰야 한다. 버튼 row 사이 gap은 `C gap`으로만 보며 S22 baseline의 해당 row gap에 `scaleY`를 곱한 값이어야 하고, 같은 행의 column gap은 S22 baseline의 해당 column gap에 `scaleX`를 곱한 값이어야 한다. 이 값들은 `Analyze-AndroidDeviceMatrix.ps1` 리포트에 기록하고 허용 오차를 넘으면 `WARN`/`FAIL`로 올린다. 눈대중이나 PNG만 보고 이 게이트를 `PASS`로 낮추지 않는다.
+- **강한 A/C gap 룰은 자동 게이트다.** LCD 기준은 안쪽 유리 영역이나 `Lcd_Result` 텍스트 bounds가 아니라 LCD 외곽 패널/테두리다. 버튼 기준은 shadow가 아니라 실제 버튼 본체 bounds다. `Top A gap`과 `Bottom A gap`은 프레임 여백 대칭으로 맞춘다. 모든 지원 방향/모드에서 `LCD 외곽 하단 → 첫 버튼 행 본체 상단` gap은 버튼 row 사이와 같은 `C gap`으로 본다. 따라서 `LCD-to-first-row C gap`과 `Row C gap`은 S22 baseline의 해당 row gap에 `scaleY`를 곱한 값이어야 하고, 같은 행의 column gap은 S22 baseline의 해당 column gap에 `scaleX`를 곱한 값이어야 한다. 이 값들은 `Analyze-AndroidDeviceMatrix.ps1` 리포트에 기록하고 허용 오차를 넘으면 `WARN`/`FAIL`로 올린다. 눈대중이나 PNG만 보고 이 게이트를 `PASS`로 낮추지 않는다.
 - **박스는 X/Y로 늘리고, 선은 `min(scaleX, scaleY)`로 등방 스케일한다.** Z Fold/Tablet처럼 화면이 좌우로 넓어져도 LCD/버튼 영역은 X/Y 비율대로 넓어지지만, 계산기 라운드 외곽 테두리 굵기, LCD 테두리 굵기, 버튼 테두리 굵기, divider/BoxView 선 굵기는 S22 기준값에 `scaleUniform = min(scaleX, scaleY)`를 곱한 등방성 두께를 따른다. 선 굵기에 `scaleX`와 `scaleY`를 따로 적용해 가로선/세로선이 서로 달라지면 안 된다. shadow/radius 시각 굵기와 텍스트 glyph의 수평 너비는 `scaleX`나 `scaleY`로 따로 늘어나면 안 된다. 어떤 경우에도 같은 모델 안에서 계산기 라운드 외곽 테두리, LCD 창 테두리, 버튼 테두리는 각각 가로선 굵기와 세로선 굵기가 같아야 하며, 계산기 외곽/LCD 창/버튼의 라운드 형상도 X/Y 한쪽으로 찌그러지면 안 된다.
-- 폰트 크기는 해당 텍스트가 들어가는 LCD/버튼/toolbar 컨트롤의 스케일된 크기에 비례해 증감해야 한다. LCD 결과/수식 폰트는 LCD 결과/수식 영역 높이 비율을 따르고, 버튼/toolbar/scientific key 폰트는 해당 버튼 행 높이 비율을 따른다. 일반적인 경우 이는 `baselineFontSize * scaleY`와 같지만, 행 높이를 별도로 산출한 화면에서는 실제 행 높이 비율을 기준으로 한다. 글자 자체의 가로 폭은 폰트 원형을 유지하고, 컨테이너 폭 증가로 여유를 흡수한다.
+- 폰트 크기는 해당 텍스트가 들어가는 LCD/버튼/toolbar 컨트롤의 스케일된 크기에 비례해 증감해야 한다. LCD 결과/수식 폰트는 LCD 결과/수식 영역 높이 비율을 따르고, 버튼/toolbar/scientific key 폰트는 해당 버튼 행 높이 비율을 따른다. 일반적인 경우 이는 `baselineFontSize * scaleY`와 같지만, 행 높이를 별도로 산출한 화면에서는 실제 행 높이 비율을 기준으로 한다. **결과 창의 `Lcd_Result` 폰트는 상하폭/결과 영역 높이가 좁아질 때만 줄이고, 좌우 폭이 좁다는 이유만으로 줄이지 않는다.** 좌우 폭 차이는 컨테이너 폭, 좌우 padding, 표시 문자열 처리로 흡수한다. 글자 자체의 가로 폭은 폰트 원형을 유지하고, 컨테이너 폭 증가로 여유를 흡수한다.
 - 텍스트가 들어가는 버튼/LCD/toolbar 컨테이너의 width와 좌우 padding은 `scaleX`를 따른다. 가로 방향 차이는 컨테이너 폭으로 흡수한다.
 - 텍스트 자체를 가로로 늘리는 `ScaleX > 1`은 금지다. 부모 render transform 때문에 글자가 가로로 늘어나는 구조도 금지다. 임시로 부모 transform을 피할 수 없을 때만 텍스트에 역보정 `ScaleX = 1 / parentScaleX`를 적용할 수 있고, 최종 목표는 부모 render scale 제거다.
 - `Border.StrokeThickness`, `Button.BorderWidth`, 계산기 라운드 외곽 border 두께, LCD outer/inner border 두께, 버튼 border 두께, separator `BoxView.HeightRequest`/`WidthRequest` 등 시각 선 굵기는 S22 기준값에 `scaleUniform = min(scaleX, scaleY)`를 곱한다. `scaleX`와 `scaleY`를 따로 곱하지 않으며, 계산기 라운드 외곽 테두리, LCD 창 테두리, 버튼 테두리는 같은 모델 안에서 각각 가로/세로 stroke가 동일한 등방성 두께여야 한다. 계산기 외곽, LCD 창, 버튼의 corner radius/round shape도 S22 기준값에 `scaleUniform`을 곱한 단일 값을 써야 하며, X/Y가 다른 타원형 라운드는 실패다.
 - **계산기 외곽 셸 ↔ LCD 외곽 테두리 사이 frame band inset(셸 `Padding`)도 테두리류로 취급해 `scaleUniform = min(scaleX, scaleY)`로 등방 스케일한다.** 고정 dp inset이면 작은 기기에서 frame 띠가 비례적으로 두꺼워 보이고, `scaleX`/`scaleY`로 따로 스케일하면 비정사각 기기에서 가로 inset ≠ 세로 inset(비등방)이 된다. 가로 inset = 세로 inset(등방)이어야 하며 자동 게이트 `lcdInsetLeftOverTopInset ≈ 1.0`으로 검증한다. 단 LCD 글래스 내부 텍스트 padding(`DisplayInnerPadding`)은 결과 텍스트 여백이라 이 규칙에서 제외한다. `ViewModel`은 `Microsoft.Maui.Thickness`를 못 쓰므로(테스트 net9.0 빌드) 셸/베젤 `Padding`은 code-behind `ApplyShellPaddings()`에서 `new Thickness(dp × ScaleUniform)`로 적용한다.
-- 작은 화면에서 읽을 수 없거나 좁은 폭 때문에 잘리는 경우에는 font clamp를 둘 수 있다. clamp는 clipping 방지용 예외이며, 기본 폰트를 고정 크기로 유지하는 대신 쓰면 안 된다. clamp가 발생하면 report에 기록하고, S22 Ultra에서는 clamp가 발생하면 안 된다.
+- 작은 화면에서 읽을 수 없거나 좁은 폭 때문에 버튼/toolbar/scientific key 라벨이 잘리는 경우에는 font clamp를 둘 수 있다. clamp는 clipping 방지용 예외이며, 기본 폰트를 고정 크기로 유지하는 대신 쓰면 안 된다. clamp가 발생하면 report에 기록하고, S22 Ultra에서는 clamp가 발생하면 안 된다. 단, `Lcd_Result` 결과 폰트는 좌우 폭 부족만으로 clamp하지 않는다. 결과 폰트를 줄이는 조건은 결과 영역의 상하폭/높이 부족이다.
 - 화면을 꽉 채우는 것이 우선이다. uniform scale처럼 남는 여백을 허용하는 방향으로 바꾸지 않는다.
 - 같은 모델의 같은 가로 캡처 안에서는 `=` 버튼을 제외한 모든 버튼의 수직 높이가 같아야 한다. 모델 간 버튼 높이 차이는 정상이며, S22 기준 `scaleY` 결과로 달라질 수 있다. `SCI/DEG/HIST/MEMO/SET`, 함수키, 메모리키, 숫자키, 연산자키는 모두 이 동일 높이 규칙에 포함한다.
 - **메모리 행(MR/M+/M-/MC)도 별도 사이즈 슬롯으로 관리하지 않는다.** 메모리 4버튼은 `KeypadGrid`의 첫 번째 행으로 들어가서 `*` 분배로 다른 키패드 행과 자동 동일 높이가 된다. `PortraitMemoryRowHeightDp` 같은 메모리 전용 dp 상수, `PortraitMemoryPanel` 같은 별도 Grid, 메모리 Grid에 `HeightRequest`를 직접 강제하는 setter는 금지(2026-05-26 `bef5541` 리팩토링에서 제거됨). 단계 2.1에서 같은 함정에 빠진 적이 있다 — 부모 `RowDefinitions`가 이미 슬롯 높이를 강제하는 위에 자식 Grid에도 `HeightRequest`를 박으면 자식 Button(`VerticalOptions=Fill` 기본)의 측정/배치가 미세하게 어긋나 픽셀 diff가 깨진다. 새 dp 상수를 추가하기 전에 "그 dp가 다른 키패드 행과 같은 비율로 자동 흡수되는 게 더 맞지 않은지" 먼저 자문한다.
@@ -493,6 +533,7 @@ Galaxy S22 Ultra 사용자 기기 프로필(`galaxy_s22_ultra_user`, SM-S908N, 1
 - S22 Ultra 기준을 맞춘 뒤 다른 사이즈 때문에 S22 Ultra 값을 재조정하는 것.
 - 다른 디바이스에서 LCD만 키우거나 버튼만 줄이는 식의 독립 튜닝.
 - 폰트를 고정 크기로 두어 LCD/버튼 크기 변화 대비 비례 증감에서 빠뜨리는 것.
+- `Lcd_Result` 결과 폰트를 좌우 폭 부족만으로 줄이는 것. 결과 폰트 축소는 상하폭/결과 영역 높이 부족에만 허용한다.
 - 폰트에 평균 scale 또는 uniform scale을 기본 적용해 해당 LCD/버튼 행 높이 비례 원칙을 흐리는 것.
 - Fold/Tablet에서 부모 `ScaleX`/`ScaleY` 또는 두께/radius 계산식으로 계산기 라운드 외곽 테두리, LCD 테두리, 버튼 테두리, divider 선, 계산기 외곽/LCD 창/버튼 라운드 형상, shadow/radius 시각 굵기, 텍스트 glyph를 X/Y 따로 늘리는 것. 테두리와 divider 선 굵기는 반드시 `scaleUniform = min(scaleX, scaleY)` 기준이다.
 - 같은 모델 안에서 계산기 라운드 외곽 테두리, LCD 창 테두리, 버튼 테두리의 가로선과 세로선 굵기가 다르게 보이는 것.
@@ -528,7 +569,7 @@ LLM/사람 시각 검토는 숫자 판정을 낮출 수 없다. 즉 `android-dev
 |---|---|---|
 | S22 Ultra baseline drift | 주요 bounds가 baseline 대비 허용 오차를 넘을 조짐 | `galaxy_s22_ultra_user`에서 shell/LCD/key 기준값 변경 |
 | non-uniform ratio consistency | shell/LCD/key 비율 편차가 작은 범위 초과 | 한 요소만 기준 대비 독립적으로 커지거나 줄어듦 |
-| A/C gap consistency | `LCD 외곽 → 첫 버튼 행` gap이 `A gap`과 다르거나, row/column gap이 S22 기준 `scaleY`/`scaleX`에서 벗어남 | LCD 안쪽 유리가 아니라 외곽 패널 기준, 버튼 shadow가 아니라 본체 bounds 기준 |
+| A/C gap consistency | `Top A`/`Bottom A`가 프레임 여백 대칭에서 벗어나거나, `LCD 외곽 → 첫 버튼 행` C gap과 row/column gap이 S22 기준 `scaleY`/`scaleX`에서 벗어남 | LCD 안쪽 유리가 아니라 외곽 패널 기준, 버튼 shadow가 아니라 본체 bounds 기준 |
 | unsupported policy | report 표기가 누락됨 | Flip cover 실행, Fold landscape 실행, Fold/Tablet split 부활 |
 | font scaling | 일부 텍스트 clamp가 발생했지만 잘림 없음 | S22 Ultra 폰트 drift, 작은 화면 읽기 불가, 버튼/LCD 텍스트 clipping |
 | border/glyph distortion | Fold/Tablet에서 선 굵기나 glyph 폭이 약간 달라 보임 | 계산기 라운드 외곽/LCD/버튼 테두리와 divider 선이 `scaleUniform = min(scaleX, scaleY)`가 아니라 `scaleX`/`scaleY`로 따로 늘어남. 같은 모델 안에서 계산기 라운드 외곽, LCD, 버튼 테두리 가로/세로 굵기가 다르거나 계산기 외곽/LCD/버튼 radius가 타원형으로 찌그러짐. shadow/radius 시각 굵기나 글자 glyph가 `scaleX` 또는 `scaleY`로 명백히 늘어남 |

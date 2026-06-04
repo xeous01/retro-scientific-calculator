@@ -1,0 +1,26 @@
+{
+  "slug": "classic-16x9-sci",
+  "orientation": "landscape",
+  "density": 480,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 233,
+    "Top": 253,
+    "Right": 1683,
+    "Bottom": 353,
+    "Width": 1450,
+    "Height": 100
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 1554,
+    "Top": 925,
+    "Right": 1744,
+    "Bottom": 1030,
+    "Width": 190,
+    "Height": 105
+  },
+  "keyEqualsBottomPx": 1030
+}
