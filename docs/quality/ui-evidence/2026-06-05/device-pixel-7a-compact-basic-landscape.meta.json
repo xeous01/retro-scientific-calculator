@@ -1,0 +1,26 @@
+{
+  "slug": "pixel-7a-compact-basic",
+  "orientation": "landscape",
+  "density": 480,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 253,
+    "Top": 270,
+    "Right": 2143,
+    "Bottom": 353,
+    "Width": 1890,
+    "Height": 83
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 1884,
+    "Top": 794,
+    "Right": 2214,
+    "Bottom": 1038,
+    "Width": 330,
+    "Height": 244
+  },
+  "keyEqualsBottomPx": 1038
+}

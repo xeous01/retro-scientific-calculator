@@ -1,0 +1,26 @@
+{
+  "slug": "galaxy-s22-ultra-user-sci",
+  "orientation": "portrait",
+  "density": 420,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 118,
+    "Top": 516,
+    "Right": 966,
+    "Bottom": 673,
+    "Width": 848,
+    "Height": 157
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 796,
+    "Top": 1871,
+    "Right": 1036,
+    "Bottom": 2146,
+    "Width": 240,
+    "Height": 275
+  },
+  "keyEqualsBottomPx": 2146
+}

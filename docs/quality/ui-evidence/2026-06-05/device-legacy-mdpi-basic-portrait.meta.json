@@ -1,0 +1,26 @@
+{
+  "slug": "legacy-mdpi-basic",
+  "orientation": "portrait",
+  "density": 160,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 46,
+    "Top": 172,
+    "Right": 438,
+    "Bottom": 230,
+    "Width": 392,
+    "Height": 58
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 356,
+    "Top": 658,
+    "Right": 464,
+    "Bottom": 790,
+    "Width": 108,
+    "Height": 132
+  },
+  "keyEqualsBottomPx": 790
+}

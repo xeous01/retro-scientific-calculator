@@ -1,0 +1,4203 @@
+{
+  "apk": "E:\\workspace\\TEST\\src\\ScientificCalculator.Mobile\\bin\\Debug\\net9.0-android\\android-x64\\com.seongji.retroscicalc-Signed.apk",
+  "apkHash": "F426240D492A06ACE0399769147F1732EBC4C3A9DB7CDC5332A257A9C9FCA6D9",
+  "matrixMode": "ColdMatrix",
+  "seedDisplayValue": "1234567890",
+  "seedDisplayFormatted": "1,234,567,890",
+  "runStart": "2026-06-05T07:29:18.2287329+09:00",
+  "runEnd": "2026-06-05T08:28:50.8699009+09:00",
+  "totalMinutes": 59.5,
+  "avdHome": "E:\\workspace\\TEST\\.android-device-matrix",
+  "results": [
+    {
+      "slug": "lowend_compact",
+      "avdName": "DeviceMatrix_lowend_compact",
+      "label": "Low-end Compact (Redmi 9 / Galaxy A03 class)",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-05T07:29:18.2388361+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-lowend-compact-basic-073218-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-lowend-compact-sci-073237-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-lowend-compact-basic-073315-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-lowend-compact-sci-073257-current.png",
+      "portraitBasicMeta": {
+        "slug": "lowend-compact-basic",
+        "orientation": "portrait",
+        "density": 320,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 82,
+          "Top": 398,
+          "Right": 642,
+          "Bottom": 496,
+          "Width": 560,
+          "Height": 98
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 531,
+          "Top": 1245,
+          "Right": 690,
+          "Bottom": 1474,
+          "Width": 159,
+          "Height": 229
+        },
+        "keyEqualsBottomPx": 1474
+      },
+      "portraitSciMeta": {
+        "slug": "lowend-compact-sci",
+        "orientation": "portrait",
+        "density": 320,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 82,
+          "Top": 398,
+          "Right": 642,
+          "Bottom": 496,
+          "Width": 560,
+          "Height": 98
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 531,
+          "Top": 1292,
+          "Right": 690,
+          "Bottom": 1474,
+          "Width": 159,
+          "Height": 182
+        },
+        "keyEqualsBottomPx": 1474
+      },
+      "landscapeBasicMeta": {
+        "slug": "lowend-compact-basic",
+        "orientation": "landscape",
+        "density": 320,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 212,
+          "Top": 180,
+          "Right": 1432,
+          "Bottom": 236,
+          "Width": 1220,
+          "Height": 56
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1265,
+          "Top": 530,
+          "Right": 1478,
+          "Bottom": 694,
+          "Width": 213,
+          "Height": 164
+        },
+        "keyEqualsBottomPx": 694
+      },
+      "landscapeSciMeta": {
+        "slug": "lowend-compact-sci",
+        "orientation": "landscape",
+        "density": 320,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 212,
+          "Top": 180,
+          "Right": 1432,
+          "Bottom": 236,
+          "Width": 1220,
+          "Height": 56
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1320,
+          "Top": 615,
+          "Right": 1478,
+          "Bottom": 682,
+          "Width": 158,
+          "Height": 67
+        },
+        "keyEqualsBottomPx": 682
+      },
+      "bootSeconds": 45.3,
+      "captureSeconds": 146.9,
+      "totalSeconds": 251.5,
+      "dumpCalls": 13,
+      "matrixMode": "ColdMatrix",
+      "apkHash": "F426240D492A06ACE0399769147F1732EBC4C3A9DB7CDC5332A257A9C9FCA6D9",
+      "installSkipped": false,
+      "reusedAvd": false,
+      "keptAlive": false,
+      "timings": {
+        "bootStart": "2026-06-05T07:29:18.4836476+09:00",
+        "adbOnline": "2026-06-05T07:29:31.5309773+09:00",
+        "sysBootCompletedStart": "2026-06-05T07:29:31.5317889+09:00",
+        "sysBootCompletedEnd": "2026-06-05T07:29:41.8114276+09:00",
+        "sysBootCompletedSeconds": 10.3,
+        "bootEnd": "2026-06-05T07:30:03.8213835+09:00",
+        "bootSeconds": 45.3,
+        "enableNavigationStart": "2026-06-05T07:30:03.8220873+09:00",
+        "enableNavigationEnd": "2026-06-05T07:30:06.7169919+09:00",
+        "enableNavigationSeconds": 2.9,
+        "setLocaleStart": "2026-06-05T07:30:06.7178270+09:00",
+        "setLocaleEnd": "2026-06-05T07:30:07.0468160+09:00",
+        "setLocaleSeconds": 0.3,
+        "packageManagerReadyStart": "2026-06-05T07:30:07.3044227+09:00",
+        "packageManagerReadyEnd": "2026-06-05T07:30:07.4285238+09:00",
+        "packageManagerReadySeconds": 0.1,
+        "surfaceFlingerReadyStart": "2026-06-05T07:30:07.4293301+09:00",
+        "surfaceFlingerReadyEnd": "2026-06-05T07:30:07.5980976+09:00",
+        "surfaceFlingerReadySeconds": 0.2,
+        "stablePostBootPreInstallStart": "2026-06-05T07:30:12.5998914+09:00",
+        "stablePostBootPreInstallEnd": "2026-06-05T07:30:50.3935372+09:00",
+        "stablePostBootPreInstallSeconds": 37.8,
+        "installStart": "2026-06-05T07:30:50.3937467+09:00",
+        "installEnd": "2026-06-05T07:30:54.9405502+09:00",
+        "installSeconds": 4.5,
+        "launchStart": "2026-06-05T07:30:55.2264050+09:00",
+        "launchEnd": "2026-06-05T07:31:47.0408125+09:00",
+        "launchSeconds": 51.8,
+        "stablePostLaunchPreCaptureSequenceStart": "2026-06-05T07:31:47.0410653+09:00",
+        "stablePostLaunchPreCaptureSequenceEnd": "2026-06-05T07:31:53.6151751+09:00",
+        "stablePostLaunchPreCaptureSequenceSeconds": 6.6,
+        "capture_device_lowend_compact_basic_portraitStart": "2026-06-05T07:31:59.8298616+09:00",
+        "capture_device_lowend_compact_basic_portrait_stableStart": "2026-06-05T07:31:59.8299768+09:00",
+        "capture_device_lowend_compact_basic_portrait_stableEnd": "2026-06-05T07:32:06.5291841+09:00",
+        "capture_device_lowend_compact_basic_portrait_stableSeconds": 6.7,
+        "capture_device_lowend_compact_basic_portrait_seedStart": "2026-06-05T07:32:06.5293746+09:00",
+        "capture_device_lowend_compact_basic_portrait_seedEnd": "2026-06-05T07:32:17.9244715+09:00",
+        "capture_device_lowend_compact_basic_portrait_seedSeconds": 11.4,
+        "capture_device_lowend_compact_basic_portrait_pngStart": "2026-06-05T07:32:17.9245776+09:00",
+        "capture_device_lowend_compact_basic_portrait_pngEnd": "2026-06-05T07:32:19.5519070+09:00",
+        "capture_device_lowend_compact_basic_portrait_pngSeconds": 1.6,
+        "capture_device_lowend_compact_basic_portraitEnd": "2026-06-05T07:32:19.6561172+09:00",
+        "capture_device_lowend_compact_basic_portraitSeconds": 19.8,
+        "meta_portraitBasic_portraitStart": "2026-06-05T07:32:19.7012441+09:00",
+        "meta_portraitBasic_portraitEnd": "2026-06-05T07:32:22.2946536+09:00",
+        "meta_portraitBasic_portraitSeconds": 2.6,
+        "capture_device_lowend_compact_sci_portraitStart": "2026-06-05T07:32:27.7089923+09:00",
+        "capture_device_lowend_compact_sci_portrait_stableStart": "2026-06-05T07:32:27.7092373+09:00",
+        "capture_device_lowend_compact_sci_portrait_stableEnd": "2026-06-05T07:32:34.3919080+09:00",
+        "capture_device_lowend_compact_sci_portrait_stableSeconds": 6.7,
+        "capture_device_lowend_compact_sci_portrait_seedStart": "2026-06-05T07:32:34.3920997+09:00",
+        "capture_device_lowend_compact_sci_portrait_seedEnd": "2026-06-05T07:32:37.0128622+09:00",
+        "capture_device_lowend_compact_sci_portrait_seedSeconds": 2.6,
+        "capture_device_lowend_compact_sci_portrait_pngStart": "2026-06-05T07:32:37.0130046+09:00",
+        "capture_device_lowend_compact_sci_portrait_pngEnd": "2026-06-05T07:32:38.2144225+09:00",
+        "capture_device_lowend_compact_sci_portrait_pngSeconds": 1.2,
+        "capture_device_lowend_compact_sci_portraitEnd": "2026-06-05T07:32:38.3157492+09:00",
+        "capture_device_lowend_compact_sci_portraitSeconds": 10.6,
+        "meta_portraitSci_portraitStart": "2026-06-05T07:32:38.3318053+09:00",
+        "meta_portraitSci_portraitEnd": "2026-06-05T07:32:40.7632756+09:00",
+        "meta_portraitSci_portraitSeconds": 2.4,
+        "capture_device_lowend_compact_sci_landscapeStart": "2026-06-05T07:32:47.9448220+09:00",
+        "capture_device_lowend_compact_sci_landscape_stableStart": "2026-06-05T07:32:47.9450447+09:00",
+        "capture_device_lowend_compact_sci_landscape_stableEnd": "2026-06-05T07:32:54.5794251+09:00",
+        "capture_device_lowend_compact_sci_landscape_stableSeconds": 6.6,
+        "capture_device_lowend_compact_sci_landscape_seedStart": "2026-06-05T07:32:54.5795871+09:00",
+        "capture_device_lowend_compact_sci_landscape_seedEnd": "2026-06-05T07:32:57.1609590+09:00",
+        "capture_device_lowend_compact_sci_landscape_seedSeconds": 2.6,
+        "capture_device_lowend_compact_sci_landscape_pngStart": "2026-06-05T07:32:57.1611087+09:00",
+        "capture_device_lowend_compact_sci_landscape_pngEnd": "2026-06-05T07:32:58.2814856+09:00",
+        "capture_device_lowend_compact_sci_landscape_pngSeconds": 1.1,
+        "capture_device_lowend_compact_sci_landscapeEnd": "2026-06-05T07:32:58.3863216+09:00",
+        "capture_device_lowend_compact_sci_landscapeSeconds": 10.4,
+        "meta_landscapeSci_landscapeStart": "2026-06-05T07:32:58.4056551+09:00",
+        "meta_landscapeSci_landscapeEnd": "2026-06-05T07:33:00.8744511+09:00",
+        "meta_landscapeSci_landscapeSeconds": 2.5,
+        "capture_device_lowend_compact_basic_landscapeStart": "2026-06-05T07:33:06.2181723+09:00",
+        "capture_device_lowend_compact_basic_landscape_stableStart": "2026-06-05T07:33:06.2184867+09:00",
+        "capture_device_lowend_compact_basic_landscape_stableEnd": "2026-06-05T07:33:12.8715468+09:00",
+        "capture_device_lowend_compact_basic_landscape_stableSeconds": 6.7,
+        "capture_device_lowend_compact_basic_landscape_seedStart": "2026-06-05T07:33:12.8717077+09:00",
+        "capture_device_lowend_compact_basic_landscape_seedEnd": "2026-06-05T07:33:15.2752230+09:00",
+        "capture_device_lowend_compact_basic_landscape_seedSeconds": 2.4,
+        "capture_device_lowend_compact_basic_landscape_pngStart": "2026-06-05T07:33:15.2753536+09:00",
+        "capture_device_lowend_compact_basic_landscape_pngEnd": "2026-06-05T07:33:16.3752061+09:00",
+        "capture_device_lowend_compact_basic_landscape_pngSeconds": 1.1,
+        "capture_device_lowend_compact_basic_landscapeEnd": "2026-06-05T07:33:16.4806573+09:00",
+        "capture_device_lowend_compact_basic_landscapeSeconds": 10.3,
+        "meta_landscapeBasic_landscapeStart": "2026-06-05T07:33:16.4959775+09:00",
+        "meta_landscapeBasic_landscapeEnd": "2026-06-05T07:33:18.8514879+09:00",
+        "meta_landscapeBasic_landscapeSeconds": 2.4,
+        "killStart": "2026-06-05T07:33:22.1099802+09:00",
+        "killEnd": "2026-06-05T07:33:29.7881183+09:00",
+        "killSeconds": 7.7
+      },
+      "bootHeartbeats": [
+        {
+          "timestamp": "2026-06-05T07:29:22.8812791+09:00",
+          "elapsedSec": 4.4,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 16060,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 13648,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T07:29:27.1974742+09:00",
+          "elapsedSec": 8.7,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 16060,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 13648,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T07:29:31.4591802+09:00",
+          "elapsedSec": 13.0,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "device",
+              "raw": "emulator-5554\tdevice",
+              "avdNameProbe": "DeviceMatrix_lowend_compact"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 16060,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 13648,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "target_adb_online"
+        }
+      ],
+      "bootRecoveryActions": [],
+      "notes": [],
+      "wmSize": "Physical size: 720x1600",
+      "wmDensity": "Physical density: 320"
+    },
+    {
+      "slug": "pixel_7a_compact",
+      "avdName": "DeviceMatrix_pixel_7a_compact",
+      "label": "Pixel 7a / OnePlus Nord small / Galaxy S22",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-05T07:33:29.7982398+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-pixel-7a-compact-basic-073643-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-pixel-7a-compact-sci-073701-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-pixel-7a-compact-basic-073737-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-pixel-7a-compact-sci-073720-current.png",
+      "portraitBasicMeta": {
+        "slug": "pixel-7a-compact-basic",
+        "orientation": "portrait",
+        "density": 480,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 124,
+          "Top": 538,
+          "Right": 960,
+          "Bottom": 692,
+          "Width": 836,
+          "Height": 154
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 795,
+          "Top": 1853,
+          "Right": 1034,
+          "Bottom": 2210,
+          "Width": 239,
+          "Height": 357
+        },
+        "keyEqualsBottomPx": 2210
+      },
+      "portraitSciMeta": {
+        "slug": "pixel-7a-compact-sci",
+        "orientation": "portrait",
+        "density": 480,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 124,
+          "Top": 538,
+          "Right": 960,
+          "Bottom": 692,
+          "Width": 836,
+          "Height": 154
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 795,
+          "Top": 1926,
+          "Right": 1034,
+          "Bottom": 2210,
+          "Width": 239,
+          "Height": 284
+        },
+        "keyEqualsBottomPx": 2210
+      },
+      "landscapeBasicMeta": {
+        "slug": "pixel-7a-compact-basic",
+        "orientation": "landscape",
+        "density": 480,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 253,
+          "Top": 270,
+          "Right": 2143,
+          "Bottom": 353,
+          "Width": 1890,
+          "Height": 83
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1884,
+          "Top": 794,
+          "Right": 2214,
+          "Bottom": 1038,
+          "Width": 330,
+          "Height": 244
+        },
+        "keyEqualsBottomPx": 1038
+      },
+      "landscapeSciMeta": {
+        "slug": "pixel-7a-compact-sci",
+        "orientation": "landscape",
+        "density": 480,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 253,
+          "Top": 270,
+          "Right": 2143,
+          "Bottom": 353,
+          "Width": 1890,
+          "Height": 83
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1969,
+          "Top": 919,
+          "Right": 2214,
+          "Bottom": 1020,
+          "Width": 245,
+          "Height": 101
+        },
+        "keyEqualsBottomPx": 1020
+      },
+      "bootSeconds": 45.3,
+      "captureSeconds": 157.3,
+      "totalSeconds": 260.8,
+      "dumpCalls": 13,
+      "matrixMode": "ColdMatrix",
+      "apkHash": "F426240D492A06ACE0399769147F1732EBC4C3A9DB7CDC5332A257A9C9FCA6D9",
+      "installSkipped": false,
+      "reusedAvd": false,
+      "keptAlive": false,
+      "timings": {
+        "bootStart": "2026-06-05T07:33:30.0859084+09:00",
+        "adbOnline": "2026-06-05T07:33:43.0811636+09:00",
+        "sysBootCompletedStart": "2026-06-05T07:33:43.0818207+09:00",
+        "sysBootCompletedEnd": "2026-06-05T07:33:53.3560408+09:00",
+        "sysBootCompletedSeconds": 10.3,
+        "bootEnd": "2026-06-05T07:34:15.3706254+09:00",
+        "bootSeconds": 45.3,
+        "enableNavigationStart": "2026-06-05T07:34:15.3713364+09:00",
+        "enableNavigationEnd": "2026-06-05T07:34:19.2408212+09:00",
+        "enableNavigationSeconds": 3.9,
+        "setLocaleStart": "2026-06-05T07:34:19.2414196+09:00",
+        "setLocaleEnd": "2026-06-05T07:34:19.6066604+09:00",
+        "setLocaleSeconds": 0.4,
+        "packageManagerReadyStart": "2026-06-05T07:34:19.9220806+09:00",
+        "packageManagerReadyEnd": "2026-06-05T07:34:20.0400116+09:00",
+        "packageManagerReadySeconds": 0.1,
+        "surfaceFlingerReadyStart": "2026-06-05T07:34:20.0407810+09:00",
+        "surfaceFlingerReadyEnd": "2026-06-05T07:34:20.1961028+09:00",
+        "surfaceFlingerReadySeconds": 0.2,
+        "stablePostBootPreInstallStart": "2026-06-05T07:34:25.2076677+09:00",
+        "stablePostBootPreInstallEnd": "2026-06-05T07:35:02.3882374+09:00",
+        "stablePostBootPreInstallSeconds": 37.2,
+        "installStart": "2026-06-05T07:35:02.3883938+09:00",
+        "installEnd": "2026-06-05T07:35:05.6701997+09:00",
+        "installSeconds": 3.3,
+        "launchStart": "2026-06-05T07:35:05.8958869+09:00",
+        "launchEnd": "2026-06-05T07:36:12.5533572+09:00",
+        "launchSeconds": 66.7,
+        "stablePostLaunchPreCaptureSequenceStart": "2026-06-05T07:36:12.5534615+09:00",
+        "stablePostLaunchPreCaptureSequenceEnd": "2026-06-05T07:36:18.9348383+09:00",
+        "stablePostLaunchPreCaptureSequenceSeconds": 6.4,
+        "capture_device_pixel_7a_compact_basic_portraitStart": "2026-06-05T07:36:25.1058930+09:00",
+        "capture_device_pixel_7a_compact_basic_portrait_stableStart": "2026-06-05T07:36:25.1059861+09:00",
+        "capture_device_pixel_7a_compact_basic_portrait_stableEnd": "2026-06-05T07:36:31.6127925+09:00",
+        "capture_device_pixel_7a_compact_basic_portrait_stableSeconds": 6.5,
+        "capture_device_pixel_7a_compact_basic_portrait_seedStart": "2026-06-05T07:36:31.6129115+09:00",
+        "capture_device_pixel_7a_compact_basic_portrait_seedEnd": "2026-06-05T07:36:43.3279269+09:00",
+        "capture_device_pixel_7a_compact_basic_portrait_seedSeconds": 11.7,
+        "capture_device_pixel_7a_compact_basic_portrait_pngStart": "2026-06-05T07:36:43.3280662+09:00",
+        "capture_device_pixel_7a_compact_basic_portrait_pngEnd": "2026-06-05T07:36:44.7251256+09:00",
+        "capture_device_pixel_7a_compact_basic_portrait_pngSeconds": 1.4,
+        "capture_device_pixel_7a_compact_basic_portraitEnd": "2026-06-05T07:36:44.7957464+09:00",
+        "capture_device_pixel_7a_compact_basic_portraitSeconds": 19.7,
+        "meta_portraitBasic_portraitStart": "2026-06-05T07:36:44.8100241+09:00",
+        "meta_portraitBasic_portraitEnd": "2026-06-05T07:36:47.0126718+09:00",
+        "meta_portraitBasic_portraitSeconds": 2.2,
+        "capture_device_pixel_7a_compact_sci_portraitStart": "2026-06-05T07:36:52.0377316+09:00",
+        "capture_device_pixel_7a_compact_sci_portrait_stableStart": "2026-06-05T07:36:52.0378257+09:00",
+        "capture_device_pixel_7a_compact_sci_portrait_stableEnd": "2026-06-05T07:36:58.5653078+09:00",
+        "capture_device_pixel_7a_compact_sci_portrait_stableSeconds": 6.5,
+        "capture_device_pixel_7a_compact_sci_portrait_seedStart": "2026-06-05T07:36:58.5654660+09:00",
+        "capture_device_pixel_7a_compact_sci_portrait_seedEnd": "2026-06-05T07:37:00.7309003+09:00",
+        "capture_device_pixel_7a_compact_sci_portrait_seedSeconds": 2.2,
+        "capture_device_pixel_7a_compact_sci_portrait_pngStart": "2026-06-05T07:37:00.7310216+09:00",
+        "capture_device_pixel_7a_compact_sci_portrait_pngEnd": "2026-06-05T07:37:01.7546599+09:00",
+        "capture_device_pixel_7a_compact_sci_portrait_pngSeconds": 1.0,
+        "capture_device_pixel_7a_compact_sci_portraitEnd": "2026-06-05T07:37:01.8278707+09:00",
+        "capture_device_pixel_7a_compact_sci_portraitSeconds": 9.8,
+        "meta_portraitSci_portraitStart": "2026-06-05T07:37:01.8416300+09:00",
+        "meta_portraitSci_portraitEnd": "2026-06-05T07:37:04.0212904+09:00",
+        "meta_portraitSci_portraitSeconds": 2.2,
+        "capture_device_pixel_7a_compact_sci_landscapeStart": "2026-06-05T07:37:11.1597639+09:00",
+        "capture_device_pixel_7a_compact_sci_landscape_stableStart": "2026-06-05T07:37:11.1599673+09:00",
+        "capture_device_pixel_7a_compact_sci_landscape_stableEnd": "2026-06-05T07:37:17.6463200+09:00",
+        "capture_device_pixel_7a_compact_sci_landscape_stableSeconds": 6.5,
+        "capture_device_pixel_7a_compact_sci_landscape_seedStart": "2026-06-05T07:37:17.6464503+09:00",
+        "capture_device_pixel_7a_compact_sci_landscape_seedEnd": "2026-06-05T07:37:19.8396102+09:00",
+        "capture_device_pixel_7a_compact_sci_landscape_seedSeconds": 2.2,
+        "capture_device_pixel_7a_compact_sci_landscape_pngStart": "2026-06-05T07:37:19.8397131+09:00",
+        "capture_device_pixel_7a_compact_sci_landscape_pngEnd": "2026-06-05T07:37:20.8942031+09:00",
+        "capture_device_pixel_7a_compact_sci_landscape_pngSeconds": 1.1,
+        "capture_device_pixel_7a_compact_sci_landscapeEnd": "2026-06-05T07:37:20.9570356+09:00",
+        "capture_device_pixel_7a_compact_sci_landscapeSeconds": 9.8,
+        "meta_landscapeSci_landscapeStart": "2026-06-05T07:37:20.9716787+09:00",
+        "meta_landscapeSci_landscapeEnd": "2026-06-05T07:37:23.1441731+09:00",
+        "meta_landscapeSci_landscapeSeconds": 2.2,
+        "capture_device_pixel_7a_compact_basic_landscapeStart": "2026-06-05T07:37:28.1474006+09:00",
+        "capture_device_pixel_7a_compact_basic_landscape_stableStart": "2026-06-05T07:37:28.1476147+09:00",
+        "capture_device_pixel_7a_compact_basic_landscape_stableEnd": "2026-06-05T07:37:34.6111790+09:00",
+        "capture_device_pixel_7a_compact_basic_landscape_stableSeconds": 6.5,
+        "capture_device_pixel_7a_compact_basic_landscape_seedStart": "2026-06-05T07:37:34.6112917+09:00",
+        "capture_device_pixel_7a_compact_basic_landscape_seedEnd": "2026-06-05T07:37:36.7670260+09:00",
+        "capture_device_pixel_7a_compact_basic_landscape_seedSeconds": 2.2,
+        "capture_device_pixel_7a_compact_basic_landscape_pngStart": "2026-06-05T07:37:36.7671375+09:00",
+        "capture_device_pixel_7a_compact_basic_landscape_pngEnd": "2026-06-05T07:37:37.7338444+09:00",
+        "capture_device_pixel_7a_compact_basic_landscape_pngSeconds": 1.0,
+        "capture_device_pixel_7a_compact_basic_landscapeEnd": "2026-06-05T07:37:37.7998059+09:00",
+        "capture_device_pixel_7a_compact_basic_landscapeSeconds": 9.7,
+        "meta_landscapeBasic_landscapeStart": "2026-06-05T07:37:37.8140459+09:00",
+        "meta_landscapeBasic_landscapeEnd": "2026-06-05T07:37:39.9732192+09:00",
+        "meta_landscapeBasic_landscapeSeconds": 2.2,
+        "killStart": "2026-06-05T07:37:43.1553132+09:00",
+        "killEnd": "2026-06-05T07:37:50.6252645+09:00",
+        "killSeconds": 7.5
+      },
+      "bootHeartbeats": [
+        {
+          "timestamp": "2026-06-05T07:33:34.4656809+09:00",
+          "elapsedSec": 4.4,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 9616,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 15460,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T07:33:38.7762230+09:00",
+          "elapsedSec": 8.7,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 9616,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 15460,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T07:33:43.0322001+09:00",
+          "elapsedSec": 12.9,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "device",
+              "raw": "emulator-5554\tdevice",
+              "avdNameProbe": "DeviceMatrix_pixel_7a_compact"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 9616,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 15460,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "target_adb_online"
+        }
+      ],
+      "bootRecoveryActions": [],
+      "notes": [],
+      "wmSize": "Physical size: 1080x2400",
+      "wmDensity": "Physical density: 480"
+    },
+    {
+      "slug": "pixel_8_standard",
+      "avdName": "DeviceMatrix_pixel_8_standard",
+      "label": "Pixel 8 / Galaxy S24 / Xiaomi 14 / OnePlus 12",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-05T07:37:50.6285843+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-pixel-8-standard-basic-074131-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-pixel-8-standard-sci-074149-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-pixel-8-standard-basic-074226-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-pixel-8-standard-sci-074208-current.png",
+      "portraitBasicMeta": {
+        "slug": "pixel-8-standard-basic",
+        "orientation": "portrait",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 122,
+          "Top": 536,
+          "Right": 962,
+          "Bottom": 695,
+          "Width": 840,
+          "Height": 159
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 795,
+          "Top": 1868,
+          "Right": 1034,
+          "Bottom": 2228,
+          "Width": 239,
+          "Height": 360
+        },
+        "keyEqualsBottomPx": 2228
+      },
+      "portraitSciMeta": {
+        "slug": "pixel-8-standard-sci",
+        "orientation": "portrait",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 122,
+          "Top": 536,
+          "Right": 962,
+          "Bottom": 695,
+          "Width": 840,
+          "Height": 159
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 795,
+          "Top": 1942,
+          "Right": 1034,
+          "Bottom": 2228,
+          "Width": 239,
+          "Height": 286
+        },
+        "keyEqualsBottomPx": 2228
+      },
+      "landscapeBasicMeta": {
+        "slug": "pixel-8-standard-basic",
+        "orientation": "landscape",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 249,
+          "Top": 261,
+          "Right": 2165,
+          "Bottom": 347,
+          "Width": 1916,
+          "Height": 86
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1899,
+          "Top": 792,
+          "Right": 2232,
+          "Bottom": 1038,
+          "Width": 333,
+          "Height": 246
+        },
+        "keyEqualsBottomPx": 1038
+      },
+      "landscapeSciMeta": {
+        "slug": "pixel-8-standard-sci",
+        "orientation": "landscape",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 249,
+          "Top": 261,
+          "Right": 2165,
+          "Bottom": 347,
+          "Width": 1916,
+          "Height": 86
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1984,
+          "Top": 918,
+          "Right": 2232,
+          "Bottom": 1023,
+          "Width": 248,
+          "Height": 105
+        },
+        "keyEqualsBottomPx": 1023
+      },
+      "bootSeconds": 50.4,
+      "captureSeconds": 142.6,
+      "totalSeconds": 290.3,
+      "dumpCalls": 13,
+      "matrixMode": "ColdMatrix",
+      "apkHash": "F426240D492A06ACE0399769147F1732EBC4C3A9DB7CDC5332A257A9C9FCA6D9",
+      "installSkipped": false,
+      "reusedAvd": false,
+      "keptAlive": false,
+      "timings": {
+        "bootStart": "2026-06-05T07:37:50.9750088+09:00",
+        "adbOnline": "2026-06-05T07:38:03.8986897+09:00",
+        "sysBootCompletedStart": "2026-06-05T07:38:03.8993438+09:00",
+        "sysBootCompletedEnd": "2026-06-05T07:38:19.3113247+09:00",
+        "sysBootCompletedSeconds": 15.4,
+        "bootEnd": "2026-06-05T07:38:41.3258083+09:00",
+        "bootSeconds": 50.4,
+        "enableNavigationStart": "2026-06-05T07:38:41.3264149+09:00",
+        "enableNavigationEnd": "2026-06-05T07:38:44.4800599+09:00",
+        "enableNavigationSeconds": 3.2,
+        "setLocaleStart": "2026-06-05T07:38:44.4807713+09:00",
+        "setLocaleEnd": "2026-06-05T07:38:44.8146775+09:00",
+        "setLocaleSeconds": 0.3,
+        "packageManagerReadyStart": "2026-06-05T07:38:45.0665822+09:00",
+        "packageManagerReadyEnd": "2026-06-05T07:38:45.1590272+09:00",
+        "packageManagerReadySeconds": 0.1,
+        "surfaceFlingerReadyStart": "2026-06-05T07:38:45.1596903+09:00",
+        "surfaceFlingerReadyEnd": "2026-06-05T07:38:45.2985023+09:00",
+        "surfaceFlingerReadySeconds": 0.1,
+        "stablePostBootPreInstallStart": "2026-06-05T07:38:50.3022282+09:00",
+        "stablePostBootPreInstallEnd": "2026-06-05T07:39:28.6301062+09:00",
+        "stablePostBootPreInstallSeconds": 38.3,
+        "installStart": "2026-06-05T07:39:28.6302717+09:00",
+        "installEnd": "2026-06-05T07:40:10.6637895+09:00",
+        "installSeconds": 42.0,
+        "launchStart": "2026-06-05T07:40:10.8921277+09:00",
+        "launchEnd": "2026-06-05T07:41:00.3715284+09:00",
+        "launchSeconds": 49.5,
+        "stablePostLaunchPreCaptureSequenceStart": "2026-06-05T07:41:00.3716369+09:00",
+        "stablePostLaunchPreCaptureSequenceEnd": "2026-06-05T07:41:06.8511893+09:00",
+        "stablePostLaunchPreCaptureSequenceSeconds": 6.5,
+        "capture_device_pixel_8_standard_basic_portraitStart": "2026-06-05T07:41:13.0315720+09:00",
+        "capture_device_pixel_8_standard_basic_portrait_stableStart": "2026-06-05T07:41:13.0317142+09:00",
+        "capture_device_pixel_8_standard_basic_portrait_stableEnd": "2026-06-05T07:41:19.5325960+09:00",
+        "capture_device_pixel_8_standard_basic_portrait_stableSeconds": 6.5,
+        "capture_device_pixel_8_standard_basic_portrait_seedStart": "2026-06-05T07:41:19.5327326+09:00",
+        "capture_device_pixel_8_standard_basic_portrait_seedEnd": "2026-06-05T07:41:30.9759739+09:00",
+        "capture_device_pixel_8_standard_basic_portrait_seedSeconds": 11.4,
+        "capture_device_pixel_8_standard_basic_portrait_pngStart": "2026-06-05T07:41:30.9760878+09:00",
+        "capture_device_pixel_8_standard_basic_portrait_pngEnd": "2026-06-05T07:41:32.2678095+09:00",
+        "capture_device_pixel_8_standard_basic_portrait_pngSeconds": 1.3,
+        "capture_device_pixel_8_standard_basic_portraitEnd": "2026-06-05T07:41:32.3401624+09:00",
+        "capture_device_pixel_8_standard_basic_portraitSeconds": 19.3,
+        "meta_portraitBasic_portraitStart": "2026-06-05T07:41:32.3536819+09:00",
+        "meta_portraitBasic_portraitEnd": "2026-06-05T07:41:34.6233036+09:00",
+        "meta_portraitBasic_portraitSeconds": 2.3,
+        "capture_device_pixel_8_standard_sci_portraitStart": "2026-06-05T07:41:39.7212893+09:00",
+        "capture_device_pixel_8_standard_sci_portrait_stableStart": "2026-06-05T07:41:39.7214339+09:00",
+        "capture_device_pixel_8_standard_sci_portrait_stableEnd": "2026-06-05T07:41:46.2676593+09:00",
+        "capture_device_pixel_8_standard_sci_portrait_stableSeconds": 6.5,
+        "capture_device_pixel_8_standard_sci_portrait_seedStart": "2026-06-05T07:41:46.2678011+09:00",
+        "capture_device_pixel_8_standard_sci_portrait_seedEnd": "2026-06-05T07:41:48.7669033+09:00",
+        "capture_device_pixel_8_standard_sci_portrait_seedSeconds": 2.5,
+        "capture_device_pixel_8_standard_sci_portrait_pngStart": "2026-06-05T07:41:48.7669719+09:00",
+        "capture_device_pixel_8_standard_sci_portrait_pngEnd": "2026-06-05T07:41:49.9032786+09:00",
+        "capture_device_pixel_8_standard_sci_portrait_pngSeconds": 1.1,
+        "capture_device_pixel_8_standard_sci_portraitEnd": "2026-06-05T07:41:49.9735741+09:00",
+        "capture_device_pixel_8_standard_sci_portraitSeconds": 10.3,
+        "meta_portraitSci_portraitStart": "2026-06-05T07:41:49.9879372+09:00",
+        "meta_portraitSci_portraitEnd": "2026-06-05T07:41:52.2769597+09:00",
+        "meta_portraitSci_portraitSeconds": 2.3,
+        "capture_device_pixel_8_standard_sci_landscapeStart": "2026-06-05T07:41:59.4183348+09:00",
+        "capture_device_pixel_8_standard_sci_landscape_stableStart": "2026-06-05T07:41:59.4185635+09:00",
+        "capture_device_pixel_8_standard_sci_landscape_stableEnd": "2026-06-05T07:42:05.9234458+09:00",
+        "capture_device_pixel_8_standard_sci_landscape_stableSeconds": 6.5,
+        "capture_device_pixel_8_standard_sci_landscape_seedStart": "2026-06-05T07:42:05.9235629+09:00",
+        "capture_device_pixel_8_standard_sci_landscape_seedEnd": "2026-06-05T07:42:08.2458488+09:00",
+        "capture_device_pixel_8_standard_sci_landscape_seedSeconds": 2.3,
+        "capture_device_pixel_8_standard_sci_landscape_pngStart": "2026-06-05T07:42:08.2459433+09:00",
+        "capture_device_pixel_8_standard_sci_landscape_pngEnd": "2026-06-05T07:42:09.3592769+09:00",
+        "capture_device_pixel_8_standard_sci_landscape_pngSeconds": 1.1,
+        "capture_device_pixel_8_standard_sci_landscapeEnd": "2026-06-05T07:42:09.4267548+09:00",
+        "capture_device_pixel_8_standard_sci_landscapeSeconds": 10.0,
+        "meta_landscapeSci_landscapeStart": "2026-06-05T07:42:09.4438005+09:00",
+        "meta_landscapeSci_landscapeEnd": "2026-06-05T07:42:11.7043956+09:00",
+        "meta_landscapeSci_landscapeSeconds": 2.3,
+        "capture_device_pixel_8_standard_basic_landscapeStart": "2026-06-05T07:42:16.8071764+09:00",
+        "capture_device_pixel_8_standard_basic_landscape_stableStart": "2026-06-05T07:42:16.8072989+09:00",
+        "capture_device_pixel_8_standard_basic_landscape_stableEnd": "2026-06-05T07:42:23.5560355+09:00",
+        "capture_device_pixel_8_standard_basic_landscape_stableSeconds": 6.7,
+        "capture_device_pixel_8_standard_basic_landscape_seedStart": "2026-06-05T07:42:23.5561050+09:00",
+        "capture_device_pixel_8_standard_basic_landscape_seedEnd": "2026-06-05T07:42:26.1656806+09:00",
+        "capture_device_pixel_8_standard_basic_landscape_seedSeconds": 2.6,
+        "capture_device_pixel_8_standard_basic_landscape_pngStart": "2026-06-05T07:42:26.1658114+09:00",
+        "capture_device_pixel_8_standard_basic_landscape_pngEnd": "2026-06-05T07:42:27.6006372+09:00",
+        "capture_device_pixel_8_standard_basic_landscape_pngSeconds": 1.4,
+        "capture_device_pixel_8_standard_basic_landscapeEnd": "2026-06-05T07:42:27.7112880+09:00",
+        "capture_device_pixel_8_standard_basic_landscapeSeconds": 10.9,
+        "meta_landscapeBasic_landscapeStart": "2026-06-05T07:42:27.7174916+09:00",
+        "meta_landscapeBasic_landscapeEnd": "2026-06-05T07:42:30.2680773+09:00",
+        "meta_landscapeBasic_landscapeSeconds": 2.6,
+        "killStart": "2026-06-05T07:42:33.5007194+09:00",
+        "killEnd": "2026-06-05T07:42:40.9173113+09:00",
+        "killSeconds": 7.4
+      },
+      "bootHeartbeats": [
+        {
+          "timestamp": "2026-06-05T07:37:55.3351518+09:00",
+          "elapsedSec": 4.4,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 11704,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 25020,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T07:37:59.5826702+09:00",
+          "elapsedSec": 8.6,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 11704,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 25020,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T07:38:03.8511195+09:00",
+          "elapsedSec": 12.9,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "device",
+              "raw": "emulator-5554\tdevice",
+              "avdNameProbe": "DeviceMatrix_pixel_8_standard"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 11704,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 25020,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "target_adb_online"
+        }
+      ],
+      "bootRecoveryActions": [],
+      "notes": [],
+      "wmSize": "Physical size: 1080x2400",
+      "wmDensity": "Physical density: 420"
+    },
+    {
+      "slug": "galaxy_s22_ultra_user",
+      "avdName": "DeviceMatrix_galaxy_s22_ultra_user",
+      "label": "Galaxy S22 Ultra user profile (SM-S908N @ 1080x2316 / 420dpi)",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-05T07:42:40.9201283+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-galaxy-s22-ultra-user-basic-074533-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-galaxy-s22-ultra-user-sci-074550-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-galaxy-s22-ultra-user-basic-074626-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-galaxy-s22-ultra-user-sci-074609-current.png",
+      "portraitBasicMeta": {
+        "slug": "galaxy-s22-ultra-user-basic",
+        "orientation": "portrait",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 118,
+          "Top": 516,
+          "Right": 966,
+          "Bottom": 673,
+          "Width": 848,
+          "Height": 157
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 796,
+          "Top": 1799,
+          "Right": 1036,
+          "Bottom": 2146,
+          "Width": 240,
+          "Height": 347
+        },
+        "keyEqualsBottomPx": 2146
+      },
+      "portraitSciMeta": {
+        "slug": "galaxy-s22-ultra-user-sci",
+        "orientation": "portrait",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 118,
+          "Top": 516,
+          "Right": 966,
+          "Bottom": 673,
+          "Width": 848,
+          "Height": 157
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 796,
+          "Top": 1871,
+          "Right": 1036,
+          "Bottom": 2146,
+          "Width": 240,
+          "Height": 275
+        },
+        "keyEqualsBottomPx": 2146
+      },
+      "landscapeBasicMeta": {
+        "slug": "galaxy-s22-ultra-user-basic",
+        "orientation": "landscape",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 246,
+          "Top": 258,
+          "Right": 2084,
+          "Bottom": 346,
+          "Width": 1838,
+          "Height": 88
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1830,
+          "Top": 792,
+          "Right": 2150,
+          "Bottom": 1040,
+          "Width": 320,
+          "Height": 248
+        },
+        "keyEqualsBottomPx": 1040
+      },
+      "landscapeSciMeta": {
+        "slug": "galaxy-s22-ultra-user-sci",
+        "orientation": "landscape",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 246,
+          "Top": 258,
+          "Right": 2084,
+          "Bottom": 346,
+          "Width": 1838,
+          "Height": 88
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1912,
+          "Top": 919,
+          "Right": 2150,
+          "Bottom": 1025,
+          "Width": 238,
+          "Height": 106
+        },
+        "keyEqualsBottomPx": 1025
+      },
+      "bootSeconds": 45.2,
+      "captureSeconds": 137.1,
+      "totalSeconds": 239.3,
+      "dumpCalls": 13,
+      "matrixMode": "ColdMatrix",
+      "apkHash": "F426240D492A06ACE0399769147F1732EBC4C3A9DB7CDC5332A257A9C9FCA6D9",
+      "installSkipped": false,
+      "reusedAvd": false,
+      "keptAlive": false,
+      "timings": {
+        "bootStart": "2026-06-05T07:42:41.1778944+09:00",
+        "adbOnline": "2026-06-05T07:42:54.1203582+09:00",
+        "sysBootCompletedStart": "2026-06-05T07:42:54.1211046+09:00",
+        "sysBootCompletedEnd": "2026-06-05T07:43:04.3982605+09:00",
+        "sysBootCompletedSeconds": 10.3,
+        "bootEnd": "2026-06-05T07:43:26.4110130+09:00",
+        "bootSeconds": 45.2,
+        "enableNavigationStart": "2026-06-05T07:43:26.4120156+09:00",
+        "enableNavigationEnd": "2026-06-05T07:43:29.4864618+09:00",
+        "enableNavigationSeconds": 3.1,
+        "setLocaleStart": "2026-06-05T07:43:29.4874604+09:00",
+        "setLocaleEnd": "2026-06-05T07:43:30.0390594+09:00",
+        "setLocaleSeconds": 0.6,
+        "packageManagerReadyStart": "2026-06-05T07:43:30.3251479+09:00",
+        "packageManagerReadyEnd": "2026-06-05T07:43:30.5280707+09:00",
+        "packageManagerReadySeconds": 0.2,
+        "surfaceFlingerReadyStart": "2026-06-05T07:43:30.5288848+09:00",
+        "surfaceFlingerReadyEnd": "2026-06-05T07:43:30.7974301+09:00",
+        "surfaceFlingerReadySeconds": 0.3,
+        "stablePostBootPreInstallStart": "2026-06-05T07:43:35.8063433+09:00",
+        "stablePostBootPreInstallEnd": "2026-06-05T07:44:12.7559141+09:00",
+        "stablePostBootPreInstallSeconds": 36.9,
+        "installStart": "2026-06-05T07:44:12.7559976+09:00",
+        "installEnd": "2026-06-05T07:44:15.4577164+09:00",
+        "installSeconds": 2.7,
+        "launchStart": "2026-06-05T07:44:15.7058949+09:00",
+        "launchEnd": "2026-06-05T07:45:03.3655924+09:00",
+        "launchSeconds": 47.7,
+        "stablePostLaunchPreCaptureSequenceStart": "2026-06-05T07:45:03.3657030+09:00",
+        "stablePostLaunchPreCaptureSequenceEnd": "2026-06-05T07:45:09.7158318+09:00",
+        "stablePostLaunchPreCaptureSequenceSeconds": 6.4,
+        "capture_device_galaxy_s22_ultra_user_basic_portraitStart": "2026-06-05T07:45:15.8551950+09:00",
+        "capture_device_galaxy_s22_ultra_user_basic_portrait_stableStart": "2026-06-05T07:45:15.8553569+09:00",
+        "capture_device_galaxy_s22_ultra_user_basic_portrait_stableEnd": "2026-06-05T07:45:22.2868672+09:00",
+        "capture_device_galaxy_s22_ultra_user_basic_portrait_stableSeconds": 6.4,
+        "capture_device_galaxy_s22_ultra_user_basic_portrait_seedStart": "2026-06-05T07:45:22.2869860+09:00",
+        "capture_device_galaxy_s22_ultra_user_basic_portrait_seedEnd": "2026-06-05T07:45:33.0758899+09:00",
+        "capture_device_galaxy_s22_ultra_user_basic_portrait_seedSeconds": 10.8,
+        "capture_device_galaxy_s22_ultra_user_basic_portrait_pngStart": "2026-06-05T07:45:33.0759498+09:00",
+        "capture_device_galaxy_s22_ultra_user_basic_portrait_pngEnd": "2026-06-05T07:45:34.3940021+09:00",
+        "capture_device_galaxy_s22_ultra_user_basic_portrait_pngSeconds": 1.3,
+        "capture_device_galaxy_s22_ultra_user_basic_portraitEnd": "2026-06-05T07:45:34.4514956+09:00",
+        "capture_device_galaxy_s22_ultra_user_basic_portraitSeconds": 18.6,
+        "meta_portraitBasic_portraitStart": "2026-06-05T07:45:34.4571732+09:00",
+        "meta_portraitBasic_portraitEnd": "2026-06-05T07:45:36.6393419+09:00",
+        "meta_portraitBasic_portraitSeconds": 2.2,
+        "capture_device_galaxy_s22_ultra_user_sci_portraitStart": "2026-06-05T07:45:41.6753748+09:00",
+        "capture_device_galaxy_s22_ultra_user_sci_portrait_stableStart": "2026-06-05T07:45:41.6755927+09:00",
+        "capture_device_galaxy_s22_ultra_user_sci_portrait_stableEnd": "2026-06-05T07:45:48.1264984+09:00",
+        "capture_device_galaxy_s22_ultra_user_sci_portrait_stableSeconds": 6.5,
+        "capture_device_galaxy_s22_ultra_user_sci_portrait_seedStart": "2026-06-05T07:45:48.1266327+09:00",
+        "capture_device_galaxy_s22_ultra_user_sci_portrait_seedEnd": "2026-06-05T07:45:50.4174974+09:00",
+        "capture_device_galaxy_s22_ultra_user_sci_portrait_seedSeconds": 2.3,
+        "capture_device_galaxy_s22_ultra_user_sci_portrait_pngStart": "2026-06-05T07:45:50.4176343+09:00",
+        "capture_device_galaxy_s22_ultra_user_sci_portrait_pngEnd": "2026-06-05T07:45:51.4348834+09:00",
+        "capture_device_galaxy_s22_ultra_user_sci_portrait_pngSeconds": 1.0,
+        "capture_device_galaxy_s22_ultra_user_sci_portraitEnd": "2026-06-05T07:45:51.5133053+09:00",
+        "capture_device_galaxy_s22_ultra_user_sci_portraitSeconds": 9.8,
+        "meta_portraitSci_portraitStart": "2026-06-05T07:45:51.5235712+09:00",
+        "meta_portraitSci_portraitEnd": "2026-06-05T07:45:53.7227886+09:00",
+        "meta_portraitSci_portraitSeconds": 2.2,
+        "capture_device_galaxy_s22_ultra_user_sci_landscapeStart": "2026-06-05T07:46:00.8465566+09:00",
+        "capture_device_galaxy_s22_ultra_user_sci_landscape_stableStart": "2026-06-05T07:46:00.8466228+09:00",
+        "capture_device_galaxy_s22_ultra_user_sci_landscape_stableEnd": "2026-06-05T07:46:07.2562905+09:00",
+        "capture_device_galaxy_s22_ultra_user_sci_landscape_stableSeconds": 6.4,
+        "capture_device_galaxy_s22_ultra_user_sci_landscape_seedStart": "2026-06-05T07:46:07.2563589+09:00",
+        "capture_device_galaxy_s22_ultra_user_sci_landscape_seedEnd": "2026-06-05T07:46:09.5288632+09:00",
+        "capture_device_galaxy_s22_ultra_user_sci_landscape_seedSeconds": 2.3,
+        "capture_device_galaxy_s22_ultra_user_sci_landscape_pngStart": "2026-06-05T07:46:09.5290155+09:00",
+        "capture_device_galaxy_s22_ultra_user_sci_landscape_pngEnd": "2026-06-05T07:46:10.4992951+09:00",
+        "capture_device_galaxy_s22_ultra_user_sci_landscape_pngSeconds": 1.0,
+        "capture_device_galaxy_s22_ultra_user_sci_landscapeEnd": "2026-06-05T07:46:10.5543585+09:00",
+        "capture_device_galaxy_s22_ultra_user_sci_landscapeSeconds": 9.7,
+        "meta_landscapeSci_landscapeStart": "2026-06-05T07:46:10.5605342+09:00",
+        "meta_landscapeSci_landscapeEnd": "2026-06-05T07:46:12.7320618+09:00",
+        "meta_landscapeSci_landscapeSeconds": 2.2,
+        "capture_device_galaxy_s22_ultra_user_basic_landscapeStart": "2026-06-05T07:46:17.8396324+09:00",
+        "capture_device_galaxy_s22_ultra_user_basic_landscape_stableStart": "2026-06-05T07:46:17.8400265+09:00",
+        "capture_device_galaxy_s22_ultra_user_basic_landscape_stableEnd": "2026-06-05T07:46:24.2893090+09:00",
+        "capture_device_galaxy_s22_ultra_user_basic_landscape_stableSeconds": 6.4,
+        "capture_device_galaxy_s22_ultra_user_basic_landscape_seedStart": "2026-06-05T07:46:24.2893795+09:00",
+        "capture_device_galaxy_s22_ultra_user_basic_landscape_seedEnd": "2026-06-05T07:46:26.4201796+09:00",
+        "capture_device_galaxy_s22_ultra_user_basic_landscape_seedSeconds": 2.1,
+        "capture_device_galaxy_s22_ultra_user_basic_landscape_pngStart": "2026-06-05T07:46:26.4203401+09:00",
+        "capture_device_galaxy_s22_ultra_user_basic_landscape_pngEnd": "2026-06-05T07:46:27.3489659+09:00",
+        "capture_device_galaxy_s22_ultra_user_basic_landscape_pngSeconds": 0.9,
+        "capture_device_galaxy_s22_ultra_user_basic_landscapeEnd": "2026-06-05T07:46:27.4114971+09:00",
+        "capture_device_galaxy_s22_ultra_user_basic_landscapeSeconds": 9.6,
+        "meta_landscapeBasic_landscapeStart": "2026-06-05T07:46:27.4200346+09:00",
+        "meta_landscapeBasic_landscapeEnd": "2026-06-05T07:46:29.5864549+09:00",
+        "meta_landscapeBasic_landscapeSeconds": 2.2,
+        "killStart": "2026-06-05T07:46:32.7836359+09:00",
+        "killEnd": "2026-06-05T07:46:40.2179876+09:00",
+        "killSeconds": 7.4
+      },
+      "bootHeartbeats": [
+        {
+          "timestamp": "2026-06-05T07:42:45.5252617+09:00",
+          "elapsedSec": 4.3,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 9892,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 23072,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T07:42:49.8116470+09:00",
+          "elapsedSec": 8.6,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 9892,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 23072,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T07:42:54.0736065+09:00",
+          "elapsedSec": 12.9,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "device",
+              "raw": "emulator-5554\tdevice",
+              "avdNameProbe": "DeviceMatrix_galaxy_s22_ultra_user"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 9892,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 23072,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "target_adb_online"
+        }
+      ],
+      "bootRecoveryActions": [],
+      "notes": [],
+      "wmSize": "Physical size: 1080x2316",
+      "wmDensity": "Physical density: 420"
+    },
+    {
+      "slug": "samsung_s24_ultra_dense",
+      "avdName": "DeviceMatrix_samsung_s24_ultra_dense",
+      "label": "Galaxy S24/S25 Ultra (dense)",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-05T07:46:40.2225743+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-samsung-s24-ultra-dense-basic-075009-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-samsung-s24-ultra-dense-sci-075026-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-samsung-s24-ultra-dense-basic-075103-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-samsung-s24-ultra-dense-sci-075046-current.png",
+      "portraitBasicMeta": {
+        "slug": "samsung-s24-ultra-dense-basic",
+        "orientation": "portrait",
+        "density": 505,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 157,
+          "Top": 659,
+          "Right": 1287,
+          "Bottom": 878,
+          "Width": 1130,
+          "Height": 219
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1060,
+          "Top": 2429,
+          "Right": 1378,
+          "Bottom": 2906,
+          "Width": 318,
+          "Height": 477
+        },
+        "keyEqualsBottomPx": 2906
+      },
+      "portraitSciMeta": {
+        "slug": "samsung-s24-ultra-dense-sci",
+        "orientation": "portrait",
+        "density": 505,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 157,
+          "Top": 659,
+          "Right": 1287,
+          "Bottom": 878,
+          "Width": 1130,
+          "Height": 219
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1060,
+          "Top": 2527,
+          "Right": 1378,
+          "Bottom": 2906,
+          "Width": 318,
+          "Height": 379
+        },
+        "keyEqualsBottomPx": 2906
+      },
+      "landscapeBasicMeta": {
+        "slug": "samsung-s24-ultra-dense-basic",
+        "orientation": "landscape",
+        "density": 505,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 283,
+          "Top": 337,
+          "Right": 2825,
+          "Bottom": 456,
+          "Width": 2542,
+          "Height": 119
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 2470,
+          "Top": 1053,
+          "Right": 2912,
+          "Bottom": 1384,
+          "Width": 442,
+          "Height": 331
+        },
+        "keyEqualsBottomPx": 1384
+      },
+      "landscapeSciMeta": {
+        "slug": "samsung-s24-ultra-dense-sci",
+        "orientation": "landscape",
+        "density": 505,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 283,
+          "Top": 337,
+          "Right": 2825,
+          "Bottom": 456,
+          "Width": 2542,
+          "Height": 119
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 2584,
+          "Top": 1223,
+          "Right": 2912,
+          "Bottom": 1366,
+          "Width": 328,
+          "Height": 143
+        },
+        "keyEqualsBottomPx": 1366
+      },
+      "bootSeconds": 50.5,
+      "captureSeconds": 149.8,
+      "totalSeconds": 276.7,
+      "dumpCalls": 13,
+      "matrixMode": "ColdMatrix",
+      "apkHash": "F426240D492A06ACE0399769147F1732EBC4C3A9DB7CDC5332A257A9C9FCA6D9",
+      "installSkipped": false,
+      "reusedAvd": false,
+      "keptAlive": false,
+      "timings": {
+        "bootStart": "2026-06-05T07:46:40.4847508+09:00",
+        "adbOnline": "2026-06-05T07:46:53.3452518+09:00",
+        "sysBootCompletedStart": "2026-06-05T07:46:53.3458460+09:00",
+        "sysBootCompletedEnd": "2026-06-05T07:47:08.9691100+09:00",
+        "sysBootCompletedSeconds": 15.6,
+        "bootEnd": "2026-06-05T07:47:30.9840796+09:00",
+        "bootSeconds": 50.5,
+        "enableNavigationStart": "2026-06-05T07:47:30.9848597+09:00",
+        "enableNavigationEnd": "2026-06-05T07:47:34.1993149+09:00",
+        "enableNavigationSeconds": 3.2,
+        "setLocaleStart": "2026-06-05T07:47:34.2001569+09:00",
+        "setLocaleEnd": "2026-06-05T07:47:34.9010079+09:00",
+        "setLocaleSeconds": 0.7,
+        "packageManagerReadyStart": "2026-06-05T07:47:35.3449755+09:00",
+        "packageManagerReadyEnd": "2026-06-05T07:47:35.4500090+09:00",
+        "packageManagerReadySeconds": 0.1,
+        "surfaceFlingerReadyStart": "2026-06-05T07:47:35.4507997+09:00",
+        "surfaceFlingerReadyEnd": "2026-06-05T07:47:35.6005953+09:00",
+        "surfaceFlingerReadySeconds": 0.1,
+        "stablePostBootPreInstallStart": "2026-06-05T07:47:40.6115309+09:00",
+        "stablePostBootPreInstallEnd": "2026-06-05T07:48:17.7916301+09:00",
+        "stablePostBootPreInstallSeconds": 37.2,
+        "installStart": "2026-06-05T07:48:17.7918544+09:00",
+        "installEnd": "2026-06-05T07:48:39.5001704+09:00",
+        "installSeconds": 21.7,
+        "launchStart": "2026-06-05T07:48:39.7253444+09:00",
+        "launchEnd": "2026-06-05T07:49:36.9937564+09:00",
+        "launchSeconds": 57.3,
+        "stablePostLaunchPreCaptureSequenceStart": "2026-06-05T07:49:36.9938735+09:00",
+        "stablePostLaunchPreCaptureSequenceEnd": "2026-06-05T07:49:43.4557535+09:00",
+        "stablePostLaunchPreCaptureSequenceSeconds": 6.5,
+        "capture_device_samsung_s24_ultra_dense_basic_portraitStart": "2026-06-05T07:49:49.6619458+09:00",
+        "capture_device_samsung_s24_ultra_dense_basic_portrait_stableStart": "2026-06-05T07:49:49.6620133+09:00",
+        "capture_device_samsung_s24_ultra_dense_basic_portrait_stableEnd": "2026-06-05T07:49:56.1195967+09:00",
+        "capture_device_samsung_s24_ultra_dense_basic_portrait_stableSeconds": 6.5,
+        "capture_device_samsung_s24_ultra_dense_basic_portrait_seedStart": "2026-06-05T07:49:56.1196648+09:00",
+        "capture_device_samsung_s24_ultra_dense_basic_portrait_seedEnd": "2026-06-05T07:50:08.2747040+09:00",
+        "capture_device_samsung_s24_ultra_dense_basic_portrait_seedSeconds": 12.2,
+        "capture_device_samsung_s24_ultra_dense_basic_portrait_pngStart": "2026-06-05T07:50:08.2748082+09:00",
+        "capture_device_samsung_s24_ultra_dense_basic_portrait_pngEnd": "2026-06-05T07:50:09.8311291+09:00",
+        "capture_device_samsung_s24_ultra_dense_basic_portrait_pngSeconds": 1.6,
+        "capture_device_samsung_s24_ultra_dense_basic_portraitEnd": "2026-06-05T07:50:09.9314652+09:00",
+        "capture_device_samsung_s24_ultra_dense_basic_portraitSeconds": 20.3,
+        "meta_portraitBasic_portraitStart": "2026-06-05T07:50:09.9448234+09:00",
+        "meta_portraitBasic_portraitEnd": "2026-06-05T07:50:12.1520791+09:00",
+        "meta_portraitBasic_portraitSeconds": 2.2,
+        "capture_device_samsung_s24_ultra_dense_sci_portraitStart": "2026-06-05T07:50:17.2215333+09:00",
+        "capture_device_samsung_s24_ultra_dense_sci_portrait_stableStart": "2026-06-05T07:50:17.2216522+09:00",
+        "capture_device_samsung_s24_ultra_dense_sci_portrait_stableEnd": "2026-06-05T07:50:23.6558962+09:00",
+        "capture_device_samsung_s24_ultra_dense_sci_portrait_stableSeconds": 6.4,
+        "capture_device_samsung_s24_ultra_dense_sci_portrait_seedStart": "2026-06-05T07:50:23.6559646+09:00",
+        "capture_device_samsung_s24_ultra_dense_sci_portrait_seedEnd": "2026-06-05T07:50:25.8779335+09:00",
+        "capture_device_samsung_s24_ultra_dense_sci_portrait_seedSeconds": 2.2,
+        "capture_device_samsung_s24_ultra_dense_sci_portrait_pngStart": "2026-06-05T07:50:25.8780489+09:00",
+        "capture_device_samsung_s24_ultra_dense_sci_portrait_pngEnd": "2026-06-05T07:50:27.0305823+09:00",
+        "capture_device_samsung_s24_ultra_dense_sci_portrait_pngSeconds": 1.2,
+        "capture_device_samsung_s24_ultra_dense_sci_portraitEnd": "2026-06-05T07:50:27.0917874+09:00",
+        "capture_device_samsung_s24_ultra_dense_sci_portraitSeconds": 9.9,
+        "meta_portraitSci_portraitStart": "2026-06-05T07:50:27.0987554+09:00",
+        "meta_portraitSci_portraitEnd": "2026-06-05T07:50:29.3600763+09:00",
+        "meta_portraitSci_portraitSeconds": 2.3,
+        "capture_device_samsung_s24_ultra_dense_sci_landscapeStart": "2026-06-05T07:50:36.5305314+09:00",
+        "capture_device_samsung_s24_ultra_dense_sci_landscape_stableStart": "2026-06-05T07:50:36.5306269+09:00",
+        "capture_device_samsung_s24_ultra_dense_sci_landscape_stableEnd": "2026-06-05T07:50:43.2017867+09:00",
+        "capture_device_samsung_s24_ultra_dense_sci_landscape_stableSeconds": 6.7,
+        "capture_device_samsung_s24_ultra_dense_sci_landscape_seedStart": "2026-06-05T07:50:43.2019267+09:00",
+        "capture_device_samsung_s24_ultra_dense_sci_landscape_seedEnd": "2026-06-05T07:50:45.5446567+09:00",
+        "capture_device_samsung_s24_ultra_dense_sci_landscape_seedSeconds": 2.3,
+        "capture_device_samsung_s24_ultra_dense_sci_landscape_pngStart": "2026-06-05T07:50:45.5447175+09:00",
+        "capture_device_samsung_s24_ultra_dense_sci_landscape_pngEnd": "2026-06-05T07:50:46.6998717+09:00",
+        "capture_device_samsung_s24_ultra_dense_sci_landscape_pngSeconds": 1.2,
+        "capture_device_samsung_s24_ultra_dense_sci_landscapeEnd": "2026-06-05T07:50:46.7752135+09:00",
+        "capture_device_samsung_s24_ultra_dense_sci_landscapeSeconds": 10.2,
+        "meta_landscapeSci_landscapeStart": "2026-06-05T07:50:46.7845230+09:00",
+        "meta_landscapeSci_landscapeEnd": "2026-06-05T07:50:49.0081100+09:00",
+        "meta_landscapeSci_landscapeSeconds": 2.2,
+        "capture_device_samsung_s24_ultra_dense_basic_landscapeStart": "2026-06-05T07:50:54.1156980+09:00",
+        "capture_device_samsung_s24_ultra_dense_basic_landscape_stableStart": "2026-06-05T07:50:54.1158760+09:00",
+        "capture_device_samsung_s24_ultra_dense_basic_landscape_stableEnd": "2026-06-05T07:51:00.5589573+09:00",
+        "capture_device_samsung_s24_ultra_dense_basic_landscape_stableSeconds": 6.4,
+        "capture_device_samsung_s24_ultra_dense_basic_landscape_seedStart": "2026-06-05T07:51:00.5590911+09:00",
+        "capture_device_samsung_s24_ultra_dense_basic_landscape_seedEnd": "2026-06-05T07:51:02.8936824+09:00",
+        "capture_device_samsung_s24_ultra_dense_basic_landscape_seedSeconds": 2.3,
+        "capture_device_samsung_s24_ultra_dense_basic_landscape_pngStart": "2026-06-05T07:51:02.8938091+09:00",
+        "capture_device_samsung_s24_ultra_dense_basic_landscape_pngEnd": "2026-06-05T07:51:03.9683942+09:00",
+        "capture_device_samsung_s24_ultra_dense_basic_landscape_pngSeconds": 1.1,
+        "capture_device_samsung_s24_ultra_dense_basic_landscapeEnd": "2026-06-05T07:51:04.0379425+09:00",
+        "capture_device_samsung_s24_ultra_dense_basic_landscapeSeconds": 9.9,
+        "meta_landscapeBasic_landscapeStart": "2026-06-05T07:51:04.0468100+09:00",
+        "meta_landscapeBasic_landscapeEnd": "2026-06-05T07:51:06.3176555+09:00",
+        "meta_landscapeBasic_landscapeSeconds": 2.3,
+        "killStart": "2026-06-05T07:51:09.5260688+09:00",
+        "killEnd": "2026-06-05T07:51:16.9311014+09:00",
+        "killSeconds": 7.4
+      },
+      "bootHeartbeats": [
+        {
+          "timestamp": "2026-06-05T07:46:44.7911551+09:00",
+          "elapsedSec": 4.3,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 20964,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 22076,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T07:46:49.0536397+09:00",
+          "elapsedSec": 8.6,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 20964,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 22076,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T07:46:53.2940093+09:00",
+          "elapsedSec": 12.8,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "device",
+              "raw": "emulator-5554\tdevice",
+              "avdNameProbe": "DeviceMatrix_samsung_s24_ultra_dense"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 20964,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 22076,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "target_adb_online"
+        }
+      ],
+      "bootRecoveryActions": [],
+      "notes": [],
+      "wmSize": "Physical size: 1440x3120",
+      "wmDensity": "Physical density: 505"
+    },
+    {
+      "slug": "xperia_1v_long_21x9",
+      "avdName": "DeviceMatrix_xperia_1v_long_21x9",
+      "label": "Sony Xperia 1 V / Motorola Edge 21:9",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-05T07:51:16.9362758+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-xperia-1v-long-21x9-basic-075418-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-xperia-1v-long-21x9-sci-075435-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-xperia-1v-long-21x9-basic-075511-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-xperia-1v-long-21x9-sci-075454-current.png",
+      "portraitBasicMeta": {
+        "slug": "xperia-1v-long-21x9-basic",
+        "orientation": "portrait",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 122,
+          "Top": 550,
+          "Right": 962,
+          "Bottom": 727,
+          "Width": 840,
+          "Height": 177
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 795,
+          "Top": 1966,
+          "Right": 1034,
+          "Bottom": 2348,
+          "Width": 239,
+          "Height": 382
+        },
+        "keyEqualsBottomPx": 2348
+      },
+      "portraitSciMeta": {
+        "slug": "xperia-1v-long-21x9-sci",
+        "orientation": "portrait",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 122,
+          "Top": 550,
+          "Right": 962,
+          "Bottom": 727,
+          "Width": 840,
+          "Height": 177
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 795,
+          "Top": 2044,
+          "Right": 1034,
+          "Bottom": 2348,
+          "Width": 239,
+          "Height": 304
+        },
+        "keyEqualsBottomPx": 2348
+      },
+      "landscapeBasicMeta": {
+        "slug": "xperia-1v-long-21x9-basic",
+        "orientation": "landscape",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 256,
+          "Top": 265,
+          "Right": 2278,
+          "Bottom": 349,
+          "Width": 2022,
+          "Height": 84
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1996,
+          "Top": 791,
+          "Right": 2348,
+          "Bottom": 1034,
+          "Width": 352,
+          "Height": 243
+        },
+        "keyEqualsBottomPx": 1034
+      },
+      "landscapeSciMeta": {
+        "slug": "xperia-1v-long-21x9-sci",
+        "orientation": "landscape",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 256,
+          "Top": 265,
+          "Right": 2278,
+          "Bottom": 349,
+          "Width": 2022,
+          "Height": 84
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 2087,
+          "Top": 916,
+          "Right": 2348,
+          "Bottom": 1019,
+          "Width": 261,
+          "Height": 103
+        },
+        "keyEqualsBottomPx": 1019
+      },
+      "bootSeconds": 50.5,
+      "captureSeconds": 137.5,
+      "totalSeconds": 247.9,
+      "dumpCalls": 13,
+      "matrixMode": "ColdMatrix",
+      "apkHash": "F426240D492A06ACE0399769147F1732EBC4C3A9DB7CDC5332A257A9C9FCA6D9",
+      "installSkipped": false,
+      "reusedAvd": false,
+      "keptAlive": false,
+      "timings": {
+        "bootStart": "2026-06-05T07:51:17.2263822+09:00",
+        "adbOnline": "2026-06-05T07:51:30.2111931+09:00",
+        "sysBootCompletedStart": "2026-06-05T07:51:30.2118541+09:00",
+        "sysBootCompletedEnd": "2026-06-05T07:51:45.6816625+09:00",
+        "sysBootCompletedSeconds": 15.5,
+        "bootEnd": "2026-06-05T07:52:07.6955465+09:00",
+        "bootSeconds": 50.5,
+        "enableNavigationStart": "2026-06-05T07:52:07.6962352+09:00",
+        "enableNavigationEnd": "2026-06-05T07:52:10.5883557+09:00",
+        "enableNavigationSeconds": 2.9,
+        "setLocaleStart": "2026-06-05T07:52:10.5889311+09:00",
+        "setLocaleEnd": "2026-06-05T07:52:10.9269325+09:00",
+        "setLocaleSeconds": 0.3,
+        "packageManagerReadyStart": "2026-06-05T07:52:11.2013124+09:00",
+        "packageManagerReadyEnd": "2026-06-05T07:52:11.3247700+09:00",
+        "packageManagerReadySeconds": 0.1,
+        "surfaceFlingerReadyStart": "2026-06-05T07:52:11.3255348+09:00",
+        "surfaceFlingerReadyEnd": "2026-06-05T07:52:11.4846545+09:00",
+        "surfaceFlingerReadySeconds": 0.2,
+        "stablePostBootPreInstallStart": "2026-06-05T07:52:16.4892371+09:00",
+        "stablePostBootPreInstallEnd": "2026-06-05T07:52:54.2231124+09:00",
+        "stablePostBootPreInstallSeconds": 37.7,
+        "installStart": "2026-06-05T07:52:54.2232322+09:00",
+        "installEnd": "2026-06-05T07:52:59.6802624+09:00",
+        "installSeconds": 5.5,
+        "launchStart": "2026-06-05T07:52:59.8828019+09:00",
+        "launchEnd": "2026-06-05T07:53:47.3854395+09:00",
+        "launchSeconds": 47.5,
+        "stablePostLaunchPreCaptureSequenceStart": "2026-06-05T07:53:47.3855103+09:00",
+        "stablePostLaunchPreCaptureSequenceEnd": "2026-06-05T07:53:53.7396669+09:00",
+        "stablePostLaunchPreCaptureSequenceSeconds": 6.4,
+        "capture_device_xperia_1v_long_21x9_basic_portraitStart": "2026-06-05T07:53:59.9114125+09:00",
+        "capture_device_xperia_1v_long_21x9_basic_portrait_stableStart": "2026-06-05T07:53:59.9115195+09:00",
+        "capture_device_xperia_1v_long_21x9_basic_portrait_stableEnd": "2026-06-05T07:54:06.3378267+09:00",
+        "capture_device_xperia_1v_long_21x9_basic_portrait_stableSeconds": 6.4,
+        "capture_device_xperia_1v_long_21x9_basic_portrait_seedStart": "2026-06-05T07:54:06.3379417+09:00",
+        "capture_device_xperia_1v_long_21x9_basic_portrait_seedEnd": "2026-06-05T07:54:17.4964919+09:00",
+        "capture_device_xperia_1v_long_21x9_basic_portrait_seedSeconds": 11.2,
+        "capture_device_xperia_1v_long_21x9_basic_portrait_pngStart": "2026-06-05T07:54:17.4965540+09:00",
+        "capture_device_xperia_1v_long_21x9_basic_portrait_pngEnd": "2026-06-05T07:54:18.9258174+09:00",
+        "capture_device_xperia_1v_long_21x9_basic_portrait_pngSeconds": 1.4,
+        "capture_device_xperia_1v_long_21x9_basic_portraitEnd": "2026-06-05T07:54:18.9868088+09:00",
+        "capture_device_xperia_1v_long_21x9_basic_portraitSeconds": 19.1,
+        "meta_portraitBasic_portraitStart": "2026-06-05T07:54:18.9960456+09:00",
+        "meta_portraitBasic_portraitEnd": "2026-06-05T07:54:21.1838870+09:00",
+        "meta_portraitBasic_portraitSeconds": 2.2,
+        "capture_device_xperia_1v_long_21x9_sci_portraitStart": "2026-06-05T07:54:26.2245622+09:00",
+        "capture_device_xperia_1v_long_21x9_sci_portrait_stableStart": "2026-06-05T07:54:26.2246256+09:00",
+        "capture_device_xperia_1v_long_21x9_sci_portrait_stableEnd": "2026-06-05T07:54:32.6900565+09:00",
+        "capture_device_xperia_1v_long_21x9_sci_portrait_stableSeconds": 6.5,
+        "capture_device_xperia_1v_long_21x9_sci_portrait_seedStart": "2026-06-05T07:54:32.6901852+09:00",
+        "capture_device_xperia_1v_long_21x9_sci_portrait_seedEnd": "2026-06-05T07:54:34.9323362+09:00",
+        "capture_device_xperia_1v_long_21x9_sci_portrait_seedSeconds": 2.2,
+        "capture_device_xperia_1v_long_21x9_sci_portrait_pngStart": "2026-06-05T07:54:34.9323936+09:00",
+        "capture_device_xperia_1v_long_21x9_sci_portrait_pngEnd": "2026-06-05T07:54:35.9638897+09:00",
+        "capture_device_xperia_1v_long_21x9_sci_portrait_pngSeconds": 1.0,
+        "capture_device_xperia_1v_long_21x9_sci_portraitEnd": "2026-06-05T07:54:36.0218548+09:00",
+        "capture_device_xperia_1v_long_21x9_sci_portraitSeconds": 9.8,
+        "meta_portraitSci_portraitStart": "2026-06-05T07:54:36.0296632+09:00",
+        "meta_portraitSci_portraitEnd": "2026-06-05T07:54:38.2032248+09:00",
+        "meta_portraitSci_portraitSeconds": 2.2,
+        "capture_device_xperia_1v_long_21x9_sci_landscapeStart": "2026-06-05T07:54:45.3493981+09:00",
+        "capture_device_xperia_1v_long_21x9_sci_landscape_stableStart": "2026-06-05T07:54:45.3494963+09:00",
+        "capture_device_xperia_1v_long_21x9_sci_landscape_stableEnd": "2026-06-05T07:54:51.7766893+09:00",
+        "capture_device_xperia_1v_long_21x9_sci_landscape_stableSeconds": 6.4,
+        "capture_device_xperia_1v_long_21x9_sci_landscape_seedStart": "2026-06-05T07:54:51.7768035+09:00",
+        "capture_device_xperia_1v_long_21x9_sci_landscape_seedEnd": "2026-06-05T07:54:54.0920968+09:00",
+        "capture_device_xperia_1v_long_21x9_sci_landscape_seedSeconds": 2.3,
+        "capture_device_xperia_1v_long_21x9_sci_landscape_pngStart": "2026-06-05T07:54:54.0922015+09:00",
+        "capture_device_xperia_1v_long_21x9_sci_landscape_pngEnd": "2026-06-05T07:54:55.1527287+09:00",
+        "capture_device_xperia_1v_long_21x9_sci_landscape_pngSeconds": 1.1,
+        "capture_device_xperia_1v_long_21x9_sci_landscapeEnd": "2026-06-05T07:54:55.2186141+09:00",
+        "capture_device_xperia_1v_long_21x9_sci_landscapeSeconds": 9.9,
+        "meta_landscapeSci_landscapeStart": "2026-06-05T07:54:55.2268870+09:00",
+        "meta_landscapeSci_landscapeEnd": "2026-06-05T07:54:57.3743906+09:00",
+        "meta_landscapeSci_landscapeSeconds": 2.1,
+        "capture_device_xperia_1v_long_21x9_basic_landscapeStart": "2026-06-05T07:55:02.3950115+09:00",
+        "capture_device_xperia_1v_long_21x9_basic_landscape_stableStart": "2026-06-05T07:55:02.3951964+09:00",
+        "capture_device_xperia_1v_long_21x9_basic_landscape_stableEnd": "2026-06-05T07:55:08.8114597+09:00",
+        "capture_device_xperia_1v_long_21x9_basic_landscape_stableSeconds": 6.4,
+        "capture_device_xperia_1v_long_21x9_basic_landscape_seedStart": "2026-06-05T07:55:08.8115773+09:00",
+        "capture_device_xperia_1v_long_21x9_basic_landscape_seedEnd": "2026-06-05T07:55:11.0474777+09:00",
+        "capture_device_xperia_1v_long_21x9_basic_landscape_seedSeconds": 2.2,
+        "capture_device_xperia_1v_long_21x9_basic_landscape_pngStart": "2026-06-05T07:55:11.0475955+09:00",
+        "capture_device_xperia_1v_long_21x9_basic_landscape_pngEnd": "2026-06-05T07:55:12.0082216+09:00",
+        "capture_device_xperia_1v_long_21x9_basic_landscape_pngSeconds": 1.0,
+        "capture_device_xperia_1v_long_21x9_basic_landscapeEnd": "2026-06-05T07:55:12.0654347+09:00",
+        "capture_device_xperia_1v_long_21x9_basic_landscapeSeconds": 9.7,
+        "meta_landscapeBasic_landscapeStart": "2026-06-05T07:55:12.0752201+09:00",
+        "meta_landscapeBasic_landscapeEnd": "2026-06-05T07:55:14.2358477+09:00",
+        "meta_landscapeBasic_landscapeSeconds": 2.2,
+        "killStart": "2026-06-05T07:55:17.4149524+09:00",
+        "killEnd": "2026-06-05T07:55:24.8778116+09:00",
+        "killSeconds": 7.5
+      },
+      "bootHeartbeats": [
+        {
+          "timestamp": "2026-06-05T07:51:21.5700086+09:00",
+          "elapsedSec": 4.3,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 19844,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 21940,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T07:51:25.9002977+09:00",
+          "elapsedSec": 8.7,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 19844,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 21940,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T07:51:30.1643917+09:00",
+          "elapsedSec": 12.9,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "device",
+              "raw": "emulator-5554\tdevice",
+              "avdNameProbe": "DeviceMatrix_xperia_1v_long_21x9"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 19844,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 21940,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "target_adb_online"
+        }
+      ],
+      "bootRecoveryActions": [],
+      "notes": [],
+      "wmSize": "Physical size: 1080x2520",
+      "wmDensity": "Physical density: 420"
+    },
+    {
+      "slug": "zflip6_cover_square",
+      "avdName": "DeviceMatrix_zflip6_cover_square",
+      "label": "Z Flip 6 / Razr 50 outer cover (square-ish)",
+      "supportPolicy": {
+        "runDevice": false,
+        "unsupportedCaptures": [
+          "portraitBasic",
+          "portraitSci",
+          "landscapeBasic",
+          "landscapeSci"
+        ]
+      },
+      "unsupportedCaptures": [
+        "portraitBasic",
+        "portraitSci",
+        "landscapeBasic",
+        "landscapeSci"
+      ],
+      "startTime": "2026-06-05T07:55:24.8971404+09:00",
+      "status": "unsupported_by_policy",
+      "portraitBasic": null,
+      "portraitSci": null,
+      "landscapeBasic": null,
+      "landscapeSci": null,
+      "portraitBasicMeta": null,
+      "portraitSciMeta": null,
+      "landscapeBasicMeta": null,
+      "landscapeSciMeta": null,
+      "bootSeconds": null,
+      "captureSeconds": null,
+      "totalSeconds": 0,
+      "dumpCalls": null,
+      "matrixMode": "ColdMatrix",
+      "apkHash": "F426240D492A06ACE0399769147F1732EBC4C3A9DB7CDC5332A257A9C9FCA6D9",
+      "installSkipped": false,
+      "reusedAvd": false,
+      "keptAlive": false,
+      "timings": {},
+      "bootHeartbeats": [],
+      "bootRecoveryActions": [],
+      "notes": [
+        "unsupported_by_policy: Z Flip cover screen is not a supported app target; skipped without launch."
+      ]
+    },
+    {
+      "slug": "zfold7_outer_narrow",
+      "avdName": "DeviceMatrix_zfold7_outer_narrow",
+      "label": "Z Fold 7 / Pixel Fold folded outer",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": [
+          "landscapeBasic",
+          "landscapeSci"
+        ]
+      },
+      "unsupportedCaptures": [
+        "landscapeBasic",
+        "landscapeSci"
+      ],
+      "startTime": "2026-06-05T07:55:24.9012798+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-zfold7-outer-narrow-basic-075840-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-zfold7-outer-narrow-sci-075857-current.png",
+      "landscapeBasic": null,
+      "landscapeSci": null,
+      "portraitBasicMeta": {
+        "slug": "zfold7-outer-narrow-basic",
+        "orientation": "portrait",
+        "density": 411,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 112,
+          "Top": 518,
+          "Right": 860,
+          "Bottom": 691,
+          "Width": 748,
+          "Height": 173
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 713,
+          "Top": 1853,
+          "Right": 926,
+          "Bottom": 2211,
+          "Width": 213,
+          "Height": 358
+        },
+        "keyEqualsBottomPx": 2211
+      },
+      "portraitSciMeta": {
+        "slug": "zfold7-outer-narrow-sci",
+        "orientation": "portrait",
+        "density": 411,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 112,
+          "Top": 518,
+          "Right": 860,
+          "Bottom": 691,
+          "Width": 748,
+          "Height": 173
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 713,
+          "Top": 1927,
+          "Right": 926,
+          "Bottom": 2211,
+          "Width": 213,
+          "Height": 284
+        },
+        "keyEqualsBottomPx": 2211
+      },
+      "landscapeBasicMeta": null,
+      "landscapeSciMeta": null,
+      "bootSeconds": 50.5,
+      "captureSeconds": 110.9,
+      "totalSeconds": 226.5,
+      "dumpCalls": 8,
+      "matrixMode": "ColdMatrix",
+      "apkHash": "F426240D492A06ACE0399769147F1732EBC4C3A9DB7CDC5332A257A9C9FCA6D9",
+      "installSkipped": false,
+      "reusedAvd": false,
+      "keptAlive": false,
+      "timings": {
+        "bootStart": "2026-06-05T07:55:25.2125361+09:00",
+        "adbOnline": "2026-06-05T07:55:38.1869355+09:00",
+        "sysBootCompletedStart": "2026-06-05T07:55:38.1876682+09:00",
+        "sysBootCompletedEnd": "2026-06-05T07:55:53.7247633+09:00",
+        "sysBootCompletedSeconds": 15.5,
+        "bootEnd": "2026-06-05T07:56:15.7437146+09:00",
+        "bootSeconds": 50.5,
+        "enableNavigationStart": "2026-06-05T07:56:15.7453555+09:00",
+        "enableNavigationEnd": "2026-06-05T07:56:19.6541724+09:00",
+        "enableNavigationSeconds": 3.9,
+        "setLocaleStart": "2026-06-05T07:56:19.6550763+09:00",
+        "setLocaleEnd": "2026-06-05T07:56:20.2037211+09:00",
+        "setLocaleSeconds": 0.5,
+        "packageManagerReadyStart": "2026-06-05T07:56:20.6949182+09:00",
+        "packageManagerReadyEnd": "2026-06-05T07:56:20.8278599+09:00",
+        "packageManagerReadySeconds": 0.1,
+        "surfaceFlingerReadyStart": "2026-06-05T07:56:20.8286345+09:00",
+        "surfaceFlingerReadyEnd": "2026-06-05T07:56:21.0462395+09:00",
+        "surfaceFlingerReadySeconds": 0.2,
+        "stablePostBootPreInstallStart": "2026-06-05T07:56:26.0600243+09:00",
+        "stablePostBootPreInstallEnd": "2026-06-05T07:57:04.7928503+09:00",
+        "stablePostBootPreInstallSeconds": 38.7,
+        "installStart": "2026-06-05T07:57:04.7930025+09:00",
+        "installEnd": "2026-06-05T07:57:12.5536493+09:00",
+        "installSeconds": 7.8,
+        "launchStart": "2026-06-05T07:57:12.8342003+09:00",
+        "launchEnd": "2026-06-05T07:58:09.2022764+09:00",
+        "launchSeconds": 56.4,
+        "stablePostLaunchPreCaptureSequenceStart": "2026-06-05T07:58:09.2024158+09:00",
+        "stablePostLaunchPreCaptureSequenceEnd": "2026-06-05T07:58:15.6621401+09:00",
+        "stablePostLaunchPreCaptureSequenceSeconds": 6.5,
+        "capture_device_zfold7_outer_narrow_basic_portraitStart": "2026-06-05T07:58:21.8103791+09:00",
+        "capture_device_zfold7_outer_narrow_basic_portrait_stableStart": "2026-06-05T07:58:21.8104825+09:00",
+        "capture_device_zfold7_outer_narrow_basic_portrait_stableEnd": "2026-06-05T07:58:28.2332023+09:00",
+        "capture_device_zfold7_outer_narrow_basic_portrait_stableSeconds": 6.4,
+        "capture_device_zfold7_outer_narrow_basic_portrait_seedStart": "2026-06-05T07:58:28.2333378+09:00",
+        "capture_device_zfold7_outer_narrow_basic_portrait_seedEnd": "2026-06-05T07:58:39.6354141+09:00",
+        "capture_device_zfold7_outer_narrow_basic_portrait_seedSeconds": 11.4,
+        "capture_device_zfold7_outer_narrow_basic_portrait_pngStart": "2026-06-05T07:58:39.6354867+09:00",
+        "capture_device_zfold7_outer_narrow_basic_portrait_pngEnd": "2026-06-05T07:58:40.9931382+09:00",
+        "capture_device_zfold7_outer_narrow_basic_portrait_pngSeconds": 1.4,
+        "capture_device_zfold7_outer_narrow_basic_portraitEnd": "2026-06-05T07:58:41.0747031+09:00",
+        "capture_device_zfold7_outer_narrow_basic_portraitSeconds": 19.3,
+        "meta_portraitBasic_portraitStart": "2026-06-05T07:58:41.0864173+09:00",
+        "meta_portraitBasic_portraitEnd": "2026-06-05T07:58:43.4099125+09:00",
+        "meta_portraitBasic_portraitSeconds": 2.3,
+        "capture_device_zfold7_outer_narrow_sci_portraitStart": "2026-06-05T07:58:48.5006282+09:00",
+        "capture_device_zfold7_outer_narrow_sci_portrait_stableStart": "2026-06-05T07:58:48.5007523+09:00",
+        "capture_device_zfold7_outer_narrow_sci_portrait_stableEnd": "2026-06-05T07:58:54.9782187+09:00",
+        "capture_device_zfold7_outer_narrow_sci_portrait_stableSeconds": 6.5,
+        "capture_device_zfold7_outer_narrow_sci_portrait_seedStart": "2026-06-05T07:58:54.9783369+09:00",
+        "capture_device_zfold7_outer_narrow_sci_portrait_seedEnd": "2026-06-05T07:58:57.1951416+09:00",
+        "capture_device_zfold7_outer_narrow_sci_portrait_seedSeconds": 2.2,
+        "capture_device_zfold7_outer_narrow_sci_portrait_pngStart": "2026-06-05T07:58:57.1952497+09:00",
+        "capture_device_zfold7_outer_narrow_sci_portrait_pngEnd": "2026-06-05T07:58:58.1978166+09:00",
+        "capture_device_zfold7_outer_narrow_sci_portrait_pngSeconds": 1.0,
+        "capture_device_zfold7_outer_narrow_sci_portraitEnd": "2026-06-05T07:58:58.2565790+09:00",
+        "capture_device_zfold7_outer_narrow_sci_portraitSeconds": 9.8,
+        "meta_portraitSci_portraitStart": "2026-06-05T07:58:58.2645393+09:00",
+        "meta_portraitSci_portraitEnd": "2026-06-05T07:59:00.5952518+09:00",
+        "meta_portraitSci_portraitSeconds": 2.3,
+        "killStart": "2026-06-05T07:59:03.7835409+09:00",
+        "killEnd": "2026-06-05T07:59:11.4144697+09:00",
+        "killSeconds": 7.6
+      },
+      "bootHeartbeats": [
+        {
+          "timestamp": "2026-06-05T07:55:29.6012221+09:00",
+          "elapsedSec": 4.4,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 12172,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 10148,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T07:55:33.9015278+09:00",
+          "elapsedSec": 8.7,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 12172,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 10148,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T07:55:38.1377898+09:00",
+          "elapsedSec": 12.9,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "device",
+              "raw": "emulator-5554\tdevice",
+              "avdNameProbe": "DeviceMatrix_zfold7_outer_narrow"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 12172,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 10148,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "target_adb_online"
+        }
+      ],
+      "bootRecoveryActions": [],
+      "notes": [
+        "unsupported_by_policy: Z Fold landscape captures are intentionally skipped; portrait calculator-only is the supported target."
+      ],
+      "wmSize": "Physical size: 968x2376",
+      "wmDensity": "Physical density: 411"
+    },
+    {
+      "slug": "zfold7_inner_split",
+      "avdName": "DeviceMatrix_zfold7_inner_split",
+      "label": "Z Fold 7 / Pixel Fold unfolded inner",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": [
+          "landscapeBasic",
+          "landscapeSci"
+        ]
+      },
+      "unsupportedCaptures": [
+        "landscapeBasic",
+        "landscapeSci"
+      ],
+      "startTime": "2026-06-05T07:59:11.4188379+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-zfold7-inner-split-basic-080259-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-zfold7-inner-split-sci-080316-current.png",
+      "landscapeBasic": null,
+      "landscapeSci": null,
+      "portraitBasicMeta": {
+        "slug": "zfold7-inner-split-basic",
+        "orientation": "portrait",
+        "density": 374,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 109,
+          "Top": 490,
+          "Right": 1863,
+          "Bottom": 640,
+          "Width": 1754,
+          "Height": 150
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1470,
+          "Top": 1689,
+          "Right": 1926,
+          "Bottom": 2011,
+          "Width": 456,
+          "Height": 322
+        },
+        "keyEqualsBottomPx": 2011
+      },
+      "portraitSciMeta": {
+        "slug": "zfold7-inner-split-sci",
+        "orientation": "portrait",
+        "density": 374,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 109,
+          "Top": 490,
+          "Right": 1863,
+          "Bottom": 640,
+          "Width": 1754,
+          "Height": 150
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1470,
+          "Top": 1756,
+          "Right": 1926,
+          "Bottom": 2011,
+          "Width": 456,
+          "Height": 255
+        },
+        "keyEqualsBottomPx": 2011
+      },
+      "landscapeBasicMeta": null,
+      "landscapeSciMeta": null,
+      "bootSeconds": 45.2,
+      "captureSeconds": 102.4,
+      "totalSeconds": 258.8,
+      "dumpCalls": 8,
+      "matrixMode": "ColdMatrix",
+      "apkHash": "F426240D492A06ACE0399769147F1732EBC4C3A9DB7CDC5332A257A9C9FCA6D9",
+      "installSkipped": false,
+      "reusedAvd": false,
+      "keptAlive": false,
+      "timings": {
+        "bootStart": "2026-06-05T07:59:11.7105013+09:00",
+        "adbOnline": "2026-06-05T07:59:24.6548160+09:00",
+        "sysBootCompletedStart": "2026-06-05T07:59:24.6553078+09:00",
+        "sysBootCompletedEnd": "2026-06-05T07:59:34.9363928+09:00",
+        "sysBootCompletedSeconds": 10.3,
+        "bootEnd": "2026-06-05T07:59:56.9397636+09:00",
+        "bootSeconds": 45.2,
+        "enableNavigationStart": "2026-06-05T07:59:56.9406825+09:00",
+        "enableNavigationEnd": "2026-06-05T07:59:59.9043372+09:00",
+        "enableNavigationSeconds": 3.0,
+        "setLocaleStart": "2026-06-05T07:59:59.9050466+09:00",
+        "setLocaleEnd": "2026-06-05T08:00:00.2707202+09:00",
+        "setLocaleSeconds": 0.4,
+        "packageManagerReadyStart": "2026-06-05T08:00:00.5481485+09:00",
+        "packageManagerReadyEnd": "2026-06-05T08:00:00.6444176+09:00",
+        "packageManagerReadySeconds": 0.1,
+        "surfaceFlingerReadyStart": "2026-06-05T08:00:00.6513751+09:00",
+        "surfaceFlingerReadyEnd": "2026-06-05T08:00:01.1579603+09:00",
+        "surfaceFlingerReadySeconds": 0.5,
+        "stablePostBootPreInstallStart": "2026-06-05T08:00:06.1701701+09:00",
+        "stablePostBootPreInstallEnd": "2026-06-05T08:00:43.2834787+09:00",
+        "stablePostBootPreInstallSeconds": 37.1,
+        "installStart": "2026-06-05T08:00:43.2836439+09:00",
+        "installEnd": "2026-06-05T08:01:40.1504546+09:00",
+        "installSeconds": 56.9,
+        "launchStart": "2026-06-05T08:01:40.4132878+09:00",
+        "launchEnd": "2026-06-05T08:02:28.0362378+09:00",
+        "launchSeconds": 47.6,
+        "stablePostLaunchPreCaptureSequenceStart": "2026-06-05T08:02:28.0363420+09:00",
+        "stablePostLaunchPreCaptureSequenceEnd": "2026-06-05T08:02:34.4130538+09:00",
+        "stablePostLaunchPreCaptureSequenceSeconds": 6.4,
+        "capture_device_zfold7_inner_split_basic_portraitStart": "2026-06-05T08:02:40.5319719+09:00",
+        "capture_device_zfold7_inner_split_basic_portrait_stableStart": "2026-06-05T08:02:40.5320401+09:00",
+        "capture_device_zfold7_inner_split_basic_portrait_stableEnd": "2026-06-05T08:02:46.9714998+09:00",
+        "capture_device_zfold7_inner_split_basic_portrait_stableSeconds": 6.4,
+        "capture_device_zfold7_inner_split_basic_portrait_seedStart": "2026-06-05T08:02:46.9715667+09:00",
+        "capture_device_zfold7_inner_split_basic_portrait_seedEnd": "2026-06-05T08:02:58.7086938+09:00",
+        "capture_device_zfold7_inner_split_basic_portrait_seedSeconds": 11.7,
+        "capture_device_zfold7_inner_split_basic_portrait_pngStart": "2026-06-05T08:02:58.7087835+09:00",
+        "capture_device_zfold7_inner_split_basic_portrait_pngEnd": "2026-06-05T08:03:00.3458996+09:00",
+        "capture_device_zfold7_inner_split_basic_portrait_pngSeconds": 1.6,
+        "capture_device_zfold7_inner_split_basic_portraitEnd": "2026-06-05T08:03:00.4189201+09:00",
+        "capture_device_zfold7_inner_split_basic_portraitSeconds": 19.9,
+        "meta_portraitBasic_portraitStart": "2026-06-05T08:03:00.4253884+09:00",
+        "meta_portraitBasic_portraitEnd": "2026-06-05T08:03:02.6511099+09:00",
+        "meta_portraitBasic_portraitSeconds": 2.2,
+        "capture_device_zfold7_inner_split_sci_portraitStart": "2026-06-05T08:03:07.7278029+09:00",
+        "capture_device_zfold7_inner_split_sci_portrait_stableStart": "2026-06-05T08:03:07.7278895+09:00",
+        "capture_device_zfold7_inner_split_sci_portrait_stableEnd": "2026-06-05T08:03:14.1500539+09:00",
+        "capture_device_zfold7_inner_split_sci_portrait_stableSeconds": 6.4,
+        "capture_device_zfold7_inner_split_sci_portrait_seedStart": "2026-06-05T08:03:14.1502346+09:00",
+        "capture_device_zfold7_inner_split_sci_portrait_seedEnd": "2026-06-05T08:03:16.3237774+09:00",
+        "capture_device_zfold7_inner_split_sci_portrait_seedSeconds": 2.2,
+        "capture_device_zfold7_inner_split_sci_portrait_pngStart": "2026-06-05T08:03:16.3238796+09:00",
+        "capture_device_zfold7_inner_split_sci_portrait_pngEnd": "2026-06-05T08:03:17.3612415+09:00",
+        "capture_device_zfold7_inner_split_sci_portrait_pngSeconds": 1.0,
+        "capture_device_zfold7_inner_split_sci_portraitEnd": "2026-06-05T08:03:17.4223185+09:00",
+        "capture_device_zfold7_inner_split_sci_portraitSeconds": 9.7,
+        "meta_portraitSci_portraitStart": "2026-06-05T08:03:17.4283845+09:00",
+        "meta_portraitSci_portraitEnd": "2026-06-05T08:03:19.5984912+09:00",
+        "meta_portraitSci_portraitSeconds": 2.2,
+        "killStart": "2026-06-05T08:03:22.7805028+09:00",
+        "killEnd": "2026-06-05T08:03:30.1824077+09:00",
+        "killSeconds": 7.4
+      },
+      "bootHeartbeats": [
+        {
+          "timestamp": "2026-06-05T07:59:16.0480794+09:00",
+          "elapsedSec": 4.3,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 3404,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 12688,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T07:59:20.3341326+09:00",
+          "elapsedSec": 8.6,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 3404,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 12688,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T07:59:24.6070346+09:00",
+          "elapsedSec": 12.9,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "device",
+              "raw": "emulator-5554\tdevice",
+              "avdNameProbe": "DeviceMatrix_zfold7_inner_split"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 3404,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 12688,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "target_adb_online"
+        }
+      ],
+      "bootRecoveryActions": [],
+      "notes": [
+        "unsupported_by_policy: Z Fold landscape captures are intentionally skipped; portrait calculator-only is the supported target."
+      ],
+      "wmSize": "Physical size: 1968x2184",
+      "wmDensity": "Physical density: 374"
+    },
+    {
+      "slug": "tab_s9_tablet",
+      "avdName": "DeviceMatrix_tab_s9_tablet",
+      "label": "Galaxy Tab S9 / Pixel Tablet / Xiaomi Pad 6",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-05T08:03:30.1869869+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-tab-s9-tablet-basic-080626-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-tab-s9-tablet-sci-080643-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-tab-s9-tablet-basic-080719-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-tab-s9-tablet-sci-080702-current.png",
+      "portraitBasicMeta": {
+        "slug": "tab-s9-tablet-basic",
+        "orientation": "portrait",
+        "density": 274,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 120,
+          "Top": 550,
+          "Right": 1484,
+          "Bottom": 746,
+          "Width": 1364,
+          "Height": 196
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1187,
+          "Top": 2021,
+          "Right": 1550,
+          "Bottom": 2414,
+          "Width": 363,
+          "Height": 393
+        },
+        "keyEqualsBottomPx": 2414
+      },
+      "portraitSciMeta": {
+        "slug": "tab-s9-tablet-sci",
+        "orientation": "portrait",
+        "density": 274,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 120,
+          "Top": 550,
+          "Right": 1484,
+          "Bottom": 746,
+          "Width": 1364,
+          "Height": 196
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1187,
+          "Top": 2102,
+          "Right": 1550,
+          "Bottom": 2414,
+          "Width": 363,
+          "Height": 312
+        },
+        "keyEqualsBottomPx": 2414
+      },
+      "landscapeBasicMeta": {
+        "slug": "tab-s9-tablet-basic",
+        "orientation": "landscape",
+        "density": 274,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 252,
+          "Top": 297,
+          "Right": 2448,
+          "Bottom": 451,
+          "Width": 2196,
+          "Height": 154
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 2134,
+          "Top": 1089,
+          "Right": 2512,
+          "Bottom": 1456,
+          "Width": 378,
+          "Height": 367
+        },
+        "keyEqualsBottomPx": 1456
+      },
+      "landscapeSciMeta": {
+        "slug": "tab-s9-tablet-sci",
+        "orientation": "landscape",
+        "density": 274,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 252,
+          "Top": 297,
+          "Right": 2448,
+          "Bottom": 451,
+          "Width": 2196,
+          "Height": 154
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 2231,
+          "Top": 1278,
+          "Right": 2512,
+          "Bottom": 1446,
+          "Width": 281,
+          "Height": 168
+        },
+        "keyEqualsBottomPx": 1446
+      },
+      "bootSeconds": 45.2,
+      "captureSeconds": 138.3,
+      "totalSeconds": 242.6,
+      "dumpCalls": 13,
+      "matrixMode": "ColdMatrix",
+      "apkHash": "F426240D492A06ACE0399769147F1732EBC4C3A9DB7CDC5332A257A9C9FCA6D9",
+      "installSkipped": false,
+      "reusedAvd": false,
+      "keptAlive": false,
+      "timings": {
+        "bootStart": "2026-06-05T08:03:30.4741427+09:00",
+        "adbOnline": "2026-06-05T08:03:43.3990816+09:00",
+        "sysBootCompletedStart": "2026-06-05T08:03:43.3996521+09:00",
+        "sysBootCompletedEnd": "2026-06-05T08:03:53.7006818+09:00",
+        "sysBootCompletedSeconds": 10.3,
+        "bootEnd": "2026-06-05T08:04:15.7082404+09:00",
+        "bootSeconds": 45.2,
+        "enableNavigationStart": "2026-06-05T08:04:15.7089685+09:00",
+        "enableNavigationEnd": "2026-06-05T08:04:19.5679581+09:00",
+        "enableNavigationSeconds": 3.9,
+        "setLocaleStart": "2026-06-05T08:04:19.5706691+09:00",
+        "setLocaleEnd": "2026-06-05T08:04:19.9837701+09:00",
+        "setLocaleSeconds": 0.4,
+        "packageManagerReadyStart": "2026-06-05T08:04:20.4381944+09:00",
+        "packageManagerReadyEnd": "2026-06-05T08:04:20.5593283+09:00",
+        "packageManagerReadySeconds": 0.1,
+        "surfaceFlingerReadyStart": "2026-06-05T08:04:20.5601621+09:00",
+        "surfaceFlingerReadyEnd": "2026-06-05T08:04:20.7616328+09:00",
+        "surfaceFlingerReadySeconds": 0.2,
+        "stablePostBootPreInstallStart": "2026-06-05T08:04:25.7657498+09:00",
+        "stablePostBootPreInstallEnd": "2026-06-05T08:05:03.1870625+09:00",
+        "stablePostBootPreInstallSeconds": 37.4,
+        "installStart": "2026-06-05T08:05:03.1872233+09:00",
+        "installEnd": "2026-06-05T08:05:06.8144635+09:00",
+        "installSeconds": 3.6,
+        "launchStart": "2026-06-05T08:05:07.0000572+09:00",
+        "launchEnd": "2026-06-05T08:05:55.1196309+09:00",
+        "launchSeconds": 48.1,
+        "stablePostLaunchPreCaptureSequenceStart": "2026-06-05T08:05:55.1196932+09:00",
+        "stablePostLaunchPreCaptureSequenceEnd": "2026-06-05T08:06:01.5092372+09:00",
+        "stablePostLaunchPreCaptureSequenceSeconds": 6.4,
+        "capture_device_tab_s9_tablet_basic_portraitStart": "2026-06-05T08:06:07.6658614+09:00",
+        "capture_device_tab_s9_tablet_basic_portrait_stableStart": "2026-06-05T08:06:07.6660344+09:00",
+        "capture_device_tab_s9_tablet_basic_portrait_stableEnd": "2026-06-05T08:06:14.1408444+09:00",
+        "capture_device_tab_s9_tablet_basic_portrait_stableSeconds": 6.5,
+        "capture_device_tab_s9_tablet_basic_portrait_seedStart": "2026-06-05T08:06:14.1410209+09:00",
+        "capture_device_tab_s9_tablet_basic_portrait_seedEnd": "2026-06-05T08:06:25.5430171+09:00",
+        "capture_device_tab_s9_tablet_basic_portrait_seedSeconds": 11.4,
+        "capture_device_tab_s9_tablet_basic_portrait_pngStart": "2026-06-05T08:06:25.5431201+09:00",
+        "capture_device_tab_s9_tablet_basic_portrait_pngEnd": "2026-06-05T08:06:26.8749539+09:00",
+        "capture_device_tab_s9_tablet_basic_portrait_pngSeconds": 1.3,
+        "capture_device_tab_s9_tablet_basic_portraitEnd": "2026-06-05T08:06:26.9491445+09:00",
+        "capture_device_tab_s9_tablet_basic_portraitSeconds": 19.3,
+        "meta_portraitBasic_portraitStart": "2026-06-05T08:06:26.9578393+09:00",
+        "meta_portraitBasic_portraitEnd": "2026-06-05T08:06:29.1138341+09:00",
+        "meta_portraitBasic_portraitSeconds": 2.2,
+        "capture_device_tab_s9_tablet_sci_portraitStart": "2026-06-05T08:06:34.1351655+09:00",
+        "capture_device_tab_s9_tablet_sci_portrait_stableStart": "2026-06-05T08:06:34.1354247+09:00",
+        "capture_device_tab_s9_tablet_sci_portrait_stableEnd": "2026-06-05T08:06:40.5640698+09:00",
+        "capture_device_tab_s9_tablet_sci_portrait_stableSeconds": 6.4,
+        "capture_device_tab_s9_tablet_sci_portrait_seedStart": "2026-06-05T08:06:40.5641510+09:00",
+        "capture_device_tab_s9_tablet_sci_portrait_seedEnd": "2026-06-05T08:06:42.7206622+09:00",
+        "capture_device_tab_s9_tablet_sci_portrait_seedSeconds": 2.2,
+        "capture_device_tab_s9_tablet_sci_portrait_pngStart": "2026-06-05T08:06:42.7207848+09:00",
+        "capture_device_tab_s9_tablet_sci_portrait_pngEnd": "2026-06-05T08:06:43.7718558+09:00",
+        "capture_device_tab_s9_tablet_sci_portrait_pngSeconds": 1.1,
+        "capture_device_tab_s9_tablet_sci_portraitEnd": "2026-06-05T08:06:43.8351984+09:00",
+        "capture_device_tab_s9_tablet_sci_portraitSeconds": 9.7,
+        "meta_portraitSci_portraitStart": "2026-06-05T08:06:43.8438469+09:00",
+        "meta_portraitSci_portraitEnd": "2026-06-05T08:06:46.0416818+09:00",
+        "meta_portraitSci_portraitSeconds": 2.2,
+        "capture_device_tab_s9_tablet_sci_landscapeStart": "2026-06-05T08:06:53.1761133+09:00",
+        "capture_device_tab_s9_tablet_sci_landscape_stableStart": "2026-06-05T08:06:53.1762107+09:00",
+        "capture_device_tab_s9_tablet_sci_landscape_stableEnd": "2026-06-05T08:06:59.6263002+09:00",
+        "capture_device_tab_s9_tablet_sci_landscape_stableSeconds": 6.5,
+        "capture_device_tab_s9_tablet_sci_landscape_seedStart": "2026-06-05T08:06:59.6264133+09:00",
+        "capture_device_tab_s9_tablet_sci_landscape_seedEnd": "2026-06-05T08:07:01.8600750+09:00",
+        "capture_device_tab_s9_tablet_sci_landscape_seedSeconds": 2.2,
+        "capture_device_tab_s9_tablet_sci_landscape_pngStart": "2026-06-05T08:07:01.8601341+09:00",
+        "capture_device_tab_s9_tablet_sci_landscape_pngEnd": "2026-06-05T08:07:02.9388074+09:00",
+        "capture_device_tab_s9_tablet_sci_landscape_pngSeconds": 1.1,
+        "capture_device_tab_s9_tablet_sci_landscapeEnd": "2026-06-05T08:07:02.9967948+09:00",
+        "capture_device_tab_s9_tablet_sci_landscapeSeconds": 9.8,
+        "meta_landscapeSci_landscapeStart": "2026-06-05T08:07:03.0059572+09:00",
+        "meta_landscapeSci_landscapeEnd": "2026-06-05T08:07:05.1704625+09:00",
+        "meta_landscapeSci_landscapeSeconds": 2.2,
+        "capture_device_tab_s9_tablet_basic_landscapeStart": "2026-06-05T08:07:10.1832290+09:00",
+        "capture_device_tab_s9_tablet_basic_landscape_stableStart": "2026-06-05T08:07:10.1833067+09:00",
+        "capture_device_tab_s9_tablet_basic_landscape_stableEnd": "2026-06-05T08:07:16.6083913+09:00",
+        "capture_device_tab_s9_tablet_basic_landscape_stableSeconds": 6.4,
+        "capture_device_tab_s9_tablet_basic_landscape_seedStart": "2026-06-05T08:07:16.6085005+09:00",
+        "capture_device_tab_s9_tablet_basic_landscape_seedEnd": "2026-06-05T08:07:18.8479659+09:00",
+        "capture_device_tab_s9_tablet_basic_landscape_seedSeconds": 2.2,
+        "capture_device_tab_s9_tablet_basic_landscape_pngStart": "2026-06-05T08:07:18.8480736+09:00",
+        "capture_device_tab_s9_tablet_basic_landscape_pngEnd": "2026-06-05T08:07:19.9160022+09:00",
+        "capture_device_tab_s9_tablet_basic_landscape_pngSeconds": 1.1,
+        "capture_device_tab_s9_tablet_basic_landscapeEnd": "2026-06-05T08:07:19.9874661+09:00",
+        "capture_device_tab_s9_tablet_basic_landscapeSeconds": 9.8,
+        "meta_landscapeBasic_landscapeStart": "2026-06-05T08:07:19.9991684+09:00",
+        "meta_landscapeBasic_landscapeEnd": "2026-06-05T08:07:22.1377617+09:00",
+        "meta_landscapeBasic_landscapeSeconds": 2.1,
+        "killStart": "2026-06-05T08:07:25.3212899+09:00",
+        "killEnd": "2026-06-05T08:07:32.8308342+09:00",
+        "killSeconds": 7.5
+      },
+      "bootHeartbeats": [
+        {
+          "timestamp": "2026-06-05T08:03:34.7965664+09:00",
+          "elapsedSec": 4.3,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 20240,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 18916,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T08:03:39.1056776+09:00",
+          "elapsedSec": 8.6,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 20240,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 18916,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T08:03:43.3548967+09:00",
+          "elapsedSec": 12.9,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "device",
+              "raw": "emulator-5554\tdevice",
+              "avdNameProbe": "DeviceMatrix_tab_s9_tablet"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 20240,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 18916,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "target_adb_online"
+        }
+      ],
+      "bootRecoveryActions": [],
+      "notes": [],
+      "wmSize": "Physical size: 1600x2560",
+      "wmDensity": "Physical density: 274"
+    },
+    {
+      "slug": "classic_16x9",
+      "avdName": "DeviceMatrix_classic_16x9",
+      "label": "Classic 16:9 FHD (older flagship / Xperia XZ class)",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-05T08:07:32.8364204+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-classic-16x9-basic-081030-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-classic-16x9-sci-081047-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-classic-16x9-basic-081123-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-classic-16x9-sci-081106-current.png",
+      "portraitBasicMeta": {
+        "slug": "classic-16x9-basic",
+        "orientation": "portrait",
+        "density": 480,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 105,
+          "Top": 462,
+          "Right": 979,
+          "Bottom": 565,
+          "Width": 874,
+          "Height": 103
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 800,
+          "Top": 1465,
+          "Right": 1044,
+          "Bottom": 1740,
+          "Width": 244,
+          "Height": 275
+        },
+        "keyEqualsBottomPx": 1740
+      },
+      "portraitSciMeta": {
+        "slug": "classic-16x9-sci",
+        "orientation": "portrait",
+        "density": 480,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 105,
+          "Top": 462,
+          "Right": 979,
+          "Bottom": 565,
+          "Width": 874,
+          "Height": 103
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 800,
+          "Top": 1521,
+          "Right": 1044,
+          "Bottom": 1740,
+          "Width": 244,
+          "Height": 219
+        },
+        "keyEqualsBottomPx": 1740
+      },
+      "landscapeBasicMeta": {
+        "slug": "classic-16x9-basic",
+        "orientation": "landscape",
+        "density": 480,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 233,
+          "Top": 259,
+          "Right": 1683,
+          "Bottom": 353,
+          "Width": 1450,
+          "Height": 94
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1488,
+          "Top": 795,
+          "Right": 1744,
+          "Bottom": 1048,
+          "Width": 256,
+          "Height": 253
+        },
+        "keyEqualsBottomPx": 1048
+      },
+      "landscapeSciMeta": {
+        "slug": "classic-16x9-sci",
+        "orientation": "landscape",
+        "density": 480,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 233,
+          "Top": 259,
+          "Right": 1683,
+          "Bottom": 353,
+          "Width": 1450,
+          "Height": 94
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1554,
+          "Top": 925,
+          "Right": 1744,
+          "Bottom": 1030,
+          "Width": 190,
+          "Height": 105
+        },
+        "keyEqualsBottomPx": 1030
+      },
+      "bootSeconds": 50.5,
+      "captureSeconds": 136.5,
+      "totalSeconds": 244.0,
+      "dumpCalls": 13,
+      "matrixMode": "ColdMatrix",
+      "apkHash": "F426240D492A06ACE0399769147F1732EBC4C3A9DB7CDC5332A257A9C9FCA6D9",
+      "installSkipped": false,
+      "reusedAvd": false,
+      "keptAlive": false,
+      "timings": {
+        "bootStart": "2026-06-05T08:07:33.1221142+09:00",
+        "adbOnline": "2026-06-05T08:07:46.0737480+09:00",
+        "sysBootCompletedStart": "2026-06-05T08:07:46.0742261+09:00",
+        "sysBootCompletedEnd": "2026-06-05T08:08:01.5873493+09:00",
+        "sysBootCompletedSeconds": 15.5,
+        "bootEnd": "2026-06-05T08:08:23.6044027+09:00",
+        "bootSeconds": 50.5,
+        "enableNavigationStart": "2026-06-05T08:08:23.6049583+09:00",
+        "enableNavigationEnd": "2026-06-05T08:08:26.6706046+09:00",
+        "enableNavigationSeconds": 3.1,
+        "setLocaleStart": "2026-06-05T08:08:26.6712595+09:00",
+        "setLocaleEnd": "2026-06-05T08:08:27.0062010+09:00",
+        "setLocaleSeconds": 0.3,
+        "packageManagerReadyStart": "2026-06-05T08:08:27.3457038+09:00",
+        "packageManagerReadyEnd": "2026-06-05T08:08:27.4648036+09:00",
+        "packageManagerReadySeconds": 0.1,
+        "surfaceFlingerReadyStart": "2026-06-05T08:08:27.4653007+09:00",
+        "surfaceFlingerReadyEnd": "2026-06-05T08:08:27.6807684+09:00",
+        "surfaceFlingerReadySeconds": 0.2,
+        "stablePostBootPreInstallStart": "2026-06-05T08:08:32.6958234+09:00",
+        "stablePostBootPreInstallEnd": "2026-06-05T08:09:09.9630371+09:00",
+        "stablePostBootPreInstallSeconds": 37.3,
+        "installStart": "2026-06-05T08:09:09.9631699+09:00",
+        "installEnd": "2026-06-05T08:09:12.6638904+09:00",
+        "installSeconds": 2.7,
+        "launchStart": "2026-06-05T08:09:12.9314602+09:00",
+        "launchEnd": "2026-06-05T08:10:00.5606703+09:00",
+        "launchSeconds": 47.6,
+        "stablePostLaunchPreCaptureSequenceStart": "2026-06-05T08:10:00.5607302+09:00",
+        "stablePostLaunchPreCaptureSequenceEnd": "2026-06-05T08:10:06.9433975+09:00",
+        "stablePostLaunchPreCaptureSequenceSeconds": 6.4,
+        "capture_device_classic_16x9_basic_portraitStart": "2026-06-05T08:10:13.1018901+09:00",
+        "capture_device_classic_16x9_basic_portrait_stableStart": "2026-06-05T08:10:13.1020164+09:00",
+        "capture_device_classic_16x9_basic_portrait_stableEnd": "2026-06-05T08:10:19.5146147+09:00",
+        "capture_device_classic_16x9_basic_portrait_stableSeconds": 6.4,
+        "capture_device_classic_16x9_basic_portrait_seedStart": "2026-06-05T08:10:19.5147894+09:00",
+        "capture_device_classic_16x9_basic_portrait_seedEnd": "2026-06-05T08:10:30.1122134+09:00",
+        "capture_device_classic_16x9_basic_portrait_seedSeconds": 10.6,
+        "capture_device_classic_16x9_basic_portrait_pngStart": "2026-06-05T08:10:30.1123236+09:00",
+        "capture_device_classic_16x9_basic_portrait_pngEnd": "2026-06-05T08:10:31.3423641+09:00",
+        "capture_device_classic_16x9_basic_portrait_pngSeconds": 1.2,
+        "capture_device_classic_16x9_basic_portraitEnd": "2026-06-05T08:10:31.3974653+09:00",
+        "capture_device_classic_16x9_basic_portraitSeconds": 18.3,
+        "meta_portraitBasic_portraitStart": "2026-06-05T08:10:31.4051263+09:00",
+        "meta_portraitBasic_portraitEnd": "2026-06-05T08:10:33.5493989+09:00",
+        "meta_portraitBasic_portraitSeconds": 2.1,
+        "capture_device_classic_16x9_sci_portraitStart": "2026-06-05T08:10:38.5714167+09:00",
+        "capture_device_classic_16x9_sci_portrait_stableStart": "2026-06-05T08:10:38.5714952+09:00",
+        "capture_device_classic_16x9_sci_portrait_stableEnd": "2026-06-05T08:10:44.9995009+09:00",
+        "capture_device_classic_16x9_sci_portrait_stableSeconds": 6.4,
+        "capture_device_classic_16x9_sci_portrait_seedStart": "2026-06-05T08:10:44.9995693+09:00",
+        "capture_device_classic_16x9_sci_portrait_seedEnd": "2026-06-05T08:10:47.1662223+09:00",
+        "capture_device_classic_16x9_sci_portrait_seedSeconds": 2.2,
+        "capture_device_classic_16x9_sci_portrait_pngStart": "2026-06-05T08:10:47.1662717+09:00",
+        "capture_device_classic_16x9_sci_portrait_pngEnd": "2026-06-05T08:10:48.0905840+09:00",
+        "capture_device_classic_16x9_sci_portrait_pngSeconds": 0.9,
+        "capture_device_classic_16x9_sci_portraitEnd": "2026-06-05T08:10:48.1430282+09:00",
+        "capture_device_classic_16x9_sci_portraitSeconds": 9.6,
+        "meta_portraitSci_portraitStart": "2026-06-05T08:10:48.1493418+09:00",
+        "meta_portraitSci_portraitEnd": "2026-06-05T08:10:50.4075322+09:00",
+        "meta_portraitSci_portraitSeconds": 2.3,
+        "capture_device_classic_16x9_sci_landscapeStart": "2026-06-05T08:10:57.5378822+09:00",
+        "capture_device_classic_16x9_sci_landscape_stableStart": "2026-06-05T08:10:57.5380148+09:00",
+        "capture_device_classic_16x9_sci_landscape_stableEnd": "2026-06-05T08:11:03.9309072+09:00",
+        "capture_device_classic_16x9_sci_landscape_stableSeconds": 6.4,
+        "capture_device_classic_16x9_sci_landscape_seedStart": "2026-06-05T08:11:03.9310283+09:00",
+        "capture_device_classic_16x9_sci_landscape_seedEnd": "2026-06-05T08:11:06.1549726+09:00",
+        "capture_device_classic_16x9_sci_landscape_seedSeconds": 2.2,
+        "capture_device_classic_16x9_sci_landscape_pngStart": "2026-06-05T08:11:06.1550285+09:00",
+        "capture_device_classic_16x9_sci_landscape_pngEnd": "2026-06-05T08:11:07.0862251+09:00",
+        "capture_device_classic_16x9_sci_landscape_pngSeconds": 0.9,
+        "capture_device_classic_16x9_sci_landscapeEnd": "2026-06-05T08:11:07.1604531+09:00",
+        "capture_device_classic_16x9_sci_landscapeSeconds": 9.6,
+        "meta_landscapeSci_landscapeStart": "2026-06-05T08:11:07.1703507+09:00",
+        "meta_landscapeSci_landscapeEnd": "2026-06-05T08:11:09.3333578+09:00",
+        "meta_landscapeSci_landscapeSeconds": 2.2,
+        "capture_device_classic_16x9_basic_landscapeStart": "2026-06-05T08:11:14.3439064+09:00",
+        "capture_device_classic_16x9_basic_landscape_stableStart": "2026-06-05T08:11:14.3440686+09:00",
+        "capture_device_classic_16x9_basic_landscape_stableEnd": "2026-06-05T08:11:20.7641251+09:00",
+        "capture_device_classic_16x9_basic_landscape_stableSeconds": 6.4,
+        "capture_device_classic_16x9_basic_landscape_seedStart": "2026-06-05T08:11:20.7642426+09:00",
+        "capture_device_classic_16x9_basic_landscape_seedEnd": "2026-06-05T08:11:23.0592026+09:00",
+        "capture_device_classic_16x9_basic_landscape_seedSeconds": 2.3,
+        "capture_device_classic_16x9_basic_landscape_pngStart": "2026-06-05T08:11:23.0592581+09:00",
+        "capture_device_classic_16x9_basic_landscape_pngEnd": "2026-06-05T08:11:24.0311708+09:00",
+        "capture_device_classic_16x9_basic_landscape_pngSeconds": 1.0,
+        "capture_device_classic_16x9_basic_landscapeEnd": "2026-06-05T08:11:24.0960448+09:00",
+        "capture_device_classic_16x9_basic_landscapeSeconds": 9.8,
+        "meta_landscapeBasic_landscapeStart": "2026-06-05T08:11:24.1056122+09:00",
+        "meta_landscapeBasic_landscapeEnd": "2026-06-05T08:11:26.2660140+09:00",
+        "meta_landscapeBasic_landscapeSeconds": 2.2,
+        "killStart": "2026-06-05T08:11:29.4429047+09:00",
+        "killEnd": "2026-06-05T08:11:36.7946216+09:00",
+        "killSeconds": 7.4
+      },
+      "bootHeartbeats": [
+        {
+          "timestamp": "2026-06-05T08:07:37.4655131+09:00",
+          "elapsedSec": 4.3,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 5764,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 18704,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T08:07:41.7568611+09:00",
+          "elapsedSec": 8.6,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 5764,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 18704,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T08:07:46.0191195+09:00",
+          "elapsedSec": 12.9,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "device",
+              "raw": "emulator-5554\tdevice",
+              "avdNameProbe": "DeviceMatrix_classic_16x9"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 5764,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 18704,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "target_adb_online"
+        }
+      ],
+      "bootRecoveryActions": [],
+      "notes": [],
+      "wmSize": "Physical size: 1080x1920",
+      "wmDensity": "Physical density: 480"
+    },
+    {
+      "slug": "midrange_18x9",
+      "avdName": "DeviceMatrix_midrange_18x9",
+      "label": "Mid-range 18:9 (Galaxy S8/S9 / LG G6 class)",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-05T08:11:36.7992529+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-midrange-18x9-basic-081436-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-midrange-18x9-sci-081454-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-midrange-18x9-basic-081531-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-midrange-18x9-sci-081514-current.png",
+      "portraitBasicMeta": {
+        "slug": "midrange-18x9-basic",
+        "orientation": "portrait",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 112,
+          "Top": 498,
+          "Right": 972,
+          "Bottom": 634,
+          "Width": 860,
+          "Height": 136
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 797,
+          "Top": 1673,
+          "Right": 1038,
+          "Bottom": 1992,
+          "Width": 241,
+          "Height": 319
+        },
+        "keyEqualsBottomPx": 1992
+      },
+      "portraitSciMeta": {
+        "slug": "midrange-18x9-sci",
+        "orientation": "portrait",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 112,
+          "Top": 498,
+          "Right": 972,
+          "Bottom": 634,
+          "Width": 860,
+          "Height": 136
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 797,
+          "Top": 1740,
+          "Right": 1038,
+          "Bottom": 1992,
+          "Width": 241,
+          "Height": 252
+        },
+        "keyEqualsBottomPx": 1992
+      },
+      "landscapeBasicMeta": {
+        "slug": "midrange-18x9-basic",
+        "orientation": "landscape",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 241,
+          "Top": 257,
+          "Right": 1933,
+          "Bottom": 348,
+          "Width": 1692,
+          "Height": 91
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1700,
+          "Top": 792,
+          "Right": 1996,
+          "Bottom": 1042,
+          "Width": 296,
+          "Height": 250
+        },
+        "keyEqualsBottomPx": 1042
+      },
+      "landscapeSciMeta": {
+        "slug": "midrange-18x9-sci",
+        "orientation": "landscape",
+        "density": 420,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 241,
+          "Top": 257,
+          "Right": 1933,
+          "Bottom": 348,
+          "Width": 1692,
+          "Height": 91
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1777,
+          "Top": 920,
+          "Right": 1996,
+          "Bottom": 1027,
+          "Width": 219,
+          "Height": 107
+        },
+        "keyEqualsBottomPx": 1027
+      },
+      "bootSeconds": 45.3,
+      "captureSeconds": 142.4,
+      "totalSeconds": 248.3,
+      "dumpCalls": 13,
+      "matrixMode": "ColdMatrix",
+      "apkHash": "F426240D492A06ACE0399769147F1732EBC4C3A9DB7CDC5332A257A9C9FCA6D9",
+      "installSkipped": false,
+      "reusedAvd": false,
+      "keptAlive": false,
+      "timings": {
+        "bootStart": "2026-06-05T08:11:37.0809225+09:00",
+        "adbOnline": "2026-06-05T08:11:50.0287587+09:00",
+        "sysBootCompletedStart": "2026-06-05T08:11:50.0293036+09:00",
+        "sysBootCompletedEnd": "2026-06-05T08:12:00.3488732+09:00",
+        "sysBootCompletedSeconds": 10.3,
+        "bootEnd": "2026-06-05T08:12:22.3623143+09:00",
+        "bootSeconds": 45.3,
+        "enableNavigationStart": "2026-06-05T08:12:22.3629016+09:00",
+        "enableNavigationEnd": "2026-06-05T08:12:25.4030151+09:00",
+        "enableNavigationSeconds": 3.0,
+        "setLocaleStart": "2026-06-05T08:12:25.4036777+09:00",
+        "setLocaleEnd": "2026-06-05T08:12:25.8467493+09:00",
+        "setLocaleSeconds": 0.4,
+        "packageManagerReadyStart": "2026-06-05T08:12:26.2696990+09:00",
+        "packageManagerReadyEnd": "2026-06-05T08:12:26.3757522+09:00",
+        "packageManagerReadySeconds": 0.1,
+        "surfaceFlingerReadyStart": "2026-06-05T08:12:26.3763364+09:00",
+        "surfaceFlingerReadyEnd": "2026-06-05T08:12:26.5166199+09:00",
+        "surfaceFlingerReadySeconds": 0.1,
+        "stablePostBootPreInstallStart": "2026-06-05T08:12:31.5321905+09:00",
+        "stablePostBootPreInstallEnd": "2026-06-05T08:13:08.9665362+09:00",
+        "stablePostBootPreInstallSeconds": 37.4,
+        "installStart": "2026-06-05T08:13:08.9666130+09:00",
+        "installEnd": "2026-06-05T08:13:15.0298120+09:00",
+        "installSeconds": 6.1,
+        "launchStart": "2026-06-05T08:13:15.2924227+09:00",
+        "launchEnd": "2026-06-05T08:14:05.0643797+09:00",
+        "launchSeconds": 49.8,
+        "stablePostLaunchPreCaptureSequenceStart": "2026-06-05T08:14:05.0645081+09:00",
+        "stablePostLaunchPreCaptureSequenceEnd": "2026-06-05T08:14:11.6367493+09:00",
+        "stablePostLaunchPreCaptureSequenceSeconds": 6.6,
+        "capture_device_midrange_18x9_basic_portraitStart": "2026-06-05T08:14:17.8314623+09:00",
+        "capture_device_midrange_18x9_basic_portrait_stableStart": "2026-06-05T08:14:17.8316736+09:00",
+        "capture_device_midrange_18x9_basic_portrait_stableEnd": "2026-06-05T08:14:24.3583977+09:00",
+        "capture_device_midrange_18x9_basic_portrait_stableSeconds": 6.5,
+        "capture_device_midrange_18x9_basic_portrait_seedStart": "2026-06-05T08:14:24.3585193+09:00",
+        "capture_device_midrange_18x9_basic_portrait_seedEnd": "2026-06-05T08:14:36.1425047+09:00",
+        "capture_device_midrange_18x9_basic_portrait_seedSeconds": 11.8,
+        "capture_device_midrange_18x9_basic_portrait_pngStart": "2026-06-05T08:14:36.1426093+09:00",
+        "capture_device_midrange_18x9_basic_portrait_pngEnd": "2026-06-05T08:14:37.5867816+09:00",
+        "capture_device_midrange_18x9_basic_portrait_pngSeconds": 1.4,
+        "capture_device_midrange_18x9_basic_portraitEnd": "2026-06-05T08:14:37.6956559+09:00",
+        "capture_device_midrange_18x9_basic_portraitSeconds": 19.9,
+        "meta_portraitBasic_portraitStart": "2026-06-05T08:14:37.7081092+09:00",
+        "meta_portraitBasic_portraitEnd": "2026-06-05T08:14:40.0762141+09:00",
+        "meta_portraitBasic_portraitSeconds": 2.4,
+        "capture_device_midrange_18x9_sci_portraitStart": "2026-06-05T08:14:45.2194883+09:00",
+        "capture_device_midrange_18x9_sci_portrait_stableStart": "2026-06-05T08:14:45.2195339+09:00",
+        "capture_device_midrange_18x9_sci_portrait_stableEnd": "2026-06-05T08:14:51.7421840+09:00",
+        "capture_device_midrange_18x9_sci_portrait_stableSeconds": 6.5,
+        "capture_device_midrange_18x9_sci_portrait_seedStart": "2026-06-05T08:14:51.7423069+09:00",
+        "capture_device_midrange_18x9_sci_portrait_seedEnd": "2026-06-05T08:14:54.0845128+09:00",
+        "capture_device_midrange_18x9_sci_portrait_seedSeconds": 2.3,
+        "capture_device_midrange_18x9_sci_portrait_pngStart": "2026-06-05T08:14:54.0845781+09:00",
+        "capture_device_midrange_18x9_sci_portrait_pngEnd": "2026-06-05T08:14:55.1732692+09:00",
+        "capture_device_midrange_18x9_sci_portrait_pngSeconds": 1.1,
+        "capture_device_midrange_18x9_sci_portraitEnd": "2026-06-05T08:14:55.2517764+09:00",
+        "capture_device_midrange_18x9_sci_portraitSeconds": 10.0,
+        "meta_portraitSci_portraitStart": "2026-06-05T08:14:55.2643626+09:00",
+        "meta_portraitSci_portraitEnd": "2026-06-05T08:14:57.5519072+09:00",
+        "meta_portraitSci_portraitSeconds": 2.3,
+        "capture_device_midrange_18x9_sci_landscapeStart": "2026-06-05T08:15:04.6981283+09:00",
+        "capture_device_midrange_18x9_sci_landscape_stableStart": "2026-06-05T08:15:04.6983192+09:00",
+        "capture_device_midrange_18x9_sci_landscape_stableEnd": "2026-06-05T08:15:11.2245226+09:00",
+        "capture_device_midrange_18x9_sci_landscape_stableSeconds": 6.5,
+        "capture_device_midrange_18x9_sci_landscape_seedStart": "2026-06-05T08:15:11.2246741+09:00",
+        "capture_device_midrange_18x9_sci_landscape_seedEnd": "2026-06-05T08:15:13.5573381+09:00",
+        "capture_device_midrange_18x9_sci_landscape_seedSeconds": 2.3,
+        "capture_device_midrange_18x9_sci_landscape_pngStart": "2026-06-05T08:15:13.5574389+09:00",
+        "capture_device_midrange_18x9_sci_landscape_pngEnd": "2026-06-05T08:15:14.5878096+09:00",
+        "capture_device_midrange_18x9_sci_landscape_pngSeconds": 1.0,
+        "capture_device_midrange_18x9_sci_landscapeEnd": "2026-06-05T08:15:14.6707977+09:00",
+        "capture_device_midrange_18x9_sci_landscapeSeconds": 10.0,
+        "meta_landscapeSci_landscapeStart": "2026-06-05T08:15:14.6862590+09:00",
+        "meta_landscapeSci_landscapeEnd": "2026-06-05T08:15:17.0416875+09:00",
+        "meta_landscapeSci_landscapeSeconds": 2.4,
+        "capture_device_midrange_18x9_basic_landscapeStart": "2026-06-05T08:15:22.2392294+09:00",
+        "capture_device_midrange_18x9_basic_landscape_stableStart": "2026-06-05T08:15:22.2393871+09:00",
+        "capture_device_midrange_18x9_basic_landscape_stableEnd": "2026-06-05T08:15:28.7929560+09:00",
+        "capture_device_midrange_18x9_basic_landscape_stableSeconds": 6.6,
+        "capture_device_midrange_18x9_basic_landscape_seedStart": "2026-06-05T08:15:28.7930804+09:00",
+        "capture_device_midrange_18x9_basic_landscape_seedEnd": "2026-06-05T08:15:31.0907972+09:00",
+        "capture_device_midrange_18x9_basic_landscape_seedSeconds": 2.3,
+        "capture_device_midrange_18x9_basic_landscape_pngStart": "2026-06-05T08:15:31.0909091+09:00",
+        "capture_device_midrange_18x9_basic_landscape_pngEnd": "2026-06-05T08:15:32.1731370+09:00",
+        "capture_device_midrange_18x9_basic_landscape_pngSeconds": 1.1,
+        "capture_device_midrange_18x9_basic_landscapeEnd": "2026-06-05T08:15:32.2441099+09:00",
+        "capture_device_midrange_18x9_basic_landscapeSeconds": 10.0,
+        "meta_landscapeBasic_landscapeStart": "2026-06-05T08:15:32.2582522+09:00",
+        "meta_landscapeBasic_landscapeEnd": "2026-06-05T08:15:34.4709260+09:00",
+        "meta_landscapeBasic_landscapeSeconds": 2.2,
+        "killStart": "2026-06-05T08:15:37.6731509+09:00",
+        "killEnd": "2026-06-05T08:15:45.1433507+09:00",
+        "killSeconds": 7.5
+      },
+      "bootHeartbeats": [
+        {
+          "timestamp": "2026-06-05T08:11:41.4338077+09:00",
+          "elapsedSec": 4.4,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 23804,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 4456,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T08:11:45.7297497+09:00",
+          "elapsedSec": 8.6,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 23804,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 4456,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T08:11:49.9788621+09:00",
+          "elapsedSec": 12.9,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "device",
+              "raw": "emulator-5554\tdevice",
+              "avdNameProbe": "DeviceMatrix_midrange_18x9"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 23804,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 4456,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "target_adb_online"
+        }
+      ],
+      "bootRecoveryActions": [],
+      "notes": [],
+      "wmSize": "Physical size: 1080x2160",
+      "wmDensity": "Physical density: 420"
+    },
+    {
+      "slug": "budget_hdpi",
+      "avdName": "DeviceMatrix_budget_hdpi",
+      "label": "Budget hdpi low-res (Android Go / Galaxy A0x class)",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-05T08:15:45.1495615+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-budget-hdpi-basic-081850-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-budget-hdpi-sci-081909-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-budget-hdpi-basic-081949-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-budget-hdpi-sci-081931-current.png",
+      "portraitBasicMeta": {
+        "slug": "budget-hdpi-basic",
+        "orientation": "portrait",
+        "density": 240,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 61,
+          "Top": 328,
+          "Right": 483,
+          "Bottom": 398,
+          "Width": 422,
+          "Height": 70
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 399,
+          "Top": 940,
+          "Right": 518,
+          "Bottom": 1106,
+          "Width": 119,
+          "Height": 166
+        },
+        "keyEqualsBottomPx": 1106
+      },
+      "portraitSciMeta": {
+        "slug": "budget-hdpi-sci",
+        "orientation": "portrait",
+        "density": 240,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 61,
+          "Top": 328,
+          "Right": 483,
+          "Bottom": 398,
+          "Width": 422,
+          "Height": 70
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 399,
+          "Top": 975,
+          "Right": 518,
+          "Bottom": 1106,
+          "Width": 119,
+          "Height": 131
+        },
+        "keyEqualsBottomPx": 1106
+      },
+      "landscapeBasicMeta": {
+        "slug": "budget-hdpi-basic",
+        "orientation": "landscape",
+        "density": 240,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 193,
+          "Top": 136,
+          "Right": 1075,
+          "Bottom": 179,
+          "Width": 882,
+          "Height": 43
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 954,
+          "Top": 398,
+          "Right": 1108,
+          "Bottom": 520,
+          "Width": 154,
+          "Height": 122
+        },
+        "keyEqualsBottomPx": 520
+      },
+      "landscapeSciMeta": {
+        "slug": "budget-hdpi-sci",
+        "orientation": "landscape",
+        "density": 240,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 193,
+          "Top": 136,
+          "Right": 1075,
+          "Bottom": 179,
+          "Width": 882,
+          "Height": 43
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 994,
+          "Top": 461,
+          "Right": 1108,
+          "Bottom": 511,
+          "Width": 114,
+          "Height": 50
+        },
+        "keyEqualsBottomPx": 511
+      },
+      "bootSeconds": 50.3,
+      "captureSeconds": 147.3,
+      "totalSeconds": 258.9,
+      "dumpCalls": 13,
+      "matrixMode": "ColdMatrix",
+      "apkHash": "F426240D492A06ACE0399769147F1732EBC4C3A9DB7CDC5332A257A9C9FCA6D9",
+      "installSkipped": false,
+      "reusedAvd": false,
+      "keptAlive": false,
+      "timings": {
+        "bootStart": "2026-06-05T08:15:45.4450439+09:00",
+        "adbOnline": "2026-06-05T08:15:58.3188580+09:00",
+        "sysBootCompletedStart": "2026-06-05T08:15:58.3194685+09:00",
+        "sysBootCompletedEnd": "2026-06-05T08:16:13.7392789+09:00",
+        "sysBootCompletedSeconds": 15.4,
+        "bootEnd": "2026-06-05T08:16:35.7433228+09:00",
+        "bootSeconds": 50.3,
+        "enableNavigationStart": "2026-06-05T08:16:35.7439366+09:00",
+        "enableNavigationEnd": "2026-06-05T08:16:39.8284738+09:00",
+        "enableNavigationSeconds": 4.1,
+        "setLocaleStart": "2026-06-05T08:16:39.8292265+09:00",
+        "setLocaleEnd": "2026-06-05T08:16:40.2869586+09:00",
+        "setLocaleSeconds": 0.5,
+        "packageManagerReadyStart": "2026-06-05T08:16:40.6673187+09:00",
+        "packageManagerReadyEnd": "2026-06-05T08:16:40.7629447+09:00",
+        "packageManagerReadySeconds": 0.1,
+        "surfaceFlingerReadyStart": "2026-06-05T08:16:40.7635563+09:00",
+        "surfaceFlingerReadyEnd": "2026-06-05T08:16:40.9307846+09:00",
+        "surfaceFlingerReadySeconds": 0.2,
+        "stablePostBootPreInstallStart": "2026-06-05T08:16:45.9376158+09:00",
+        "stablePostBootPreInstallEnd": "2026-06-05T08:17:23.4105861+09:00",
+        "stablePostBootPreInstallSeconds": 37.5,
+        "installStart": "2026-06-05T08:17:23.4107215+09:00",
+        "installEnd": "2026-06-05T08:17:28.8705126+09:00",
+        "installSeconds": 5.5,
+        "launchStart": "2026-06-05T08:17:29.1405563+09:00",
+        "launchEnd": "2026-06-05T08:18:19.4392034+09:00",
+        "launchSeconds": 50.3,
+        "stablePostLaunchPreCaptureSequenceStart": "2026-06-05T08:18:19.4393859+09:00",
+        "stablePostLaunchPreCaptureSequenceEnd": "2026-06-05T08:18:25.8769047+09:00",
+        "stablePostLaunchPreCaptureSequenceSeconds": 6.4,
+        "capture_device_budget_hdpi_basic_portraitStart": "2026-06-05T08:18:32.0532223+09:00",
+        "capture_device_budget_hdpi_basic_portrait_stableStart": "2026-06-05T08:18:32.0534365+09:00",
+        "capture_device_budget_hdpi_basic_portrait_stableEnd": "2026-06-05T08:18:38.5268314+09:00",
+        "capture_device_budget_hdpi_basic_portrait_stableSeconds": 6.5,
+        "capture_device_budget_hdpi_basic_portrait_seedStart": "2026-06-05T08:18:38.5269397+09:00",
+        "capture_device_budget_hdpi_basic_portrait_seedEnd": "2026-06-05T08:18:49.8950220+09:00",
+        "capture_device_budget_hdpi_basic_portrait_seedSeconds": 11.4,
+        "capture_device_budget_hdpi_basic_portrait_pngStart": "2026-06-05T08:18:49.8950955+09:00",
+        "capture_device_budget_hdpi_basic_portrait_pngEnd": "2026-06-05T08:18:51.5222147+09:00",
+        "capture_device_budget_hdpi_basic_portrait_pngSeconds": 1.6,
+        "capture_device_budget_hdpi_basic_portraitEnd": "2026-06-05T08:18:51.6759214+09:00",
+        "capture_device_budget_hdpi_basic_portraitSeconds": 19.6,
+        "meta_portraitBasic_portraitStart": "2026-06-05T08:18:51.6832507+09:00",
+        "meta_portraitBasic_portraitEnd": "2026-06-05T08:18:54.4109716+09:00",
+        "meta_portraitBasic_portraitSeconds": 2.7,
+        "capture_device_budget_hdpi_sci_portraitStart": "2026-06-05T08:19:00.0605811+09:00",
+        "capture_device_budget_hdpi_sci_portrait_stableStart": "2026-06-05T08:19:00.0606741+09:00",
+        "capture_device_budget_hdpi_sci_portrait_stableEnd": "2026-06-05T08:19:06.7660941+09:00",
+        "capture_device_budget_hdpi_sci_portrait_stableSeconds": 6.7,
+        "capture_device_budget_hdpi_sci_portrait_seedStart": "2026-06-05T08:19:06.7661775+09:00",
+        "capture_device_budget_hdpi_sci_portrait_seedEnd": "2026-06-05T08:19:09.4860537+09:00",
+        "capture_device_budget_hdpi_sci_portrait_seedSeconds": 2.7,
+        "capture_device_budget_hdpi_sci_portrait_pngStart": "2026-06-05T08:19:09.4861046+09:00",
+        "capture_device_budget_hdpi_sci_portrait_pngEnd": "2026-06-05T08:19:10.7106549+09:00",
+        "capture_device_budget_hdpi_sci_portrait_pngSeconds": 1.2,
+        "capture_device_budget_hdpi_sci_portraitEnd": "2026-06-05T08:19:10.8339061+09:00",
+        "capture_device_budget_hdpi_sci_portraitSeconds": 10.8,
+        "meta_portraitSci_portraitStart": "2026-06-05T08:19:10.8420573+09:00",
+        "meta_portraitSci_portraitEnd": "2026-06-05T08:19:13.7645283+09:00",
+        "meta_portraitSci_portraitSeconds": 2.9,
+        "capture_device_budget_hdpi_sci_landscapeStart": "2026-06-05T08:19:20.9318577+09:00",
+        "capture_device_budget_hdpi_sci_landscape_stableStart": "2026-06-05T08:19:20.9319458+09:00",
+        "capture_device_budget_hdpi_sci_landscape_stableEnd": "2026-06-05T08:19:27.5779580+09:00",
+        "capture_device_budget_hdpi_sci_landscape_stableSeconds": 6.6,
+        "capture_device_budget_hdpi_sci_landscape_seedStart": "2026-06-05T08:19:27.5780946+09:00",
+        "capture_device_budget_hdpi_sci_landscape_seedEnd": "2026-06-05T08:19:30.7396466+09:00",
+        "capture_device_budget_hdpi_sci_landscape_seedSeconds": 3.2,
+        "capture_device_budget_hdpi_sci_landscape_pngStart": "2026-06-05T08:19:30.7397022+09:00",
+        "capture_device_budget_hdpi_sci_landscape_pngEnd": "2026-06-05T08:19:31.9640647+09:00",
+        "capture_device_budget_hdpi_sci_landscape_pngSeconds": 1.2,
+        "capture_device_budget_hdpi_sci_landscapeEnd": "2026-06-05T08:19:32.1491828+09:00",
+        "capture_device_budget_hdpi_sci_landscapeSeconds": 11.2,
+        "meta_landscapeSci_landscapeStart": "2026-06-05T08:19:32.1553886+09:00",
+        "meta_landscapeSci_landscapeEnd": "2026-06-05T08:19:34.7680849+09:00",
+        "meta_landscapeSci_landscapeSeconds": 2.6,
+        "capture_device_budget_hdpi_basic_landscapeStart": "2026-06-05T08:19:40.2588784+09:00",
+        "capture_device_budget_hdpi_basic_landscape_stableStart": "2026-06-05T08:19:40.2589618+09:00",
+        "capture_device_budget_hdpi_basic_landscape_stableEnd": "2026-06-05T08:19:46.8539982+09:00",
+        "capture_device_budget_hdpi_basic_landscape_stableSeconds": 6.6,
+        "capture_device_budget_hdpi_basic_landscape_seedStart": "2026-06-05T08:19:46.8541165+09:00",
+        "capture_device_budget_hdpi_basic_landscape_seedEnd": "2026-06-05T08:19:49.4297537+09:00",
+        "capture_device_budget_hdpi_basic_landscape_seedSeconds": 2.6,
+        "capture_device_budget_hdpi_basic_landscape_pngStart": "2026-06-05T08:19:49.4298231+09:00",
+        "capture_device_budget_hdpi_basic_landscape_pngEnd": "2026-06-05T08:19:50.5606477+09:00",
+        "capture_device_budget_hdpi_basic_landscape_pngSeconds": 1.1,
+        "capture_device_budget_hdpi_basic_landscapeEnd": "2026-06-05T08:19:50.6531937+09:00",
+        "capture_device_budget_hdpi_basic_landscapeSeconds": 10.4,
+        "meta_landscapeBasic_landscapeStart": "2026-06-05T08:19:50.6605162+09:00",
+        "meta_landscapeBasic_landscapeEnd": "2026-06-05T08:19:53.2464345+09:00",
+        "meta_landscapeBasic_landscapeSeconds": 2.6,
+        "killStart": "2026-06-05T08:19:56.4670559+09:00",
+        "killEnd": "2026-06-05T08:20:04.0456077+09:00",
+        "killSeconds": 7.6
+      },
+      "bootHeartbeats": [
+        {
+          "timestamp": "2026-06-05T08:15:49.7704641+09:00",
+          "elapsedSec": 4.3,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 21988,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 24436,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T08:15:54.0358020+09:00",
+          "elapsedSec": 8.6,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 21988,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 24436,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T08:15:58.2736385+09:00",
+          "elapsedSec": 12.8,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "device",
+              "raw": "emulator-5554\tdevice",
+              "avdNameProbe": "DeviceMatrix_budget_hdpi"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 21988,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 24436,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "target_adb_online"
+        }
+      ],
+      "bootRecoveryActions": [],
+      "notes": [],
+      "wmSize": "Physical size: 540x1200",
+      "wmDensity": "Physical density: 240"
+    },
+    {
+      "slug": "legacy_mdpi",
+      "avdName": "DeviceMatrix_legacy_mdpi",
+      "label": "Legacy mdpi ultra-low density (old/ultra-budget)",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-05T08:20:04.0491848+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-legacy-mdpi-basic-082320-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-legacy-mdpi-sci-082339-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-legacy-mdpi-basic-082418-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-legacy-mdpi-sci-082400-current.png",
+      "portraitBasicMeta": {
+        "slug": "legacy-mdpi-basic",
+        "orientation": "portrait",
+        "density": 160,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 46,
+          "Top": 172,
+          "Right": 438,
+          "Bottom": 230,
+          "Width": 392,
+          "Height": 58
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 356,
+          "Top": 658,
+          "Right": 464,
+          "Bottom": 790,
+          "Width": 108,
+          "Height": 132
+        },
+        "keyEqualsBottomPx": 790
+      },
+      "portraitSciMeta": {
+        "slug": "legacy-mdpi-sci",
+        "orientation": "portrait",
+        "density": 160,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 46,
+          "Top": 172,
+          "Right": 438,
+          "Bottom": 230,
+          "Width": 392,
+          "Height": 58
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 356,
+          "Top": 686,
+          "Right": 464,
+          "Bottom": 790,
+          "Width": 108,
+          "Height": 104
+        },
+        "keyEqualsBottomPx": 790
+      },
+      "landscapeBasicMeta": {
+        "slug": "legacy-mdpi-basic",
+        "orientation": "landscape",
+        "density": 160,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 45,
+          "Top": 110,
+          "Right": 765,
+          "Bottom": 153,
+          "Width": 720,
+          "Height": 43
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 665,
+          "Top": 352,
+          "Right": 790,
+          "Bottom": 464,
+          "Width": 125,
+          "Height": 112
+        },
+        "keyEqualsBottomPx": 464
+      },
+      "landscapeSciMeta": {
+        "slug": "legacy-mdpi-sci",
+        "orientation": "landscape",
+        "density": 160,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 45,
+          "Top": 110,
+          "Right": 765,
+          "Bottom": 153,
+          "Width": 720,
+          "Height": 43
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 697,
+          "Top": 410,
+          "Right": 790,
+          "Bottom": 458,
+          "Width": 93,
+          "Height": 48
+        },
+        "keyEqualsBottomPx": 458
+      },
+      "bootSeconds": 59.7,
+      "captureSeconds": 149.9,
+      "totalSeconds": 267.3,
+      "dumpCalls": 13,
+      "matrixMode": "ColdMatrix",
+      "apkHash": "F426240D492A06ACE0399769147F1732EBC4C3A9DB7CDC5332A257A9C9FCA6D9",
+      "installSkipped": false,
+      "reusedAvd": false,
+      "keptAlive": false,
+      "timings": {
+        "bootStart": "2026-06-05T08:20:04.3370881+09:00",
+        "adbOnline": "2026-06-05T08:20:21.5222891+09:00",
+        "sysBootCompletedStart": "2026-06-05T08:20:21.5228832+09:00",
+        "sysBootCompletedEnd": "2026-06-05T08:20:42.0576103+09:00",
+        "sysBootCompletedSeconds": 20.5,
+        "bootEnd": "2026-06-05T08:21:04.0662341+09:00",
+        "bootSeconds": 59.7,
+        "enableNavigationStart": "2026-06-05T08:21:04.0668493+09:00",
+        "enableNavigationEnd": "2026-06-05T08:21:06.7998084+09:00",
+        "enableNavigationSeconds": 2.7,
+        "setLocaleStart": "2026-06-05T08:21:06.8001975+09:00",
+        "setLocaleEnd": "2026-06-05T08:21:07.3418446+09:00",
+        "setLocaleSeconds": 0.5,
+        "packageManagerReadyStart": "2026-06-05T08:21:07.6003458+09:00",
+        "packageManagerReadyEnd": "2026-06-05T08:21:07.8174323+09:00",
+        "packageManagerReadySeconds": 0.2,
+        "surfaceFlingerReadyStart": "2026-06-05T08:21:07.8179764+09:00",
+        "surfaceFlingerReadyEnd": "2026-06-05T08:21:08.0281843+09:00",
+        "surfaceFlingerReadySeconds": 0.2,
+        "stablePostBootPreInstallStart": "2026-06-05T08:21:13.0413007+09:00",
+        "stablePostBootPreInstallEnd": "2026-06-05T08:21:50.8999306+09:00",
+        "stablePostBootPreInstallSeconds": 37.9,
+        "installStart": "2026-06-05T08:21:50.9000897+09:00",
+        "installEnd": "2026-06-05T08:21:53.7862643+09:00",
+        "installSeconds": 2.9,
+        "launchStart": "2026-06-05T08:21:54.0060632+09:00",
+        "launchEnd": "2026-06-05T08:22:47.8566527+09:00",
+        "launchSeconds": 53.9,
+        "stablePostLaunchPreCaptureSequenceStart": "2026-06-05T08:22:47.8567292+09:00",
+        "stablePostLaunchPreCaptureSequenceEnd": "2026-06-05T08:22:54.4046100+09:00",
+        "stablePostLaunchPreCaptureSequenceSeconds": 6.5,
+        "capture_device_legacy_mdpi_basic_portraitStart": "2026-06-05T08:23:00.5863422+09:00",
+        "capture_device_legacy_mdpi_basic_portrait_stableStart": "2026-06-05T08:23:00.5864230+09:00",
+        "capture_device_legacy_mdpi_basic_portrait_stableEnd": "2026-06-05T08:23:07.7089055+09:00",
+        "capture_device_legacy_mdpi_basic_portrait_stableSeconds": 7.1,
+        "capture_device_legacy_mdpi_basic_portrait_seedStart": "2026-06-05T08:23:07.7089711+09:00",
+        "capture_device_legacy_mdpi_basic_portrait_seedEnd": "2026-06-05T08:23:20.4468342+09:00",
+        "capture_device_legacy_mdpi_basic_portrait_seedSeconds": 12.7,
+        "capture_device_legacy_mdpi_basic_portrait_pngStart": "2026-06-05T08:23:20.4468982+09:00",
+        "capture_device_legacy_mdpi_basic_portrait_pngEnd": "2026-06-05T08:23:21.8058295+09:00",
+        "capture_device_legacy_mdpi_basic_portrait_pngSeconds": 1.4,
+        "capture_device_legacy_mdpi_basic_portraitEnd": "2026-06-05T08:23:21.9301373+09:00",
+        "capture_device_legacy_mdpi_basic_portraitSeconds": 21.3,
+        "meta_portraitBasic_portraitStart": "2026-06-05T08:23:21.9361513+09:00",
+        "meta_portraitBasic_portraitEnd": "2026-06-05T08:23:24.4059031+09:00",
+        "meta_portraitBasic_portraitSeconds": 2.5,
+        "capture_device_legacy_mdpi_sci_portraitStart": "2026-06-05T08:23:29.6939793+09:00",
+        "capture_device_legacy_mdpi_sci_portrait_stableStart": "2026-06-05T08:23:29.6941055+09:00",
+        "capture_device_legacy_mdpi_sci_portrait_stableEnd": "2026-06-05T08:23:36.2734992+09:00",
+        "capture_device_legacy_mdpi_sci_portrait_stableSeconds": 6.6,
+        "capture_device_legacy_mdpi_sci_portrait_seedStart": "2026-06-05T08:23:36.2736993+09:00",
+        "capture_device_legacy_mdpi_sci_portrait_seedEnd": "2026-06-05T08:23:38.8492090+09:00",
+        "capture_device_legacy_mdpi_sci_portrait_seedSeconds": 2.6,
+        "capture_device_legacy_mdpi_sci_portrait_pngStart": "2026-06-05T08:23:38.8492734+09:00",
+        "capture_device_legacy_mdpi_sci_portrait_pngEnd": "2026-06-05T08:23:39.8226794+09:00",
+        "capture_device_legacy_mdpi_sci_portrait_pngSeconds": 1.0,
+        "capture_device_legacy_mdpi_sci_portraitEnd": "2026-06-05T08:23:39.9173015+09:00",
+        "capture_device_legacy_mdpi_sci_portraitSeconds": 10.2,
+        "meta_portraitSci_portraitStart": "2026-06-05T08:23:39.9224015+09:00",
+        "meta_portraitSci_portraitEnd": "2026-06-05T08:23:42.5777901+09:00",
+        "meta_portraitSci_portraitSeconds": 2.7,
+        "capture_device_legacy_mdpi_sci_landscapeStart": "2026-06-05T08:23:49.7289676+09:00",
+        "capture_device_legacy_mdpi_sci_landscape_stableStart": "2026-06-05T08:23:49.7297010+09:00",
+        "capture_device_legacy_mdpi_sci_landscape_stableEnd": "2026-06-05T08:23:56.6111787+09:00",
+        "capture_device_legacy_mdpi_sci_landscape_stableSeconds": 6.9,
+        "capture_device_legacy_mdpi_sci_landscape_seedStart": "2026-06-05T08:23:56.6113289+09:00",
+        "capture_device_legacy_mdpi_sci_landscape_seedEnd": "2026-06-05T08:23:59.6333444+09:00",
+        "capture_device_legacy_mdpi_sci_landscape_seedSeconds": 3.0,
+        "capture_device_legacy_mdpi_sci_landscape_pngStart": "2026-06-05T08:23:59.6334090+09:00",
+        "capture_device_legacy_mdpi_sci_landscape_pngEnd": "2026-06-05T08:24:00.8819541+09:00",
+        "capture_device_legacy_mdpi_sci_landscape_pngSeconds": 1.2,
+        "capture_device_legacy_mdpi_sci_landscapeEnd": "2026-06-05T08:24:00.9816143+09:00",
+        "capture_device_legacy_mdpi_sci_landscapeSeconds": 11.3,
+        "meta_landscapeSci_landscapeStart": "2026-06-05T08:24:00.9878007+09:00",
+        "meta_landscapeSci_landscapeEnd": "2026-06-05T08:24:03.5856270+09:00",
+        "meta_landscapeSci_landscapeSeconds": 2.6,
+        "capture_device_legacy_mdpi_basic_landscapeStart": "2026-06-05T08:24:08.9250608+09:00",
+        "capture_device_legacy_mdpi_basic_landscape_stableStart": "2026-06-05T08:24:08.9251249+09:00",
+        "capture_device_legacy_mdpi_basic_landscape_stableEnd": "2026-06-05T08:24:15.4991545+09:00",
+        "capture_device_legacy_mdpi_basic_landscape_stableSeconds": 6.6,
+        "capture_device_legacy_mdpi_basic_landscape_seedStart": "2026-06-05T08:24:15.4992200+09:00",
+        "capture_device_legacy_mdpi_basic_landscape_seedEnd": "2026-06-05T08:24:17.6575269+09:00",
+        "capture_device_legacy_mdpi_basic_landscape_seedSeconds": 2.2,
+        "capture_device_legacy_mdpi_basic_landscape_pngStart": "2026-06-05T08:24:17.6575885+09:00",
+        "capture_device_legacy_mdpi_basic_landscape_pngEnd": "2026-06-05T08:24:18.4865250+09:00",
+        "capture_device_legacy_mdpi_basic_landscape_pngSeconds": 0.8,
+        "capture_device_legacy_mdpi_basic_landscapeEnd": "2026-06-05T08:24:18.5450422+09:00",
+        "capture_device_legacy_mdpi_basic_landscapeSeconds": 9.6,
+        "meta_landscapeBasic_landscapeStart": "2026-06-05T08:24:18.5525480+09:00",
+        "meta_landscapeBasic_landscapeEnd": "2026-06-05T08:24:20.6966866+09:00",
+        "meta_landscapeBasic_landscapeSeconds": 2.1,
+        "killStart": "2026-06-05T08:24:23.9109953+09:00",
+        "killEnd": "2026-06-05T08:24:31.3196190+09:00",
+        "killSeconds": 7.4
+      },
+      "bootHeartbeats": [
+        {
+          "timestamp": "2026-06-05T08:20:08.6529575+09:00",
+          "elapsedSec": 4.3,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 22248,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 15844,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T08:20:12.8778825+09:00",
+          "elapsedSec": 8.5,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 22248,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 15844,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T08:20:17.1493591+09:00",
+          "elapsedSec": 12.8,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 22248,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 15844,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T08:20:21.4385231+09:00",
+          "elapsedSec": 17.1,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "device",
+              "raw": "emulator-5554\tdevice",
+              "avdNameProbe": "DeviceMatrix_legacy_mdpi"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 22248,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 15844,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "target_adb_online"
+        }
+      ],
+      "bootRecoveryActions": [
+        {
+          "action": "adb_reconnect_offline_after_repeated_offline",
+          "timestamp": "2026-06-05T08:20:17.1865639+09:00"
+        },
+        {
+          "action": "adb_reconnect_offline_after_repeated_offline",
+          "timestamp": "2026-06-05T08:20:21.5221667+09:00"
+        }
+      ],
+      "notes": [],
+      "wmSize": "Physical size: 480x854",
+      "wmDensity": "Physical density: 160"
+    },
+    {
+      "slug": "flagship_xxxhdpi",
+      "avdName": "DeviceMatrix_flagship_xxxhdpi",
+      "label": "Flagship xxxhdpi QHD+ (Galaxy S20/S21 Ultra class)",
+      "supportPolicy": {
+        "runDevice": true,
+        "unsupportedCaptures": []
+      },
+      "unsupportedCaptures": [],
+      "startTime": "2026-06-05T08:24:31.3230948+09:00",
+      "status": "ok",
+      "portraitBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-flagship-xxxhdpi-basic-082738-current.png",
+      "portraitSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-flagship-xxxhdpi-sci-082757-current.png",
+      "landscapeBasic": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-flagship-xxxhdpi-basic-082836-current.png",
+      "landscapeSci": "E:\\workspace\\TEST\\docs\\quality\\ui-evidence\\2026-06-05\\device-flagship-xxxhdpi-sci-082818-current.png",
+      "portraitBasicMeta": {
+        "slug": "flagship-xxxhdpi-basic",
+        "orientation": "portrait",
+        "density": 600,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 164,
+          "Top": 669,
+          "Right": 1280,
+          "Bottom": 889,
+          "Width": 1116,
+          "Height": 220
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1060,
+          "Top": 2471,
+          "Right": 1378,
+          "Bottom": 2958,
+          "Width": 318,
+          "Height": 487
+        },
+        "keyEqualsBottomPx": 2958
+      },
+      "portraitSciMeta": {
+        "slug": "flagship-xxxhdpi-sci",
+        "orientation": "portrait",
+        "density": 600,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 164,
+          "Top": 669,
+          "Right": 1280,
+          "Bottom": 889,
+          "Width": 1116,
+          "Height": 220
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 1060,
+          "Top": 2572,
+          "Right": 1378,
+          "Bottom": 2958,
+          "Width": 318,
+          "Height": 386
+        },
+        "keyEqualsBottomPx": 2958
+      },
+      "landscapeBasicMeta": {
+        "slug": "flagship-xxxhdpi-basic",
+        "orientation": "landscape",
+        "density": 600,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 292,
+          "Top": 355,
+          "Right": 2868,
+          "Bottom": 466,
+          "Width": 2576,
+          "Height": 111
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 2512,
+          "Top": 1056,
+          "Right": 2962,
+          "Bottom": 1382,
+          "Width": 450,
+          "Height": 326
+        },
+        "keyEqualsBottomPx": 1382
+      },
+      "landscapeSciMeta": {
+        "slug": "flagship-xxxhdpi-sci",
+        "orientation": "landscape",
+        "density": 600,
+        "anrPresent": false,
+        "welcomePresent": false,
+        "resultBoundsPx": {
+          "Left": 292,
+          "Top": 355,
+          "Right": 2868,
+          "Bottom": 466,
+          "Width": 2576,
+          "Height": 111
+        },
+        "historyBtnBoundsPx": null,
+        "key5BoundsPx": null,
+        "keyEqualsBoundsPx": {
+          "Left": 2628,
+          "Top": 1224,
+          "Right": 2962,
+          "Bottom": 1360,
+          "Width": 334,
+          "Height": 136
+        },
+        "keyEqualsBottomPx": 1360
+      },
+      "bootSeconds": 50.6,
+      "captureSeconds": 149.3,
+      "totalSeconds": 259.5,
+      "dumpCalls": 13,
+      "matrixMode": "ColdMatrix",
+      "apkHash": "F426240D492A06ACE0399769147F1732EBC4C3A9DB7CDC5332A257A9C9FCA6D9",
+      "installSkipped": false,
+      "reusedAvd": false,
+      "keptAlive": false,
+      "timings": {
+        "bootStart": "2026-06-05T08:24:31.5694517+09:00",
+        "adbOnline": "2026-06-05T08:24:44.4928209+09:00",
+        "sysBootCompletedStart": "2026-06-05T08:24:44.4934184+09:00",
+        "sysBootCompletedEnd": "2026-06-05T08:25:00.1315883+09:00",
+        "sysBootCompletedSeconds": 15.6,
+        "bootEnd": "2026-06-05T08:25:22.2126890+09:00",
+        "bootSeconds": 50.6,
+        "enableNavigationStart": "2026-06-05T08:25:22.2134596+09:00",
+        "enableNavigationEnd": "2026-06-05T08:25:24.8185734+09:00",
+        "enableNavigationSeconds": 2.6,
+        "setLocaleStart": "2026-06-05T08:25:24.8195683+09:00",
+        "setLocaleEnd": "2026-06-05T08:25:25.1442001+09:00",
+        "setLocaleSeconds": 0.3,
+        "packageManagerReadyStart": "2026-06-05T08:25:25.4149969+09:00",
+        "packageManagerReadyEnd": "2026-06-05T08:25:25.4996969+09:00",
+        "packageManagerReadySeconds": 0.1,
+        "surfaceFlingerReadyStart": "2026-06-05T08:25:25.5004468+09:00",
+        "surfaceFlingerReadyEnd": "2026-06-05T08:25:25.6645101+09:00",
+        "surfaceFlingerReadySeconds": 0.2,
+        "stablePostBootPreInstallStart": "2026-06-05T08:25:30.6708068+09:00",
+        "stablePostBootPreInstallEnd": "2026-06-05T08:26:07.6363645+09:00",
+        "stablePostBootPreInstallSeconds": 37.0,
+        "installStart": "2026-06-05T08:26:07.6364524+09:00",
+        "installEnd": "2026-06-05T08:26:13.9545361+09:00",
+        "installSeconds": 6.3,
+        "launchStart": "2026-06-05T08:26:14.1372276+09:00",
+        "launchEnd": "2026-06-05T08:27:05.9860508+09:00",
+        "launchSeconds": 51.8,
+        "stablePostLaunchPreCaptureSequenceStart": "2026-06-05T08:27:05.9861226+09:00",
+        "stablePostLaunchPreCaptureSequenceEnd": "2026-06-05T08:27:12.5022801+09:00",
+        "stablePostLaunchPreCaptureSequenceSeconds": 6.5,
+        "capture_device_flagship_xxxhdpi_basic_portraitStart": "2026-06-05T08:27:18.6756000+09:00",
+        "capture_device_flagship_xxxhdpi_basic_portrait_stableStart": "2026-06-05T08:27:18.6756716+09:00",
+        "capture_device_flagship_xxxhdpi_basic_portrait_stableEnd": "2026-06-05T08:27:25.2792895+09:00",
+        "capture_device_flagship_xxxhdpi_basic_portrait_stableSeconds": 6.6,
+        "capture_device_flagship_xxxhdpi_basic_portrait_seedStart": "2026-06-05T08:27:25.2793527+09:00",
+        "capture_device_flagship_xxxhdpi_basic_portrait_seedEnd": "2026-06-05T08:27:38.1854638+09:00",
+        "capture_device_flagship_xxxhdpi_basic_portrait_seedSeconds": 12.9,
+        "capture_device_flagship_xxxhdpi_basic_portrait_pngStart": "2026-06-05T08:27:38.1855405+09:00",
+        "capture_device_flagship_xxxhdpi_basic_portrait_pngEnd": "2026-06-05T08:27:40.2311964+09:00",
+        "capture_device_flagship_xxxhdpi_basic_portrait_pngSeconds": 2.0,
+        "capture_device_flagship_xxxhdpi_basic_portraitEnd": "2026-06-05T08:27:40.3861956+09:00",
+        "capture_device_flagship_xxxhdpi_basic_portraitSeconds": 21.7,
+        "meta_portraitBasic_portraitStart": "2026-06-05T08:27:40.3926837+09:00",
+        "meta_portraitBasic_portraitEnd": "2026-06-05T08:27:42.9324600+09:00",
+        "meta_portraitBasic_portraitSeconds": 2.5,
+        "capture_device_flagship_xxxhdpi_sci_portraitStart": "2026-06-05T08:27:48.2640607+09:00",
+        "capture_device_flagship_xxxhdpi_sci_portrait_stableStart": "2026-06-05T08:27:48.2642928+09:00",
+        "capture_device_flagship_xxxhdpi_sci_portrait_stableEnd": "2026-06-05T08:27:54.8722056+09:00",
+        "capture_device_flagship_xxxhdpi_sci_portrait_stableSeconds": 6.6,
+        "capture_device_flagship_xxxhdpi_sci_portrait_seedStart": "2026-06-05T08:27:54.8722772+09:00",
+        "capture_device_flagship_xxxhdpi_sci_portrait_seedEnd": "2026-06-05T08:27:57.4003849+09:00",
+        "capture_device_flagship_xxxhdpi_sci_portrait_seedSeconds": 2.5,
+        "capture_device_flagship_xxxhdpi_sci_portrait_pngStart": "2026-06-05T08:27:57.4004527+09:00",
+        "capture_device_flagship_xxxhdpi_sci_portrait_pngEnd": "2026-06-05T08:27:58.9895994+09:00",
+        "capture_device_flagship_xxxhdpi_sci_portrait_pngSeconds": 1.6,
+        "capture_device_flagship_xxxhdpi_sci_portraitEnd": "2026-06-05T08:27:59.0954513+09:00",
+        "capture_device_flagship_xxxhdpi_sci_portraitSeconds": 10.8,
+        "meta_portraitSci_portraitStart": "2026-06-05T08:27:59.1008642+09:00",
+        "meta_portraitSci_portraitEnd": "2026-06-05T08:28:01.6065550+09:00",
+        "meta_portraitSci_portraitSeconds": 2.5,
+        "capture_device_flagship_xxxhdpi_sci_landscapeStart": "2026-06-05T08:28:08.7955593+09:00",
+        "capture_device_flagship_xxxhdpi_sci_landscape_stableStart": "2026-06-05T08:28:08.7957122+09:00",
+        "capture_device_flagship_xxxhdpi_sci_landscape_stableEnd": "2026-06-05T08:28:15.4041777+09:00",
+        "capture_device_flagship_xxxhdpi_sci_landscape_stableSeconds": 6.6,
+        "capture_device_flagship_xxxhdpi_sci_landscape_seedStart": "2026-06-05T08:28:15.4042441+09:00",
+        "capture_device_flagship_xxxhdpi_sci_landscape_seedEnd": "2026-06-05T08:28:17.9605359+09:00",
+        "capture_device_flagship_xxxhdpi_sci_landscape_seedSeconds": 2.6,
+        "capture_device_flagship_xxxhdpi_sci_landscape_pngStart": "2026-06-05T08:28:17.9605909+09:00",
+        "capture_device_flagship_xxxhdpi_sci_landscape_pngEnd": "2026-06-05T08:28:19.4009915+09:00",
+        "capture_device_flagship_xxxhdpi_sci_landscape_pngSeconds": 1.4,
+        "capture_device_flagship_xxxhdpi_sci_landscapeEnd": "2026-06-05T08:28:19.4945955+09:00",
+        "capture_device_flagship_xxxhdpi_sci_landscapeSeconds": 10.7,
+        "meta_landscapeSci_landscapeStart": "2026-06-05T08:28:19.5156144+09:00",
+        "meta_landscapeSci_landscapeEnd": "2026-06-05T08:28:22.0004280+09:00",
+        "meta_landscapeSci_landscapeSeconds": 2.5,
+        "capture_device_flagship_xxxhdpi_basic_landscapeStart": "2026-06-05T08:28:27.3696101+09:00",
+        "capture_device_flagship_xxxhdpi_basic_landscape_stableStart": "2026-06-05T08:28:27.3696979+09:00",
+        "capture_device_flagship_xxxhdpi_basic_landscape_stableEnd": "2026-06-05T08:28:33.9801130+09:00",
+        "capture_device_flagship_xxxhdpi_basic_landscape_stableSeconds": 6.6,
+        "capture_device_flagship_xxxhdpi_basic_landscape_seedStart": "2026-06-05T08:28:33.9801773+09:00",
+        "capture_device_flagship_xxxhdpi_basic_landscape_seedEnd": "2026-06-05T08:28:36.3964755+09:00",
+        "capture_device_flagship_xxxhdpi_basic_landscape_seedSeconds": 2.4,
+        "capture_device_flagship_xxxhdpi_basic_landscape_pngStart": "2026-06-05T08:28:36.3965289+09:00",
+        "capture_device_flagship_xxxhdpi_basic_landscape_pngEnd": "2026-06-05T08:28:37.7333394+09:00",
+        "capture_device_flagship_xxxhdpi_basic_landscape_pngSeconds": 1.3,
+        "capture_device_flagship_xxxhdpi_basic_landscapeEnd": "2026-06-05T08:28:37.8241338+09:00",
+        "capture_device_flagship_xxxhdpi_basic_landscapeSeconds": 10.5,
+        "meta_landscapeBasic_landscapeStart": "2026-06-05T08:28:37.8311147+09:00",
+        "meta_landscapeBasic_landscapeEnd": "2026-06-05T08:28:40.2556890+09:00",
+        "meta_landscapeBasic_landscapeSeconds": 2.4,
+        "killStart": "2026-06-05T08:28:43.4997538+09:00",
+        "killEnd": "2026-06-05T08:28:50.8688174+09:00",
+        "killSeconds": 7.4
+      },
+      "bootHeartbeats": [
+        {
+          "timestamp": "2026-06-05T08:24:35.8681285+09:00",
+          "elapsedSec": 4.3,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 24716,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 10660,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T08:24:40.1779481+09:00",
+          "elapsedSec": 8.6,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "offline",
+              "raw": "emulator-5554\toffline"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 24716,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 10660,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "offline_transport_seen"
+        },
+        {
+          "timestamp": "2026-06-05T08:24:44.4369705+09:00",
+          "elapsedSec": 12.9,
+          "adbDevicesTimedOut": false,
+          "adbRows": [
+            {
+              "serial": "emulator-5554",
+              "state": "device",
+              "raw": "emulator-5554\tdevice",
+              "avdNameProbe": "DeviceMatrix_flagship_xxxhdpi"
+            }
+          ],
+          "matrixProcessCount": 2,
+          "matrixProcesses": [
+            {
+              "pid": 24716,
+              "name": "emulator.exe"
+            },
+            {
+              "pid": 10660,
+              "name": "qemu-system-x86_64-headless.exe"
+            }
+          ],
+          "reason": "target_adb_online"
+        }
+      ],
+      "bootRecoveryActions": [],
+      "notes": [],
+      "wmSize": "Physical size: 1440x3200",
+      "wmDensity": "Physical density: 600"
+    }
+  ]
+}

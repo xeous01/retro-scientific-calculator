@@ -1,0 +1,26 @@
+{
+  "slug": "midrange-18x9-basic",
+  "orientation": "portrait",
+  "density": 420,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 112,
+    "Top": 498,
+    "Right": 972,
+    "Bottom": 634,
+    "Width": 860,
+    "Height": 136
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 797,
+    "Top": 1673,
+    "Right": 1038,
+    "Bottom": 1992,
+    "Width": 241,
+    "Height": 319
+  },
+  "keyEqualsBottomPx": 1992
+}

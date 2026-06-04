@@ -1,0 +1,26 @@
+{
+  "slug": "zfold7-inner-split-sci",
+  "orientation": "portrait",
+  "density": 374,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 109,
+    "Top": 490,
+    "Right": 1863,
+    "Bottom": 640,
+    "Width": 1754,
+    "Height": 150
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 1470,
+    "Top": 1756,
+    "Right": 1926,
+    "Bottom": 2011,
+    "Width": 456,
+    "Height": 255
+  },
+  "keyEqualsBottomPx": 2011
+}

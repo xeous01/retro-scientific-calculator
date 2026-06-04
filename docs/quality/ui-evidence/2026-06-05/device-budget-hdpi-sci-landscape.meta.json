@@ -1,0 +1,26 @@
+{
+  "slug": "budget-hdpi-sci",
+  "orientation": "landscape",
+  "density": 240,
+  "anrPresent": false,
+  "welcomePresent": false,
+  "resultBoundsPx": {
+    "Left": 193,
+    "Top": 136,
+    "Right": 1075,
+    "Bottom": 179,
+    "Width": 882,
+    "Height": 43
+  },
+  "historyBtnBoundsPx": null,
+  "key5BoundsPx": null,
+  "keyEqualsBoundsPx": {
+    "Left": 994,
+    "Top": 461,
+    "Right": 1108,
+    "Bottom": 511,
+    "Width": 114,
+    "Height": 50
+  },
+  "keyEqualsBottomPx": 511
+}
