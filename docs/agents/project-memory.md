@@ -20,6 +20,8 @@
 
 - 반복 회귀나 보호 동작을 발견하면 이 문서 또는 `docs/solutions/`에 검증 방법과 함께 남긴다.
 - Android 화면 크기/캡처/설치 관련 보호 동작은 기존 `docs/agents/emulator-loop.md`와 Android 로컬 스킬을 우선한다.
+- Android UI 수정 루프는 먼저 `Verify-LayoutSpec.ps1` Tier 0로 계산값 drift를 잡고, 필요하면 `Measure-LayoutOracle.ps1`로 기하 후보를 더 좁힌 뒤 warm emulator 또는 matrix 캡처로 Android 픽셀을 확인한다. Layout Oracle v1 trusted 범위는 `representativeColumnGapDp`와 `representativeRowGapDp`뿐이며, `lcdToFirstRowGapDp`, A gap, LCD 가로바/결과 숫자/ink 위치는 advisory 또는 Android 캡처 필수다. Tier 0/Oracle PASS는 PNG 픽셀 증거가 아니며 최종 ColdMatrix를 대체하지 않는다.
+- 단일 visible emulator 루프는 `-Target emulator`일 때 기본 AVD `CalcPreview_Pixel6Pro`를 자동 부팅/재사용할 수 있다. 여러 일반 emulator가 떠 있으면 여전히 임의 선택하지 않고 `-DeviceSerial`을 요구한다.
 - 계산기 UI 디자인 용어는 `docs/agents/ui-layout-terminology.md`를 따른다. `테두리`, `LCD`, `간격`, `버튼`처럼 모호한 표현은 `Outer shell stroke`, `LCD outer frame`, `LCD stroke`, `Button body`, `A gap`, `C gap`, `Column gap` 등으로 구체화한 뒤 분석/수정한다.
 - 사용자가 어떤 도구/에이전트 관련 항목을 "지우고 사용하지 않는다"고 정하면, "기본으로 쓰지 않음"처럼 약하게 남기지 말고 라우팅, 스킬 폴더, 템플릿, 보조 문구까지 검색해 제거한다.
 - Fold inner 세로 캡처는 Android system bar를 뺀 앱 영역에서 `width > height`가 될 수 있다. Fold/Tablet 방향 판정은 단순 `width > height`가 아니라 near-square 큰 화면을 portrait로 남기는 ratio threshold를 둬야 하며, 검증은 `zfold7_inner_split` PNG에서 landscape toolbar가 뜨지 않는지 직접 확인한다.
@@ -33,16 +35,32 @@
 - 실기기 baseline 갱신 캡처는 전화/알림/시스템 팝업 오염 여부를 주요 PNG로 반드시 눈검사한다. 개인정보가 들어간 중간 산출물을 만들었으면 최종 baseline 재캡처 후 해당 임시 evidence/backup만 안전 범위 확인 후 삭제하고, 원본 baseline 백업은 보존한다.
 - 회전 관련 레이아웃 수정은 첫 세로 화면만 보지 말고 반드시 `portrait → landscape → portrait` 복귀 캡처를 확인한다. MAUI에서 회전 직후 `Height`가 중간값인 상태로 row를 계산하면 버튼 행이 얇게 찌그러지는 stale layout 회귀가 생길 수 있다.
 - `Capture-AndroidDeviceMatrix.ps1`는 기존 Debug x64 APK를 재사용할 수 있다. C#/XAML을 수정한 뒤 전체 매트릭스 판정에 쓰려면 먼저 Debug x64 APK를 명시적으로 재빌드하고 APK SHA-256/타임스탬프를 확인한다. 오래된 APK로 캡처하면 코드 수정 효과가 없는 같은 실패가 반복된다.
+- APK publish와 SHA-256 확인은 순차 실행한다. publish와 hash 확인을 병렬로 돌리면 hash 명령이 publish 완료 전의 이전 APK를 읽어 stale 해시를 최신 빌드처럼 보고할 수 있다.
 - 매트릭스 캡처에서 `Deploy-AndCapture.ps1`를 서브프로세스로 호출할 때는 현재 매트릭스가 추적 중인 `$serial`을 `-DeviceSerial`로 반드시 넘긴다. Fold/Tablet AVD처럼 `emulator-5554`와 `emulator-5556`가 잠시 함께 보이면 `-Target emulator`만으로는 캡처가 실패하고, 이후 파일 탐색이 같은 날짜 폴더의 오래된 PNG를 주워 stale 분석을 만들 수 있다.
 - `adb -e`는 이 프로젝트에서 금지다. 매트릭스/visible 루프 중 두 개 이상의 에뮬레이터가 동시에 떠 있으면 `adb.exe: more than one emulator`가 반복되므로, 모든 ADB 호출은 `-s <serial>` 또는 스크립트의 `-DeviceSerial`로 대상 serial을 명시해야 한다. 자동 캡처/매트릭스는 시작 전 기존 emulator serial을 정리하고, 단일 visible 작업은 stale `DeviceMatrix_*` AVD를 자동 종료한 뒤에도 일반 emulator가 2대 이상이면 serial을 명시한다.
 - portrait 버튼 행 계산은 `CalculatorContent.Height` 같은 자기 자신 row 합계에 의존하면 안 된다. 초기 Basic 화면에서 줄어든 row 합계를 다시 기준으로 삼아 버튼 본체가 4~16dp로 붕괴할 수 있으므로, 부모 host 가용 높이를 기준으로 계산하고 20dp 미만 키 높이는 레이아웃 붕괴로 FAIL 처리한다.
 - Android 전체 사이즈 정책에서 영역/좌표/간격은 S22 기준 `scaleX`/`scaleY`를 따르되, 계산기 외곽/LCD/버튼 테두리, divider 선 굵기, corner radius, shadow offset/radius는 고정값이 아니라 `scaleUniform = min(scaleX, scaleY)`로 등방 스케일한다. `scaleX`와 `scaleY`를 따로 적용해 가로/세로 stroke/radius/shadow가 달라지면 실패다.
-- 폰트 크기는 고정값으로 두면 안 된다. LCD 창/버튼/toolbar 컨트롤이 S22 기준보다 줄거나 커지면 해당 컨트롤의 스케일된 높이 비율에 맞춰 폰트 크기도 비례 증감해야 한다. 글자 glyph 자체를 가로로 찌그러뜨리는 것은 여전히 금지다. `Lcd_Result` 결과 폰트는 상하폭/결과 영역 높이가 좁아질 때만 줄이고, 좌우 폭 부족만으로는 줄이지 않는다.
+- 폰트 크기는 고정값으로 두면 안 된다. LCD 창/버튼/toolbar 컨트롤이 S22 기준보다 줄거나 커지면 해당 컨트롤의 스케일된 높이 비율에 맞춰 폰트 크기도 비례 증감해야 한다. 글자 모양 자체를 가로로 찌그러뜨리는 것은 여전히 금지다. 결과 폰트는 상하폭/결과 영역 높이가 좁아질 때만 줄이고, 좌우 폭 부족만으로는 줄이지 않는다.
 - Android 매트릭스 `Overall: PASS`를 최종 승인으로 보고하지 않는다. 자동 게이트는 버튼 라벨 clipping을 놓칠 수 있으므로, 최종 보고 전 원본 PNG에서 high-risk 버킷(`lowend_compact`, `galaxy_s22_ultra_user`, `zfold7_outer_narrow`, `zfold7_inner_split`, `tab_s9_tablet`)을 직접 열어 버튼 본체 안에 모든 라벨이 들어오는지 확인한다. `device-zfold7-inner-split-basic-180125-current.png`처럼 버튼 텍스트가 잘리면 숫자 게이트가 PASS여도 FAIL이다.
-- LCD 내부 비율 게이트인 `miniHistoryHeightOverLcdHeight` / `lcdResultTopOverLcdHeight` WARN/FAIL은 숫자만 보고하지 않는다. current 값이 baseline보다 낮으면 결과 폰트/미니히스토리 row scale이 작아 보이거나 `LcdDivider` 가로바가 위로 올라간 시각 증상일 수 있으므로, 원본 PNG에서 보이는 증상을 함께 검수/보고한다.
+- LCD 내부 비율 게이트 WARN/FAIL은 숫자만 보고하지 않는다. current 값이 baseline보다 낮거나 높으면 결과 숫자/미니히스토리 줄/LCD 가로바가 위나 아래로 치우쳐 보일 수 있으므로, 원본 PNG에서 보이는 증상을 함께 검수/보고한다.
+- LCD 내부 위치성 검수는 1px가 최소 단위다. LCD 가로바, 결과 숫자 상단/하단/중심, 미니 히스토리 줄이 S22 기준 위치보다 벗어났을 때 baseline 쪽으로 1px 이동하면 오차가 줄어드는 상태를 `PASS`로 보고하지 않는다. 반대 방향 1px 이동이 오차를 더 키우고 현재/이전 위치가 가장 가까운 정수 px이면 그 위치가 맞다.
+- `lcdMinInkPaddingDp` / `resultBoundsInkPaddingDp` / `lcd=FAIL(boundsInkPad=0)`는 사용자에게 **결과 글자 영역 안쪽 여백**이라고 설명한다. 뜻은 실제 LCD 유리창 하단 여백이 아니라 결과 숫자를 담는 글자 영역 안에서 숫자 획과 영역 위/아래 경계 사이에 남은 여백이다. 대표 증상에는 `resultTextPad`, `bounds`, `metric`, `drift` 같은 내부 용어를 쓰지 않는다. 원본 PNG에서 숫자 아래 LCD 유리창 여백이 보이면 "LCD 하단 패딩 0", "LCD 하단에 붙음"이라고 쓰지 말고, 결과 글자 영역이 타이트하거나 LCD 가로바/결과 숫자가 S22 기준보다 위/아래로 치우친 문제로 분류한다.
+- `lcdInkHeightRatio`는 사용자에게 중요한 화면 기준이 아니라 결과 숫자 크기 보조값이다. 대표 증상이나 결론에 "점유율", "글자 영역 안에서 차지함" 같은 표현을 쓰지 않는다. 결과 숫자가 크다/작다라고 말하려면 자동 검수 또는 에이전트가 baseline PNG와 current PNG의 같은 문자열/같은 숫자 모양에서 실제 픽셀 글자 높이를 비교한 결과를 내야 한다. 그 측정값이 없으면 크기 단정은 하지 말고 LCD 가로바/결과 숫자 위치 문제로만 설명한다.
+- `LcdDivider`는 사용자 리포트에서 **LCD 가로바**라고 부른다. 검출은 "LCD 안에서 가장 긴 얇은 선"이 아니라 결과 숫자 바로 위의 내부 가로바여야 한다. full-width 미니히스토리/컨테이너 경계가 함께 있으면 결과 숫자 영역보다 위에 있고 결과 숫자 영역 좌우 폭과 정렬되며 결과 숫자 영역에 가장 가까운 후보를 LCD 가로바로 잡는다. 원본 PNG와 XML 분석값이 다르면 후보 선택 오류로 보고 재측정한다.
 - Android evidence 폴더의 PNG는 최종 세트만 남긴다. 매트릭스 재시도 후 최종 보고 전에는 최신 `android-device-matrix-runlog.json`의 `portraitBasic`/`portraitSci`/`landscapeBasic`/`landscapeSci`에 기록된 PNG만 보존하고, 같은 날짜 폴더의 이전 PNG는 삭제한다. meta/json/xml/report는 기본 보존한다.
 - Android 매트릭스 캡처 후에는 `android-device-matrix-report.md`뿐 아니라 `fail-list-YYYY-MM-DD.md`도 항상 만든다. 형식은 `docs/quality/ui-evidence/2026-06-02/fail-list-2026-06-02.md` 기준이며, 최종 게이트 집계, FAIL 클러스터별 PNG/현상 표, 클러스터 요약, 신규/기존 회귀 구분, evidence 절대경로를 포함한다. FAIL이 0건이어도 `FAIL 캡처 없음` 리포트를 남긴다.
-- LCD 결과 글자가 잘려 보이는데 보이는 LCD glass 하단에는 여유가 있는 경우, 먼저 PNG와 uidump로 `Lcd_Result` bounds와 ink bounds를 비교한다. `Analyze-AndroidDeviceMatrix.ps1`의 `lcd` pad는 visible LCD 전체가 아니라 `Lcd_Result` bounds 기준이므로, 폰트 축소/글자 이동/LCD 창 크기 변경 전에 `LcdContent`/glass 내부 padding이 라벨 bounds를 불필요하게 짧게 만들었는지 확인한다.
+- 사용자가 "FAIL이 왜 있냐"라고 지적한 뒤에는 `FAIL`/`WARN`이 남은 리포트를 최종 완료처럼 말하지 않는다. 리포트는 발행할 수 있지만 결론에 "최종 통과 아님 / 중간 상태"를 먼저 적고, 다음 조정 대상과 최신 APK/캡처 기준을 명시한다.
+- 전체 매트릭스가 타임아웃되고 누락 slug만 subset으로 보강하면 `android-device-matrix-runlog.json`이 마지막 subset 기준으로 덮일 수 있다. 이 경우 최종 리포트에 runlog가 subset 한정임을 명시하고, 전체 판정은 재생성된 `android-device-matrix-analysis.md/json`과 최신 PNG 파일명 기준으로 설명한다.
+- Android 계산기 영역 비교 산출물은 새 evidence에서 `upscale-pairs/`를 만들지 않는다. 고정 기준 crop은 `docs/quality/ui-baseline/galaxy-s22-ultra-user-2026-05-25/calconly/baseline-<mode>-<orientation>-calconly.png`에 두고, evidence 날짜 폴더에는 runlog가 참조하거나 폴더에 남아 있는 emulator PNG에서 계산기 영역을 잘라 baseline 크기로 바로 scale한 `device-<slug>-<mode>-<orientation>-<HHmmss>-baseline-scale.png`만 둔다. scale 산출물 파일명에는 `current`를 넣지 않는다. `baseline-scale-manifest.json`을 non-empty로 남기고, `*-current-calconly.png`/`*-current-upscaled.png`는 새로 만들지 않는다.
+- Windows MAUI/WinUI preview PNG는 Android 에뮬레이터 캡처 전 정확 비교용으로 쓰지 않는다. 같은 XAML이라도 Windows handler의 `Entry`/`Label`/`Button` measure, font line-height, shadow/border 렌더, window background/crop이 Android handler와 달라 S22 landscape에서도 LCD/버튼 비율과 상단 crop이 크게 달라질 수 있다. Android에 올리기 전에 완전한 PNG 확신이 필요하면 MAUI native control preview가 아니라 Android와 preview가 같은 shared renderer(예: 계산기 surface를 SkiaSharp 등 단일 renderer로 구현하고 그 renderer에서 offscreen PNG 생성)를 사용해야 한다. 현재 MAUI native controls 구조에서는 정확 픽셀 증거는 Android emulator/device 캡처가 필요하다.
+- 에뮬레이터 전 preview PNG는 Android 실제 화면과 offscreen PNG가 같은 `CalculatorSkiaRenderer`를 호출하게 된 뒤에만 비교 증거로 만든다. 현재 구조용 `CalculatorSkiaRenderer`는 기존 Android 화면 디자인/폰트/버튼 배열과 달라 부적격이므로 `scripts/agent-loop/Render-SkiaCalculatorPreview.ps1` 기본 실행은 막혀 있다. 출력 규칙은 유지하되(`device-<slug>-<mode>-<orientation>-<HHmmss>-preview-scale.png`), 실제 Android 화면을 `SKCanvasView`로 전환하고 renderer parity를 확인하기 전까지는 `-AllowApproximatePreview` 없이 preview-scale을 생성하지 않는다.
+- Android 리포트에 PNG/JSON/MD 산출물을 적을 때는 백틱 코드 텍스트가 아니라 같은 evidence 폴더 기준 상대 Markdown 링크(`[file.png](file.png)`)로 남긴다. VS Code Markdown preview에서 사용자가 클릭해 바로 PNG를 열 수 있어야 한다.
+- LCD 결과 글자가 잘려 보이는데 보이는 LCD 유리창 하단에는 여유가 있는 경우, 먼저 PNG와 uidump로 결과 글자 영역과 실제 숫자 픽셀 영역을 비교한다. `Analyze-AndroidDeviceMatrix.ps1`의 `lcd` pad는 visible LCD 전체가 아니라 결과 글자 영역 기준의 **결과 글자 영역 안쪽 여백**이므로, 폰트 축소/글자 이동/LCD 창 크기 변경 전에 `LcdContent`/glass 내부 padding이 결과 글자 영역을 불필요하게 짧게 만들었는지 확인한다.
+- `LcdResultLabel.TranslationY`를 code-behind에서 방향 전환 후 직접 세팅하면 XAML VisualState의 같은 숫자 조정보다 실제 캡처에서 훨씬 크게 움직일 수 있다. LCD 결과 숫자 위치를 1px 단위로 튜닝할 때는 XAML/VSM 조정과 code-behind 조정을 섞지 말고, 변경 경로 하나를 고정한 뒤 APK hash와 캡처 수치를 비교한다.
+- S22 4슬롯을 `FAIL 0`으로 만든 것은 전체 기종 PASS를 뜻하지 않는다. S22는 보호 게이트로 먼저 고정하고, 타기종 LCD 내부 y 보정은 portrait/landscape 및 미니 히스토리/결과 숫자 위치를 분리해서 대표 subset으로 검증한 뒤 전체 matrix를 돌린다.
+- LCD 내부 y 위치 보정에서 `DisplayGlass.Padding`과 `LcdResultLabel.TranslationY`의 XAML VisualState 고정값을 제거하면 S22 current가 즉시 `FAIL`로 악화될 수 있다. 이 값들은 S22 보호 경로로 취급하고, 타기종 보정은 S22 외 조건에서 별도 적용한다. 새 보정식은 반드시 S22 단독 subset으로 `FAIL 0`을 확인한 뒤 타기종 subset으로 확장한다.
+- S22 baseline만 고정하는 것이 아니라 S22 current도 no-op 보호 대상이다. 다른 모델을 PASS로 만들기 위해 S22 current의 VisualState/LCD y 기준값을 다시 조정하지 않는다. S22 subset이 보호 상태(`FAIL 0 / WARN 4`, 더 엄격한 목표가 명시되면 그 목표)보다 나빠지는 변경은 실패한 실험으로 보고 되돌린다.
+- 2026-06-07 실험: non-S22 LCD y 보정을 `LcdGlassVerticalPositionCorrection`/`LcdResultVerticalPositionCorrection` 계수와 code-behind 재적용으로 시도했지만 `classic_16x9` 캡처 좌표가 움직이지 않았다. 같은 날 `DisplayGlass.Padding`/`LcdResultLabel.TranslationY`를 ViewModel 바인딩으로 옮기는 시도는 S22 current를 즉시 `FAIL`로 악화시켰다. 따라서 다음 시도는 이 두 경로를 반복하지 말고, S22 VisualState 보호값을 유지하면서 `LcdContent` 내부 row 구조 또는 분석 스크립트의 실제 적용 지점을 별도로 검증한다.
 - Android 매트릭스가 AVD 전환에서 오래 멈추면 앱/UI 문제로 추정하지 말고 먼저 `DeviceMatrix_*` raw `qemu-system-x86_64-headless.exe` 잔류, `adb devices` timeout/offline transport, AVD userdata storage full을 분리한다. `INSTALL_FAILED_INSUFFICIENT_STORAGE`는 해당 slug의 `userdata-qemu.img.qcow2`만 확인/정리하고 subset 재시도한다.
 - `-FastMatrix`는 개발 루프용 빠른 매트릭스다. 캡처 수를 줄이지 않고 지원 기기별 4상태 캡처와 현재 Debug x64 APK 설치를 유지한다(`installSkipped=false`). 속도 개선은 같은 slug AVD 재사용/단일 slug keep-alive에서만 기대하고, full/multi-slug는 여러 AVD를 남기지 않는 순차 안전 모드가 기본이다. 최종 릴리즈 증거와 baseline 갱신은 cold matrix를 사용한다.
 
@@ -50,6 +68,9 @@
 
 - Windows에서 Python은 기본적으로 `py` launcher를 사용한다.
 - PowerShell 검증식에서 `Where-Object` 안의 명령 호출과 boolean 연산은 괄호로 감싼다.
+- PowerShell에서 `foreach (...) { ... } | Format-Table`처럼 statement 블록 바로 뒤에 파이프를 붙이지 않는다. 검증/요약 출력은 `$rows=@(); foreach (...) { $rows += ... }; $rows | Format-Table`처럼 먼저 배열에 모은 뒤 별도 문장에서 파이프한다. 파이프 위치 오류가 나면 작업 실패가 아니라 검증 명령 작성 오류로 분리해 수정 재실행한다.
+- evidence 루트에 보조 PNG를 생성하는 스크립트의 `-Clean`은 절대 `*.png` 전체 삭제로 작성하지 않는다. 실제 캡처 PNG와 같은 폴더에 두는 경우 삭제 패턴은 `device-*-preview*.png`처럼 산출물 전용 접미사로 좁히고, 기존 `device-*-current.png`는 건드리지 않는다.
+- 같은 `.csproj`를 대상으로 한 `dotnet test`/빌드는 병렬 실행하지 않는다. Windows/AhnLab 파일 잠금으로 `obj/bin` DLL을 쓰지 못하는 오류가 나면 코드 실패로 보고하지 말고, 병렬 실행 여부를 분리한 뒤 `/nr:false`와 순차 실행으로 재검증한다.
 
 ## 메모리 관리 규칙
 
