@@ -155,6 +155,37 @@ public sealed class MainPageXamlTests
     }
 
     [Fact]
+    public void CompactStandardLcdRowCorrectionIsScopedAwayFromS22AndClassic16By9()
+    {
+        var mainPageCode = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml.cs"));
+
+        Assert.Contains("IsCompactStandard20By9Scale()", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("!IsS22NearScale()", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("ViewModel.Scale.ScaleX >= 0.86", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("ViewModel.Scale.ScaleX <= 0.92", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("ViewModel.Scale.ScaleY >= 0.86", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("ViewModel.Scale.ScaleY <= 0.94", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("screenAspect <= 2.25", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("GetPortraitResultTopOffsetDp()", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("GetPortraitResultTranslationYOffsetDp()", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("IsTall21By9WidePortraitScale()", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("IsTallNarrowFoldPortraitScale()", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("return 1.6;", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("return 0.9;", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("ViewModel.Scale.ScreenWidthDp >= 390", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("screenAspect >= 2.05", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("screenAspect <= 2.30", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("GetCompactStandardLandscapeResultMargin()", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("GetLandscapeLcdTopWeight()", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("IsTabletLandscapeScale()", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("ViewModel.Scale.ScaleX > 1.5 && ViewModel.Scale.ScaleY > 1.5", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("? 1.12", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("new Thickness(0, -1, 0, 1)", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("LcdResultLabel.Margin = new Thickness(0);", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("TimeSpan.FromMilliseconds(240)", mainPageCode, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void CompactLandscapeKeepsSingleCalculatorLayout()
     {
         var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));

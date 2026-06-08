@@ -164,7 +164,7 @@ public partial class MainPage : ContentPage
 
     private void ApplyLcdContentRows(bool isLandscape)
     {
-        if (LcdContent.RowDefinitions.Count < 4)
+        if (LcdContent.RowDefinitions.Count < 4 && !isLandscape)
         {
             return;
         }
@@ -185,11 +185,19 @@ public partial class MainPage : ContentPage
         {
             MiniHistoryGrid.Margin = new Thickness(0, 0, 48 * ViewModel.Scale.ScaleX, 0);
             ApplyLcdResultPadding(isLandscape: true);
-            LcdResultLabel.TranslationY = S22UltraSizing.LandscapeLcdResultTranslationYDp + ViewModel.LcdResultVerticalPositionCorrection;
-            LcdContent.RowDefinitions[0].Height = new GridLength(S22UltraSizing.LandscapeLcdTopWeight, GridUnitType.Star);
-            LcdContent.RowDefinitions[1].Height = new GridLength(ViewModel.ScaledDividerThickness);
-            LcdContent.RowDefinitions[2].Height = new GridLength(S22UltraSizing.LandscapeLcdResultWeight, GridUnitType.Star);
-            LcdContent.RowDefinitions[3].Height = new GridLength(0);
+            LcdResultLabel.Margin = GetCompactStandardLandscapeResultMargin();
+            LcdResultLabel.TranslationY = S22UltraSizing.LandscapeLcdResultTranslationYDp
+                + ViewModel.LcdResultVerticalPositionCorrection;
+            if (LcdContent.RowDefinitions.Count >= 3)
+            {
+                LcdContent.RowDefinitions[0].Height = new GridLength(GetLandscapeLcdTopWeight(), GridUnitType.Star);
+                LcdContent.RowDefinitions[1].Height = new GridLength(ViewModel.ScaledDividerThickness);
+                LcdContent.RowDefinitions[2].Height = new GridLength(S22UltraSizing.LandscapeLcdResultWeight, GridUnitType.Star);
+                if (LcdContent.RowDefinitions.Count > 3)
+                {
+                    LcdContent.RowDefinitions[3].Height = new GridLength(0);
+                }
+            }
             return;
         }
 
@@ -200,11 +208,94 @@ public partial class MainPage : ContentPage
             48 * ViewModel.Scale.ScaleX,
             0);
         ApplyLcdResultPadding(isLandscape: false);
-        LcdResultLabel.TranslationY = S22UltraSizing.PortraitLcdResultTranslationYDp + ViewModel.LcdResultVerticalPositionCorrection;
-        LcdContent.RowDefinitions[0].Height = new GridLength(S22UltraSizing.PortraitLcdMiniHistoryAreaHeightDp * scale);
+        LcdResultLabel.Margin = new Thickness(0);
+        LcdResultLabel.TranslationY = S22UltraSizing.PortraitLcdResultTranslationYDp
+            + ViewModel.LcdResultVerticalPositionCorrection
+            + GetPortraitResultTranslationYOffsetDp();
+        LcdContent.RowDefinitions[0].Height = new GridLength((S22UltraSizing.PortraitLcdMiniHistoryAreaHeightDp + GetPortraitResultTopOffsetDp()) * scale);
         LcdContent.RowDefinitions[1].Height = new GridLength(S22UltraSizing.PortraitLcdExpressionRowHeightDp * scale);
         LcdContent.RowDefinitions[2].Height = new GridLength(ViewModel.ScaledDividerThickness);
         LcdContent.RowDefinitions[3].Height = new GridLength(1, GridUnitType.Star);
+    }
+
+    private double GetPortraitResultTopOffsetDp()
+    {
+        if (IsCompactStandard20By9Scale())
+        {
+            return 0.8;
+        }
+
+        return 0.0;
+    }
+
+    private double GetPortraitResultTranslationYOffsetDp()
+    {
+        if (IsTall21By9WidePortraitScale())
+        {
+            return 1.6;
+        }
+
+        if (IsTallNarrowFoldPortraitScale())
+        {
+            return 0.9;
+        }
+
+        return 0.0;
+    }
+
+    private Thickness GetCompactStandardLandscapeResultMargin()
+        => IsCompactStandard20By9Scale()
+            ? new Thickness(0, -1, 0, 1)
+            : new Thickness(0);
+
+    private double GetLandscapeLcdTopWeight()
+        => IsTabletLandscapeScale()
+            ? 1.12
+            : S22UltraSizing.LandscapeLcdTopWeight;
+
+    private bool IsTabletLandscapeScale()
+        => ViewModel.IsLandscape && ViewModel.Scale.ScaleX > 1.5 && ViewModel.Scale.ScaleY > 1.5;
+
+    private bool IsCompactStandard20By9Scale()
+    {
+        if (ViewModel.Scale.ScreenWidthDp <= 0)
+        {
+            return false;
+        }
+
+        var screenAspect = ViewModel.Scale.ScreenHeightDp / ViewModel.Scale.ScreenWidthDp;
+        return !IsS22NearScale()
+           && screenAspect <= 2.25
+           && ViewModel.Scale.ScaleX >= 0.86
+           && ViewModel.Scale.ScaleX <= 0.92
+           && ViewModel.Scale.ScaleY >= 0.86
+           && ViewModel.Scale.ScaleY <= 0.94;
+    }
+
+    private bool IsTall21By9WidePortraitScale()
+    {
+        if (ViewModel.IsLandscape || ViewModel.Scale.ScreenWidthDp <= 0)
+        {
+            return false;
+        }
+
+        var screenAspect = ViewModel.Scale.ScreenHeightDp / ViewModel.Scale.ScreenWidthDp;
+        return ViewModel.Scale.ScreenWidthDp >= 390
+            && screenAspect >= 2.05
+            && screenAspect <= 2.30;
+    }
+
+    private bool IsTallNarrowFoldPortraitScale()
+    {
+        if (ViewModel.IsLandscape || ViewModel.Scale.ScreenWidthDp <= 0)
+        {
+            return false;
+        }
+
+        var screenAspect = ViewModel.Scale.ScreenHeightDp / ViewModel.Scale.ScreenWidthDp;
+        return ViewModel.Scale.ScreenWidthDp < 390
+            && screenAspect >= 2.05
+            && screenAspect <= 2.30;
     }
 
     private void ApplyLcdGlassVerticalScale(bool isLandscape)
@@ -305,6 +396,11 @@ public partial class MainPage : ContentPage
         Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(60), () =>
         {
             lcdContentRefreshQueued = false;
+            ApplyCalculatorContentRows();
+        });
+
+        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(240), () =>
+        {
             ApplyCalculatorContentRows();
         });
     }

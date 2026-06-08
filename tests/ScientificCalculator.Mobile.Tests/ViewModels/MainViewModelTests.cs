@@ -249,6 +249,29 @@ public sealed class MainViewModelTests
             S22UltraSizing.PortraitDisplayHeightDp * (1917.0 / S22UltraBaseline.PortraitViewportHeightDp),
             viewModel.PortraitDisplayHeight,
             3);
+        Assert.Equal(
+            S22UltraSizing.PortraitKeypadColumnGapDp * (1968.0 / S22UltraBaseline.PortraitWidthDp) * 0.9,
+            viewModel.PortraitKeypadColumnGap,
+            3);
+    }
+
+    [Fact]
+    public void LargePortraitGapReductionDoesNotApplyToS22()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.SetViewportSize(widthDp: 934.306569, heightDp: 1494.890511);
+
+        Assert.True(viewModel.IsLargePortrait);
+        Assert.Equal(
+            S22UltraSizing.PortraitKeypadColumnGapDp * viewModel.Scale.ScaleX * 0.9,
+            viewModel.PortraitKeypadColumnGap,
+            3);
+
+        viewModel.SetViewportSize(widthDp: 411, heightDp: 882);
+
+        Assert.False(viewModel.IsLargePortrait);
+        Assert.Equal(S22UltraSizing.PortraitKeypadColumnGapDp, viewModel.PortraitKeypadColumnGap, 3);
     }
 
     [Fact]
@@ -427,6 +450,27 @@ public sealed class MainViewModelTests
         Assert.Equal(36 * (360.0 / S22UltraBaseline.LandscapeViewportHeightDp), viewModel.LandscapeToolbarHeight, 3);
         Assert.Equal(13 * (360.0 / S22UltraBaseline.LandscapeViewportHeightDp), viewModel.LandscapeToolbarFontSize, 3);
         Assert.Equal(17 * (360.0 / S22UltraBaseline.LandscapeViewportHeightDp), viewModel.LandscapeTopFunctionFontSize, 3);
+    }
+
+    [Fact]
+    public void TabletLandscapeResultFontUsesTighterScaleWithoutChangingS22()
+    {
+        var s22 = CreateViewModel();
+        s22.SetViewportSize(widthDp: S22UltraBaseline.LandscapeWidthDp, heightDp: S22UltraBaseline.LandscapeViewportHeightDp);
+        s22.PressKeyCommand.Execute("9");
+
+        Assert.True(s22.IsLandscape);
+        Assert.Equal(22.6, s22.DisplayFontSize, 3);
+
+        var tablet = CreateViewModel();
+        tablet.SetViewportSize(widthDp: 1494.890511, heightDp: 911.306569);
+        tablet.PressKeyCommand.Execute("9");
+
+        var expectedTabletScale = Math.Min(tablet.Scale.ScaleY, tablet.Scale.ScaleUniform) * 0.78;
+        Assert.True(tablet.IsLandscape);
+        Assert.True(tablet.Scale.ScaleX > 1.5);
+        Assert.True(tablet.Scale.ScaleY > 1.5);
+        Assert.Equal(22.6 * expectedTabletScale, tablet.DisplayFontSize, 3);
     }
 
     [Fact]

@@ -328,10 +328,16 @@ public sealed partial class MainViewModel : ObservableObject
     // KeypadGrid spacing — baseline 비율 유지를 위해 scaleX/scaleY 적용 (2026-05-29 columnGap 26건 FAIL 대응).
     // 2026-06-01: 큰 화면 LargeScreenColumnGapMultiplier(1.14) 제거 — 충실한 비례 스트레치에서 column gap은
     // 큰 화면에서도 순수 ×scaleX여야 columnGapOverKeyWidth 비율이 보존된다(1.14는 큰 화면에서만 gap을 키워 FAIL 유발).
-    public double PortraitKeypadColumnGap => S22UltraSizing.PortraitKeypadColumnGapDp * Scale.ScaleX;
+    public double PortraitKeypadColumnGap => S22UltraSizing.PortraitKeypadColumnGapDp
+        * Scale.ScaleX
+        * (IsLargePortrait ? 0.9 : 1.0);
     public double PortraitKeypadRowGap => S22UltraSizing.PortraitKeypadRowGapDp * Scale.ScaleY;
     public double LandscapeKeypadColumnGap => S22UltraSizing.LandscapeKeypadColumnGapDp * Scale.ScaleX;
-    public double LandscapeKeypadRowGap => S22UltraSizing.LandscapeKeypadRowGapDp * Scale.ScaleY;
+    public double LandscapeKeypadRowGap => S22UltraSizing.LandscapeKeypadRowGapDp
+        * Scale.ScaleY
+        * (IsTabletLandscapeScale ? 1.05 : 1.0);
+
+    private bool IsTabletLandscapeScale => IsLandscape && Scale.ScaleX > 1.5 && Scale.ScaleY > 1.5;
 
     public double LandscapeToolbarHeight => S22UltraSizing.LandscapeToolbarHeightDp * Scale.ScaleY;
 
@@ -377,7 +383,9 @@ public sealed partial class MainViewModel : ObservableObject
 
     public double KeyShadowRadius => S22UltraSizing.KeyShadowRadiusDp * ScaleUniform;
 
-    private double LcdFontScale => IsLandscape ? Math.Min(Scale.ScaleY, Scale.ScaleUniform) : Scale.ScaleY;
+    private double LcdFontScale => IsLandscape
+        ? Math.Min(Scale.ScaleY, Scale.ScaleUniform) * (IsTabletLandscapeScale ? 0.78 : 1.0)
+        : Scale.ScaleY;
 
     public double LcdExpressionFontSize => S22UltraSizing.LcdExpressionFontSizeDp * LcdContentScale;
 

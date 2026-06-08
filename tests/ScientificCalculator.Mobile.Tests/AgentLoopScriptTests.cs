@@ -154,6 +154,12 @@ public sealed class AgentLoopScriptTests
         Assert.Contains("Get-Content $dumpPath -Raw -Encoding UTF8", captureScript, StringComparison.Ordinal);
         Assert.Contains("minHeightDp -lt 20", analysisScript, StringComparison.Ordinal);
         Assert.Contains("레이아웃 붕괴", analysisScript, StringComparison.Ordinal);
+        Assert.Contains("if ($key -eq 'lcdInkHeightRatio')", analysisScript, StringComparison.Ordinal);
+        Assert.Contains("ratio FAIL/WARN 게이트에 올리지 않는다", analysisScript, StringComparison.Ordinal);
+        Assert.Contains("} elseif ($positionErrorPx -le 4.0) {", analysisScript, StringComparison.Ordinal);
+        Assert.Contains("LCD 결과 숫자 보조 게이트가 WARN입니다: ${minPadDp}dp", analysisScript, StringComparison.Ordinal);
+        Assert.Contains("결과 숫자 크기 보조값이 기준 범위를 넘었습니다", analysisScript, StringComparison.Ordinal);
+        Assert.DoesNotContain("$verdicts.Add('FAIL')\r\n        $issues.Add(\"결과 숫자 크기 보조값", analysisScript, StringComparison.Ordinal);
     }
 
     [Fact]

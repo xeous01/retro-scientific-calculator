@@ -46,6 +46,8 @@
 - LCD 내부 위치성 검수는 1px가 최소 단위다. LCD 가로바, 결과 숫자 상단/하단/중심, 미니 히스토리 줄이 S22 기준 위치보다 벗어났을 때 baseline 쪽으로 1px 이동하면 오차가 줄어드는 상태를 `PASS`로 보고하지 않는다. 반대 방향 1px 이동이 오차를 더 키우고 현재/이전 위치가 가장 가까운 정수 px이면 그 위치가 맞다.
 - `lcdMinInkPaddingDp` / `resultBoundsInkPaddingDp` / `lcd=FAIL(boundsInkPad=0)`는 사용자에게 **결과 글자 영역 안쪽 여백**이라고 설명한다. 뜻은 실제 LCD 유리창 하단 여백이 아니라 결과 숫자를 담는 글자 영역 안에서 숫자 획과 영역 위/아래 경계 사이에 남은 여백이다. 대표 증상에는 `resultTextPad`, `bounds`, `metric`, `drift` 같은 내부 용어를 쓰지 않는다. 원본 PNG에서 숫자 아래 LCD 유리창 여백이 보이면 "LCD 하단 패딩 0", "LCD 하단에 붙음"이라고 쓰지 말고, 결과 글자 영역이 타이트하거나 LCD 가로바/결과 숫자가 S22 기준보다 위/아래로 치우친 문제로 분류한다.
 - `lcdInkHeightRatio`는 사용자에게 중요한 화면 기준이 아니라 결과 숫자 크기 보조값이다. 대표 증상이나 결론에 "점유율", "글자 영역 안에서 차지함" 같은 표현을 쓰지 않는다. 결과 숫자가 크다/작다라고 말하려면 자동 검수 또는 에이전트가 baseline PNG와 current PNG의 같은 문자열/같은 숫자 모양에서 실제 픽셀 글자 높이를 비교한 결과를 내야 한다. 그 측정값이 없으면 크기 단정은 하지 말고 LCD 가로바/결과 숫자 위치 문제로만 설명한다.
+- `lcdInkHeightRatio`는 ratio 전체 verdict를 `FAIL`/`WARN`으로 올리는 게이트가 아니라 JSON에 남는 보조 측정값이어야 한다. 실제 결과 숫자 크기 판정은 별도 `resultDigitPixelHeight`류의 baseline/current 같은 문자열 픽셀 높이 비교가 구현된 뒤에만 한다.
+- LCD 내부 위치성 검수의 1px 룰은 "1px 개선 여지가 있으면 PASS가 아니다"라는 뜻이다. 0.5px 이하는 PASS, 2px 이하는 WARN, 2px 초과는 FAIL처럼 severity를 나누되, WARN/FAIL을 사용자에게 정확히 말한다.
 - `LcdDivider`는 사용자 리포트에서 **LCD 가로바**라고 부른다. 검출은 "LCD 안에서 가장 긴 얇은 선"이 아니라 결과 숫자 바로 위의 내부 가로바여야 한다. full-width 미니히스토리/컨테이너 경계가 함께 있으면 결과 숫자 영역보다 위에 있고 결과 숫자 영역 좌우 폭과 정렬되며 결과 숫자 영역에 가장 가까운 후보를 LCD 가로바로 잡는다. 원본 PNG와 XML 분석값이 다르면 후보 선택 오류로 보고 재측정한다.
 - Android evidence 폴더의 PNG는 최종 세트만 남긴다. 매트릭스 재시도 후 최종 보고 전에는 최신 `android-device-matrix-runlog.json`의 `portraitBasic`/`portraitSci`/`landscapeBasic`/`landscapeSci`에 기록된 PNG만 보존하고, 같은 날짜 폴더의 이전 PNG는 삭제한다. meta/json/xml/report는 기본 보존한다.
 - Android 매트릭스 캡처 후에는 `android-device-matrix-report.md`뿐 아니라 `fail-list-YYYY-MM-DD.md`도 항상 만든다. 형식은 `docs/quality/ui-evidence/2026-06-02/fail-list-2026-06-02.md` 기준이며, 최종 게이트 집계, FAIL 클러스터별 PNG/현상 표, 클러스터 요약, 신규/기존 회귀 구분, evidence 절대경로를 포함한다. FAIL이 0건이어도 `FAIL 캡처 없음` 리포트를 남긴다.
@@ -70,6 +72,10 @@
 - Android 매트릭스가 AVD 전환에서 오래 멈추면 앱/UI 문제로 추정하지 말고 먼저 `DeviceMatrix_*` raw `qemu-system-x86_64-headless.exe` 잔류, `adb devices` timeout/offline transport, AVD userdata storage full을 분리한다. `INSTALL_FAILED_INSUFFICIENT_STORAGE`는 해당 slug의 `userdata-qemu.img.qcow2`만 확인/정리하고 subset 재시도한다.
 - `-FastMatrix`는 개발 루프용 빠른 매트릭스다. 캡처 수를 줄이지 않고 지원 기기별 4상태 캡처와 현재 Debug x64 APK 설치를 유지한다(`installSkipped=false`). 속도 개선은 같은 slug AVD 재사용/단일 slug keep-alive에서만 기대하고, full/multi-slug는 여러 AVD를 남기지 않는 순차 안전 모드가 기본이다. 최종 릴리즈 증거와 baseline 갱신은 cold matrix를 사용한다.
 - S22만 빠르게 반복 확인할 때는 `scripts/agent-loop/Capture-S22Fast.ps1`를 쓴다. 이 래퍼는 `Capture-AndroidDeviceMatrix.ps1 -Slugs galaxy_s22_ultra_user -FastMatrix`를 호출하는 개발용 warm loop이며, 첫 실행은 AVD가 없으면 cold boot가 들어갈 수 있지만 성공 후 S22 AVD를 살려 둔다. 바로 다음 실행에서 `reusedAvd=true`, `keptAlive=true`, `bootSeconds=0`이면 재사용이 잡힌 것이다. 이것은 최종 cold evidence가 아니므로 최종 판정/릴리즈/baseline 갱신에는 기존 cold matrix를 다시 사용한다.
+- 여러 단일 slug FastMatrix를 연속 실행할 때는 각 slug 캡처가 끝난 직후 같은 `DeviceMatrix_*` emulator/qemu 프로세스를 종료한다. 사용자는 메모리 부담을 싫어하므로, 같은 slug를 곧바로 반복할 때가 아니면 keep-alive를 그대로 두지 않는다.
+- `lcdInkHeightRatio`나 결과 숫자 크기 보조값은 같은 문자열/같은 숫자 모양의 baseline/current 실제 픽셀 높이 비교가 구현되기 전에는 `FAIL` 게이트로 쓰지 않는다. JSON에는 보존하되 사용자 결론은 `WARN`/보조값으로 설명한다.
+- Tablet landscape의 결과 숫자 세로 위치는 `LcdResultLabel.TranslationY` 직접 보정보다 `LcdContent` landscape row weight 쪽 영향이 크다. `TranslationY`가 analyzer bounds를 움직이지 않을 수 있으므로, tablet landscape 보정은 row weight/gap/font scale을 우선 조정하고 subset 캡처로 확인한다.
+- Tablet landscape에서 LCD height 자체를 키우면 결과 숫자 위치가 좋아져도 버튼 row gap/key ratio가 악화될 수 있다. 큰 화면 landscape는 LCD height 확대보다 targeted row weight, row gap, font scale 조합으로 조정하고 S22 subset을 먼저 보호한다.
 
 ## 환경 / 도구 메모리
 
