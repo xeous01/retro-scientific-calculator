@@ -300,13 +300,13 @@
 
 각 항목 끝의 `[필요: ...]`는 폰/에뮬레이터/외부 인프라 의존성.
 
-### ★0-최신. 2026-06-07 S22 보호 유지 + classic LCD 내부 위치 우선 개선
-- 트리거: "이 플랜대로 진행", "LCD 위치부터 고쳐", "fail-list 개선 시작", "S22 기준 먼저 맞춰".
-- 현재: 최신 subset 리포트는 `docs/quality/ui-evidence/2026-06-07/fail-list-2026-06-07.md`, APK SHA-256은 `B8E1C89731A4813C6A1B343B07CCD8E5DE89E3D3384B920A581793A25D4BF769`다. S22 current Basic/SCI portrait/landscape는 `FAIL 0 / WARN 4`로 보호됐고, `classic_16x9`는 4슬롯 모두 `FAIL`이다.
-- 다음 스코프: 중간. classic 세로는 결과 숫자 영역/숫자 획이 S22 기준보다 약 7~8px 아래쪽이므로 non-S22 portrait 전용 경로로 위로 당긴다. classic 가로는 portrait와 분리해서 결과 숫자 하단/중심/상단과 결과 숫자 높이 보조값을 조정한다. 각 실험은 `Verify-LayoutSpec.ps1` → S22 subset(`FAIL 0 / WARN 4` 유지) → classic subset 순서로 검증한다.
+### ★0-최신. 한 기종씩 `FAIL 0` 완성 루프 — 첫 대상 `classic_16x9`
+- 트리거: "한 기종씩 잡자", "다음 기종 진행", "classic부터", "FAIL 없을 때까지".
+- 현재: 사용자가 전체 기종을 매번 돌리지 말고 한 기종을 골라 `FAIL 0`이 될 때까지 완성한 뒤 다음 기종으로 넘어가는 방식을 확정했다. S22 native XAML 기준은 `docs/quality/ui-evidence/2026-06-08/`의 `094324/094344/094405/094424` 4슬롯 기준으로 보호 상태다. `classic_16x9`는 직전 실패 대상이며, 2026-06-07 리포트 기준 4슬롯 모두 `FAIL`이다.
+- 다음 스코프: 중간. 첫 대상은 `classic_16x9`로 잡는다. classic 세로는 결과 숫자 영역/숫자 획이 S22 기준보다 약 7~8px 아래쪽이므로 non-S22 portrait 전용 경로로 위로 당긴다. classic 가로는 portrait와 분리해서 결과 숫자 하단/중심/상단과 결과 숫자 높이 보조값을 조정한다. 각 실험은 `Verify-LayoutSpec.ps1` → S22 subset(`FAIL 0` 유지, 기존 WARN 악화 금지) → classic subset(`FAIL 0` 목표) 순서로 검증한다.
 - 주의: landscape `LcdLandscape` VSM 보호값(`DisplayGlass Padding=10,4,10,1`, `LcdContent RowDefinitions=1.02*,1,1.15*`, `LcdResultLabel Padding=0,6,8,0`, `TranslationY=0.35`)을 제거하면 S22 landscape가 FAIL로 악화됐다. portrait의 `DisplayGlass.Padding`/`LcdResultLabel.Padding`/LCD row code-behind 경로도 S22 보호 확인 없이 확대하지 않는다.
-- 보호 행동: 현재 `buttons`/`labels`/`overlap`/`sciVisible` PASS, portrait 버튼 행 동일 높이, Fold/Tablet split 금지, Z Fold portrait-only 정책, S22 baseline 폴더 읽기 전용 원칙.
-- [필요: Android x64 Debug 빌드 + AVD subset/전체 매트릭스. S22 baseline 갱신은 사용자가 명시하기 전까지 필요 없음]
+- 보호 행동: S22 current, 이미 `FAIL 0`으로 완료한 기종, `buttons`/`labels`/`overlap`/`sciVisible` PASS, portrait 버튼 행 동일 높이, Fold/Tablet split 금지, Z Fold portrait-only 정책, S22 baseline 폴더 읽기 전용 원칙. 다른 기종을 맞추기 위해 S22나 완료 기종이 악화되면 변경을 되돌린다.
+- [필요: Android x64 Debug 빌드 + S22/classic AVD subset. 전체 매트릭스는 여러 기종을 각각 완료한 뒤 최종 회귀 확인 또는 사용자 명시 요청 때만]
 
 ### ★0순위. 결과 숫자 실제 픽셀 높이 자동 비교 게이트 추가
 - 트리거: "결과 숫자가 기준보다 커/작아 보여", "폰트 크기도 baseline 기준으로", "글자 높이 비교", "크기 판정 누가 해"
