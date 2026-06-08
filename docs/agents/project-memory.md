@@ -76,6 +76,7 @@
 - `lcdInkHeightRatio`나 결과 숫자 크기 보조값은 같은 문자열/같은 숫자 모양의 baseline/current 실제 픽셀 높이 비교가 구현되기 전에는 `FAIL` 게이트로 쓰지 않는다. JSON에는 보존하되 사용자 결론은 `WARN`/보조값으로 설명한다.
 - Tablet landscape의 결과 숫자 세로 위치는 `LcdResultLabel.TranslationY` 직접 보정보다 `LcdContent` landscape row weight 쪽 영향이 크다. `TranslationY`가 analyzer bounds를 움직이지 않을 수 있으므로, tablet landscape 보정은 row weight/gap/font scale을 우선 조정하고 subset 캡처로 확인한다.
 - Tablet landscape에서 LCD height 자체를 키우면 결과 숫자 위치가 좋아져도 버튼 row gap/key ratio가 악화될 수 있다. 큰 화면 landscape는 LCD height 확대보다 targeted row weight, row gap, font scale 조합으로 조정하고 S22 subset을 먼저 보호한다.
+- `legacy_mdpi`처럼 160dpi 계열은 1dp가 실제 1px라 3~4dp짜리 row/column gap 비율이 정수 픽셀 반올림에 크게 흔들린다. 작은 gap의 절대 편차가 1.0dp 이하이면 비율 %가 커도 측정/반올림 범위로 보고, 라벨 잘림/겹침 원본 PNG를 함께 확인한다.
 
 ## 환경 / 도구 메모리
 

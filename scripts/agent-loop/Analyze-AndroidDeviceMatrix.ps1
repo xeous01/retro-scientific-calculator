@@ -668,11 +668,11 @@ function Format-RatioIssue([string]$Key, [double]$DeviationPct, [double]$Baselin
     return $baseMessage
 }
 
-function Compare-RatiosToBaseline([object]$CurrentRatios, [object]$BaselineRatios, [double]$WarnPct = 3.0, [double]$FailPct = 7.0, [object]$CurrentMetrics = $null, [double]$GapAbsToleranceDp = 0.6, [double]$AGapAbsToleranceDp = 1.2) {
+function Compare-RatiosToBaseline([object]$CurrentRatios, [object]$BaselineRatios, [double]$WarnPct = 3.0, [double]$FailPct = 7.0, [object]$CurrentMetrics = $null, [double]$GapAbsToleranceDp = 1.0, [double]$AGapAbsToleranceDp = 1.2) {
     # 각 비율 메트릭의 |baseline - current| / baseline * 100 = % 편차.
     # PASS <= WarnPct, WARN <= FailPct, FAIL > FailPct.
-    # columnGap/rowGap 절대허용오차: baseline 간격이 3~4dp로 작아 실기기↔에뮬 서브픽셀 렌더/측정차
-    # (~0.3~0.5dp)가 7% 임계를 쉽게 넘긴다(작은 분모 효과). 절대 간격 편차(dp)가 GapAbsToleranceDp
+    # columnGap/rowGap 절대허용오차: baseline 간격이 3~4dp로 작아 실기기↔에뮬 서브픽셀 렌더/측정차와
+    # mdpi 정수-px 반올림(최대 약 1dp)이 7% 임계를 쉽게 넘긴다(작은 분모 효과). 절대 간격 편차(dp)가 GapAbsToleranceDp
     # 이내이면 측정차로 보고 PASS로 내린다. 진짜 divergence(예: 큰 화면 키 거대화)는 절대 편차가
     # 커서(수 dp) 그대로 FAIL로 남는다. 사용자 결정 2026-06-01.
     if ($null -eq $CurrentRatios -or $null -eq $BaselineRatios) {
