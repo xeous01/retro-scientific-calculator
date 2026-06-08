@@ -182,6 +182,46 @@ function Get-FrameInnerBounds([xml]$Xml, [object]$LcdOuterBounds, [object[]]$Row
     return ($candidates | Sort-Object area | Select-Object -First 1).bounds
 }
 
+function Get-LcdDividerBounds([xml]$Xml, [object]$LcdOuterBounds, [object]$ResultBounds) {
+    if (-not $LcdOuterBounds) { return $null }
+    $candidates = @()
+    foreach ($node in $Xml.SelectNodes('//node')) {
+        $b = Parse-Bounds $node.GetAttribute('bounds')
+        if (-not $b) { continue }
+        if ($b.Left -lt $LcdOuterBounds.Left -or $b.Right -gt $LcdOuterBounds.Right) { continue }
+        if ($b.Top -lt $LcdOuterBounds.Top -or $b.Bottom -gt $LcdOuterBounds.Bottom) { continue }
+        if ($b.Height -gt 8 -or $b.Height -lt 1) { continue }
+        if ($b.Width -lt ($LcdOuterBounds.Width * 0.55)) { continue }
+
+        $centerY = ($b.Top + $b.Bottom) / 2.0
+        $relativeY = ($centerY - $LcdOuterBounds.Top) / [double]$LcdOuterBounds.Height
+        if ($relativeY -lt 0.20 -or $relativeY -gt 0.80) { continue }
+        $distanceToResultPx = if ($ResultBounds) { [math]::Abs([double]$ResultBounds.Top - $centerY) } else { $null }
+        $isAboveResult = if ($ResultBounds) { $centerY -lt [double]$ResultBounds.Top } else { $true }
+        $innerAlignmentError = if ($ResultBounds) { [math]::Abs([double]$b.Left - [double]$ResultBounds.Left) + [math]::Abs([double]$b.Right - [double]$ResultBounds.Right) } else { 0 }
+        $candidates += [pscustomobject]@{
+            bounds = $b
+            width = $b.Width
+            relativeY = $relativeY
+            distanceToResultPx = $distanceToResultPx
+            isAboveResult = $isAboveResult
+            innerAlignmentError = $innerAlignmentError
+        }
+    }
+    if ($candidates.Count -eq 0) { return $null }
+    if ($ResultBounds) {
+        $above = @($candidates | Where-Object { $_.isAboveResult })
+        if ($above.Count -gt 0) {
+            return ($above | Sort-Object `
+                @{ Expression = 'distanceToResultPx'; Ascending = $true }, `
+                @{ Expression = 'innerAlignmentError'; Ascending = $true }, `
+                @{ Expression = 'width'; Descending = $true } |
+                Select-Object -First 1).bounds
+        }
+    }
+    return ($candidates | Sort-Object @{ Expression = 'width'; Descending = $true }, @{ Expression = 'relativeY'; Ascending = $true } | Select-Object -First 1).bounds
+}
+
 function Test-GapLayout([xml]$Xml, [object]$ResultBounds, [object[]]$Controls, [int]$Density) {
     $issues = New-Object System.Collections.Generic.List[string]
     $verdicts = New-Object System.Collections.Generic.List[string]
@@ -210,6 +250,7 @@ function Test-GapLayout([xml]$Xml, [object]$ResultBounds, [object[]]$Controls, [
     $representativeColumnGapPx = Get-MedianNumber $columnGaps
 
     $lcdOuter = Get-LcdOuterBounds $Xml $ResultBounds $rows
+    $lcdDivider = Get-LcdDividerBounds $Xml $lcdOuter $ResultBounds
     $lcdToFirstGapPx = if ($lcdOuter) { $rows[0].top - $lcdOuter.Bottom } else { $null }
     $frame = Get-FrameInnerBounds $Xml $lcdOuter $rows
     $topAGapPx = if ($frame -and $lcdOuter) { $lcdOuter.Top - $frame.Top } else { $null }
@@ -250,6 +291,7 @@ function Test-GapLayout([xml]$Xml, [object]$ResultBounds, [object[]]$Controls, [
             topAGapDp = if ($null -ne $topAGapPx) { Convert-PxToDp $topAGapPx $Density } else { $null }
             bottomAGapDp = if ($null -ne $bottomAGapPx) { Convert-PxToDp $bottomAGapPx $Density } else { $null }
             lcdOuterBounds = Convert-BoundsToObject $lcdOuter
+            lcdDividerBounds = Convert-BoundsToObject $lcdDivider
             frameInnerBounds = Convert-BoundsToObject $frame
         }
     }
@@ -435,10 +477,10 @@ function Test-LcdClipping([string]$ImagePath, [object]$ResultBounds, [int]$Densi
     $verdicts.Add('PASS')
     $ink = Get-InkBounds $ImagePath $ResultBounds
     if (-not $ink) {
-        return [pscustomobject]@{ verdict = 'WARN'; inkHeightRatio = $null; minInkPaddingDp = $null; issues = @('스크린샷 크롭에서 LCD 결과 텍스트 잉크를 검출하지 못했습니다.') }
+        return [pscustomobject]@{ verdict = 'WARN'; inkHeightRatio = $null; minInkPaddingDp = $null; issues = @('스크린샷 크롭에서 LCD 결과 숫자의 실제 글자 영역을 검출하지 못했습니다.') }
     }
     if ($ink.inkAreaRatio -gt 0.35) {
-        return [pscustomobject]@{ verdict = 'WARN'; inkHeightRatio = $null; minInkPaddingDp = $null; issues = @("LCD 배경과 텍스트를 안정적으로 분리하지 못했습니다; 잉크 면적비=$($ink.inkAreaRatio).") }
+        return [pscustomobject]@{ verdict = 'WARN'; inkHeightRatio = $null; minInkPaddingDp = $null; issues = @("LCD 배경과 텍스트를 안정적으로 분리하지 못했습니다; 글자 픽셀 면적비=$($ink.inkAreaRatio).") }
     }
 
     $minPadPx = @($ink.paddingLeft, $ink.paddingRight, $ink.paddingTop, $ink.paddingBottom) | Measure-Object -Minimum | Select-Object -ExpandProperty Minimum
@@ -446,23 +488,73 @@ function Test-LcdClipping([string]$ImagePath, [object]$ResultBounds, [int]$Densi
     $heightRatio = [math]::Round($ink.height / [double]$ink.areaHeight, 3)
     if ($minPadDp -lt 2) {
         $verdicts.Add('FAIL')
-        $issues.Add("LCD 결과 텍스트가 크롭 모서리에 너무 가깝습니다: 패딩=${minPadDp}dp.")
+        $issues.Add("LCD 결과 숫자 보조 게이트가 FAIL입니다: ${minPadDp}dp. 이 값은 화면에 직접 보이는 LCD 유리창 여백이 아니므로, 원본 PNG에서는 LCD 가로바와 결과 숫자 위치를 우선 확인합니다.")
     } elseif ($minPadDp -lt 4) {
         $verdicts.Add('WARN')
-        $issues.Add("LCD 결과 텍스트 패딩이 좁습니다: ${minPadDp}dp.")
+        $issues.Add("LCD 결과 숫자 보조 게이트가 WARN입니다: ${minPadDp}dp. 이 값은 화면에 직접 보이는 LCD 유리창 여백이 아니므로, 원본 PNG에서는 LCD 가로바와 결과 숫자 위치를 우선 확인합니다.")
     }
     if ($heightRatio -gt 0.9) {
         $verdicts.Add('FAIL')
-        $issues.Add("LCD 결과 텍스트가 결과 영역 높이의 90%를 초과합니다: ${heightRatio}.")
+        $issues.Add("결과 숫자 크기 보조값이 기준 범위를 넘었습니다: ${heightRatio}. 이 값은 보이지 않는 글자 영역 기준이므로, 사용자용 크기 판정은 자동 검수가 baseline PNG와 current PNG의 같은 숫자 픽셀 높이를 비교해 결과를 낸 경우에만 합니다.")
     } elseif ($heightRatio -gt 0.8) {
         $verdicts.Add('WARN')
-        $issues.Add("LCD 결과 텍스트가 결과 영역 높이의 80%를 초과합니다: ${heightRatio}.")
+        $issues.Add("결과 숫자 크기 보조값이 주의 범위입니다: ${heightRatio}. 이 값은 보이지 않는 글자 영역 기준이므로, 사용자용 크기 판정은 자동 검수가 baseline PNG와 current PNG의 같은 숫자 픽셀 높이를 비교해 결과를 낸 경우에만 합니다.")
     }
     return [pscustomobject]@{
         verdict = Join-Verdict @($verdicts)
         inkHeightRatio = $heightRatio
         minInkPaddingDp = $minPadDp
+        inkBounds = Convert-BoundsToObject ([pscustomobject]@{
+            Left = $ink.left; Top = $ink.top; Right = $ink.right + 1; Bottom = $ink.bottom + 1
+            Width = $ink.width; Height = $ink.height
+        })
         issues = @($issues)
+    }
+}
+
+function Test-LcdPositionKey([string]$Key) {
+    return @(
+        'lcdResultTopOverLcdHeight',
+        'lcdDividerCenterYOverLcdHeight',
+        'lcdResultInkTopOverLcdHeight',
+        'lcdResultInkBottomOverLcdHeight',
+        'lcdResultInkCenterYOverLcdHeight',
+        'miniHistoryTopOverLcdHeight',
+        'miniHistoryBottomOverLcdHeight'
+    ) -contains $Key
+}
+
+function Get-RatioMetricDisplayName([string]$Key) {
+    switch ($Key) {
+        'lcdWidthRatio' { return 'LCD 창 가로 크기' }
+        'lcdHeightRatio' { return 'LCD 창 세로 크기' }
+        'keyWidthRatio' { return '버튼 가로 크기' }
+        'keyHeightRatio' { return '버튼 세로 크기' }
+        'columnGapOverKeyWidth' { return '버튼 좌우 간격' }
+        'rowGapOverKeyHeight' { return '버튼 위아래 간격' }
+        'topAOverBottomA' { return '계산기 위/아래 바깥 여백 균형' }
+        'lcdResultTopOverLcdHeight' { return '결과 숫자 영역 시작 위치' }
+        'lcdDividerCenterYOverLcdHeight' { return 'LCD 가로바 중심 위치' }
+        'lcdResultInkTopOverLcdHeight' { return '결과 숫자 상단 위치' }
+        'lcdResultInkBottomOverLcdHeight' { return '결과 숫자 하단 위치' }
+        'lcdResultInkCenterYOverLcdHeight' { return '결과 숫자 중심 위치' }
+        'miniHistoryTopOverLcdHeight' { return '미니 히스토리 상단 위치' }
+        'miniHistoryBottomOverLcdHeight' { return '미니 히스토리 하단 위치' }
+        'lcdInkHeightRatio' { return '결과 숫자 크기 보조값' }
+        default { return $Key }
+    }
+}
+
+function Get-GateDisplayName([string]$Gate) {
+    switch ($Gate) {
+        'lcd' { return 'LCD 결과 숫자' }
+        'buttons' { return '버튼 크기' }
+        'labels' { return '버튼 글자 잘림' }
+        'gaps' { return '버튼/LCD 간격' }
+        'overlap' { return '겹침' }
+        'sciVisible' { return '공학용 버튼 표시' }
+        'ratio' { return 'S22 기준 비례' }
+        default { return $Gate }
     }
 }
 
@@ -517,10 +609,16 @@ function ConvertTo-RatioMetrics([object]$Metrics, [int]$Density) {
         # LCD 내부 레이아웃 게이트 (divider/내부-상단 위치, 미니히스토리 행 스케일). px/px = 무차원.
         # resultBounds/miniHistoryBounds/lcdOuterBounds 픽셀 좌표만 사용. 누락 시 null → baseline 비교에서 자동 skip.
         lcdResultTopOverLcdHeight = if ($null -ne $Metrics.resultBounds -and $null -ne $lcd -and [double]$lcd.Height -gt 0) { [math]::Round(([double]$Metrics.resultBounds.Top - [double]$lcd.Top) / [double]$lcd.Height, 5) } else { $null }
+        lcdDividerCenterYOverLcdHeight = if ($null -ne $Metrics.lcdDividerBounds -and $null -ne $lcd -and [double]$lcd.Height -gt 0) { [math]::Round(((([double]$Metrics.lcdDividerBounds.Top + [double]$Metrics.lcdDividerBounds.Bottom) / 2.0) - [double]$lcd.Top) / [double]$lcd.Height, 5) } else { $null }
+        lcdResultInkTopOverLcdHeight = if ($null -ne $Metrics.resultInkBounds -and $null -ne $lcd -and [double]$lcd.Height -gt 0) { [math]::Round(([double]$Metrics.resultInkBounds.Top - [double]$lcd.Top) / [double]$lcd.Height, 5) } else { $null }
+        lcdResultInkBottomOverLcdHeight = if ($null -ne $Metrics.resultInkBounds -and $null -ne $lcd -and [double]$lcd.Height -gt 0) { [math]::Round(([double]$Metrics.resultInkBounds.Bottom - [double]$lcd.Top) / [double]$lcd.Height, 5) } else { $null }
+        lcdResultInkCenterYOverLcdHeight = if ($null -ne $Metrics.resultInkBounds -and $null -ne $lcd -and [double]$lcd.Height -gt 0) { [math]::Round(((([double]$Metrics.resultInkBounds.Top + [double]$Metrics.resultInkBounds.Bottom) / 2.0) - [double]$lcd.Top) / [double]$lcd.Height, 5) } else { $null }
+        miniHistoryTopOverLcdHeight = if ($null -ne $Metrics.miniHistoryBounds -and $null -ne $lcd -and [double]$lcd.Height -gt 0) { [math]::Round(([double]$Metrics.miniHistoryBounds.Top - [double]$lcd.Top) / [double]$lcd.Height, 5) } else { $null }
+        miniHistoryBottomOverLcdHeight = if ($null -ne $Metrics.miniHistoryBounds -and $null -ne $lcd -and [double]$lcd.Height -gt 0) { [math]::Round(([double]$Metrics.miniHistoryBounds.Bottom - [double]$lcd.Top) / [double]$lcd.Height, 5) } else { $null }
         miniHistoryHeightOverLcdHeight = if ($null -ne $Metrics.miniHistoryBounds -and $null -ne $lcd -and [double]$lcd.Height -gt 0) { [math]::Round([double]$Metrics.miniHistoryBounds.Height / [double]$lcd.Height, 5) } else { $null }
-        # 결과 폰트 시각 크기 게이트. Result label bounds 안에서 실제 digit ink가 차지하는 높이.
-        # 좌우 폭 때문에 폰트를 줄이지 않는 정책을 지키면서도, S22 baseline보다 과소/과대하게
-        # 보이는 결과 폰트를 자동 리포트가 놓치지 않게 한다.
+        # 결과 숫자 크기 보조 게이트. 보이지 않는 result text area 안에서 실제 digit 픽셀이 차지하는 높이.
+        # 사용자 리포트 대표 증상으로 쓰지 않는다. "크다/작다" 판정은 자동 검수가 baseline PNG와
+        # current PNG의 같은 숫자 픽셀 높이를 비교해 결과를 낸 경우에만 보고한다.
         lcdInkHeightRatio = if ($null -ne $Metrics.lcdInkHeightRatio) { [math]::Round([double]$Metrics.lcdInkHeightRatio, 5) } else { $null }
         # frame band 등방(가로=세로) 게이트: 외곽 프레임→LCD 외곽 사이 좌측 inset / 상단 inset ≈ 1.0.
         # frame band를 stroke처럼 scaleUniform 등방 스케일하면 가로 inset = 세로 inset이라 1.0 유지.
@@ -547,24 +645,25 @@ function Get-RatioKeys([object]$Container) {
 }
 
 function Format-RatioIssue([string]$Key, [double]$DeviationPct, [double]$Baseline, [double]$Current, [string]$Verdict) {
-    $baseMessage = "$Key 편차 ${DeviationPct}% (baseline=$Baseline, current=$Current) — $Verdict."
+    $displayName = Get-RatioMetricDisplayName $Key
+    $baseMessage = "$displayName이 S22 기준과 다릅니다: 편차 ${DeviationPct}% (기준=$Baseline, 현재=$Current) — $Verdict."
     if ($Key -eq 'miniHistoryHeightOverLcdHeight') {
         if ($Current -lt $Baseline) {
-            return "$baseMessage 미니히스토리 영역이 S22 baseline보다 LCD 높이 대비 작습니다. 결과 폰트/미니히스토리 row scale이 작게 보이는지 원본 PNG로 확인해야 합니다."
+            return "$baseMessage 미니히스토리 영역이 S22 기준보다 낮거나 작게 잡혔습니다. 원본 PNG에서 미니히스토리 줄과 결과 숫자 위치를 함께 확인해야 합니다."
         }
-        return "$baseMessage 미니히스토리 영역이 S22 baseline보다 LCD 높이 대비 큽니다. LCD 내부 content scale과 row 높이를 원본 PNG로 확인해야 합니다."
+        return "$baseMessage 미니히스토리 영역이 S22 기준보다 크게 잡혔습니다. 원본 PNG에서 LCD 안쪽 줄 배치를 확인해야 합니다."
     }
     if ($Key -eq 'lcdResultTopOverLcdHeight') {
         if ($Current -lt $Baseline) {
-            return "$baseMessage 결과 영역 시작점이 S22 baseline보다 LCD 위쪽에 있습니다. divider 가로바와 결과 텍스트 블록이 위로 올라가 보이는지 원본 PNG로 확인해야 합니다."
+            return "$baseMessage 결과 숫자 영역이 S22 기준보다 위쪽에서 시작합니다. LCD 가로바와 결과 숫자가 위로 올라가 보이는지 원본 PNG로 확인해야 합니다."
         }
-        return "$baseMessage 결과 영역 시작점이 S22 baseline보다 LCD 아래쪽에 있습니다. divider 가로바와 결과 텍스트 블록이 아래로 밀려 보이는지 원본 PNG로 확인해야 합니다."
+        return "$baseMessage 결과 숫자 영역이 S22 기준보다 아래쪽에서 시작합니다. LCD 가로바와 결과 숫자가 아래로 밀려 보이는지 원본 PNG로 확인해야 합니다."
+    }
+    if (Test-LcdPositionKey $Key) {
+        return "$baseMessage LCD 안쪽 세로 위치가 S22 기준 위치에서 벗어났습니다. 1px 단위로 더 가까운 위치가 남아 있으면 PASS로 보지 않습니다."
     }
     if ($Key -eq 'lcdInkHeightRatio') {
-        if ($Current -lt $Baseline) {
-            return "$baseMessage 결과 digit 잉크 높이가 S22 baseline보다 작습니다. 결과 폰트가 작게 보이는지 원본 PNG로 확인해야 합니다."
-        }
-        return "$baseMessage 결과 digit 잉크 높이가 S22 baseline보다 큽니다. 결과 폰트가 과대하거나 가로 말줄임이 과하게 보이는지 원본 PNG로 확인해야 합니다."
+        return "$baseMessage 이 값은 보이지 않는 글자 영역 기준의 보조값입니다. 사용자 리포트에서 결과 숫자가 크다/작다라고 말하려면 자동 검수가 baseline PNG와 current PNG의 같은 숫자 픽셀 높이를 비교해 결과를 내야 합니다."
     }
     return $baseMessage
 }
@@ -594,6 +693,26 @@ function Compare-RatiosToBaseline([object]$CurrentRatios, [object]$BaselineRatio
         if ($baseDouble -eq 0) { continue }
         $deviationPct = [math]::Round([math]::Abs($baseDouble - $currDouble) / $baseDouble * 100.0, 2)
         $itemVerdict = if ($deviationPct -le $WarnPct) { 'PASS' } elseif ($deviationPct -le $FailPct) { 'WARN' } else { 'FAIL' }
+        $positionErrorPx = $null
+        if ((Test-LcdPositionKey $key) -and $null -ne $CurrentMetrics) {
+            $lcdBounds = Get-RatioValue $CurrentMetrics 'lcdOuterBounds'
+            if ($null -ne $lcdBounds -and [double]$lcdBounds.Height -gt 0) {
+                $positionErrorPx = [math]::Round([math]::Abs($currDouble - $baseDouble) * [double]$lcdBounds.Height, 2)
+                $towardErrorPx = [math]::Round([math]::Abs($positionErrorPx - 1.0), 2)
+                $oppositeErrorPx = [math]::Round($positionErrorPx + 1.0, 2)
+                if ($positionErrorPx -le 0.5) {
+                    $itemVerdict = 'PASS'
+                } elseif ($positionErrorPx -lt 1.0) {
+                    $itemVerdict = 'WARN'
+                } else {
+                    $itemVerdict = 'FAIL'
+                }
+                if ($itemVerdict -ne 'PASS') {
+                    $displayName = Get-RatioMetricDisplayName $key
+                    [void]$issueList.Add("$displayName이 S22 기준에서 ${positionErrorPx}px 벗어났습니다. 기준 쪽으로 1px 옮기면 오차=${towardErrorPx}px, 반대쪽으로 1px 옮기면 오차=${oppositeErrorPx}px → $itemVerdict.")
+                }
+            }
+        }
         # 작은 간격(columnGap/rowGap) 절대허용오차: 절대 간격 편차(dp) = |curr-base| * 현재 키 크기(dp).
         $absGapDevDp = $null
         if (($key -eq 'columnGapOverKeyWidth' -or $key -eq 'rowGapOverKeyHeight') -and $itemVerdict -ne 'PASS' -and $null -ne $CurrentMetrics) {
@@ -602,7 +721,8 @@ function Compare-RatiosToBaseline([object]$CurrentRatios, [object]$BaselineRatio
             if ($null -ne $keyDp -and [double]$keyDp -gt 0) {
                 $absGapDevDp = [math]::Round([math]::Abs($currDouble - $baseDouble) * [double]$keyDp, 3)
                 if ($absGapDevDp -le $GapAbsToleranceDp) {
-                    [void]$issueList.Add("$key 편차 ${deviationPct}%이나 절대 간격차 ${absGapDevDp}dp ≤ ${GapAbsToleranceDp}dp(서브픽셀 측정차) → PASS.")
+                    $displayName = Get-RatioMetricDisplayName $key
+                    [void]$issueList.Add("$displayName 편차는 ${deviationPct}%이지만 실제 간격 차이가 ${absGapDevDp}dp로 작아 측정 오차 범위로 봅니다 → PASS.")
                     $itemVerdict = 'PASS'
                 }
             }
@@ -617,7 +737,8 @@ function Compare-RatiosToBaseline([object]$CurrentRatios, [object]$BaselineRatio
             if ($null -ne $botADp -and [double]$botADp -gt 0) {
                 $absADevDp = [math]::Round([math]::Abs($currDouble - $baseDouble) * [double]$botADp, 3)
                 if ($absADevDp -le $AGapAbsToleranceDp) {
-                    [void]$issueList.Add("$key 편차 ${deviationPct}%이나 상/하 A 절대차 ${absADevDp}dp ≤ ${AGapAbsToleranceDp}dp(정수-px 반올림) → PASS.")
+                    $displayName = Get-RatioMetricDisplayName $key
+                    [void]$issueList.Add("$displayName 편차는 ${deviationPct}%이지만 실제 위/아래 여백 차이가 ${absADevDp}dp로 작아 정수 픽셀 반올림 범위로 봅니다 → PASS.")
                     $itemVerdict = 'PASS'
                 }
             }
@@ -628,6 +749,7 @@ function Compare-RatiosToBaseline([object]$CurrentRatios, [object]$BaselineRatio
             baseline  = $baseDouble
             current   = $currDouble
             deviation = $deviationPct
+            pixelError = $positionErrorPx
             verdict   = $itemVerdict
         })
         if ($itemVerdict -eq 'FAIL') {
@@ -712,9 +834,11 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
     }
     $resultBounds = Get-NodeBounds $xml ':id/Lcd_Result'
     if (-not $resultBounds -and $meta -and $meta.resultBoundsPx) { $resultBounds = $meta.resultBoundsPx }
+    $lcdClipBounds = $resultBounds
     $miniHistoryBounds = Get-NodeBounds $xml ':id/Lcd_MiniHistory'
 
-    $lcd = Test-LcdClipping $imagePath $resultBounds $density
+    $lcd = Test-LcdClipping $imagePath $lcdClipBounds $density
+    $lcdInkHeightRatioForRatio = $lcd.inkHeightRatio
     $buttons = Get-KeyButtons $xml
     $button = Test-ButtonLayout $buttons $density
     $controls = Get-CalculatorControls $xml
@@ -728,8 +852,9 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
     foreach ($msg in @($lcd.issues + $button.issues + $label.issues + $gap.issues + $sci.issues)) { if ($msg) { $issues.Add($msg) } }
 
     $metricsObj = [ordered]@{
-        lcdInkHeightRatio = $lcd.inkHeightRatio
+        lcdInkHeightRatio = $lcdInkHeightRatioForRatio
         lcdMinInkPaddingDp = $lcd.minInkPaddingDp
+        resultBoundsInkPaddingDp = $lcd.minInkPaddingDp
         keyMinWidthDp = $button.minWidthDp
         keyMinHeightDp = $button.minHeightDp
         keyMinGapDp = $button.minGapDp
@@ -745,8 +870,10 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
         topAGapDp = $gap.metrics.topAGapDp
         bottomAGapDp = $gap.metrics.bottomAGapDp
         lcdOuterBounds = $gap.metrics.lcdOuterBounds
+        lcdDividerBounds = $gap.metrics.lcdDividerBounds
         frameInnerBounds = $gap.metrics.frameInnerBounds
         resultBounds = $resultBounds
+        resultInkBounds = $lcd.inkBounds
         miniHistoryBounds = $miniHistoryBounds
         sciKeyCount = $sci.sciKeyCount
     }
@@ -783,17 +910,26 @@ function Format-CompactSummary([object]$Capture) {
         $v = $gateMap[$g]
         if (-not $v -or $v -eq 'PASS' -or $v -eq 'UNSUPPORTED') { continue }
         $detail = ''
-        if ($g -eq 'lcd' -and $null -ne $Capture.metrics.lcdMinInkPaddingDp) { $detail = "(pad=$($Capture.metrics.lcdMinInkPaddingDp))" }
-        elseif ($g -eq 'overlap' -and $Capture.metrics.keyOverlapCount -gt 0) { $detail = "(count=$($Capture.metrics.keyOverlapCount))" }
-        elseif ($g -eq 'labels' -and $Capture.metrics.clippedLabelCount -gt 0) { $detail = "(clipped=$($Capture.metrics.clippedLabelCount))" }
-        $parts.Add("$g=$v$detail")
+        if ($g -eq 'lcd' -and $null -ne $Capture.metrics.resultBoundsInkPaddingDp) { $detail = "(보조 게이트)" }
+        elseif ($g -eq 'overlap' -and $Capture.metrics.keyOverlapCount -gt 0) { $detail = "(겹친 버튼 $($Capture.metrics.keyOverlapCount)개)" }
+        elseif ($g -eq 'labels' -and $Capture.metrics.clippedLabelCount -gt 0) { $detail = "(잘린 글자 $($Capture.metrics.clippedLabelCount)개)" }
+        $parts.Add("$(Get-GateDisplayName $g)=$v$detail")
     }
     if ($Capture.PSObject.Properties.Match('ratioVerdict').Count -gt 0 -and $Capture.ratioVerdict -and $Capture.ratioVerdict -ne 'PASS') {
         $devNames = @()
         if ($Capture.PSObject.Properties.Match('ratioDeviations').Count -gt 0 -and $Capture.ratioDeviations) {
-            $devNames = @($Capture.ratioDeviations | Where-Object { $_.verdict -ne 'PASS' } | Sort-Object deviation -Descending | ForEach-Object { "$($_.metric)=$($_.deviation)%$($_.verdict)" })
+            $devNames = @($Capture.ratioDeviations |
+                Where-Object { $_.verdict -ne 'PASS' -and $_.metric -ne 'lcdInkHeightRatio' } |
+                Sort-Object deviation -Descending |
+                ForEach-Object { "$(Get-RatioMetricDisplayName $_.metric)=$($_.deviation)%$($_.verdict)" })
+            if ($devNames.Count -eq 0) {
+                $devNames = @($Capture.ratioDeviations |
+                    Where-Object { $_.verdict -ne 'PASS' } |
+                    Sort-Object deviation -Descending |
+                    ForEach-Object { "$(Get-RatioMetricDisplayName $_.metric)=$($_.deviation)%$($_.verdict)" })
+            }
         }
-        $ratioPart = "ratio=$($Capture.ratioVerdict)"
+        $ratioPart = "$(Get-GateDisplayName 'ratio')=$($Capture.ratioVerdict)"
         if ($devNames.Count -gt 0) { $ratioPart += '[' + ($devNames -join ', ') + ']' }
         $parts.Add($ratioPart)
     }
@@ -877,15 +1013,25 @@ $summary = [ordered]@{
 $summary | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $OutputJson -Encoding UTF8
 
 $lines = New-Object System.Collections.Generic.List[string]
-$lines.Add("# Android 디바이스 매트릭스 숫자 분석")
+$lines.Add("# Android 디바이스 매트릭스 분석")
 $lines.Add('')
 $lines.Add("**생성:** $($summary.generated)")
 $lines.Add("**총평:** $overall")
-$lines.Add("**규칙:** 이 파일의 FAIL/WARN은 심각도 하한입니다. 이후 시각 검토에서 더 올릴 수는 있지만 OK로 낮추면 안 됩니다.")
+$lines.Add("**규칙:** 이 파일의 FAIL/WARN은 최소 판정입니다. 원본 PNG를 눈으로 확인해 더 심하게 볼 수는 있지만 OK로 낮추면 안 됩니다.")
 $lines.Add('')
-$ratioHeader = if ($baselineRatios) { ' | 비율 편차 |' } else { '' }
+$lines.Add("## 쉬운 용어")
+$lines.Add('')
+$lines.Add("| 리포트 용어 | 뜻 |")
+$lines.Add("|---|---|")
+$lines.Add("| LCD 가로바 | LCD 안에서 입력식과 결과 숫자 사이에 그어진 가로선 |")
+$lines.Add("| 결과 숫자 위치 | 결과 숫자의 위/아래/가운데가 S22 기준 위치와 맞는지 보는 항목 |")
+$lines.Add("| LCD 결과 숫자 보조 게이트 | 내부 분석값. 화면에 직접 보이는 기준이 아니므로 대표 증상으로 쓰지 않음 |")
+$lines.Add("| 결과 숫자 크기 | 자동 검수가 baseline PNG와 current PNG의 같은 숫자 픽셀 높이를 비교해 결과를 낸 경우에만 크다/작다로 말함 |")
+$lines.Add("| S22 기준 비례 | S22 baseline을 화면 크기에 맞춰 늘렸을 때 LCD/버튼/간격/위치가 같은 비율인지 보는 항목 |")
+$lines.Add('')
+$ratioHeader = if ($baselineRatios) { ' | S22 기준 비례' } else { '' }
 $ratioSep = if ($baselineRatios) { '|---' } else { '' }
-$lines.Add("| 슬러그 | 모드 | 방향 | 총평 | LCD 클리핑 | 키 크기 | 라벨 clipping | A/C gap | 겹침 | SCI+ 표시$ratioHeader | 키 최소(dp) | LCD 패딩(dp) | 라벨 패딩(dp) | C/LCD-A/A gap(dp) | 이슈 |")
+$lines.Add("| 기종 | 모드 | 방향 | 총평 | LCD 결과 숫자 | 버튼 크기 | 버튼 글자 잘림 | LCD/버튼 간격 | 겹침 | 공학용 버튼$ratioHeader | 버튼 최소 크기(dp) | LCD 결과 보조값(dp) | 버튼 글자 여백(dp) | 주요 간격(dp) | 설명 |")
 $lines.Add("|---|---|---|---|---|---|---|---|---|---$ratioSep|---|---|---|---|---|")
 foreach ($c in $captures) {
     $issueText = (@($c.issues) -join '<br>')
@@ -893,15 +1039,16 @@ foreach ($c in $captures) {
     $lcdPad = if ($null -ne $c.metrics.lcdMinInkPaddingDp) { "$($c.metrics.lcdMinInkPaddingDp)" } else { '' }
     $labelPad = if ($null -ne $c.metrics.minButtonTextPaddingDp) { "$($c.metrics.minButtonTextPaddingDp)" } else { '' }
     $gapText = if ($null -ne $c.metrics.representativeRowGapDp -or $null -ne $c.metrics.lcdToFirstRowGapDp -or $null -ne $c.metrics.topAGapDp -or $null -ne $c.metrics.bottomAGapDp) {
-        "C=$($c.metrics.representativeRowGapDp), LCD-A=$($c.metrics.lcdToFirstRowGapDp), A=$($c.metrics.topAGapDp)/$($c.metrics.bottomAGapDp)"
+        "버튼행=$($c.metrics.representativeRowGapDp), LCD↔버튼=$($c.metrics.lcdToFirstRowGapDp), 위/아래=$($c.metrics.topAGapDp)/$($c.metrics.bottomAGapDp)"
     } else { '' }
     $ratioCell = ''
     if ($baselineRatios) {
         $rv = if ($c.PSObject.Properties.Match('ratioVerdict').Count -gt 0) { $c.ratioVerdict } else { '—' }
         $maxDev = ''
         if ($c.PSObject.Properties.Match('ratioDeviations').Count -gt 0 -and $c.ratioDeviations) {
-            $sorted = @($c.ratioDeviations | Sort-Object deviation -Descending)
-            if ($sorted.Count -gt 0) { $maxDev = " (max $($sorted[0].deviation)%)" }
+            $sorted = @($c.ratioDeviations | Where-Object { $_.metric -ne 'lcdInkHeightRatio' } | Sort-Object deviation -Descending)
+            if ($sorted.Count -eq 0) { $sorted = @($c.ratioDeviations | Sort-Object deviation -Descending) }
+            if ($sorted.Count -gt 0) { $maxDev = " (최대 $($sorted[0].deviation)%: $(Get-RatioMetricDisplayName $sorted[0].metric))" }
         }
         $ratioCell = " | $rv$maxDev"
     }
@@ -924,13 +1071,13 @@ foreach ($c in $captures) {
     Write-Host (Format-CompactSummary $c)
 }
 
-# baseline-ratios.json 제공 시 비율 비교용 시각 자료(upscale-pairs)도 자동 생성.
-# 사용자가 baseline-calconly와 current-upscaled 두 PNG를 같은 크기로 직접 비교할 수 있게.
+# baseline-ratios.json 제공 시 비율 비교용 baseline-scale 시각 자료도 자동 생성.
+# baseline calconly는 baseline 폴더에 고정 생성하고, evidence root에는 current-baseline-scale PNG만 생성한다.
 if ($baselineRatios) {
     $extractScript = Join-Path $PSScriptRoot 'Extract-CalcUpscalePair.ps1'
     if (Test-Path -LiteralPath $extractScript) {
         Write-Host ''
-        Write-Host '시각 비교용 upscale-pairs 자동 생성 시작...'
+        Write-Host '시각 비교용 baseline-scale PNG 자동 생성 시작...'
         try {
             & $extractScript -CaptureDir $EvidenceDir -BaselineRatiosJson $BaselineRatiosPath
         }
@@ -939,6 +1086,6 @@ if ($baselineRatios) {
             Write-Host '         숫자 게이트는 정상 처리됐으니 분석 결과는 그대로 사용할 수 있다.'
         }
     } else {
-        Write-Host "WARNING: $extractScript not found; upscale-pairs 생성 생략."
+        Write-Host "WARNING: $extractScript not found; baseline-scale PNG 생성 생략."
     }
 }

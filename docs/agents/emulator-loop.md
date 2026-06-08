@@ -19,9 +19,11 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 - 에뮬레이터는 사용자가 항상 마우스로 **회전, 이전(Back), 홈(Home), 최근 앱(Recents)** 을 조작할 수 있는 상태여야 한다. 앱 설치/실행/재실행을 수행할 때는 `Deploy-AndCapture.ps1`이 먼저 `nav3` 상태를 적용해 화면 하단에 큰 `△ ○ □` 3-button navigation bar가 보이게 한다. 오른쪽 툴바의 작은 `△ ○ □`만 믿지 않는다.
 - 에뮬레이터 회전이 꼬여서 가로/세로가 옆으로 누워 보이거나, 세로 화면이 가로 방향으로 보이면 **회전 잠금 상태를 즉시 풀고 portrait 기준으로 복구**한다. `Deploy-AndCapture.ps1`은 에뮬레이터 `install`/`launch`/`run`/`all` 전에 `nav3`와 함께 `orientation` 복구를 자동 적용한다. 수동 복구가 필요하면 `Deploy-AndCapture.ps1 -Action orientation -Target emulator`를 사용한다. 이 동작은 갤럭시 실기기에는 적용하지 않는다.
 - 사용자가 "확인해줘", "에뮬레이터에서 봐줘", "수정 후 봐줘", "최종 확인"처럼 Android UI 확인/캡처/분석을 요청하면 기본적으로 **무인 매트릭스 또는 `-Slugs` subset**을 사용한다. `Deploy-AndCapture.ps1 -Action run -Target emulator -DebugDeployMode FastDeployment`는 사용자가 visible 에뮬레이터 상호작용, 빠른 재실행, 또는 deploy timing 확인을 명시한 경우의 예외 경로다.
+- XAML/dp/레이아웃 계산 변경 직후에는 가능하면 먼저 **Tier 0 무에뮬 레이아웃 스펙 게이트**를 실행한다: `scripts/agent-loop/Verify-LayoutSpec.ps1`. 이 게이트는 `ScaleContext`/`MainViewModel`/`S22UltraSizing`의 기기별 계산값을 `LayoutSpecSnapshot.json`과 비교해 scale/gap/font/stroke/radius 드리프트를 수초 안에 잡는다. 기하 후보를 더 좁혀야 하면 **Layout Oracle v1**을 실행한다: `scripts/agent-loop/Measure-LayoutOracle.ps1 -Slug <slug> -Mode <basic|sci> -Orientation <portrait|landscape>`. Oracle v1 trusted 게이트는 과거 분석 JSON backtest에서 좌표계 잔차가 1.2dp 안으로 확인된 `representativeColumnGapDp`와 `representativeRowGapDp`만 포함한다. `lcdToFirstRowGapDp`, A gap, LCD 가로바, 결과 숫자/ink y 위치, 안티앨리어싱, 그림자, 실제 status/navigation inset, PNG 픽셀 위치는 advisory 또는 Android 캡처 필수로 취급한다. Tier 0/Oracle PASS는 캡처 증거나 최종 ColdMatrix를 대체하지 않는다.
 - visible 단일 AVD 안정성 재확인이나 FastDeployment가 부적합한 경우에는 `Deploy-AndCapture.ps1 -Action run -Target emulator` 기본 Embedded 루프를 사용한다. 기본 `DebugDeployMode=Embedded`는 Debug APK에 어셈블리와 에뮬레이터 x86_64 native runtime을 포함해 설치/실행하므로 Release AOT/trim 시간을 피하면서 `No assemblies found` 또는 `libmonosgen-2.0.so not found` 회귀를 막는다.
 - 빌드가 필요 없으면 빌드하지 않는다. 사용자가 "에뮬레이터에 올려줘", "폰에 넣어줘", "확인용으로 올려줘"처럼 기존 빌드 산출물을 실행/설치해 확인하려는 요청을 했고, 직전 코드 변경 이후 이미 맞는 ABI의 APK가 만들어져 있으면 새 빌드를 하지 말고 `-SkipBuild`로 그 APK를 재사용한다. "현재 코드로 새로 빌드해서" 또는 코드/리소스 변경 직후 확인이면 빌드한다.
 - 코드 변경 없이 현재 설치된 앱을 다시 전면으로 띄워 화면만 확인할 때는 더 빠른 warm launch를 쓴다: `Deploy-AndCapture.ps1 -Action launch -Target emulator -WarmLaunch`. 이 모드는 앱 프로세스를 `force-stop`하지 않고, 에뮬레이터 `nav3/orientation` 사전 복구도 생략하므로 콜드 스타트나 회전 복구 검증에는 쓰지 않는다.
+- 단일 visible 루프에서 `-Target emulator`를 명시했고 `-DeviceSerial`을 주지 않았으며 emulator가 0대라면 `Deploy-AndCapture.ps1`가 기본 visible AVD `CalcPreview_Pixel6Pro`를 한 번 부팅한다. 이미 1대가 떠 있으면 재사용하고 `last-run.json`에 `emulatorReused=true`, `emulatorBootSeconds=0`을 기록한다. 일반 visible emulator가 2대 이상이면 임의 선택하지 않고 `-DeviceSerial`을 요구한다.
 - visible 에뮬레이터 실행 속도 우선순위: ① 이미 설치된 앱 화면만 볼 때 `launch -WarmLaunch`, ② 기존 APK 재설치만 필요하면 `install -SkipBuild`, ③ 코드/리소스가 바뀐 빠른 개발 확인이면 Debug `run -DebugDeployMode FastDeployment`, ④ FastDeployment가 부적합하거나 안정성 재확인이 필요할 때만 Debug Embedded `run`. 에뮬레이터가 이미 떠 있으면 계속 재사용하고, stale snapshot/ANR 반복/명시 요청이 아니면 불필요한 cold boot를 하지 않는다.
 - 빠른 에뮬레이터 루프가 느려졌을 때는 타임아웃만 늘리지 않는다. 먼저 `last-run.json`과 콘솔의 `deployMode`, `fallbackUsed`, `build/install/sync/launch`, `buildSeconds`, `installSeconds`, `syncSeconds`, `launchSeconds`, `androidTotalTimeMs`, `androidWaitTimeMs`를 보고 느린 단계를 분리한다. FastDeployment의 `syncSeconds`가 계속 크면 `.agent-loop-fastdeploy.sha256` marker가 유지되는지, asset manifest가 매번 바뀌는지 확인한 뒤, 잔류 `MSBuild.dll /nodemode` 또는 `VBCSCompiler.dll` 프로세스가 원인인지 확인한다.
 - 캡처에 `System UI isn't responding`가 보이거나 `androidWaitTimeMs`/`launchSeconds`가 반복적으로 15초 이상이면 앱 크래시/앱 ANR로 단정하지 말고 AVD 성능 설정부터 확인한다. `CalcPreview_Pixel6Pro` 기준 검증용 권장값은 `hw.gpu.enabled=yes`, `hw.gpu.mode=host`, `hw.ramSize=3072M` 이상, `vm.heapSize=512M` 이상, `hw.lcd.width=1080`, `hw.lcd.height=2340`, `hw.lcd.density=420` 수준이다. 예전 `1440x3120`/`560dpi`, RAM `1536M`, GPU off 조합은 System UI ANR과 16초 이상 런치를 만들 수 있다. 설정 변경 전 `config.ini`를 백업하고, 변경 후 에뮬레이터를 일반 창모드로 재부팅한 다음 `Deploy-AndCapture.ps1 -Action launch -Target emulator`와 `capture`로 팝업이 사라졌는지 확인한다.
@@ -279,10 +281,10 @@ dotnet publish src\ScientificCalculator.Mobile\ScientificCalculator.Mobile.cspro
 pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
 ```
 
-S22 Ultra 기준 원본을 의도적으로 갱신할 때만 baseline refresh 명령을 사용한다. 일반 검증용 S22 현재 코드 캡처는 baseline과 다른 파일명/폴더로 저장해야 한다:
+S22 Ultra 기준 원본을 의도적으로 갱신할 때만 별도 baseline refresh 절차를 사용한다. 일반 검증용 S22 현재 코드 캡처는 baseline과 다른 파일명/폴더로 저장하며, 매트릭스 스크립트는 baseline 폴더를 덮어쓰지 않는다:
 
 ```powershell
-pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1 -Slugs galaxy_s22_ultra_user -IncludeBaseline
+pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1 -Slugs galaxy_s22_ultra_user
 ```
 
 각 AVD는 지원 정책을 먼저 적용한다. 일반 폰은 portrait/landscape Basic/SCI+를 캡처한다. `zflip6_cover_square`는 앱을 실행하지 않고 `unsupported_by_policy`로 남긴다. Fold outer/inner는 landscape를 캡처하지 않고 portrait Basic/SCI+만 검증한다. 예상 시간은 지원 대상 수와 skip 정책에 따라 달라진다.
@@ -392,7 +394,7 @@ pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
 - 대상 evidence 경로, 출처(`android-device-matrix-analysis.md` / `android-device-matrix-runlog.json`), 캡처 코드/APK hash 또는 커밋, 최종 게이트 집계(`PASS/WARN/FAIL/UNSUPPORTED`, Overall).
 - FAIL 총평: 신규 회귀인지, 기존 백로그 클러스터인지, 실행 인프라 실패인지 구분한다. 알 수 없으면 "신규/기존 여부 미확정"이라고 쓴다.
 - FAIL 클러스터별 섹션: 예) `LCD 결과 텍스트 패딩`, `큰화면 columnGap/rowGap`, `legacy_mdpi`, `zfold_outer LCD 내부 세로위치`. 클러스터명은 실제 분석 결과에 맞게 바꾼다.
-- 각 클러스터에는 `# / PNG / 현상` 표를 두고, PNG 파일명 링크와 핵심 수치(`pad=0dp`, `columnGapOverKeyWidth 11.1%`, `lcdResultTop 8.8%` 등)를 적는다.
+- 각 클러스터에는 `# / PNG / 현상` 표를 두고, PNG 파일명 링크와 사람이 이해할 수 있는 현상을 먼저 적는다. 예: "LCD 가로바와 결과 숫자가 S22 기준보다 아래쪽으로 치우침", "결과 숫자가 글자 영역 안에서 위/아래 여백 없이 꽉 참", "버튼 좌우 간격이 S22 기준보다 넓음". 대표 증상에는 `resultTextPad`, `columnGapOverKeyWidth`, `lcdResultTop`, `bounds`, `metric`, `drift` 같은 내부 용어를 쓰지 않는다. 수치가 필요하면 "결과 글자 영역 안쪽 여백 0dp", "버튼 좌우 간격 11.1% 차이"처럼 쉬운 용어로 쓰고, 내부 metric 이름은 상세 표나 괄호 안에만 병기한다.
 - 마지막에 클러스터 요약 표와 절대 evidence 경로를 둔다.
 - `unsupported_by_policy`는 FAIL로 세지 않고 별도 참고로만 쓴다.
 - FAIL이 0건이어도 파일을 만들고, 제목/집계/`FAIL 캡처 없음`/evidence 경로를 남긴다.
@@ -436,17 +438,17 @@ baseline 비율은 baseline PNG/XML이 갱신될 때만 [scripts/agent-loop/Calc
 
 단일 capture를 빠르게 검토하려면 [scripts/agent-loop/Compare-LayoutRatio.ps1](../../scripts/agent-loop/Compare-LayoutRatio.ps1)을 쓴다 (수동 호출용).
 
-### 9.8.2 계산기 영역 시각 비교 (upscale-pairs 필수)
+### 9.8.2 계산기 영역 시각 비교 (scale 필수)
 
 전체 사이즈 검증 마지막 단계에서는 매트릭스 분석의 숫자 게이트와 별도로 **계산기 영역만 잘라낸 두 PNG를 같은 크기로 직접 비교**한다. 숫자 게이트가 잡지 못하는 시각적 어긋남(LCD 창 크기, 키 비율, 색·텍스처 등)을 사람이 잡는 단계다.
 
-`Analyze-AndroidDeviceMatrix.ps1`에 `-BaselineRatiosPath`를 주면 분석 끝에 [scripts/agent-loop/Extract-CalcUpscalePair.ps1](../../scripts/agent-loop/Extract-CalcUpscalePair.ps1)을 자동 호출해 `upscale-pairs/` 폴더에 다음을 생성한다:
+`Analyze-AndroidDeviceMatrix.ps1`에 `-BaselineRatiosPath`를 주면 분석 끝에 [scripts/agent-loop/Extract-CalcUpscalePair.ps1](../../scripts/agent-loop/Extract-CalcUpscalePair.ps1)을 자동 호출해 다음을 생성한다:
 
-- `baseline-<mode>-<orientation>-calconly.png` — S22 baseline에서 계산기 영역만 crop (mode/orientation별 1장)
-- `<slug>-<mode>-<orientation>-current-calconly.png` — 각 슬러그 current에서 계산기 영역만 crop (원본 크기)
-- `<slug>-<mode>-<orientation>-current-upscaled.png` — 위를 baseline 크기로 `scaleX`/`scaleY` 다르게 강제 늘림 (baseline-calconly와 동일 픽셀 사이즈)
+- `docs/quality/ui-baseline/galaxy-s22-ultra-user-2026-05-25/calconly/baseline-<mode>-<orientation>-calconly.png` — baseline 원본 전체화면에서 계산기 영역만 crop한 고정 기준 파생물
+- `docs/quality/ui-evidence/<date>/device-<slug>-<mode>-<orientation>-<HHmmss>-scale.png` — 이번 Android 캡처 PNG에서 계산기 영역을 잘라 baseline calconly와 같은 크기로 바로 scale한 비교 이미지
+- `docs/quality/ui-evidence/<date>/baseline-scale-manifest.json` — 원본 PNG, baseline calconly 기준 경로, scaleX/scaleY, 생성 파일명을 기록한 manifest
 
-같은 디자인의 비례 스케일이면 `baseline-calconly`와 `<slug>-current-upscaled`가 시각적으로 거의 같아야 한다. 어긋난 부분(예: LCD 창 크기, 버튼 색·radius·gap)을 눈으로 확인한 결과는 `android-device-matrix-report.md`의 "정성 룰 위반 PNG 점검" 절에 슬러그별로 기록한다.
+새 evidence에서는 `upscale-pairs/`, `*-current-calconly.png`, `*-current-upscaled.png`를 만들지 않는다. 기준 이미지는 baseline 폴더의 `calconly/`에 고정하고, evidence 날짜 폴더에는 원본 Android 캡처 PNG와 `*-scale.png`만 둔다. 최신 파일명에는 `current`, 의미 없는 `baseline`, `canvas`를 넣지 않는다. Canvas/Skia 전환은 폐기됐으므로 새 `SKCanvasView` 캡처/scale 산출물을 만들지 않는다. 분석기가 참조하는 파일과 사람이 보는 파일은 같은 실제 파일 하나여야 하며 별도 alias를 만들지 않는다. 같은 디자인의 비례 스케일이면 baseline 폴더의 `baseline-*-calconly.png`와 evidence 폴더의 `*-scale.png`가 시각적으로 거의 같아야 한다. 어긋난 부분(예: LCD 창 크기, 버튼 색·radius·gap)을 눈으로 확인한 결과는 `android-device-matrix-report.md` 또는 `fail-list-YYYY-MM-DD.md`에 슬러그별로 기록한다.
 
 LocaleManager 자동 통일(9.8.0)로 라벨이 한국어로 통일되므로, baseline과 비교 시 텍스트가 같은 언어로 그려져 시각 비교 효율이 좋다.
 
@@ -501,6 +503,8 @@ Galaxy S22 Ultra 사용자 기기 프로필(`galaxy_s22_ultra_user`, SM-S908N, 1
 
 **S22 Ultra 기준 화면은 절대 건드리지 않는다.** Android 전체 사이즈 대응 작업 중 S22 Ultra의 shell, LCD, 버튼, 간격, 폰트, 테두리, system inset 기준값이 달라지면 회귀다. S22 Ultra에서는 `scaleX=1`, `scaleY=1`로 보존되어야 한다.
 
+**S22 current no-op 보호 룰:** baseline 폴더만 읽기 전용으로 두는 것이 아니라, 현재 코드로 캡처한 `galaxy_s22_ultra_user` 4슬롯도 보호 게이트다. 다른 기종의 LCD 내부 y 위치, gap, 폰트, radius를 맞추기 위해 S22 current의 VisualState 또는 기준 dp 값을 바꾸지 않는다. 특히 `DisplayGlass.Padding`, `LcdResultLabel.TranslationY`, `LcdContent` row 정의처럼 S22 4슬롯을 `FAIL 0 / WARN 4` 상태로 복구한 LCD y 경로는 보호값이다. 이 보호값을 제거/변경하거나 S22 subset 결과가 기존 보호 상태보다 나빠지면 해당 변경은 실패한 실험으로 취급하고 되돌린다. 타기종 보정은 S22 외 조건/분기로 분리해 적용하고, 구현 순서는 항상 `S22 subset 유지 확인 → 대표 실패 기종 subset 확인 → 전체 matrix`다.
+
 다른 Android 버킷은 S22 Ultra 기준 화면을 하나의 PNG처럼 보고, 화면 가로/세로에 각각 맞춰 독립 변형한다. 단, "PNG처럼"은 **영역/배치의 비율 변형**을 뜻한다. 선 굵기와 글자 glyph까지 가로로 찌그러뜨리라는 뜻이 아니다:
 
 - `scaleX = currentSupportedContentWidth / s22UltraBaselineContentWidth`
@@ -510,6 +514,10 @@ Galaxy S22 Ultra 사용자 기기 프로필(`galaxy_s22_ultra_user`, SM-S908N, 1
 - **강한 A/C gap 룰은 자동 게이트다.** LCD 기준은 안쪽 유리 영역이나 `Lcd_Result` 텍스트 bounds가 아니라 LCD 외곽 패널/테두리다. 버튼 기준은 shadow가 아니라 실제 버튼 본체 bounds다. `Top A gap`과 `Bottom A gap`은 프레임 여백 대칭으로 맞춘다. 모든 지원 방향/모드에서 `LCD 외곽 하단 → 첫 버튼 행 본체 상단` gap은 버튼 row 사이와 같은 `C gap`으로 본다. 따라서 `LCD-to-first-row C gap`과 `Row C gap`은 S22 baseline의 해당 row gap에 `scaleY`를 곱한 값이어야 하고, 같은 행의 column gap은 S22 baseline의 해당 column gap에 `scaleX`를 곱한 값이어야 한다. 이 값들은 `Analyze-AndroidDeviceMatrix.ps1` 리포트에 기록하고 허용 오차를 넘으면 `WARN`/`FAIL`로 올린다. 눈대중이나 PNG만 보고 이 게이트를 `PASS`로 낮추지 않는다.
 - **박스는 X/Y로 늘리고, 선은 `min(scaleX, scaleY)`로 등방 스케일한다.** Z Fold/Tablet처럼 화면이 좌우로 넓어져도 LCD/버튼 영역은 X/Y 비율대로 넓어지지만, 계산기 라운드 외곽 테두리 굵기, LCD 테두리 굵기, 버튼 테두리 굵기, divider/BoxView 선 굵기는 S22 기준값에 `scaleUniform = min(scaleX, scaleY)`를 곱한 등방성 두께를 따른다. 선 굵기에 `scaleX`와 `scaleY`를 따로 적용해 가로선/세로선이 서로 달라지면 안 된다. shadow/radius 시각 굵기와 텍스트 glyph의 수평 너비는 `scaleX`나 `scaleY`로 따로 늘어나면 안 된다. 어떤 경우에도 같은 모델 안에서 계산기 라운드 외곽 테두리, LCD 창 테두리, 버튼 테두리는 각각 가로선 굵기와 세로선 굵기가 같아야 하며, 계산기 외곽/LCD 창/버튼의 라운드 형상도 X/Y 한쪽으로 찌그러지면 안 된다.
 - 폰트 크기는 해당 텍스트가 들어가는 LCD/버튼/toolbar 컨트롤의 스케일된 크기에 비례해 증감해야 한다. LCD 결과/수식 폰트는 LCD 결과/수식 영역 높이 비율을 따르고, 버튼/toolbar/scientific key 폰트는 해당 버튼 행 높이 비율을 따른다. 일반적인 경우 이는 `baselineFontSize * scaleY`와 같지만, 행 높이를 별도로 산출한 화면에서는 실제 행 높이 비율을 기준으로 한다. **결과 창의 `Lcd_Result` 폰트는 상하폭/결과 영역 높이가 좁아질 때만 줄이고, 좌우 폭이 좁다는 이유만으로 줄이지 않는다.** 좌우 폭 차이는 컨테이너 폭, 좌우 padding, 표시 문자열 처리로 흡수한다. 글자 자체의 가로 폭은 폰트 원형을 유지하고, 컨테이너 폭 증가로 여유를 흡수한다.
+- **결과 폰트 크기와 결과 숫자 수직 위치를 혼동하지 않는다.** `lcdInkHeightRatio`는 사용자에게 보이는 화면 기준이 아니라 내부 **결과 숫자 크기 보조값**이다. 대표 증상이나 결론에 "점유율", "글자 영역 안에서 차지함" 같은 표현을 쓰지 않는다. 결과 숫자가 크다/작다라고 말하려면 자동 검수 또는 에이전트가 baseline PNG와 current PNG의 같은 문자열/같은 숫자 모양에서 실제 픽셀 글자 높이를 비교한 결과를 내야 한다. 그 측정값이 없으면 크기 단정은 하지 말고 LCD 가로바/결과 숫자 위치 문제로만 설명한다.
+- **`LcdDivider`는 사용자 리포트에서 LCD 가로바라고 부른다.** 검출은 결과 숫자 바로 위의 내부 가로바를 잡는다. LCD 안에는 미니히스토리/컨테이너 경계처럼 전체 폭에 가까운 얇은 선이 여러 개 있을 수 있다. 자동 분석이나 수동 판정에서 "가장 긴 얇은 선"을 LCD 가로바로 잡으면 안 된다. 후보가 여러 개면 결과 숫자 영역보다 위에 있으면서 결과 숫자 영역 좌우 폭과 가장 잘 맞고, 결과 숫자 영역에 가장 가까운 얇은 선을 LCD 가로바로 본다. 원본 PNG에서 보이는 실제 LCD 가로바와 XML 분석값이 다르면 XML 후보 선택 오류로 보고 재측정한다.
+- **LCD 내부 위치성 게이트는 1px가 최소 단위다.** LCD 가로바, 결과 숫자 상단/하단/중심, 미니 히스토리 줄, LCD 내부 행 경계처럼 S22 기준과 수직 위치를 비교하는 기준은 current 좌표를 S22 baseline 크기 또는 current native scale 기준으로 환산한 뒤 1px 단위로 판정한다. 수정 후보를 정할 때는 목표 방향으로 1px 이동했을 때의 오차와 반대 방향으로 1px 이동했을 때의 오차를 함께 계산한다. 반대 방향 1px 이동이 오차를 더 키우고 현재/이전 위치가 가장 작은 오차라면 더 이동하지 않는다. 반대로 목표 방향 1px 이동이 baseline 오차를 줄일 수 있으면 `PASS`가 아니라 `WARN`/`FAIL` 후보로 본다. 위치성 게이트의 `PASS`는 "넓은 허용오차 안"이 아니라 "1px 격자에서 더 가까운 정수 위치 후보가 없음"을 뜻해야 한다.
+- **결과 글자 영역 안쪽 여백과 실제 LCD 유리창 여백을 혼동하지 않는다.** analyzer의 `lcdMinInkPaddingDp`/`resultBoundsInkPaddingDp`는 사용자 리포트에서 "결과 글자 영역 안쪽 여백"이라고 부른다. 뜻은 결과 숫자를 담는 글자 영역 안에서 숫자 획이 영역 위/아래 경계까지 얼마나 떨어져 있는지다. 이 값이 `0dp`여도 원본 PNG에서 LCD 유리창 하단 여백이 보이면 "LCD 하단 패딩 0" 또는 "LCD 하단에 붙음"이라고 보고하지 않는다. 그런 경우는 결과 글자 영역이 타이트하거나 LCD 가로바/결과 숫자가 S22 기준보다 위쪽/아래쪽으로 치우친 문제로 분류하고, 상세 근거에는 결과 숫자 영역 시작 위치, LCD 가로바 중심 위치, 결과 숫자 상단/하단/중심 1px 위치성 값을 사용한다.
 - 텍스트가 들어가는 버튼/LCD/toolbar 컨테이너의 width와 좌우 padding은 `scaleX`를 따른다. 가로 방향 차이는 컨테이너 폭으로 흡수한다.
 - 텍스트 자체를 가로로 늘리는 `ScaleX > 1`은 금지다. 부모 render transform 때문에 글자가 가로로 늘어나는 구조도 금지다. 임시로 부모 transform을 피할 수 없을 때만 텍스트에 역보정 `ScaleX = 1 / parentScaleX`를 적용할 수 있고, 최종 목표는 부모 render scale 제거다.
 - `Border.StrokeThickness`, `Button.BorderWidth`, 계산기 라운드 외곽 border 두께, LCD outer/inner border 두께, 버튼 border 두께, separator `BoxView.HeightRequest`/`WidthRequest` 등 시각 선 굵기는 S22 기준값에 `scaleUniform = min(scaleX, scaleY)`를 곱한다. `scaleX`와 `scaleY`를 따로 곱하지 않으며, 계산기 라운드 외곽 테두리, LCD 창 테두리, 버튼 테두리는 같은 모델 안에서 각각 가로/세로 stroke가 동일한 등방성 두께여야 한다. 계산기 외곽, LCD 창, 버튼의 corner radius/round shape도 S22 기준값에 `scaleUniform`을 곱한 단일 값을 써야 하며, X/Y가 다른 타원형 라운드는 실패다.
@@ -556,7 +564,7 @@ LLM/사람 시각 검토는 숫자 판정을 낮출 수 없다. 즉 `android-dev
 
 | 게이트 | WARN | FAIL |
 |---|---|---|
-| LCD result text clipping | 텍스트 ink padding `< 4dp` 또는 result 영역 높이의 `> 80%` 사용 | 텍스트 ink padding `< 2dp` 또는 result 영역 높이의 `> 90%` 사용 |
+| LCD result text clipping | 결과 글자 상하 여백 `< 4dp` 또는 result 영역 높이의 `> 80%` 사용 | 결과 글자 상하 여백 `< 2dp` 또는 result 영역 높이의 `> 90%` 사용 |
 | landscape 버튼 높이 균일성 | 같은 캡처 안에서 `=` 제외 버튼 height 편차 2~4dp | 같은 캡처 안에서 `=` 제외 버튼 height 편차 `> 4dp` |
 | 버튼 겹침 | - | key overlap (실제 겹침) |
 | SCI+ 표시 | - | SCI+ 캡처에서 과학 키가 충분히 보이지 않음 |
@@ -572,6 +580,7 @@ LLM/사람 시각 검토는 숫자 판정을 낮출 수 없다. 즉 `android-dev
 | A/C gap consistency | `Top A`/`Bottom A`가 프레임 여백 대칭에서 벗어나거나, `LCD 외곽 → 첫 버튼 행` C gap과 row/column gap이 S22 기준 `scaleY`/`scaleX`에서 벗어남 | LCD 안쪽 유리가 아니라 외곽 패널 기준, 버튼 shadow가 아니라 본체 bounds 기준 |
 | unsupported policy | report 표기가 누락됨 | Flip cover 실행, Fold landscape 실행, Fold/Tablet split 부활 |
 | font scaling | 일부 텍스트 clamp가 발생했지만 잘림 없음 | S22 Ultra 폰트 drift, 작은 화면 읽기 불가, 버튼/LCD 텍스트 clipping |
+| LCD internal y-position | 1px 격자에서 더 가까운 baseline-scaled 후보가 있는데도 current 위치가 유지됨 | `LcdDivider`, `Lcd_Result` ink top/bottom/center, mini history row가 baseline 대비 1px 이상 개선 가능한 방향으로 벗어났는데 `PASS` 처리됨 |
 | border/glyph distortion | Fold/Tablet에서 선 굵기나 glyph 폭이 약간 달라 보임 | 계산기 라운드 외곽/LCD/버튼 테두리와 divider 선이 `scaleUniform = min(scaleX, scaleY)`가 아니라 `scaleX`/`scaleY`로 따로 늘어남. 같은 모델 안에서 계산기 라운드 외곽, LCD, 버튼 테두리 가로/세로 굵기가 다르거나 계산기 외곽/LCD/버튼 radius가 타원형으로 찌그러짐. shadow/radius 시각 굵기나 글자 glyph가 `scaleX` 또는 `scaleY`로 명백히 늘어남 |
 | S22 current comparison coverage | S22 현재 코드 캡처가 리포트에 누락됨 | 전체 사이즈 검증에서 S22 current comparison capture를 생략함 |
 

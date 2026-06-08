@@ -3,6 +3,8 @@ obj/
 *.user
 *.suo
 .vs/
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
 
 # Build and device artifacts
 *.apk
@@ -19,8 +21,9 @@ obj/
 tombstone_*.txt
 
 # UI baseline (잠긴 디자인 기준): PNG 까지 git에 고정.
-# 다른 디바이스 시점 캡처(docs/quality/ui-evidence/...)는 위 *.png 규칙 그대로 추적 제외.
+# 다른 디바이스 시점 캡처/분석 산출물(docs/quality/ui-evidence/...)은 로컬 검증 자료로 기본 추적 제외.
 !docs/quality/ui-baseline/**/*.png
+docs/quality/ui-evidence/**
 
 # Agent UI terminology reference images: 문서에서 직접 참조하는 고정 설명 PNG.
 !docs/agents/ui-layout-terminology-*.png

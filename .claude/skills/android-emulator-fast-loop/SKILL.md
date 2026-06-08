@@ -35,6 +35,7 @@ The emulator `android-x64` Debug APK cannot be installed on a Galaxy ARM64 phone
 
 For Android UI verification, capture, and analysis requests, use the unattended matrix pipeline by default, even when the user asks for a single phone class. Follow `docs/agents/emulator-loop.md` section 9.
 
+- After XAML/dp/layout-calculation changes, run Tier 0 first when practical: `scripts/agent-loop/Verify-LayoutSpec.ps1`. This is emulator-free and catches scale/gap/font/stroke/radius drift against `LayoutSpecSnapshot.json`, including S22 current protection. If a geometry candidate needs a faster prefilter, run `scripts/agent-loop/Measure-LayoutOracle.ps1 -Slug <slug> -Mode <basic|sci> -Orientation <portrait|landscape>`. Layout Oracle v1 trusted coverage is limited to `representativeColumnGapDp` and `representativeRowGapDp`; `lcdToFirstRowGapDp`, A gap, divider/result/ink y-position, and all Android text rasterization remain advisory or emulator-required. It is not PNG evidence and does not replace Tier 1/2 Android screenshot capture.
 - "전체 폰", "모든 포맷", "9개 폰 다" -> run all supported devices and include an S22 Ultra current-code comparison capture, but do not overwrite protected S22 baseline evidence.
 - "갤럭시 S22 Ultra", "SM-S908N", "사용자 울트라 기준" -> capture current code separately and compare against existing baseline evidence; do not overwrite the baseline.
 - "S22 기준 원본 갱신", "S22 baseline refresh" -> only then refresh protected baseline evidence.
@@ -65,6 +66,8 @@ Use the visible single-AVD loop only when the user explicitly wants to interact 
 ```powershell
 .\scripts\agent-loop\Deploy-AndCapture.ps1 -Action run -Target emulator -DebugDeployMode FastDeployment
 ```
+
+For single visible-emulator loops with `-Target emulator` and no `-DeviceSerial`, `Deploy-AndCapture.ps1` starts the default visible AVD `CalcPreview_Pixel6Pro` when no emulator is connected. If exactly one emulator is already connected it is reused and `last-run.json` records `emulatorReused=true` plus `emulatorBootSeconds=0`. If multiple normal visible emulators remain, pass `-DeviceSerial`.
 
 The visible fast mode is only for Debug emulator `run`. It records `buildSeconds`, `installSeconds`, `installSkipped`, `syncSeconds`, `fastDeployCacheHit`, `launchSeconds`, `androidTotalTimeMs`, `androidWaitTimeMs`, `fallbackUsed`, and `fallbackReason`.
 

@@ -17,9 +17,8 @@ param(
 
 # Orchestrate matrix capture across all selected AVDs defined in the manifest.
 # Use -Slugs for subset runs such as Galaxy S22 -> pixel_7a_compact.
-# The S22 Ultra user profile is a protected baseline and is excluded by default.
-# To intentionally refresh that baseline evidence, pass both:
-#   -Slugs galaxy_s22_ultra_user -IncludeBaseline
+# The protected S22 Ultra baseline folder is never overwritten by this matrix.
+# The galaxy_s22_ultra_user AVD is still captured as current-code comparison evidence.
 # For each AVD:
 #   - kill any running emulator
 #   - cold-boot target AVD (no-snapshot-load)
@@ -335,6 +334,26 @@ function Wait-SystemStable {
     return $false
 }
 
+function Wait-PostBootSmartSettle {
+    param(
+        [Parameter(Mandatory)] [string]$adb,
+        [Parameter(Mandatory)] [string]$serial,
+        [int]$MaxSeconds = 22
+    )
+
+    $start = Get-Date
+    Write-Host "    boot complete; smart-settling system UI (max ${MaxSeconds}s)..."
+    $ready = Wait-SystemStable -adb $adb -serial $serial -Phase 'post-boot/smart-settle' -CleanSamples 1 -TimeoutSec $MaxSeconds
+    $elapsed = [math]::Round(((Get-Date) - $start).TotalSeconds, 1)
+    if ($ready) {
+        Write-Host ("    smart settle passed after {0:n1}s" -f $elapsed)
+        return $true
+    }
+
+    Write-Host ("    smart settle reached cap after {0:n1}s; continuing to existing pre-install stability gate" -f $elapsed)
+    return $false
+}
+
 function Handle-SystemUiAnr([string]$adb, [string]$serial) {
     # A2 from plan: when System UI ANR is detected, WAIT first (give SystemUI thread time to recover)
     # before tapping 'Wait'. The 'Wait' tap only buys a 5s grace and triggers the dialog to re-appear,
@@ -457,6 +476,7 @@ function Tap-SciToggle([string]$adb, [string]$serial) {
             return $true
         }
     }
+
     return $false
 }
 
@@ -526,7 +546,7 @@ function Get-ClickableCentersByResourceSuffix([xml]$xml, [hashtable]$suffixMap) 
     return $centers
 }
 
-function Set-SeedDisplayValue([string]$adb, [string]$serial, [string]$orientation, [string]$seedValue) {
+function Set-SeedDisplayValue([string]$adb, [string]$serial, [string]$orientation, [string]$seedValue, [int]$density = 0) {
     if ([string]::IsNullOrWhiteSpace($seedValue)) { return $true }
     $targetDigits = ($seedValue -replace '[^\d]', '')
     if ([string]::IsNullOrWhiteSpace($targetDigits)) { return $true }
@@ -562,7 +582,7 @@ function Set-SeedDisplayValue([string]$adb, [string]$serial, [string]$orientatio
         return $false
     }
 
-    Write-Host "      seed display: AC -> $(Format-SeedDisplayValue $targetDigits)"
+    Write-Host "      seed display (uidump): AC -> $(Format-SeedDisplayValue $targetDigits)"
     try { & $adb -s $serial shell input tap $clearCenter.x $clearCenter.y *>$null } catch {}
     Start-Sleep -Milliseconds 350
 
@@ -745,7 +765,6 @@ if ([string]::IsNullOrWhiteSpace($SeedDisplayValue)) {
 }
 
 $manifest = Get-Content $ManifestPath -Raw | ConvertFrom-Json
-$BaselineSlug = 'galaxy_s22_ultra_user'
 if ($Slugs -and $Slugs.Count -gt 0) {
     # Accept either "-Slugs a,b,c" (single comma-joined string from bash) or a real array.
     $slugSet = @($Slugs | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
@@ -753,23 +772,8 @@ if ($Slugs -and $Slugs.Count -gt 0) {
     Write-Host "Slug filter: $($slugSet -join ', ')  -> $($manifest.Count) entries"
 }
 
-if (-not $IncludeBaseline) {
-    $requestedBaseline = $false
-    if ($Slugs -and $Slugs.Count -gt 0) {
-        $requestedBaseline = @($Slugs | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ -eq $BaselineSlug }).Count -gt 0
-    }
-    $beforeBaselineFilter = @($manifest).Count
-    $manifest = @($manifest | Where-Object { $_.slug -ne $BaselineSlug })
-    if ($beforeBaselineFilter -ne @($manifest).Count) {
-        if ($requestedBaseline) {
-            Write-Warning "$BaselineSlug is a protected S22 Ultra baseline. It was not captured. Re-run with -IncludeBaseline only when intentionally refreshing the baseline."
-        } else {
-            Write-Host "$BaselineSlug excluded by default (protected S22 Ultra baseline)."
-        }
-    }
-}
-else {
-    Write-Warning "$BaselineSlug baseline capture is explicitly enabled by -IncludeBaseline."
+if ($IncludeBaseline) {
+    Write-Warning "-IncludeBaseline is a legacy no-op for this script. Matrix captures S22 current-code evidence only and never overwrites the protected baseline folder."
 }
 
 function Get-DeviceSupportPolicy([string]$Slug) {
@@ -862,7 +866,11 @@ foreach ($entry in $manifest) {
         } elseif (@($supportPolicy.unsupportedCaptures).Count -gt 0) {
             Write-Host "    DryRun: would boot and capture supported slots only; unsupported=$($supportPolicy.unsupportedCaptures -join ',')."
         } else {
-            Write-Host '    DryRun: would boot, capture portrait+landscape, kill.'
+            if ($FastMatrix -and @($manifest).Count -eq 1) {
+                Write-Host '    DryRun: would boot/reuse, capture portrait+landscape, keep alive after success.'
+            } else {
+                Write-Host '    DryRun: would boot, capture portrait+landscape, kill.'
+            }
         }
         $row.status = 'dryrun'
         $results.Add([pscustomobject]$row)
@@ -929,10 +937,15 @@ foreach ($entry in $manifest) {
             $deadline = (Get-Date).AddMinutes(5)
             $offlineSeen = 0
             $adbTimeoutSeen = 0
+            $bootProcessSeen = $false
+            $bootProcessExited = $false
             while ((Get-Date) -lt $deadline) {
                 Start-Sleep -Seconds 4
                 $deviceState = Get-AdbDeviceRows $Adb 8
                 $rawProcesses = @(Get-MatrixOwnedEmulatorProcesses)
+                if ($rawProcesses.Count -gt 0) {
+                    $bootProcessSeen = $true
+                }
                 $heartbeat = [ordered]@{
                     timestamp = (Get-Date).ToString('o')
                     elapsedSec = [math]::Round(((Get-Date) - $bootStart).TotalSeconds, 1)
@@ -940,6 +953,18 @@ foreach ($entry in $manifest) {
                     adbRows = @($deviceState.rows)
                     matrixProcessCount = $rawProcesses.Count
                     matrixProcesses = @($rawProcesses | Select-Object pid,name)
+                }
+
+                if ($bootProcessSeen -and $rawProcesses.Count -eq 0 -and -not $serial) {
+                    $bootProcessExited = $true
+                    $heartbeat.reason = 'emulator_process_exited_during_boot'
+                    $row.bootRecoveryActions = @($row.bootRecoveryActions + [pscustomobject]@{
+                        action = 'emulator_process_exited_during_boot'
+                        elapsedSec = $heartbeat.elapsedSec
+                        timestamp = (Get-Date).ToString('o')
+                    })
+                    $row.bootHeartbeats = @($row.bootHeartbeats + [pscustomobject]$heartbeat)
+                    break
                 }
 
                 if ($deviceState.timedOut) {
@@ -996,6 +1021,9 @@ foreach ($entry in $manifest) {
                     processes = @($failureProcesses)
                     timestamp = (Get-Date).ToString('o')
                 })
+                if ($bootProcessExited) {
+                    throw "emulator $avd exited during boot before target ADB became stable."
+                }
                 throw "emulator $avd did not connect within 5 minutes."
             }
             Add-TimingInstant $row.timings 'adbOnline'
@@ -1004,8 +1032,12 @@ foreach ($entry in $manifest) {
             $sysBootStart = Start-TimingStage $row.timings 'sysBootCompleted'
             if (-not (Wait-Boot $Adb $serial 300)) { throw 'sys.boot_completed did not reach 1 within 5 minutes.' }
             Stop-TimingStage $row.timings 'sysBootCompleted' $sysBootStart
-            Write-Host '    boot complete; settling system UI 22s...'
-            Start-Sleep -Seconds 22
+            $settleStart = Start-TimingStage $row.timings 'smartPostBootSettle'
+            $settleReady = Wait-PostBootSmartSettle -adb $Adb -serial $serial -MaxSeconds 22
+            Stop-TimingStage $row.timings 'smartPostBootSettle' $settleStart
+            if (-not $settleReady) {
+                $row.notes = @($row.notes + 'smart_post_boot_settle_reached_cap')
+            }
             $row.bootSeconds = [math]::Round(((Get-Date) - $bootStart).TotalSeconds, 1)
             Stop-TimingStage $row.timings 'boot' $bootStart
         }
@@ -1200,7 +1232,7 @@ foreach ($entry in $manifest) {
                 Wait-SystemStable -adb $Adb -serial $serial -Phase "pre-capture/$label" -RequireAppFocus -CleanSamples 3 -TimeoutSec 120 | Out-Null
                 Stop-TimingStage $row.timings "${captureTimingName}_stable" $captureStableStart
                 $seedStart = Start-TimingStage $row.timings "${captureTimingName}_seed"
-                if (-not (Set-SeedDisplayValue $Adb $serial $orientation $SeedDisplayValue)) {
+                if (-not (Set-SeedDisplayValue $Adb $serial $orientation $SeedDisplayValue $densityMatch)) {
                     $row.notes = @($row.notes + "seed_display_failed: expected $(Format-SeedDisplayValue $SeedDisplayValue) before $label/$orientation")
                 }
                 Stop-TimingStage $row.timings "${captureTimingName}_seed" $seedStart
@@ -1220,7 +1252,7 @@ foreach ($entry in $manifest) {
                         Wait-SystemStable -adb $Adb -serial $serial -Phase "pre-recapture/$label" -RequireAppFocus -CleanSamples 3 -TimeoutSec 120 | Out-Null
                         Stop-TimingStage $row.timings "${captureTimingName}_recaptureStable" $recaptureStableStart
                         $recaptureSeedStart = Start-TimingStage $row.timings "${captureTimingName}_recaptureSeed"
-                        if (-not (Set-SeedDisplayValue $Adb $serial $orientation $SeedDisplayValue)) {
+                        if (-not (Set-SeedDisplayValue $Adb $serial $orientation $SeedDisplayValue $densityMatch)) {
                             $row.notes = @($row.notes + "seed_display_failed: expected $(Format-SeedDisplayValue $SeedDisplayValue) before recapture $label/$orientation")
                         }
                         Stop-TimingStage $row.timings "${captureTimingName}_recaptureSeed" $recaptureSeedStart
@@ -1248,11 +1280,34 @@ foreach ($entry in $manifest) {
         # Helper: locate the just-written capture by label and orientation suffix.
         $findCapture = {
             param($prefix, $orientation)
-            $hit = (Get-ChildItem $evidenceDir -Filter ("$prefix-*-$orientation.png") -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1)
+            $hit = (Get-ChildItem $evidenceDir -Filter ("$prefix-*-$orientation.png") -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch '-scale\.png$' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1)
             if (-not $hit) {
                 $hit = (Get-ChildItem $evidenceDir -Filter ("$prefix-*-current.png") -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1)
             }
+            if (-not $hit) {
+                $hit = (Get-ChildItem $evidenceDir -Filter ("$prefix-$orientation-*.png") -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch '-scale\.png$' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1)
+            }
             return $hit
+        }
+
+        $normalizeCaptureName = {
+            param($file, $slugPart, $orientation)
+            if (-not $file) { return $null }
+            $timestamp = $null
+            if ($file.Name -match 'device-[^-]+(?:-[^-]+)*-(?:basic|sci)-(\d{6})-(?:current|portrait|landscape)\.png$') {
+                $timestamp = $matches[1]
+            } elseif ($file.Name -match 'device-[^-]+(?:-[^-]+)*-(?:basic|sci)-(?:portrait|landscape)-(\d{6})\.png$') {
+                $timestamp = $matches[1]
+            } else {
+                $timestamp = Get-Date -Format 'HHmmss'
+            }
+
+            $target = Join-Path $evidenceDir ("device-{0}-{1}-{2}.png" -f $slugPart, $orientation, $timestamp)
+            if ($file.FullName -ne $target) {
+                Move-Item -LiteralPath $file.FullName -Destination $target -Force
+            }
+
+            return Get-Item -LiteralPath $target
         }
 
         $invokeMeta = {
@@ -1280,6 +1335,7 @@ foreach ($entry in $manifest) {
             Start-Sleep -Seconds 3
             & $invokeCapture $DeployScript $labelBasic 'portrait'
             $hit = & $findCapture $labelBasic 'portrait'
+            $hit = & $normalizeCaptureName $hit "$slugKebab-basic" 'portrait'
             if ($hit) { $row.portraitBasic = $hit.FullName }
             try { $row.portraitBasicMeta = & $invokeMeta 'portraitBasic' "$slugKebab-basic" 'portrait' } catch { Write-Host "    portrait-basic meta extract warning: $_" }
 
@@ -1289,6 +1345,7 @@ foreach ($entry in $manifest) {
             Write-Host '    capturing portrait (SCI+)...'
             & $invokeCapture $DeployScript $labelSci 'portrait'
             $hit = & $findCapture $labelSci 'portrait'
+            $hit = & $normalizeCaptureName $hit "$slugKebab-sci" 'portrait'
             if ($hit) { $row.portraitSci = $hit.FullName }
             try { $row.portraitSciMeta = & $invokeMeta 'portraitSci' "$slugKebab-sci" 'portrait' } catch { Write-Host "    portrait-sci meta extract warning: $_" }
 
@@ -1298,6 +1355,7 @@ foreach ($entry in $manifest) {
                 Start-Sleep -Seconds 4
                 & $invokeCapture $DeployScript $labelSci 'landscape'
                 $hit = & $findCapture $labelSci 'landscape'
+                $hit = & $normalizeCaptureName $hit "$slugKebab-sci" 'landscape'
                 if ($hit) { $row.landscapeSci = $hit.FullName }
                 try { $row.landscapeSciMeta = & $invokeMeta 'landscapeSci' "$slugKebab-sci" 'landscape' } catch { Write-Host "    landscape-sci meta extract warning: $_" }
 
@@ -1307,6 +1365,7 @@ foreach ($entry in $manifest) {
                 Write-Host '    capturing landscape (Basic)...'
                 & $invokeCapture $DeployScript $labelBasic 'landscape'
                 $hit = & $findCapture $labelBasic 'landscape'
+                $hit = & $normalizeCaptureName $hit "$slugKebab-basic" 'landscape'
                 if ($hit) { $row.landscapeBasic = $hit.FullName }
                 try { $row.landscapeBasicMeta = & $invokeMeta 'landscapeBasic' "$slugKebab-basic" 'landscape' } catch { Write-Host "    landscape-basic meta extract warning: $_" }
             } else {
@@ -1321,6 +1380,7 @@ foreach ($entry in $manifest) {
             Write-Host '    capturing landscape (Basic)...'
             & $invokeCapture $DeployScript $labelBasic 'landscape'
             $hit = & $findCapture $labelBasic 'landscape'
+            $hit = & $normalizeCaptureName $hit "$slugKebab-basic" 'landscape'
             if ($hit) { $row.landscapeBasic = $hit.FullName }
             try { $row.landscapeBasicMeta = & $invokeMeta 'landscapeBasic' "$slugKebab-basic" 'landscape' } catch { Write-Host "    landscape-basic meta extract warning: $_" }
 
@@ -1330,6 +1390,7 @@ foreach ($entry in $manifest) {
             Write-Host '    capturing landscape (SCI+)...'
             & $invokeCapture $DeployScript $labelSci 'landscape'
             $hit = & $findCapture $labelSci 'landscape'
+            $hit = & $normalizeCaptureName $hit "$slugKebab-sci" 'landscape'
             if ($hit) { $row.landscapeSci = $hit.FullName }
             try { $row.landscapeSciMeta = & $invokeMeta 'landscapeSci' "$slugKebab-sci" 'landscape' } catch { Write-Host "    landscape-sci meta extract warning: $_" }
         }
@@ -1438,7 +1499,7 @@ $runlog | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $runlogPath -Encodi
 $analysisScript = Join-Path $PSScriptRoot 'Analyze-AndroidDeviceMatrix.ps1'
 if (Test-Path -LiteralPath $analysisScript) {
     try {
-        # baseline-ratios.json 이 있으면 자동으로 같이 넘겨서 비율 편차 게이트 + upscale-pairs 생성을 한 번에.
+        # baseline-ratios.json 이 있으면 자동으로 같이 넘겨서 비율 편차 게이트 + baseline-scale PNG 생성을 한 번에.
         $analyzeArgs = @('-NoProfile', '-File', $analysisScript, '-EvidenceDir', $evidenceDir, '-RunlogPath', $runlogPath)
         $baselineRatiosJson = Join-Path $RepoRoot 'docs\quality\ui-baseline\galaxy-s22-ultra-user-2026-05-25\baseline-ratios.json'
         if (Test-Path -LiteralPath $baselineRatiosJson) {

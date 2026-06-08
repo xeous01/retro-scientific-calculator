@@ -44,10 +44,10 @@ public sealed class DisplayFormatter : IDisplayFormatter
     {
         if (isLandscape)
         {
-            return 22;
+            return 22.6;
         }
 
-        return 34;
+        return 33;
     }
 
     private static string FormatDecimalForDisplay(decimal number)

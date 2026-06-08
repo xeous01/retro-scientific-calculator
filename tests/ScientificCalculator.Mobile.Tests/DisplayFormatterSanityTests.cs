@@ -48,13 +48,13 @@ public sealed class DisplayFormatterSanityTests
     public void GetResultFontSize_KeepsPortraitSizeForLongValues()
     {
         Assert.Equal(formatter.GetResultFontSize("12345678"), formatter.GetResultFontSize("123456789012345678901"));
-        Assert.Equal(34, formatter.GetResultFontSize("1,234,567,890"));
+        Assert.Equal(33, formatter.GetResultFontSize("1,234,567,890"));
     }
 
     [Fact]
     public void GetResultFontSize_UsesFixedLandscapeSize()
     {
-        Assert.Equal(22, formatter.GetResultFontSize("999", isLandscape: true));
-        Assert.Equal(22, formatter.GetResultFontSize("123456789012345678901234567890123456789012345678", isLandscape: true));
+        Assert.Equal(22.6, formatter.GetResultFontSize("999", isLandscape: true));
+        Assert.Equal(22.6, formatter.GetResultFontSize("123456789012345678901234567890123456789012345678", isLandscape: true));
     }
 }

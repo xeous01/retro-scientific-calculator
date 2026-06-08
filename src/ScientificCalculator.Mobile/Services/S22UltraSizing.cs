@@ -72,6 +72,23 @@ public static class S22UltraSizing
     // 미니히스토리 3행 그리드의 한 행 높이(S22 baseline). 폰트가 LcdContentScale로 스케일되므로 행 높이도
     // 같은 배율로 스케일해야 큰/고밀도 화면(ScaleUniform>1)에서 폰트가 행을 넘쳐 하단이 잘리지 않는다.
     public const double LcdMiniHistoryRowHeightDp = 16.0;
+    public const double PortraitLcdMiniHistoryAreaHeightDp = 58.0;
+    public const double PortraitLcdExpressionRowHeightDp = 37.4;
+    public const double PortraitLcdMiniHistoryOffsetYDp = -0.75;
+    public const double PortraitDisplayGlassPaddingTopDp = 8.0;
+    public const double LandscapeDisplayGlassPaddingTopDp = 4.0;
+    public const double DisplayGlassPaddingBottomDp = 1.0;
+    public const double LcdContentRowSpacingDp = 2.0;
+    public const double S22NearScaleToleranceX = 0.03;
+    public const double S22NearScaleToleranceY = 0.08;
+    public const double PortraitLcdGlassVerticalCorrectionDp = 0.0;
+    public const double PortraitLcdResultVerticalCorrectionDp = 0.0;
+    public const double LandscapeLcdGlassVerticalCorrectionDp = 0.0;
+    public const double LandscapeLcdResultVerticalCorrectionDp = 0.0;
+    public const double PortraitLcdResultTranslationYDp = 2.0;
+    public const double LandscapeLcdResultTranslationYDp = 0.35;
+    public const double LandscapeLcdTopWeight = 1.02;
+    public const double LandscapeLcdResultWeight = 1.15;
     public const double LcdToastFontSizeDp = 12.0;
     public const double KeyNumberFontSizeDp = 31.0;
     public const double KeyOperatorFontSizeDp = 31.0;

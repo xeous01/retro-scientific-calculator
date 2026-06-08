@@ -142,9 +142,9 @@ public sealed class AgentLoopScriptTests
         Assert.Contains("unsupported_by_policy", captureScript, StringComparison.Ordinal);
         Assert.Contains("unsupportedCaptures", captureScript, StringComparison.Ordinal);
         Assert.Contains("[switch]$IncludeBaseline", captureScript, StringComparison.Ordinal);
-        Assert.Contains("$BaselineSlug = 'galaxy_s22_ultra_user'", captureScript, StringComparison.Ordinal);
-        Assert.Contains("Where-Object { $_.slug -ne $BaselineSlug }", captureScript, StringComparison.Ordinal);
-        Assert.Contains("protected S22 Ultra baseline", captureScript, StringComparison.Ordinal);
+        Assert.Contains("galaxy_s22_ultra_user AVD is still captured as current-code comparison evidence", captureScript, StringComparison.Ordinal);
+        Assert.Contains("never overwrites the protected baseline folder", captureScript, StringComparison.Ordinal);
+        Assert.DoesNotContain("Where-Object { $_.slug -ne $BaselineSlug }", captureScript, StringComparison.Ordinal);
 
         Assert.Contains("UNSUPPORTED", analysisScript, StringComparison.Ordinal);
         Assert.Contains("unsupportedCaptures", analysisScript, StringComparison.Ordinal);
@@ -157,7 +157,7 @@ public sealed class AgentLoopScriptTests
     }
 
     [Fact]
-    public void MatrixCaptureDefaultsToCommaStressDisplayAndGeneratesUpscalePairs()
+    public void MatrixCaptureDefaultsToCommaStressDisplayAndGeneratesBaselineScalePairs()
     {
         var captureScript = File.ReadAllText(FindRepoFile("scripts/agent-loop/Capture-AndroidDeviceMatrix.ps1"));
         var analysisScript = File.ReadAllText(FindRepoFile("scripts/agent-loop/Analyze-AndroidDeviceMatrix.ps1"));
@@ -196,8 +196,32 @@ public sealed class AgentLoopScriptTests
         Assert.Contains("30분 초과 모델", captureScript, StringComparison.Ordinal);
 
         Assert.Contains("Extract-CalcUpscalePair.ps1", analysisScript, StringComparison.Ordinal);
-        Assert.Contains("upscale-pairs 자동 생성", analysisScript, StringComparison.Ordinal);
+        Assert.Contains("baseline-scale PNG 생성", analysisScript, StringComparison.Ordinal);
+        Assert.Contains("baseline-scale PNG 자동 생성 시작", analysisScript, StringComparison.Ordinal);
         Assert.Contains("-BaselineRatiosPath", captureScript, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void MatrixCaptureNeverMarksCalculatorEvidenceAsCanvas()
+    {
+        var captureScript = File.ReadAllText(FindRepoFile("scripts/agent-loop/Capture-AndroidDeviceMatrix.ps1"));
+
+        Assert.Contains("$normalizeCaptureName $hit \"$slugKebab-basic\" 'portrait'", captureScript, StringComparison.Ordinal);
+        Assert.Contains("$normalizeCaptureName $hit \"$slugKebab-sci\" 'portrait'", captureScript, StringComparison.Ordinal);
+        Assert.Contains("$normalizeCaptureName $hit \"$slugKebab-basic\" 'landscape'", captureScript, StringComparison.Ordinal);
+        Assert.Contains("$normalizeCaptureName $hit \"$slugKebab-sci\" 'landscape'", captureScript, StringComparison.Ordinal);
+        Assert.DoesNotContain("-canvas", captureScript, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void S22FastCaptureUsesSingleSlugFastMatrixWarmLoop()
+    {
+        var script = File.ReadAllText(FindRepoFile("scripts/agent-loop/Capture-S22Fast.ps1"));
+
+        Assert.Contains("'galaxy_s22_ultra_user'", script, StringComparison.Ordinal);
+        Assert.Contains("'-FastMatrix'", script, StringComparison.Ordinal);
+        Assert.Contains("development warm evidence", script, StringComparison.Ordinal);
+        Assert.Contains("keep it alive after success", script, StringComparison.Ordinal);
     }
 
     [Fact]

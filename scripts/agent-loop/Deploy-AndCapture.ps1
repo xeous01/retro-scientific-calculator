@@ -31,6 +31,7 @@ param(
     [ValidateSet('Embedded','FastDeployment')]
     [string]$DebugDeployMode = 'Embedded',
     [string]$DeviceSerial,
+    [string]$AvdName = 'CalcPreview_Pixel6Pro',
     [switch]$DryRun
 )
 
@@ -65,6 +66,8 @@ $script:LastStepSeconds = $null
 $script:LastAndroidTotalTimeMs = $null
 $script:LastAndroidWaitTimeMs = $null
 $script:LastFastDeployCacheHit = $null
+$script:LastEmulatorBootSeconds = $null
+$script:LastEmulatorReused = $null
 
 function Invoke-TimedProcess([scriptblock]$Command) {
     $script:LastStepSeconds = $null
@@ -303,6 +306,80 @@ function Stop-StaleMatrixEmulatorsForVisibleLoop {
     if ($remainingSerials.Count -gt 0) {
         Write-Info ("remaining emulator(s): " + ($remainingSerials -join ', '))
     }
+}
+
+function Find-EmulatorExe {
+    $sdkRoots = @($env:ANDROID_SDK_ROOT, $env:ANDROID_HOME, (Join-Path $env:LOCALAPPDATA 'Android\Sdk')) | Where-Object { $_ }
+    foreach ($root in $sdkRoots) {
+        $candidate = Join-Path $root 'emulator\emulator.exe'
+        if (Test-Path $candidate) { return $candidate }
+    }
+
+    return $null
+}
+
+function Start-VisibleEmulatorIfNeeded {
+    if ($DeviceSerial) { return }
+    if ($Target -ne 'emulator') { return }
+    $emulatorActions = @('install','launch','run','stop','uninstall','packages','nav3','orientation','tap','capture','device-state','logcat','all')
+    if ($emulatorActions -notcontains $Action) { return }
+
+    $devices = Get-Devices
+    $emulators = @($devices | Where-Object { $_.Kind -eq 'emulator' })
+    if ($emulators.Count -ge 1) {
+        $script:LastEmulatorReused = $true
+        $script:LastEmulatorBootSeconds = 0
+        return
+    }
+
+    $emuPath = Find-EmulatorExe
+    if (-not $emuPath) {
+        Write-Error 'emulator.exe not found in ANDROID_SDK_ROOT/ANDROID_HOME/LOCALAPPDATA.'
+        exit 2
+    }
+
+    Write-Step "Start visible emulator [$AvdName]"
+    Write-Info "emulator: $emuPath"
+    if ($DryRun) {
+        $script:LastEmulatorReused = $false
+        $script:LastEmulatorBootSeconds = 0
+        return
+    }
+
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    Start-Process -FilePath $emuPath -ArgumentList @('-avd', $AvdName, '-netdelay', 'none', '-netspeed', 'full') -PassThru | Out-Null
+    $serial = $null
+    $deadline = (Get-Date).AddMinutes(5)
+    while ((Get-Date) -lt $deadline) {
+        Start-Sleep -Seconds 3
+        $allDevices = Get-Devices
+        $rows = @($allDevices | Where-Object { $_.Kind -eq 'emulator' })
+        if ($rows.Count -eq 1) {
+            $serial = $rows[0].Serial
+            break
+        }
+        if ($rows.Count -gt 1) {
+            Write-Error 'Multiple emulators appeared during visible boot; pass -DeviceSerial.'
+            exit 2
+        }
+    }
+
+    if (-not $serial) {
+        Write-Error "Emulator '$AvdName' did not connect within 5 minutes."
+        exit 2
+    }
+
+    $bootDeadline = (Get-Date).AddMinutes(5)
+    while ((Get-Date) -lt $bootDeadline) {
+        $bootCompleted = ((& $AdbPath -s $serial shell getprop sys.boot_completed 2>$null) -join '').Trim()
+        if ($bootCompleted -eq '1') { break }
+        Start-Sleep -Seconds 3
+    }
+
+    $sw.Stop()
+    $script:LastEmulatorReused = $false
+    $script:LastEmulatorBootSeconds = [math]::Round($sw.Elapsed.TotalSeconds, 1)
+    Write-Info ("visible emulator ready: {0}, bootSeconds={1:n1}" -f $serial, $script:LastEmulatorBootSeconds)
 }
 
 function Invoke-EmuColdBoot([string]$serial) {
@@ -840,6 +917,7 @@ function Save-LastRun([string]$action, [object[]]$results, [object]$captures) {
 if ($Action -eq 'doctor') { exit (Invoke-Doctor) }
 
 Stop-StaleMatrixEmulatorsForVisibleLoop
+Start-VisibleEmulatorIfNeeded
 $devices = Get-Devices
 $picks = Plan-Targets $Action $devices
 
@@ -886,6 +964,8 @@ foreach ($p in $picks) {
         fallbackSyncSeconds = $null
         fallbackLaunchSeconds = $null
         staleSnapshotRecovered = $false
+        emulatorReused = $script:LastEmulatorReused
+        emulatorBootSeconds = $script:LastEmulatorBootSeconds
     }
 
     if ($Action -eq 'run' -and $kind -eq 'emulator' -and $deployMode -eq 'FastDeployment' -and -not $DryRun) {

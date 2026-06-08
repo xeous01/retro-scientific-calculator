@@ -87,6 +87,12 @@ public sealed partial class MainViewModel : ObservableObject
     private int expressionUnfocusRequestTick;
 
     [ObservableProperty]
+    private double viewportWidth;
+
+    [ObservableProperty]
+    private double viewportHeight;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ResultAnnouncement))]
     private string display;
 
@@ -130,6 +136,8 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsLandscapeBasicMode))]
     [NotifyPropertyChangedFor(nameof(IsLargeLandscape))]
     [NotifyPropertyChangedFor(nameof(IsLargePortrait))]
+    [NotifyPropertyChangedFor(nameof(LcdGlassVerticalPositionCorrection))]
+    [NotifyPropertyChangedFor(nameof(LcdResultVerticalPositionCorrection))]
     private bool isLandscape;
 
     [ObservableProperty]
@@ -181,6 +189,8 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(LcdStatusFontSize))]
     [NotifyPropertyChangedFor(nameof(LcdMiniHistoryFontSize))]
     [NotifyPropertyChangedFor(nameof(LcdToastFontSize))]
+    [NotifyPropertyChangedFor(nameof(LcdGlassVerticalPositionCorrection))]
+    [NotifyPropertyChangedFor(nameof(LcdResultVerticalPositionCorrection))]
     [NotifyPropertyChangedFor(nameof(KeyNumberFontSize))]
     [NotifyPropertyChangedFor(nameof(KeyOperatorFontSize))]
     [NotifyPropertyChangedFor(nameof(KeyActionFontSize))]
@@ -377,6 +387,16 @@ public sealed partial class MainViewModel : ObservableObject
 
     public double LcdToastFontSize => S22UltraSizing.LcdToastFontSizeDp * LcdContentScale;
 
+    public double LcdGlassVerticalPositionCorrection => GetLcdVerticalPositionCorrection(
+        IsLandscape
+            ? S22UltraSizing.LandscapeLcdGlassVerticalCorrectionDp
+            : S22UltraSizing.PortraitLcdGlassVerticalCorrectionDp);
+
+    public double LcdResultVerticalPositionCorrection => GetLcdVerticalPositionCorrection(
+        IsLandscape
+            ? S22UltraSizing.LandscapeLcdResultVerticalCorrectionDp
+            : S22UltraSizing.PortraitLcdResultVerticalCorrectionDp);
+
     public double KeyNumberFontSize => ClampPortraitButtonFont(S22UltraSizing.KeyNumberFontSizeDp * Scale.ScaleY);
 
     public double KeyOperatorFontSize => ClampPortraitButtonFont(S22UltraSizing.KeyOperatorFontSizeDp * Scale.ScaleY);
@@ -398,6 +418,27 @@ public sealed partial class MainViewModel : ObservableObject
     public double LandscapeScientificKeyFontSize => S22UltraSizing.LandscapeScientificKeyFontSizeDp * Scale.ScaleY;
 
     public double LandscapeEqualFontSize => S22UltraSizing.LandscapeEqualFontSizeDp * Scale.ScaleY;
+
+    private double GetLcdVerticalPositionCorrection(double coefficient)
+    {
+        if (IsS22NearScale())
+        {
+            return 0.0;
+        }
+
+        var delta = Scale.ScaleY - 1.0;
+        if (Math.Abs(delta) < double.Epsilon)
+        {
+            return 0.0;
+        }
+
+        var direction = delta < 0 ? -1.0 : 1.0;
+        return direction * Math.Sqrt(Math.Abs(delta)) * coefficient;
+    }
+
+    private bool IsS22NearScale()
+        => Math.Abs(Scale.ScaleX - 1.0) <= S22UltraSizing.S22NearScaleToleranceX
+           && Math.Abs(Scale.ScaleY - 1.0) <= S22UltraSizing.S22NearScaleToleranceY;
 
     private double ClampPortraitButtonFont(double fontSize)
     {
@@ -455,6 +496,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     public void SetViewportSize(double widthDp, double heightDp)
     {
+        ViewportWidth = widthDp;
+        ViewportHeight = heightDp;
         var largeScreen = Math.Min(widthDp, heightDp) >= 520;
         var landscape = ShouldUseLandscapeLayout(widthDp, heightDp, largeScreen);
         SetIsLandscape(landscape);

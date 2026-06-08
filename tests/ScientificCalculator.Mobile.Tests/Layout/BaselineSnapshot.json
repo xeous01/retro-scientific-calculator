@@ -27,6 +27,11 @@
       "Value": "8"
     },
     {
+      "Name": "DisplayGlass",
+      "Property": "Padding",
+      "Value": "10,8,10,1"
+    },
+    {
       "Name": "DisplayPanel",
       "Property": "Padding",
       "Value": "8"
@@ -249,7 +254,7 @@
     {
       "Name": "LcdContent",
       "Property": "RowDefinitions",
-      "Value": "58,38,1,*"
+      "Value": "58,37.4,1,*"
     },
     {
       "Name": "LcdContent",
@@ -259,12 +264,12 @@
     {
       "Name": "LcdResultLabel",
       "Property": "Padding",
-      "Value": "0,0,8,0"
+      "Value": "0,8,8,0"
     },
     {
       "Name": "LcdResultLabel",
       "Property": "TranslationY",
-      "Value": "-2"
+      "Value": "2.0"
     },
     {
       "Name": "LcdStatusStrip",
@@ -420,6 +425,13 @@
     {
       "Group": "LcdOrientation",
       "State": "LcdLandscape",
+      "Target": "DisplayGlass",
+      "Property": "Padding",
+      "Value": "10,4,10,1"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
       "Target": "ExpressionEntry",
       "Property": "Entry.Margin",
       "Value": "0,0,56,0"
@@ -450,7 +462,7 @@
       "State": "LcdLandscape",
       "Target": "LcdContent",
       "Property": "RowDefinitions",
-      "Value": "*,1,1.15*"
+      "Value": "1.02*,1,1.15*"
     },
     {
       "Group": "LcdOrientation",
@@ -484,6 +496,13 @@
       "Group": "LcdOrientation",
       "State": "LcdLandscape",
       "Target": "LcdResultLabel",
+      "Property": "Label.Margin",
+      "Value": "0"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "LcdResultLabel",
       "Property": "Label.Padding",
       "Value": "0,6,8,0"
     },
@@ -499,7 +518,7 @@
       "State": "LcdLandscape",
       "Target": "LcdResultLabel",
       "Property": "TranslationY",
-      "Value": "0"
+      "Value": "0.35"
     },
     {
       "Group": "LcdOrientation",
@@ -560,13 +579,6 @@
     {
       "Group": "LcdOrientation",
       "State": "LcdPortrait",
-      "Target": "LcdContent",
-      "Property": "RowDefinitions",
-      "Value": "58,38,1,*"
-    },
-    {
-      "Group": "LcdOrientation",
-      "State": "LcdPortrait",
       "Target": "LcdDivider",
       "Property": "Grid.Row",
       "Value": "2"
@@ -596,8 +608,8 @@
       "Group": "LcdOrientation",
       "State": "LcdPortrait",
       "Target": "LcdResultLabel",
-      "Property": "Label.Padding",
-      "Value": "0,8,8,0"
+      "Property": "Label.Margin",
+      "Value": "0"
     },
     {
       "Group": "LcdOrientation",
@@ -605,13 +617,6 @@
       "Target": "LcdResultLabel",
       "Property": "Label.VerticalTextAlignment",
       "Value": "Start"
-    },
-    {
-      "Group": "LcdOrientation",
-      "State": "LcdPortrait",
-      "Target": "LcdResultLabel",
-      "Property": "TranslationY",
-      "Value": "0"
     },
     {
       "Group": "LcdOrientation",

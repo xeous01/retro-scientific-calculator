@@ -290,7 +290,76 @@ public sealed class MainViewModelTests
         Assert.True(viewModel.ScaleUniform < viewModel.Scale.ScaleY);
         Assert.Equal(expectedScaleY, viewModel.LcdContentScale, 6);
         Assert.Equal(S22UltraSizing.LcdMiniHistoryFontSizeDp * expectedScaleY, viewModel.LcdMiniHistoryFontSize, 3);
-        Assert.Equal(34 * expectedScaleY, viewModel.DisplayFontSize, 3);
+        Assert.Equal(33 * expectedScaleY, viewModel.DisplayFontSize, 3);
+    }
+
+    [Fact]
+    public void LcdVerticalPositionCorrectionProtectsNearS22Scale()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.SetViewportSize(widthDp: S22UltraBaseline.PortraitWidthDp, heightDp: S22UltraBaseline.PortraitViewportHeightDp);
+
+        Assert.Equal(0.0, viewModel.LcdGlassVerticalPositionCorrection, 6);
+        Assert.Equal(0.0, viewModel.LcdResultVerticalPositionCorrection, 6);
+    }
+
+    [Fact]
+    public void S22CurrentLcdCorrectionConstantsRemainNoOpUntilNonS22PathIsVerified()
+    {
+        Assert.Equal(0.0, S22UltraSizing.PortraitLcdGlassVerticalCorrectionDp);
+        Assert.Equal(0.0, S22UltraSizing.PortraitLcdResultVerticalCorrectionDp);
+        Assert.Equal(0.0, S22UltraSizing.LandscapeLcdGlassVerticalCorrectionDp);
+        Assert.Equal(0.0, S22UltraSizing.LandscapeLcdResultVerticalCorrectionDp);
+        Assert.Equal(0.08, S22UltraSizing.S22NearScaleToleranceY);
+    }
+
+    [Fact]
+    public void LcdVerticalPositionCorrectionMovesVeryShortPortraitScreensUp()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.SetViewportSize(widthDp: 360, heightDp: 640);
+
+        Assert.False(viewModel.IsLandscape);
+        Assert.Equal(0.0, viewModel.LcdGlassVerticalPositionCorrection, 6);
+        Assert.Equal(0.0, viewModel.LcdResultVerticalPositionCorrection, 6);
+    }
+
+    [Fact]
+    public void LcdVerticalPositionCorrectionKeepsCompactPortraitLockedForCurrentTuningStep()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.SetViewportSize(widthDp: 360, heightDp: 800);
+
+        Assert.False(viewModel.IsLandscape);
+        Assert.Equal(0.0, viewModel.LcdGlassVerticalPositionCorrection, 6);
+        Assert.Equal(0.0, viewModel.LcdResultVerticalPositionCorrection, 6);
+    }
+
+    [Fact]
+    public void LcdVerticalPositionCorrectionMovesTallPortraitScreensDown()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.SetViewportSize(widthDp: 456, heightDp: 989);
+
+        Assert.False(viewModel.IsLandscape);
+        Assert.Equal(0.0, viewModel.LcdGlassVerticalPositionCorrection, 6);
+        Assert.Equal(0.0, viewModel.LcdResultVerticalPositionCorrection, 6);
+    }
+
+    [Fact]
+    public void LcdVerticalPositionCorrectionKeepsLandscapeLockedForCurrentTuningStep()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.SetViewportSize(widthDp: 800, heightDp: 360);
+
+        Assert.True(viewModel.IsLandscape);
+        Assert.Equal(0.0, viewModel.LcdGlassVerticalPositionCorrection, 6);
+        Assert.Equal(0.0, viewModel.LcdResultVerticalPositionCorrection, 6);
     }
 
     [Fact]

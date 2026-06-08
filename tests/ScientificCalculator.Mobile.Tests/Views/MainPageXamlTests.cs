@@ -25,6 +25,21 @@ public sealed class MainPageXamlTests
     }
 
     [Fact]
+    public void CalculatorCanvasSurfaceIsNotMounted()
+    {
+        var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
+
+        var calculatorContent = FindNamedElement(document, "CalculatorContent");
+
+        // Canvas/Skia conversion is retired. The protected calculator body remains
+        // native XAML, with no SKCanvasView overlay mounted in the visual tree.
+        Assert.Null(GetOptionalAttribute(calculatorContent, "InputTransparent"));
+        Assert.DoesNotContain(document.Descendants(), element =>
+            element.Name.LocalName.Contains("Canvas", StringComparison.OrdinalIgnoreCase)
+            && string.Equals(GetOptionalAttribute(element, "AutomationId"), "Calculator_Canvas", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void LandscapeCalculatorUsesFullWidthDisplayAboveSingleFunctionRow()
     {
         var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
@@ -34,8 +49,7 @@ public sealed class MainPageXamlTests
         AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "WidthRequest", "-1");
         AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "HeightRequest", "{Binding LandscapeDisplayHeight}");
         AssertVisualStateSetter(document, "Landscape", "DisplayPanel", "HorizontalOptions", "Fill");
-        AssertVisualStateSetter(document, "LcdLandscape", "DisplayGlass", "Padding", "10,4,10,1");
-        AssertVisualStateSetter(document, "LcdLandscape", "LcdContent", "RowDefinitions", "*,1,1.15*");
+        AssertVisualStateSetter(document, "LcdLandscape", "LcdContent", "RowDefinitions", "1.02*,1,1.15*");
         AssertVisualStateSetter(document, "LcdLandscape", "ExpressionEntry", "Grid.Row", "0");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdDivider", "Grid.Row", "1");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Grid.Row", "2");
@@ -46,18 +60,18 @@ public sealed class MainPageXamlTests
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.VerticalTextAlignment", "Start");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Padding", "0,6,8,0");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Margin", "0");
-        AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "TranslationY", "0");
         AssertVisualStateSetter(document, "LcdLandscape", "MiniHistoryGrid", "IsVisible", "False");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdStatusStrip", "RowDefinitions", "18");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdStatusStrip", "ColumnDefinitions", "*,Auto,Auto");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdMemoryIndicator", "Grid.Column", "1");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdAngleIndicator", "Grid.Column", "2");
-        AssertVisualStateSetter(document, "LcdPortrait", "LcdContent", "RowDefinitions", "58,38,1,*");
+        AssertVisualStateHasNoSetter(document, "LcdPortrait", "LcdContent", "RowDefinitions");
         AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "Grid.Row", "3");
         AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "Label.VerticalTextAlignment", "Start");
-        AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "Label.Padding", "0,8,8,0");
+        AssertVisualStateHasNoSetter(document, "LcdPortrait", "LcdResultLabel", "Label.Padding");
         AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "Label.Margin", "0");
-        AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "TranslationY", "2");
+        AssertVisualStateHasNoSetter(document, "LcdPortrait", "DisplayGlass", "Padding");
+        AssertVisualStateHasNoSetter(document, "LcdPortrait", "LcdResultLabel", "TranslationY");
         AssertVisualStateSetter(document, "ScientificLandscapeActive", "LandscapeBasicKeypadGrid", "RowSpacing", "0");
         AssertVisualStateSetter(document, "ScientificLandscapeActive", "LandscapeScientificKeypadGrid", "RowSpacing", "0");
         AssertVisualStateSetter(document, "ScientificLandscapeInactive", "LandscapeBasicKeypadGrid", "RowSpacing", "0");
@@ -112,6 +126,32 @@ public sealed class MainPageXamlTests
         {
             Assert.Same(scientificTopRows, FindByAutomationId(document, automationId).Parent);
         }
+    }
+
+    [Fact]
+    public void S22CurrentLcdVisualStateValuesStayProtected()
+    {
+        var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
+
+        // Portrait LCD 내부 y는 code-behind가 단독 소유한다. VSM이 다시 설정하면
+        // non-S22 scaleY 보정이 캡처 직전에 덮이는 회귀가 재발한다.
+        AssertVisualStateHasNoSetter(document, "LcdPortrait", "DisplayGlass", "Padding");
+        AssertVisualStateHasNoSetter(document, "LcdPortrait", "LcdContent", "RowDefinitions");
+        AssertVisualStateHasNoSetter(document, "LcdPortrait", "LcdResultLabel", "Label.Padding");
+        AssertVisualStateHasNoSetter(document, "LcdPortrait", "LcdResultLabel", "TranslationY");
+
+        // Landscape는 S22 current 보호값을 기존 VSM 값으로 유지한다. non-S22 landscape 보정은
+        // S22 보호 캡처가 유지된 뒤 별도 방향별 경로로 분리해야 한다.
+        AssertVisualStateSetter(document, "LcdLandscape", "DisplayGlass", "Padding", "10,4,10,1");
+        AssertVisualStateSetter(document, "LcdLandscape", "LcdContent", "RowDefinitions", "1.02*,1,1.15*");
+        AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Padding", "0,6,8,0");
+        AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "TranslationY", "0.35");
+
+        var mainPageCode = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml.cs"));
+        Assert.Contains("IsS22NearScale()", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("DisplayGlass.Padding = new Thickness(10, Math.Max(0, top), 10, bottom);", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("LcdResultLabel.TranslationY = S22UltraSizing.PortraitLcdResultTranslationYDp", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("LcdResultLabel.TranslationY = S22UltraSizing.LandscapeLcdResultTranslationYDp", mainPageCode, StringComparison.Ordinal);
     }
 
     [Fact]

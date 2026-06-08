@@ -382,13 +382,13 @@
                         <Border x:Name="DisplayGlass"
                                 Stroke="{DynamicResource ClassicDisplayInnerStroke}"
                                 StrokeThickness="{Binding DisplayInnerStrokeThickness}"
-                                Padding="{StaticResource DisplayInnerPadding}"
+                                Padding="10,8,10,1"
                                 Background="{DynamicResource ClassicDisplayGlassBrush}">
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="{Binding DisplayGlassCornerRadius}" />
                             </Border.StrokeShape>
                             <Grid x:Name="LcdContent"
-                                  RowDefinitions="58,38,1,*"
+                                  RowDefinitions="58,37.4,1,*"
                                   RowSpacing="2">
                                 <VisualStateManager.VisualStateGroups>
                                     <VisualStateGroup x:Name="LcdOrientation">
@@ -397,11 +397,10 @@
                                                 <StateTrigger IsActive="{Binding IsLandscape, Converter={StaticResource InvertedBoolConverter}}" />
                                             </VisualState.StateTriggers>
                                             <VisualState.Setters>
-                                                <Setter TargetName="LcdContent" Property="RowDefinitions" Value="58,38,1,*" />
-                                                <Setter TargetName="DisplayGlass" Property="Padding" Value="10,8,10,1" />
                                                 <Setter TargetName="ExpressionEntry" Property="Grid.Row" Value="1" />
                                                 <Setter TargetName="LcdDivider" Property="Grid.Row" Value="2" />
                                                 <Setter TargetName="LcdResultLabel" Property="Grid.Row" Value="3" />
+                                                <Setter TargetName="LcdResultLabel" Property="Label.Margin" Value="0" />
                                                 <Setter TargetName="LcdToast" Property="Grid.Row" Value="3" />
                                                 <Setter TargetName="LcdStatusStrip" Property="RowDefinitions" Value="18,18" />
                                                 <Setter TargetName="LcdStatusStrip" Property="ColumnDefinitions" Value="*,Auto" />
@@ -412,9 +411,6 @@
                                                 <Setter TargetName="MiniHistoryGrid" Property="IsVisible" Value="True" />
                                                 <Setter TargetName="ExpressionEntry" Property="Entry.Margin" Value="0" />
                                                 <Setter TargetName="LcdResultLabel" Property="Label.VerticalTextAlignment" Value="Start" />
-                                                <Setter TargetName="LcdResultLabel" Property="Label.Padding" Value="0,8,8,0" />
-                                                <Setter TargetName="LcdResultLabel" Property="Label.Margin" Value="0" />
-                                                <Setter TargetName="LcdResultLabel" Property="TranslationY" Value="2" />
                                             </VisualState.Setters>
                                         </VisualState>
                                         <VisualState x:Name="LcdLandscape">
@@ -422,16 +418,16 @@
                                                 <StateTrigger IsActive="{Binding IsLandscape}" />
                                             </VisualState.StateTriggers>
                                             <VisualState.Setters>
-                                                <Setter TargetName="LcdContent" Property="RowDefinitions" Value="*,1,1.15*" />
+                                                <Setter TargetName="LcdContent" Property="RowDefinitions" Value="1.02*,1,1.15*" />
                                                 <Setter TargetName="DisplayGlass" Property="Padding" Value="10,4,10,1" />
                                                 <Setter TargetName="ExpressionEntry" Property="Grid.Row" Value="0" />
                                                 <Setter TargetName="LcdDivider" Property="Grid.Row" Value="1" />
                                                 <Setter TargetName="LcdResultLabel" Property="Grid.Row" Value="2" />
                                                 <Setter TargetName="LcdToast" Property="Grid.Row" Value="2" />
                                                 <Setter TargetName="ExpressionEntry" Property="Entry.Margin" Value="0,0,56,0" />
+                                                <Setter TargetName="LcdResultLabel" Property="Label.Margin" Value="0" />
                                                 <Setter TargetName="LcdResultLabel" Property="Label.VerticalTextAlignment" Value="Start" />
                                                 <Setter TargetName="LcdResultLabel" Property="Label.Padding" Value="0,6,8,0" />
-                                                <Setter TargetName="LcdResultLabel" Property="Label.Margin" Value="0" />
                                                 <Setter TargetName="LcdStatusStrip" Property="RowDefinitions" Value="18" />
                                                 <Setter TargetName="LcdStatusStrip" Property="ColumnDefinitions" Value="*,Auto,Auto" />
                                                 <Setter TargetName="LcdMemoryIndicator" Property="Grid.Row" Value="0" />
@@ -439,7 +435,7 @@
                                                 <Setter TargetName="LcdAngleIndicator" Property="Grid.Row" Value="0" />
                                                 <Setter TargetName="LcdAngleIndicator" Property="Grid.Column" Value="2" />
                                                 <Setter TargetName="MiniHistoryGrid" Property="IsVisible" Value="False" />
-                                                <Setter TargetName="LcdResultLabel" Property="TranslationY" Value="0" />
+                                                <Setter TargetName="LcdResultLabel" Property="TranslationY" Value="0.35" />
                                             </VisualState.Setters>
                                         </VisualState>
                                     </VisualStateGroup>
@@ -569,8 +565,8 @@
                                        VerticalOptions="Fill"
                                        HorizontalTextAlignment="End"
                                        VerticalTextAlignment="Center"
-                                       TranslationY="-2"
-                                       Padding="0,0,8,0"
+                                       TranslationY="2.0"
+                                       Padding="0,8,8,0"
                                        TextColor="{DynamicResource DisplayText}">
                                     <Label.Shadow>
                                         <Shadow Brush="{DynamicResource DisplayResultGlow}"

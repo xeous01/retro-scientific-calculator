@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Logging;
 using ScientificCalculator.Mobile.Services;
 using ScientificCalculator.Mobile.ViewModels;
-using SkiaSharp.Views.Maui.Controls.Hosting;
 #if ANDROID
 using Microsoft.Maui.Handlers;
 #endif
@@ -15,7 +14,6 @@ public static class MauiProgram
         var builder = MauiApp.CreateBuilder();
         builder
             .UseMauiApp<App>()
-            .UseSkiaSharp()
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");

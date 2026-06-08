@@ -70,6 +70,12 @@ function Add-RawDp([object]$Ratios, [object]$Metrics, [int]$Density) {
         lcdToFirstRowGapDp = $Metrics.lcdToFirstRowGapDp
         topAGapDp = $Metrics.topAGapDp
         bottomAGapDp = $Metrics.bottomAGapDp
+        lcdDividerCenterYOverLcdHeight = $Ratios['lcdDividerCenterYOverLcdHeight']
+        lcdResultInkTopOverLcdHeight = $Ratios['lcdResultInkTopOverLcdHeight']
+        lcdResultInkBottomOverLcdHeight = $Ratios['lcdResultInkBottomOverLcdHeight']
+        lcdResultInkCenterYOverLcdHeight = $Ratios['lcdResultInkCenterYOverLcdHeight']
+        miniHistoryTopOverLcdHeight = $Ratios['miniHistoryTopOverLcdHeight']
+        miniHistoryBottomOverLcdHeight = $Ratios['miniHistoryBottomOverLcdHeight']
     }
     return $Ratios
 }
@@ -97,8 +103,10 @@ function Measure-BaselineSlot([string]$PngPath, [string]$XmlPath, [string]$Mode,
         topAGapDp                 = $gap.metrics.topAGapDp
         bottomAGapDp              = $gap.metrics.bottomAGapDp
         lcdOuterBounds            = $gap.metrics.lcdOuterBounds
+        lcdDividerBounds          = $gap.metrics.lcdDividerBounds
         frameInnerBounds          = $gap.metrics.frameInnerBounds
         resultBounds              = $resultBounds
+        resultInkBounds           = $lcd.inkBounds
         miniHistoryBounds         = $miniHistoryBounds
     }
 }
