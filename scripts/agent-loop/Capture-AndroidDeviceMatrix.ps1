@@ -4,6 +4,7 @@ param(
     [string]$Apk,
     [string[]]$Slugs,
     [string]$SeedDisplayValue = '1234567890',
+    [switch]$StressMemoryHistory,
     [switch]$DryRun,
     [switch]$Headed,
     [switch]$IncludeBaseline,
@@ -606,6 +607,99 @@ function Set-SeedDisplayValue([string]$adb, [string]$serial, [string]$orientatio
     return $true
 }
 
+function Get-MemoryIndicatorText([string]$adb, [string]$serial) {
+    # Lcd_MemoryIndicator는 HasMemoryRegister일 때만 트리에 보인다. 텍스트는 "M=999,999,999" 형태.
+    $xmlPath = Get-UiDump $adb $serial -Force
+    if (-not $xmlPath -or -not (Test-Path -LiteralPath $xmlPath)) { return '' }
+    try { [xml]$xml = Get-Content $xmlPath -Raw -Encoding UTF8 } catch { return '' }
+    foreach ($node in $xml.SelectNodes('//node')) {
+        $rid = $node.GetAttribute('resource-id')
+        if ($rid -like '*:id/Lcd_MemoryIndicator') {
+            $t = $node.GetAttribute('text')
+            if (-not $t) { $t = $node.GetAttribute('content-desc') }
+            return $t
+        }
+    }
+    return ''
+}
+
+function Set-MemoryHistoryStress([string]$adb, [string]$serial, [string]$orientation) {
+    # 메모리 표시(M=999,999,999)와 미니 히스토리 3줄을 가득 채운 "스트레스 상태"를 만든다.
+    # 목적: 긴 M= 값이 미니 히스토리와 겹치는지 portrait에서 검증할 시드.
+    # 멱등: 메모리가 이미 설정돼 있으면(Lcd_MemoryIndicator 텍스트에 숫자 존재) 건너뛴다.
+    # 메모리/히스토리는 AC로 지워지지 않으므로(엔진 Clear는 currentExpression만 비움),
+    # 첫 portrait basic 캡처에서 한 번만 만들면 이후 모든 방향/모드 캡처에 지속된다.
+    # 따라서 실제 시드 입력은 표준 키가 안정적인 첫(portrait basic) 캡처에서만 동작하도록 의도한다.
+    $existing = Get-MemoryIndicatorText $adb $serial
+    if ($existing -match '\d') {
+        Write-Host "      memory/history stress already set: $existing"
+        return $true
+    }
+
+    $xmlPath = Get-UiDump $adb $serial -Force
+    if (-not $xmlPath -or -not (Test-Path -LiteralPath $xmlPath)) {
+        Write-Host "      WARNING: memory/history stress skipped; UI dump unavailable"
+        return $false
+    }
+    try { [xml]$xml = Get-Content $xmlPath -Raw -Encoding UTF8 } catch {
+        Write-Host "      WARNING: memory/history stress skipped; UI dump parse failed: $($_.Exception.Message)"
+        return $false
+    }
+
+    $landscape = $orientation -eq 'landscape'
+    $suffixMap = @{}
+    foreach ($digit in '0','1','2','3','4','5','6','7','8','9') {
+        $key = "Key_$digit"
+        $suffixMap[$digit] = if ($landscape) { @("${key}_Landscape", $key) } else { @($key, "${key}_Landscape") }
+    }
+    $suffixMap['clear']  = if ($landscape) { @('Key_Clear_Landscape', 'Key_Clear') } else { @('Key_Clear', 'Key_Clear_Landscape') }
+    $suffixMap['plus']   = if ($landscape) { @('Key_Plus_BasicLandscape', 'Key_Plus_SciLandscape', 'Key_Plus') } else { @('Key_Plus', 'Key_Plus_BasicLandscape') }
+    $suffixMap['equals'] = if ($landscape) { @('Key_Equals_BasicLandscape', 'Key_Equals_SciLandscape', 'Key_Equals') } else { @('Key_Equals', 'Key_Equals_BasicLandscape') }
+    $suffixMap['madd']   = if ($landscape) { @('Key_MAdd_BasicLandscape', 'Key_MAdd_SciLandscape', 'Key_MAdd') } else { @('Key_MAdd', 'Key_MAdd_BasicLandscape') }
+
+    $centers = Get-ClickableCentersByResourceSuffix $xml $suffixMap
+    $required = @('clear','plus','equals','madd','9','8','7','6','5','4','3','2','1','0')
+    foreach ($r in $required) {
+        if (-not $centers[$r]) {
+            Write-Host "      WARNING: memory/history stress skipped; key '$r' not found (orientation=$orientation)"
+            return $false
+        }
+    }
+
+    $tap = {
+        param($c)
+        try { & $adb -s $serial shell input tap $c.x $c.y *>$null } catch {}
+        Start-Sleep -Milliseconds 140
+    }
+
+    Write-Host "      memory/history stress: 3 mini-history lines + M=999,999,999"
+    # 미니 히스토리 3줄 (각 "expr = result" 35자 이하 단일 줄로 채워 3계산=3줄).
+    $calcs = @('98765432+98765432', '12345678+12345678', '88888888+11111111')
+    foreach ($calc in $calcs) {
+        & $tap $centers['clear']
+        $parts = $calc.Split('+')
+        foreach ($d in $parts[0].ToCharArray()) { & $tap $centers[[string]$d] }
+        & $tap $centers['plus']
+        foreach ($d in $parts[1].ToCharArray()) { & $tap $centers[[string]$d] }
+        & $tap $centers['equals']
+        Start-Sleep -Milliseconds 250
+    }
+
+    # 메모리: AC -> 999999999 -> M+  => M=999,999,999
+    & $tap $centers['clear']
+    foreach ($d in '999999999'.ToCharArray()) { & $tap $centers[[string]$d] }
+    & $tap $centers['madd']
+    Start-Sleep -Milliseconds 350
+
+    $verify = Get-MemoryIndicatorText $adb $serial
+    if ($verify -notmatch '\d') {
+        Write-Host "      WARNING: memory/history stress verification failed; memory indicator empty"
+        return $false
+    }
+    Write-Host "      memory/history stress set: $verify"
+    return $true
+}
+
 function Dismiss-Coachmark([string]$adb, [string]$serial) {
     # Coachmark "Got it" button bottom-right of welcome dialog.
     & $adb -s $serial shell input tap 540 1500 2>$null | Out-Null
@@ -762,6 +856,9 @@ if ([string]::IsNullOrWhiteSpace($SeedDisplayValue)) {
     Write-Host "display   = seed disabled"
 } else {
     Write-Host "display   = $(Format-SeedDisplayValue $SeedDisplayValue) (seed from $SeedDisplayValue)"
+}
+if ($StressMemoryHistory) {
+    Write-Host "stress    = memory+miniHistory (M=999,999,999 + 3 mini-history lines, portrait overlap check)"
 }
 
 $manifest = Get-Content $ManifestPath -Raw | ConvertFrom-Json
@@ -1232,6 +1329,11 @@ foreach ($entry in $manifest) {
                 Wait-SystemStable -adb $Adb -serial $serial -Phase "pre-capture/$label" -RequireAppFocus -CleanSamples 3 -TimeoutSec 120 | Out-Null
                 Stop-TimingStage $row.timings "${captureTimingName}_stable" $captureStableStart
                 $seedStart = Start-TimingStage $row.timings "${captureTimingName}_seed"
+                if ($StressMemoryHistory) {
+                    if (-not (Set-MemoryHistoryStress $Adb $serial $orientation)) {
+                        $row.notes = @($row.notes + "memory_history_stress_failed: $label/$orientation")
+                    }
+                }
                 if (-not (Set-SeedDisplayValue $Adb $serial $orientation $SeedDisplayValue $densityMatch)) {
                     $row.notes = @($row.notes + "seed_display_failed: expected $(Format-SeedDisplayValue $SeedDisplayValue) before $label/$orientation")
                 }
@@ -1252,6 +1354,11 @@ foreach ($entry in $manifest) {
                         Wait-SystemStable -adb $Adb -serial $serial -Phase "pre-recapture/$label" -RequireAppFocus -CleanSamples 3 -TimeoutSec 120 | Out-Null
                         Stop-TimingStage $row.timings "${captureTimingName}_recaptureStable" $recaptureStableStart
                         $recaptureSeedStart = Start-TimingStage $row.timings "${captureTimingName}_recaptureSeed"
+                        if ($StressMemoryHistory) {
+                            if (-not (Set-MemoryHistoryStress $Adb $serial $orientation)) {
+                                $row.notes = @($row.notes + "memory_history_stress_failed: recapture $label/$orientation")
+                            }
+                        }
                         if (-not (Set-SeedDisplayValue $Adb $serial $orientation $SeedDisplayValue $densityMatch)) {
                             $row.notes = @($row.notes + "seed_display_failed: expected $(Format-SeedDisplayValue $SeedDisplayValue) before recapture $label/$orientation")
                         }
@@ -1488,6 +1595,7 @@ $runlog = [ordered]@{
     matrixMode  = if ($FastMatrix) { 'FastMatrix' } else { 'ColdMatrix' }
     seedDisplayValue = $SeedDisplayValue
     seedDisplayFormatted = (Format-SeedDisplayValue $SeedDisplayValue)
+    stressMemoryHistory = [bool]$StressMemoryHistory
     runStart    = $runStart.ToString('o')
     runEnd      = $runEnd.ToString('o')
     totalMinutes = $totalMin
