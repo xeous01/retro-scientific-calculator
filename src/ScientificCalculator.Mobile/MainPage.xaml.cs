@@ -237,6 +237,8 @@ public partial class MainPage : ContentPage
             MiniHistoryGrid.Margin = new Thickness(0, 0, GetMiniHistoryRightInset(), 0);
             ApplyLcdResultPadding(isLandscape: true);
             LcdResultLabel.Margin = GetCompactStandardLandscapeResultMargin();
+            // 가로도 결과 숫자 우측 끝을 가로바 우측 끝에 맞춘다(세로와 동일 규칙).
+            LcdResultLabel.TranslationX = GetResultRightFlushTranslationX();
             LcdResultLabel.TranslationY = S22UltraSizing.LandscapeLcdResultTranslationYDp
                 + ViewModel.LcdResultVerticalPositionCorrection;
             if (LcdContent.RowDefinitions.Count >= 3)
@@ -260,6 +262,8 @@ public partial class MainPage : ContentPage
             0);
         ApplyLcdResultPadding(isLandscape: false);
         LcdResultLabel.Margin = new Thickness(0);
+        // 세로도 결과 숫자 우측 끝을 가로바 우측 끝에 맞춘다(모든 기종 공통).
+        LcdResultLabel.TranslationX = GetResultRightFlushTranslationX();
         LcdResultLabel.TranslationY = S22UltraSizing.PortraitLcdResultTranslationYDp
             + ViewModel.LcdResultVerticalPositionCorrection
             + GetPortraitResultTranslationYOffsetDp();
@@ -426,8 +430,25 @@ public partial class MainPage : ContentPage
         var scaleX = GetLcdGlassHorizontalScale();
         var scaleY = GetLcdGlassVerticalScale();
         var top = (isLandscape ? 6.0 : 8.0) * scaleY;
-        var right = 8.0 * scaleX;
+        // 결과 숫자 우측 끝을 가로바(LcdDivider) 우측 끝에 맞추기 위해 우측 패딩을 0으로 둔다.
+        // (남는 글리프 우측 베어링은 GetResultRightFlushTranslationX의 TranslationX로 보정한다.)
+        // 세로/가로·모든 기종 공통.
+        var right = 0.0;
         LcdResultLabel.Padding = new Thickness(0, Math.Max(0, top), Math.Max(0, right), 0);
+    }
+
+    // 결과 숫자 ink 우측 끝을 가로바(LcdDivider) 우측 끝에 맞추기 위한 우측 TranslationX(dp).
+    // 우측 패딩 0이면 결과 텍스트 박스 우측이 가로바 우측 끝과 같아지므로, 남는 글리프 우측 베어링
+    // (폰트 크기 비례)만 보정한다. 세로/가로·모든 기종 공통. 폰트 크기가 0/미설정이면 보정하지 않는다.
+    private double GetResultRightFlushTranslationX()
+    {
+        var fontSize = ViewModel.DisplayFontSize;
+        if (fontSize <= 0)
+        {
+            return 0.0;
+        }
+
+        return S22UltraSizing.ResultGlyphRightBearingRatio * fontSize;
     }
 
     private double GetLcdGlassHorizontalScale()

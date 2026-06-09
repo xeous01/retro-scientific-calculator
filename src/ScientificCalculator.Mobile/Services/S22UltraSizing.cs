@@ -86,6 +86,13 @@ public static class S22UltraSizing
     public const double LandscapeLcdGlassVerticalCorrectionDp = 0.0;
     public const double LandscapeLcdResultVerticalCorrectionDp = 0.0;
     public const double PortraitLcdResultTranslationYDp = 2.0;
+    // 결과 숫자 우측 끝을 LCD 가로바(LcdDivider) 우측 끝(= LCD 콘텐츠 우측 경계)에 맞추기 위한
+    // 글리프 우측 베어링 보정 비율. 결과 라벨 우측 패딩을 0으로 두면 결과 텍스트 박스 우측이 가로바
+    // 우측 끝과 같아지지만, 7-seg 글리프의 우측 베어링만큼 ink가 안쪽에 찍힌다. 이를 메우기 위해
+    // TranslationX = ResultGlyphRightBearingRatio * DisplayFontSize 만큼 우측으로 민다(렌더 이동).
+    // 베어링은 폰트 크기에 비례하므로 세로/가로·모든 기종에 자동으로 스케일된다. 음수 마진은 Android
+    // Grid 셀(Fill)에서 무시되므로 TranslationX를 쓴다. S22 420dpi 측정: 베어링 9px / 폰트 33dp(86.6px) ≈ 0.104.
+    public const double ResultGlyphRightBearingRatio = 0.104;
     public const double LandscapeLcdResultTranslationYDp = 0.35;
     public const double LandscapeLcdTopWeight = 1.02;
     public const double LandscapeLcdResultWeight = 1.15;
