@@ -41,6 +41,7 @@
 - portrait 버튼 행 계산은 `CalculatorContent.Height` 같은 자기 자신 row 합계에 의존하면 안 된다. 초기 Basic 화면에서 줄어든 row 합계를 다시 기준으로 삼아 버튼 본체가 4~16dp로 붕괴할 수 있으므로, 부모 host 가용 높이를 기준으로 계산하고 20dp 미만 키 높이는 레이아웃 붕괴로 FAIL 처리한다.
 - Android 전체 사이즈 정책에서 영역/좌표/간격은 S22 기준 `scaleX`/`scaleY`를 따르되, 계산기 외곽/LCD/버튼 테두리, divider 선 굵기, corner radius, shadow offset/radius는 고정값이 아니라 `scaleUniform = min(scaleX, scaleY)`로 등방 스케일한다. `scaleX`와 `scaleY`를 따로 적용해 가로/세로 stroke/radius/shadow가 달라지면 실패다.
 - 폰트 크기는 고정값으로 두면 안 된다. LCD 창/버튼/toolbar 컨트롤이 S22 기준보다 줄거나 커지면 해당 컨트롤의 스케일된 높이 비율에 맞춰 폰트 크기도 비례 증감해야 한다. 글자 모양 자체를 가로로 찌그러뜨리는 것은 여전히 금지다. 결과 폰트는 상하폭/결과 영역 높이가 좁아질 때만 줄이고, 좌우 폭 부족만으로는 줄이지 않는다.
+- Tab S9/tablet landscape는 사용자 확인상 LCD 입력/수식 숫자와 결과 숫자를 일반 S22 비례보다 더 크게 풀 수 있다. 다만 LCD 오른쪽 위 status strip의 `DEG`/`M`은 같은 확대 배율을 타면 하단이 잘릴 수 있으므로 별도 scale/clamp로 분리하고, row weight 변경으로 결과 숫자 위치가 `ratio=FAIL`이 되면 실패 실험으로 되돌린다.
 - Android 매트릭스 `Overall: PASS`를 최종 승인으로 보고하지 않는다. 자동 게이트는 버튼 라벨 clipping을 놓칠 수 있으므로, 최종 보고 전 원본 PNG에서 high-risk 버킷(`lowend_compact`, `galaxy_s22_ultra_user`, `zfold7_outer_narrow`, `zfold7_inner_split`, `tab_s9_tablet`)을 직접 열어 버튼 본체 안에 모든 라벨이 들어오는지 확인한다. 예를 들어 `device-zfold7-inner-split-basic-portrait-180125.png`처럼 버튼 텍스트가 잘린 원본이면 숫자 게이트가 PASS여도 FAIL이다.
 - LCD 내부 비율 게이트 WARN/FAIL은 숫자만 보고하지 않는다. current 값이 baseline보다 낮거나 높으면 결과 숫자/미니히스토리 줄/LCD 가로바가 위나 아래로 치우쳐 보일 수 있으므로, 원본 PNG에서 보이는 증상을 함께 검수/보고한다.
 - LCD 내부 위치성 검수는 1px가 최소 단위다. LCD 가로바, 결과 숫자 상단/하단/중심, 미니 히스토리 줄이 S22 기준 위치보다 벗어났을 때 baseline 쪽으로 1px 이동하면 오차가 줄어드는 상태를 `PASS`로 보고하지 않는다. 반대 방향 1px 이동이 오차를 더 키우고 현재/이전 위치가 가장 가까운 정수 px이면 그 위치가 맞다.

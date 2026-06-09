@@ -466,11 +466,39 @@ public sealed class MainViewModelTests
         tablet.SetViewportSize(widthDp: 1494.890511, heightDp: 911.306569);
         tablet.PressKeyCommand.Execute("9");
 
-        var expectedTabletScale = Math.Min(tablet.Scale.ScaleY, tablet.Scale.ScaleUniform) * 0.78;
+        var expectedTabletScale = Math.Min(tablet.Scale.ScaleY, tablet.Scale.ScaleUniform)
+            * S22UltraSizing.TabletLandscapeLcdResultFontScaleMultiplier;
         Assert.True(tablet.IsLandscape);
         Assert.True(tablet.Scale.ScaleX > 1.5);
         Assert.True(tablet.Scale.ScaleY > 1.5);
         Assert.Equal(22.6 * expectedTabletScale, tablet.DisplayFontSize, 3);
+    }
+
+    [Fact]
+    public void TabletLandscapeInputFontUsesRelaxedContentScaleWithoutChangingS22()
+    {
+        var s22 = CreateViewModel();
+        s22.SetViewportSize(widthDp: S22UltraBaseline.LandscapeWidthDp, heightDp: S22UltraBaseline.LandscapeViewportHeightDp);
+
+        var s22Scale = Math.Min(s22.Scale.ScaleY, s22.Scale.ScaleUniform);
+        Assert.True(s22.IsLandscape);
+        Assert.Equal(s22Scale, s22.LcdContentScale, 6);
+        Assert.Equal(S22UltraSizing.LcdExpressionFontSizeDp * s22Scale, s22.LcdExpressionFontSize, 3);
+        Assert.Equal(S22UltraSizing.LcdStatusFontSizeDp * s22Scale, s22.LcdStatusFontSize, 3);
+
+        var tablet = CreateViewModel();
+        tablet.SetViewportSize(widthDp: 1494.890511, heightDp: 911.306569);
+
+        var tabletScale = Math.Min(tablet.Scale.ScaleY, tablet.Scale.ScaleUniform)
+            * S22UltraSizing.TabletLandscapeLcdContentScaleMultiplier;
+        var tabletStatusScale = Math.Min(tablet.Scale.ScaleY, tablet.Scale.ScaleUniform)
+            * S22UltraSizing.TabletLandscapeLcdStatusScaleMultiplier;
+        Assert.True(tablet.IsLandscape);
+        Assert.True(tablet.Scale.ScaleX > 1.5);
+        Assert.True(tablet.Scale.ScaleY > 1.5);
+        Assert.Equal(tabletScale, tablet.LcdContentScale, 6);
+        Assert.Equal(S22UltraSizing.LcdExpressionFontSizeDp * tabletScale, tablet.LcdExpressionFontSize, 3);
+        Assert.Equal(S22UltraSizing.LcdStatusFontSizeDp * tabletStatusScale, tablet.LcdStatusFontSize, 3);
     }
 
     [Fact]

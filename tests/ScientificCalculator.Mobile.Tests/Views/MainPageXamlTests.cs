@@ -177,9 +177,11 @@ public sealed class MainPageXamlTests
         Assert.Contains("screenAspect <= 2.30", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("GetCompactStandardLandscapeResultMargin()", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("GetLandscapeLcdTopWeight()", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("GetLandscapeLcdResultWeight()", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("IsTabletLandscapeScale()", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("ViewModel.Scale.ScaleX > 1.5 && ViewModel.Scale.ScaleY > 1.5", mainPageCode, StringComparison.Ordinal);
-        Assert.Contains("? 1.12", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("? S22UltraSizing.TabletLandscapeLcdTopWeight", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("? S22UltraSizing.TabletLandscapeLcdResultWeight", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("new Thickness(0, -1, 0, 1)", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("LcdResultLabel.Margin = new Thickness(0);", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("TimeSpan.FromMilliseconds(240)", mainPageCode, StringComparison.Ordinal);

@@ -192,7 +192,7 @@ public partial class MainPage : ContentPage
             {
                 LcdContent.RowDefinitions[0].Height = new GridLength(GetLandscapeLcdTopWeight(), GridUnitType.Star);
                 LcdContent.RowDefinitions[1].Height = new GridLength(ViewModel.ScaledDividerThickness);
-                LcdContent.RowDefinitions[2].Height = new GridLength(S22UltraSizing.LandscapeLcdResultWeight, GridUnitType.Star);
+                LcdContent.RowDefinitions[2].Height = new GridLength(GetLandscapeLcdResultWeight(), GridUnitType.Star);
                 if (LcdContent.RowDefinitions.Count > 3)
                 {
                     LcdContent.RowDefinitions[3].Height = new GridLength(0);
@@ -250,8 +250,13 @@ public partial class MainPage : ContentPage
 
     private double GetLandscapeLcdTopWeight()
         => IsTabletLandscapeScale()
-            ? 1.12
+            ? S22UltraSizing.TabletLandscapeLcdTopWeight
             : S22UltraSizing.LandscapeLcdTopWeight;
+
+    private double GetLandscapeLcdResultWeight()
+        => IsTabletLandscapeScale()
+            ? S22UltraSizing.TabletLandscapeLcdResultWeight
+            : S22UltraSizing.LandscapeLcdResultWeight;
 
     private bool IsTabletLandscapeScale()
         => ViewModel.IsLandscape && ViewModel.Scale.ScaleX > 1.5 && ViewModel.Scale.ScaleY > 1.5;

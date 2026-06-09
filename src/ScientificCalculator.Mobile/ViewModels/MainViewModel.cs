@@ -299,7 +299,10 @@ public sealed partial class MainViewModel : ObservableObject
     // Portrait LCD 내부 content는 세로 LCD 높이 비율을 따른다. 폭이 좁은 기기(zfold outer 등)에서
     // ScaleUniform으로 줄이면 결과 폰트/mini history/divider가 좌우 폭 때문에 작고 위로 눌린다.
     // Landscape는 결과 row 높이가 더 빡빡하므로 기존 세로 clipping 안전 스케일을 유지한다.
-    public double LcdContentScale => IsLandscape ? Math.Min(Scale.ScaleY, Scale.ScaleUniform) : Scale.ScaleY;
+    public double LcdContentScale => IsLandscape
+        ? Math.Min(Scale.ScaleY, Scale.ScaleUniform)
+            * (IsTabletLandscapeScale ? S22UltraSizing.TabletLandscapeLcdContentScaleMultiplier : 1.0)
+        : Scale.ScaleY;
 
     // 2026-05-29: Math.Max 제거 — baseline ScaleY 미만(작은 화면)에서 LCD가 화면 비율을 깨고
     // baseline 208dp를 그대로 유지해 lcdHeightRatio가 13~19% 초과로 FAIL 발생 (사용자가 시각으로
@@ -384,12 +387,18 @@ public sealed partial class MainViewModel : ObservableObject
     public double KeyShadowRadius => S22UltraSizing.KeyShadowRadiusDp * ScaleUniform;
 
     private double LcdFontScale => IsLandscape
-        ? Math.Min(Scale.ScaleY, Scale.ScaleUniform) * (IsTabletLandscapeScale ? 0.78 : 1.0)
+        ? Math.Min(Scale.ScaleY, Scale.ScaleUniform)
+            * (IsTabletLandscapeScale ? S22UltraSizing.TabletLandscapeLcdResultFontScaleMultiplier : 1.0)
+        : Scale.ScaleY;
+
+    private double LcdStatusScale => IsLandscape
+        ? Math.Min(Scale.ScaleY, Scale.ScaleUniform)
+            * (IsTabletLandscapeScale ? S22UltraSizing.TabletLandscapeLcdStatusScaleMultiplier : 1.0)
         : Scale.ScaleY;
 
     public double LcdExpressionFontSize => S22UltraSizing.LcdExpressionFontSizeDp * LcdContentScale;
 
-    public double LcdStatusFontSize => S22UltraSizing.LcdStatusFontSizeDp * LcdContentScale;
+    public double LcdStatusFontSize => S22UltraSizing.LcdStatusFontSizeDp * LcdStatusScale;
 
     public double LcdMiniHistoryFontSize => S22UltraSizing.LcdMiniHistoryFontSizeDp * LcdContentScale;
 

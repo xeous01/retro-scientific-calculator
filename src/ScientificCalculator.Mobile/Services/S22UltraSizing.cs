@@ -89,6 +89,11 @@ public static class S22UltraSizing
     public const double LandscapeLcdResultTranslationYDp = 0.35;
     public const double LandscapeLcdTopWeight = 1.02;
     public const double LandscapeLcdResultWeight = 1.15;
+    public const double TabletLandscapeLcdTopWeight = 1.15;
+    public const double TabletLandscapeLcdResultWeight = 1.15;
+    public const double TabletLandscapeLcdContentScaleMultiplier = 1.25;
+    public const double TabletLandscapeLcdStatusScaleMultiplier = 1.0;
+    public const double TabletLandscapeLcdResultFontScaleMultiplier = 1.25;
     public const double LcdToastFontSizeDp = 12.0;
     public const double KeyNumberFontSizeDp = 31.0;
     public const double KeyOperatorFontSizeDp = 31.0;
