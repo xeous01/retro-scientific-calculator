@@ -14,13 +14,24 @@ public partial class MainPage : ContentPage
     private const double MinimumPortraitButtonRowHeightDp = 20.0;
     private const int MaxPortraitRowRefreshRetries = 20;
     private const int PortraitKeypadButtonRows = 7;
+    private static readonly TimeSpan DeferredHistoryLoadDelay = TimeSpan.FromMilliseconds(1200);
+    private static readonly TimeSpan DeferredCoachmarkDelay = TimeSpan.FromMilliseconds(700);
 
     private MainViewModel ViewModel => (MainViewModel)BindingContext;
     private HistoryOverlayView? historyOverlay;
     private CoachmarkOverlayView? coachmarkOverlay;
     private bool historyLoadScheduled;
+    private bool coachmarkShowScheduled;
+    private bool showCoachmarkAfterFirstRender;
+    private bool firstSizeAllocatedTraced;
+    private bool deferredPanelsDetached;
+    private int landscapeFunctionPanelIndex;
+    private int portraitScientificPanelIndex;
+    private int landscapeBasicKeypadGridIndex;
+    private int landscapeScientificKeypadGridIndex;
     private bool portraitRowRefreshQueued;
     private bool lcdContentRefreshQueued;
+    private bool suppressViewportLayoutRefresh;
     private int portraitRowRefreshRetries;
     private double lastStablePortraitContentHeight;
     private double lastAppliedPortraitContentHeight;
@@ -37,20 +48,43 @@ public partial class MainPage : ContentPage
         (BindingContext as MainViewModel)?.UseHistoryEntryCommand;
 
     public MainPage()
+        : this(ResolveMainViewModel())
     {
+    }
+
+    internal MainPage(MainViewModel viewModel)
+    {
+        StartupTrace.Mark("MainPage:ctor:start");
         InitializeComponent();
-        BindingContext = Application.Current?.Handler?.MauiContext?.Services.GetService<MainViewModel>()
-            ?? throw new InvalidOperationException("MainViewModel is not registered in the MAUI service provider.");
+        StartupTrace.Mark("MainPage:InitializeComponent:done");
+        BindingContext = viewModel;
+        StartupTrace.Mark("MainPage:BindingContext:done");
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         CalculatorContentHost.SizeChanged += OnCalculatorContentSizeChanged;
+        showCoachmarkAfterFirstRender = !Preferences.Default.Get(CoachmarkDismissedKey, false);
         ViewModel.ConfigureCoachmark(
-            initiallyVisible: !Preferences.Default.Get(CoachmarkDismissedKey, false),
-            onDismissed: () => Preferences.Default.Set(CoachmarkDismissedKey, true));
+            initiallyVisible: false,
+            onDismissed: () =>
+            {
+                showCoachmarkAfterFirstRender = false;
+                Preferences.Default.Set(CoachmarkDismissedKey, true);
+            });
+        ApplyLegacyAndroidFirstDrawTrim();
+        DetachDeferredPanelsForFirstPortraitFrame();
+        StartupTrace.Mark("MainPage:ctor:end");
+    }
+
+    private static MainViewModel ResolveMainViewModel()
+    {
+        return Application.Current?.Handler?.MauiContext?.Services.GetService<MainViewModel>()
+            ?? throw new InvalidOperationException("MainViewModel is not registered in the MAUI service provider.");
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        StartupTrace.Mark("MainPage:OnAppearing");
+        ScheduleDeferredCoachmark();
         ScheduleDeferredHistoryLoad();
     }
 
@@ -88,13 +122,29 @@ public partial class MainPage : ContentPage
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);
-        ViewModel.SetViewportSize(width, height);
+        if (!firstSizeAllocatedTraced && width > 0 && height > 0)
+        {
+            firstSizeAllocatedTraced = true;
+            StartupTrace.Mark($"MainPage:OnSizeAllocated:first:{width:0}x{height:0}");
+        }
+
+        suppressViewportLayoutRefresh = true;
+        try
+        {
+            ViewModel.SetViewportSize(width, height);
+        }
+        finally
+        {
+            suppressViewportLayoutRefresh = false;
+        }
+
         ApplyCalculatorContentRows();
         QueueLcdContentRefresh();
     }
 
     private void ApplyCalculatorContentRows()
     {
+        EnsureDeferredPanelsAttachedForCurrentMode();
         ApplyShellPaddings();
         if (ViewModel.IsLandscape)
         {
@@ -180,10 +230,11 @@ public partial class MainPage : ContentPage
         }
 
         ApplyLcdGlassVerticalScale(isLandscape);
+        ApplyLcdStatusStripLayout(isLandscape);
 
         if (isLandscape)
         {
-            MiniHistoryGrid.Margin = new Thickness(0, 0, 48 * ViewModel.Scale.ScaleX, 0);
+            MiniHistoryGrid.Margin = new Thickness(0, 0, GetMiniHistoryRightInset(), 0);
             ApplyLcdResultPadding(isLandscape: true);
             LcdResultLabel.Margin = GetCompactStandardLandscapeResultMargin();
             LcdResultLabel.TranslationY = S22UltraSizing.LandscapeLcdResultTranslationYDp
@@ -205,7 +256,7 @@ public partial class MainPage : ContentPage
         MiniHistoryGrid.Margin = new Thickness(
             0,
             S22UltraSizing.PortraitLcdMiniHistoryOffsetYDp * scale,
-            48 * ViewModel.Scale.ScaleX,
+            GetMiniHistoryRightInset(),
             0);
         ApplyLcdResultPadding(isLandscape: false);
         LcdResultLabel.Margin = new Thickness(0);
@@ -216,6 +267,57 @@ public partial class MainPage : ContentPage
         LcdContent.RowDefinitions[1].Height = new GridLength(S22UltraSizing.PortraitLcdExpressionRowHeightDp * scale);
         LcdContent.RowDefinitions[2].Height = new GridLength(ViewModel.ScaledDividerThickness);
         LcdContent.RowDefinitions[3].Height = new GridLength(1, GridUnitType.Star);
+    }
+
+    private double GetMiniHistoryRightInset()
+    {
+        var baseInset = 48 * ViewModel.Scale.ScaleX;
+        if (!ViewModel.HasMemoryRegister)
+        {
+            return baseInset;
+        }
+
+        var memoryTextWidth = ViewModel.MemoryIndicatorText.Length * ViewModel.LcdMiniHistoryFontSize * 0.7;
+        var memoryInset = memoryTextWidth + (12 * ViewModel.Scale.ScaleX);
+        return Math.Max(baseInset, memoryInset);
+    }
+
+    private void ApplyLcdStatusStripLayout(bool isLandscape)
+    {
+        LcdStatusStrip.RowDefinitions.Clear();
+        LcdStatusStrip.ColumnDefinitions.Clear();
+        var rowHeight = GetLcdStatusStripRowHeight();
+
+        if (isLandscape)
+        {
+            LcdStatusStrip.RowDefinitions.Add(new RowDefinition(new GridLength(rowHeight)));
+            LcdStatusStrip.RowDefinitions.Add(new RowDefinition(new GridLength(rowHeight)));
+            LcdStatusStrip.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
+            LcdStatusStrip.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+            Grid.SetRow(LcdMemoryIndicator, 1);
+            Grid.SetColumn(LcdMemoryIndicator, 1);
+            LcdMemoryIndicator.HorizontalTextAlignment = TextAlignment.End;
+            LcdMemoryIndicator.TranslationY = -2;
+            Grid.SetRow(LcdAngleIndicator, 0);
+            Grid.SetColumn(LcdAngleIndicator, 1);
+            return;
+        }
+
+        LcdStatusStrip.RowDefinitions.Add(new RowDefinition(new GridLength(rowHeight)));
+        LcdStatusStrip.RowDefinitions.Add(new RowDefinition(new GridLength(rowHeight)));
+        LcdStatusStrip.ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
+        LcdStatusStrip.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+        Grid.SetRow(LcdAngleIndicator, 0);
+        Grid.SetColumn(LcdAngleIndicator, 1);
+        Grid.SetRow(LcdMemoryIndicator, 1);
+        Grid.SetColumn(LcdMemoryIndicator, 1);
+        LcdMemoryIndicator.HorizontalTextAlignment = TextAlignment.End;
+        LcdMemoryIndicator.TranslationY = 0;
+    }
+
+    private double GetLcdStatusStripRowHeight()
+    {
+        return Math.Max(16, S22UltraSizing.LcdMiniHistoryRowHeightDp * ViewModel.LcdContentScale);
     }
 
     private double GetPortraitResultTopOffsetDp()
@@ -401,12 +503,12 @@ public partial class MainPage : ContentPage
         Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(60), () =>
         {
             lcdContentRefreshQueued = false;
-            ApplyCalculatorContentRows();
+            ApplyLcdContentRows(ViewModel.IsLandscape);
         });
 
         Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(240), () =>
         {
-            ApplyCalculatorContentRows();
+            ApplyLcdContentRows(ViewModel.IsLandscape);
         });
     }
 
@@ -550,12 +652,90 @@ public partial class MainPage : ContentPage
             or nameof(MainViewModel.LandscapeGap)
             or nameof(MainViewModel.LcdContentScale)
             or nameof(MainViewModel.ScaledDividerThickness)
-            or nameof(MainViewModel.LandscapeDisplayHeight))
+            or nameof(MainViewModel.LandscapeDisplayHeight)
+            or nameof(MainViewModel.HasMemoryRegister)
+            or nameof(MainViewModel.MemoryIndicatorText))
         {
+            if (suppressViewportLayoutRefresh)
+            {
+                return;
+            }
+
             ApplyCalculatorContentRows();
             QueueLcdContentRefresh();
         }
     }
+
+    private void DetachDeferredPanelsForFirstPortraitFrame()
+    {
+        if (deferredPanelsDetached || ViewModel.IsLandscape || ViewModel.IsPortraitScientificMode)
+        {
+            return;
+        }
+
+        landscapeFunctionPanelIndex = CalculatorContent.Children.IndexOf(LandscapeFunctionPanel);
+        portraitScientificPanelIndex = CalculatorContent.Children.IndexOf(PortraitScientificPanel);
+        landscapeBasicKeypadGridIndex = CalculatorContent.Children.IndexOf(LandscapeBasicKeypadGrid);
+        landscapeScientificKeypadGridIndex = CalculatorContent.Children.IndexOf(LandscapeScientificKeypadGrid);
+
+        CalculatorContent.Children.Remove(LandscapeScientificKeypadGrid);
+        CalculatorContent.Children.Remove(LandscapeBasicKeypadGrid);
+        CalculatorContent.Children.Remove(PortraitScientificPanel);
+        CalculatorContent.Children.Remove(LandscapeFunctionPanel);
+        deferredPanelsDetached = true;
+    }
+
+    private void EnsureDeferredPanelsAttachedForCurrentMode()
+    {
+        if (!deferredPanelsDetached)
+        {
+            return;
+        }
+
+        if (ViewModel.IsLandscape)
+        {
+            AttachDeferredPanel(LandscapeFunctionPanel, landscapeFunctionPanelIndex);
+            AttachDeferredPanel(PortraitScientificPanel, portraitScientificPanelIndex);
+            AttachDeferredPanel(LandscapeBasicKeypadGrid, landscapeBasicKeypadGridIndex);
+            AttachDeferredPanel(LandscapeScientificKeypadGrid, landscapeScientificKeypadGridIndex);
+            deferredPanelsDetached = false;
+            return;
+        }
+
+        if (ViewModel.IsPortraitScientificMode)
+        {
+            AttachDeferredPanel(LandscapeFunctionPanel, landscapeFunctionPanelIndex);
+            AttachDeferredPanel(PortraitScientificPanel, portraitScientificPanelIndex);
+            AttachDeferredPanel(LandscapeBasicKeypadGrid, landscapeBasicKeypadGridIndex);
+            AttachDeferredPanel(LandscapeScientificKeypadGrid, landscapeScientificKeypadGridIndex);
+            deferredPanelsDetached = false;
+        }
+    }
+
+    private void AttachDeferredPanel(IView panel, int originalIndex)
+    {
+        if (CalculatorContent.Children.Contains(panel))
+        {
+            return;
+        }
+
+        var insertIndex = Math.Clamp(originalIndex, 0, CalculatorContent.Children.Count);
+        CalculatorContent.Children.Insert(insertIndex, panel);
+    }
+
+    private void ApplyLegacyAndroidFirstDrawTrim()
+    {
+        if (UseFirstDrawDecorations)
+        {
+            return;
+        }
+
+        CalculatorContentHost.Children.Remove(ShellTextureGrid);
+        LcdResultLabel.Shadow = null!;
+    }
+
+    private static bool UseFirstDrawDecorations =>
+        !OperatingSystem.IsAndroid() || OperatingSystem.IsAndroidVersionAtLeast(29);
 
     private void EnsureHistoryOverlay()
     {
@@ -593,9 +773,26 @@ public partial class MainPage : ContentPage
         }
 
         historyLoadScheduled = true;
-        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(250), () =>
+        Dispatcher.DispatchDelayed(DeferredHistoryLoadDelay, () =>
         {
             _ = ViewModel.LoadHistoryAsync();
+        });
+    }
+
+    private void ScheduleDeferredCoachmark()
+    {
+        if (!showCoachmarkAfterFirstRender || coachmarkShowScheduled)
+        {
+            return;
+        }
+
+        coachmarkShowScheduled = true;
+        Dispatcher.DispatchDelayed(DeferredCoachmarkDelay, () =>
+        {
+            if (showCoachmarkAfterFirstRender && !ViewModel.IsCoachmarkVisible)
+            {
+                ViewModel.IsCoachmarkVisible = true;
+            }
         });
     }
 }

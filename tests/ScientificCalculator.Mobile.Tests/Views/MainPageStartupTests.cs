@@ -11,12 +11,13 @@ public sealed class MainPageStartupTests
             source.IndexOf("protected override void OnBindingContextChanged()", StringComparison.Ordinal)];
 
         Assert.DoesNotContain("LoadHistoryAsync", constructorBody, StringComparison.Ordinal);
+        Assert.Contains("DeferredHistoryLoadDelay = TimeSpan.FromMilliseconds(1200)", source, StringComparison.Ordinal);
         Assert.Contains("ScheduleDeferredHistoryLoad", source, StringComparison.Ordinal);
         Assert.Contains("protected override void OnAppearing()", source, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void ConstructorDoesNotCreateCoachmarkOverlayWhenItIsDismissed()
+    public void ConstructorDefersCoachmarkOverlayUntilAfterFirstRender()
     {
         var source = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml.cs"));
         var constructorBody = source[
@@ -24,8 +25,71 @@ public sealed class MainPageStartupTests
             source.IndexOf("protected override void OnAppearing()", StringComparison.Ordinal)];
 
         Assert.DoesNotContain("new CoachmarkOverlayView", constructorBody, StringComparison.Ordinal);
+        Assert.Contains("initiallyVisible: false", constructorBody, StringComparison.Ordinal);
+        Assert.Contains("ScheduleDeferredCoachmark", source, StringComparison.Ordinal);
+        Assert.Contains("DeferredCoachmarkDelay = TimeSpan.FromMilliseconds(700)", source, StringComparison.Ordinal);
         Assert.Contains("EnsureCoachmarkOverlay", source, StringComparison.Ordinal);
         Assert.Contains("nameof(MainViewModel.IsCoachmarkVisible)", source, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AppStartsMainPageWithoutShellRouter()
+    {
+        var appSource = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/App.xaml.cs"));
+        var navigationSource = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/Services/ShellNavigationService.cs"));
+        var mauiProgramSource = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MauiProgram.cs"));
+        var projectSource = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/ScientificCalculator.Mobile.csproj"));
+
+        Assert.DoesNotContain("new AppShell()", appSource, StringComparison.Ordinal);
+        Assert.Contains("new Window(mainPage)", appSource, StringComparison.Ordinal);
+        Assert.Contains("PageNavigationService", navigationSource, StringComparison.Ordinal);
+        Assert.Contains("Text = \"닫기\"", navigationSource, StringComparison.Ordinal);
+        Assert.Contains("PopModalAsync", navigationSource, StringComparison.Ordinal);
+        Assert.Contains("PushModalAsync(new NavigationPage(page))", navigationSource, StringComparison.Ordinal);
+        Assert.Contains("AddSingleton<INavigationService, PageNavigationService>", mauiProgramSource, StringComparison.Ordinal);
+        Assert.Contains("<Compile Remove=\"AppShell.xaml.cs\" />", projectSource, StringComparison.Ordinal);
+        Assert.Contains("<MauiXaml Remove=\"AppShell.xaml\" />", projectSource, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FirstPortraitBasicFrameDefersInactiveModePanels()
+    {
+        var source = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml.cs"));
+
+        Assert.Contains("DetachDeferredPanelsForFirstPortraitFrame", source, StringComparison.Ordinal);
+        Assert.Contains("CalculatorContent.Children.Remove(LandscapeBasicKeypadGrid)", source, StringComparison.Ordinal);
+        Assert.Contains("CalculatorContent.Children.Remove(LandscapeScientificKeypadGrid)", source, StringComparison.Ordinal);
+        Assert.Contains("CalculatorContent.Children.Remove(PortraitScientificPanel)", source, StringComparison.Ordinal);
+        Assert.Contains("EnsureDeferredPanelsAttachedForCurrentMode", source, StringComparison.Ordinal);
+        Assert.Contains("AttachDeferredPanel(LandscapeBasicKeypadGrid", source, StringComparison.Ordinal);
+        Assert.Contains("AttachDeferredPanel(PortraitScientificPanel", source, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void LegacyAndroidSkipsDecorativeFirstDrawEffects()
+    {
+        var source = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml.cs"));
+        var xaml = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
+
+        Assert.Contains("x:Name=\"ShellTextureGrid\"", xaml, StringComparison.Ordinal);
+        Assert.Contains("ApplyLegacyAndroidFirstDrawTrim", source, StringComparison.Ordinal);
+        Assert.Contains("CalculatorContentHost.Children.Remove(ShellTextureGrid)", source, StringComparison.Ordinal);
+        Assert.Contains("LcdResultLabel.Shadow = null", source, StringComparison.Ordinal);
+        Assert.Contains("OperatingSystem.IsAndroidVersionAtLeast(29)", source, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void StartupViewportAndLcdRefreshDoNotReapplyWholeLayoutAfterFirstFrame()
+    {
+        var source = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml.cs"));
+        var queueLcdBody = source[
+            source.IndexOf("private void QueueLcdContentRefresh()", StringComparison.Ordinal)..
+            source.IndexOf("private void ApplyPortraitButtonRowHeights", StringComparison.Ordinal)];
+
+        Assert.Contains("suppressViewportLayoutRefresh = true", source, StringComparison.Ordinal);
+        Assert.Contains("if (suppressViewportLayoutRefresh)", source, StringComparison.Ordinal);
+        Assert.Contains("ApplyLcdContentRows(ViewModel.IsLandscape)", queueLcdBody, StringComparison.Ordinal);
+        Assert.DoesNotContain("ApplyCalculatorContentRows();", queueLcdBody, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -13,10 +13,12 @@ public class MainActivity : MauiAppCompatActivity
 {
     protected override void OnCreate(Bundle? savedInstanceState)
     {
+        Services.StartupTrace.Mark("MainActivity:OnCreate:start");
 #if DEBUG
         var forceCrashLog = Intent?.GetBooleanExtra("forceCrashLog", false) == true;
 #endif
         base.OnCreate(savedInstanceState);
+        Services.StartupTrace.Mark("MainActivity:OnCreate:base-done");
 #if DEBUG
         if (forceCrashLog)
         {
@@ -36,6 +38,7 @@ public class MainActivity : MauiAppCompatActivity
         {
             Window!.DecorView.SystemUiFlags = SystemUiFlags.LightStatusBar;
         }
+        Services.StartupTrace.Mark("MainActivity:OnCreate:end");
     }
 
     public override bool DispatchKeyEvent(KeyEvent? e)

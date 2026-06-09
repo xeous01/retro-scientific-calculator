@@ -2,6 +2,7 @@
 <Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:markup="clr-namespace:ScientificCalculator.Mobile.Markup"
+             xmlns:vm="clr-namespace:ScientificCalculator.Mobile.ViewModels"
              x:Class="ScientificCalculator.Mobile.App">
     <Application.Resources>
         <ResourceDictionary>
@@ -41,7 +42,7 @@
                 <Setter Property="MinimumHeightRequest" Value="48" />
             </Style>
 
-            <Style x:Key="ClassicKeyBaseStyle" TargetType="Button">
+            <Style x:Key="ClassicKeyBaseStyle" TargetType="Button" x:DataType="vm:MainViewModel">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextDark}" />
                 <Setter Property="CornerRadius" Value="{Binding KeyCornerRadius}" />
                 <Setter Property="BorderWidth" Value="{Binding KeyBorderWidth}" />
@@ -72,75 +73,87 @@
                 </Setter>
             </Style>
 
-            <Style x:Key="ClassicNumberKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}">
+            <Style x:Key="ClassicNumberKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}" x:DataType="vm:MainViewModel">
                 <Setter Property="Background" Value="{DynamicResource ClassicNumberKeyBrush}" />
                 <Setter Property="FontSize" Value="{Binding KeyNumberFontSize}" />
             </Style>
 
-            <Style x:Key="ClassicFunctionKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}">
+            <Style x:Key="ClassicFunctionKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}" x:DataType="vm:MainViewModel">
                 <Setter Property="Background" Value="{DynamicResource ClassicFunctionKeyBrush}" />
                 <Setter Property="BorderColor" Value="{DynamicResource ScientificKey}" />
                 <Setter Property="FontSize" Value="{Binding KeyActionFontSize}" />
             </Style>
 
-            <Style x:Key="ClassicToolbarKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}">
+            <Style x:Key="ClassicMemoryKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicFunctionKeyStyle}" x:DataType="vm:MainViewModel">
+                <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
+                <Setter Property="Background" Value="{DynamicResource ClassicMemoryKeyBrush}" />
+                <Setter Property="BorderColor" Value="{DynamicResource MemoryKey}" />
+            </Style>
+
+            <Style x:Key="ClassicToolbarKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}" x:DataType="vm:MainViewModel">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
                 <Setter Property="BorderColor" Value="{DynamicResource ToolbarKey}" />
                 <Setter Property="Background" Value="{DynamicResource ClassicToolbarKeyBrush}" />
                 <Setter Property="FontSize" Value="{Binding PortraitToolbarFontSize}" />
             </Style>
 
-            <Style x:Key="ClassicScientificKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}">
+            <Style x:Key="ClassicScientificKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}" x:DataType="vm:MainViewModel">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
                 <Setter Property="BorderColor" Value="{DynamicResource ScientificKey}" />
                 <Setter Property="Background" Value="{DynamicResource ClassicScientificKeyBrush}" />
                 <Setter Property="FontSize" Value="{Binding PortraitScientificKeyFontSize}" />
             </Style>
 
-            <Style x:Key="ClassicOperatorKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}">
+            <Style x:Key="ClassicOperatorKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}" x:DataType="vm:MainViewModel">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
                 <Setter Property="Background" Value="{DynamicResource ClassicOperatorKeyBrush}" />
                 <Setter Property="FontSize" Value="{Binding KeyOperatorFontSize}" />
             </Style>
 
-            <Style x:Key="ClassicAccentKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}">
+            <Style x:Key="ClassicAccentKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}" x:DataType="vm:MainViewModel">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
                 <Setter Property="Background" Value="{DynamicResource ClassicAccentKeyBrush}" />
                 <Setter Property="FontSize" Value="{Binding KeyActionFontSize}" />
             </Style>
 
-            <Style x:Key="ClassicEqualKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}">
+            <Style x:Key="ClassicEqualKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicKeyBaseStyle}" x:DataType="vm:MainViewModel">
                 <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
                 <Setter Property="Background" Value="{DynamicResource ClassicEqualKeyBrush}" />
                 <Setter Property="FontSize" Value="{Binding KeyActionFontSize}" />
                 <Setter Property="MinimumHeightRequest" Value="{StaticResource KeyHeightTall}" />
             </Style>
 
-            <Style x:Key="LandscapeNumberKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicNumberKeyStyle}">
+            <Style x:Key="LandscapeNumberKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicNumberKeyStyle}" x:DataType="vm:MainViewModel">
                 <Setter Property="FontSize" Value="{Binding LandscapeKeyNumberFontSize}" />
                 <Setter Property="MinimumHeightRequest" Value="42" />
                 <Setter Property="VerticalOptions" Value="Fill" />
             </Style>
 
-            <Style x:Key="LandscapeFunctionKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicFunctionKeyStyle}">
+            <Style x:Key="LandscapeFunctionKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicFunctionKeyStyle}" x:DataType="vm:MainViewModel">
                 <Setter Property="FontSize" Value="{Binding LandscapeKeyFunctionFontSize}" />
                 <Setter Property="MinimumHeightRequest" Value="42" />
                 <Setter Property="VerticalOptions" Value="Fill" />
             </Style>
 
-            <Style x:Key="LandscapeOperatorKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicOperatorKeyStyle}">
+            <Style x:Key="LandscapeMemoryKeyStyle" TargetType="Button" BasedOn="{StaticResource LandscapeFunctionKeyStyle}" x:DataType="vm:MainViewModel">
+                <Setter Property="TextColor" Value="{DynamicResource ButtonTextLight}" />
+                <Setter Property="Background" Value="{DynamicResource ClassicMemoryKeyBrush}" />
+                <Setter Property="BorderColor" Value="{DynamicResource MemoryKey}" />
+            </Style>
+
+            <Style x:Key="LandscapeOperatorKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicOperatorKeyStyle}" x:DataType="vm:MainViewModel">
                 <Setter Property="FontSize" Value="{Binding LandscapeKeyNumberFontSize}" />
                 <Setter Property="MinimumHeightRequest" Value="42" />
                 <Setter Property="VerticalOptions" Value="Fill" />
             </Style>
 
-            <Style x:Key="LandscapeAccentKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicAccentKeyStyle}">
+            <Style x:Key="LandscapeAccentKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicAccentKeyStyle}" x:DataType="vm:MainViewModel">
                 <Setter Property="FontSize" Value="{Binding LandscapeKeyActionFontSize}" />
                 <Setter Property="MinimumHeightRequest" Value="42" />
                 <Setter Property="VerticalOptions" Value="Fill" />
             </Style>
 
-            <Style x:Key="LandscapeEqualKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicEqualKeyStyle}">
+            <Style x:Key="LandscapeEqualKeyStyle" TargetType="Button" BasedOn="{StaticResource ClassicEqualKeyStyle}" x:DataType="vm:MainViewModel">
                 <Setter Property="FontSize" Value="{Binding LandscapeEqualFontSize}" />
                 <Setter Property="MinimumHeightRequest" Value="42" />
                 <Setter Property="VerticalOptions" Value="Fill" />

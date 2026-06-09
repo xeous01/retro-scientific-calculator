@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Maui.Graphics;
 using ScientificCalculator.Mobile.Services;
 using System.Collections.ObjectModel;
+using System.Globalization;
 
 namespace ScientificCalculator.Mobile.ViewModels;
 
@@ -258,9 +259,23 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(MemoryIndicatorText))]
     private bool hasMemoryRegister;
 
-    public string MemoryIndicatorText => HasMemoryRegister ? "M" : string.Empty;
+    public string MemoryIndicatorText => HasMemoryRegister
+        ? $"M={FormatMemoryIndicatorValue(calculator.MemoryValue)}"
+        : string.Empty;
 
     private Action? onCoachmarkDismissed;
+
+    private string FormatMemoryIndicatorValue(decimal value)
+    {
+        var rawValue = value.ToString("G29", CultureInfo.InvariantCulture);
+        var formatted = displayFormatter.FormatForDisplay(rawValue);
+        if (formatted.Length <= 12)
+        {
+            return formatted;
+        }
+
+        return NumericFormatter.Format(value, significantDigits: 7);
+    }
 
     public void ConfigureCoachmark(bool initiallyVisible, Action? onDismissed)
     {
@@ -374,17 +389,20 @@ public sealed partial class MainViewModel : ObservableObject
 
     public int KeyCornerRadius => Math.Max(1, (int)Math.Round(S22UltraSizing.KeyCornerRadiusDp * ScaleUniform));
 
-    public Point OuterShadowOffset => new(0, S22UltraSizing.OuterShadowOffsetYDp * ScaleUniform);
+    public Point OuterShadowOffset => UseDepthShadows ? new(0, S22UltraSizing.OuterShadowOffsetYDp * ScaleUniform) : Point.Zero;
 
-    public double OuterShadowRadius => S22UltraSizing.OuterShadowRadiusDp * ScaleUniform;
+    public double OuterShadowRadius => UseDepthShadows ? S22UltraSizing.OuterShadowRadiusDp * ScaleUniform : 0;
 
-    public Point DisplayShadowOffset => new(0, S22UltraSizing.DisplayShadowOffsetYDp * ScaleUniform);
+    public Point DisplayShadowOffset => UseDepthShadows ? new(0, S22UltraSizing.DisplayShadowOffsetYDp * ScaleUniform) : Point.Zero;
 
-    public double DisplayShadowRadius => S22UltraSizing.DisplayShadowRadiusDp * ScaleUniform;
+    public double DisplayShadowRadius => UseDepthShadows ? S22UltraSizing.DisplayShadowRadiusDp * ScaleUniform : 0;
 
-    public Point KeyShadowOffset => new(0, S22UltraSizing.KeyShadowOffsetYDp * ScaleUniform);
+    public Point KeyShadowOffset => UseDepthShadows ? new(0, S22UltraSizing.KeyShadowOffsetYDp * ScaleUniform) : Point.Zero;
 
-    public double KeyShadowRadius => S22UltraSizing.KeyShadowRadiusDp * ScaleUniform;
+    public double KeyShadowRadius => UseDepthShadows ? S22UltraSizing.KeyShadowRadiusDp * ScaleUniform : 0;
+
+    private static bool UseDepthShadows =>
+        !OperatingSystem.IsAndroid() || OperatingSystem.IsAndroidVersionAtLeast(29);
 
     private double LcdFontScale => IsLandscape
         ? Math.Min(Scale.ScaleY, Scale.ScaleUniform)
@@ -654,6 +672,7 @@ public sealed partial class MainViewModel : ObservableObject
         Expression = calculator.Expression;
         ExpressionCursorPosition = Expression.Length;
         HasMemoryRegister = calculator.HasMemoryRegister;
+        OnPropertyChanged(nameof(MemoryIndicatorText));
         startNewExpressionOnNextInput = !isMemoryRecall;
         if (historyGrew)
         {

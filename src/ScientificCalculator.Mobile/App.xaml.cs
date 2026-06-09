@@ -3,24 +3,34 @@ namespace ScientificCalculator.Mobile;
 public partial class App : Application
 {
     private readonly Services.ICrashLogService crashLogService;
+    private readonly IServiceProvider services;
 
     public App(Services.ICrashLogService crashLogService, IServiceProvider services)
     {
+        Services.StartupTrace.Mark("App:ctor:start");
         this.crashLogService = crashLogService;
+        this.services = services;
         RegisterGlobalExceptionHandlers();
+        Services.StartupTrace.Mark("App:handlers-registered");
         InitializeComponent();
+        Services.StartupTrace.Mark("App:InitializeComponent:done");
         _ = services.GetRequiredService<Services.IThemeService>();
+        Services.StartupTrace.Mark("App:theme-service:done");
 #if ANDROID
         if (crashLogService.HasCrashLog())
         {
             Android.Util.Log.Info("RetroSciCalc", $"Crash log present: {crashLogService.LogFilePath}");
         }
 #endif
+        Services.StartupTrace.Mark("App:ctor:end");
     }
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        var window = new Window(new AppShell());
+        Services.StartupTrace.Mark("CreateWindow:start");
+        var mainPage = new MainPage(services.GetRequiredService<ViewModels.MainViewModel>());
+        var window = new Window(mainPage);
+        Services.StartupTrace.Mark("CreateWindow:end");
         return window;
     }
 

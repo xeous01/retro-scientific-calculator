@@ -98,7 +98,8 @@
                     <RoundRectangle CornerRadius="{Binding InnerShellCornerRadius}" />
                 </Border.StrokeShape>
                 <Grid x:Name="CalculatorContentHost">
-                    <Grid Opacity="{DynamicResource ShellTextureOpacity}"
+                    <Grid x:Name="ShellTextureGrid"
+                          Opacity="{DynamicResource ShellTextureOpacity}"
                           InputTransparent="True"
                           RowDefinitions="*,*,*,*,*,*,*,*,*">
                         <BoxView Grid.Row="1" HeightRequest="{Binding ScaledDividerThickness}" Color="{DynamicResource ShellSpecularLine}" VerticalOptions="Start" />
@@ -406,10 +407,10 @@
                                                 <Setter TargetName="LcdStatusStrip" Property="ColumnDefinitions" Value="*,Auto" />
                                                 <Setter TargetName="LcdMemoryIndicator" Property="Grid.Row" Value="1" />
                                                 <Setter TargetName="LcdMemoryIndicator" Property="Grid.Column" Value="1" />
+                                                <Setter TargetName="LcdMemoryIndicator" Property="Label.HorizontalTextAlignment" Value="End" />
                                                 <Setter TargetName="LcdAngleIndicator" Property="Grid.Row" Value="0" />
                                                 <Setter TargetName="LcdAngleIndicator" Property="Grid.Column" Value="1" />
                                                 <Setter TargetName="MiniHistoryGrid" Property="IsVisible" Value="True" />
-                                                <Setter TargetName="ExpressionEntry" Property="Entry.Margin" Value="0" />
                                                 <Setter TargetName="LcdResultLabel" Property="Label.VerticalTextAlignment" Value="Start" />
                                             </VisualState.Setters>
                                         </VisualState>
@@ -424,16 +425,16 @@
                                                 <Setter TargetName="LcdDivider" Property="Grid.Row" Value="1" />
                                                 <Setter TargetName="LcdResultLabel" Property="Grid.Row" Value="2" />
                                                 <Setter TargetName="LcdToast" Property="Grid.Row" Value="2" />
-                                                <Setter TargetName="ExpressionEntry" Property="Entry.Margin" Value="0,0,56,0" />
                                                 <Setter TargetName="LcdResultLabel" Property="Label.Margin" Value="0" />
                                                 <Setter TargetName="LcdResultLabel" Property="Label.VerticalTextAlignment" Value="Start" />
                                                 <Setter TargetName="LcdResultLabel" Property="Label.Padding" Value="0,6,8,0" />
-                                                <Setter TargetName="LcdStatusStrip" Property="RowDefinitions" Value="18" />
-                                                <Setter TargetName="LcdStatusStrip" Property="ColumnDefinitions" Value="*,Auto,Auto" />
-                                                <Setter TargetName="LcdMemoryIndicator" Property="Grid.Row" Value="0" />
+                                                <Setter TargetName="LcdStatusStrip" Property="RowDefinitions" Value="18,18" />
+                                                <Setter TargetName="LcdStatusStrip" Property="ColumnDefinitions" Value="*,Auto" />
+                                                <Setter TargetName="LcdMemoryIndicator" Property="Grid.Row" Value="1" />
                                                 <Setter TargetName="LcdMemoryIndicator" Property="Grid.Column" Value="1" />
+                                                <Setter TargetName="LcdMemoryIndicator" Property="Label.HorizontalTextAlignment" Value="End" />
                                                 <Setter TargetName="LcdAngleIndicator" Property="Grid.Row" Value="0" />
-                                                <Setter TargetName="LcdAngleIndicator" Property="Grid.Column" Value="2" />
+                                                <Setter TargetName="LcdAngleIndicator" Property="Grid.Column" Value="1" />
                                                 <Setter TargetName="MiniHistoryGrid" Property="IsVisible" Value="False" />
                                                 <Setter TargetName="LcdResultLabel" Property="TranslationY" Value="0.35" />
                                             </VisualState.Setters>
@@ -441,7 +442,7 @@
                                     </VisualStateGroup>
                                 </VisualStateManager.VisualStateGroups>
 
-                                <!-- LCD status strip: stacked in portrait, inline as "M DEG" in landscape. -->
+                                <!-- LCD status strip: DEG on top, memory value below in both orientations. -->
                                 <Grid Grid.Row="0"
                                       Grid.RowSpan="4"
                                       x:Name="LcdStatusStrip"
@@ -468,9 +469,11 @@
                                            Text="{Binding MemoryIndicatorText}"
                                            TextColor="{DynamicResource DisplayText}"
                                            FontFamily="{StaticResource LcdMiniHistoryFont}"
-                                           FontSize="{Binding LcdStatusFontSize}"
+                                           FontSize="{Binding LcdMiniHistoryFontSize}"
                                            FontAttributes="Bold"
                                            IsVisible="{Binding HasMemoryRegister}"
+                                           MaxLines="1"
+                                           LineBreakMode="TailTruncation"
                                            HorizontalTextAlignment="End"
                                            VerticalTextAlignment="Center" />
                                 </Grid>
@@ -517,9 +520,7 @@
 
 
 
-                                <!-- Expression entry (editable; tap to position cursor, OS copy/paste menu available).
-                                     Height intentionally unconstrained: the EntryHandler mapper clears the Android
-                                     EditText default padding and font padding so the Entry fits the 38dp grid row. -->
+                                <!-- Expression entry (editable; tap to position cursor, OS copy/paste menu available). -->
                                 <Entry x:Name="ExpressionEntry"
                                        AutomationId="ExpressionEntry"
                                        Grid.Row="1"
@@ -750,10 +751,10 @@
                           ColumnSpacing="{Binding PortraitKeypadColumnGap}"
                           RowSpacing="0">
                         <!-- Row 0: 메모리 행 (흡수됨 - 키패드 다른 행과 동일 높이 보장). -->
-                        <Button x:Name="Key_MR" AutomationId="Key_MR" SemanticProperties.Description="{loc:Translate A11y_Key_MR}" Text="MR" Grid.Row="0" Grid.Column="0" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MR" FontSize="{Binding KeyActionFontSize}" FontAttributes="Bold"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_MAdd" AutomationId="Key_MAdd" SemanticProperties.Description="{loc:Translate A11y_Key_MAdd}" Text="M+" Grid.Row="0" Grid.Column="1" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="M+" FontSize="{Binding KeyActionFontSize}" FontAttributes="Bold"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_MSub" AutomationId="Key_MSub" SemanticProperties.Description="{loc:Translate A11y_Key_MSub}" Text="M-" Grid.Row="0" Grid.Column="2" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="M-" FontSize="{Binding KeyActionFontSize}" FontAttributes="Bold"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button x:Name="Key_MC" AutomationId="Key_MC" SemanticProperties.Description="{loc:Translate A11y_Key_MC}" Text="MC" Grid.Row="0" Grid.Column="3" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MC" FontSize="{Binding KeyActionFontSize}" FontAttributes="Bold"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_MR" AutomationId="Key_MR" SemanticProperties.Description="{loc:Translate A11y_Key_MR}" Text="MR" Grid.Row="0" Grid.Column="0" Style="{StaticResource ClassicMemoryKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MR" FontSize="{Binding KeyActionFontSize}" FontAttributes="Bold"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_MAdd" AutomationId="Key_MAdd" SemanticProperties.Description="{loc:Translate A11y_Key_MAdd}" Text="M+" Grid.Row="0" Grid.Column="1" Style="{StaticResource ClassicMemoryKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="M+" FontSize="{Binding KeyActionFontSize}" FontAttributes="Bold"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_MSub" AutomationId="Key_MSub" SemanticProperties.Description="{loc:Translate A11y_Key_MSub}" Text="M-" Grid.Row="0" Grid.Column="2" Style="{StaticResource ClassicMemoryKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="M-" FontSize="{Binding KeyActionFontSize}" FontAttributes="Bold"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button x:Name="Key_MC" AutomationId="Key_MC" SemanticProperties.Description="{loc:Translate A11y_Key_MC}" Text="MC" Grid.Row="0" Grid.Column="3" Style="{StaticResource ClassicMemoryKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MC" FontSize="{Binding KeyActionFontSize}" FontAttributes="Bold"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
 
                         <Button x:Name="Key_Parentheses" AutomationId="Key_Parentheses" SemanticProperties.Description="{loc:Translate A11y_Key_Parentheses}" Text="()" Grid.Row="2" Grid.Column="0" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="()" FontSize="{Binding KeyActionFontSize}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                         <Button x:Name="Key_Power" AutomationId="Key_Power" SemanticProperties.Description="{loc:Translate A11y_Key_Power}" Text="xʸ" Grid.Row="2" Grid.Column="1" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="^" FontSize="{Binding KeyActionFontSize}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
@@ -809,15 +810,15 @@
                         <Button AutomationId="Key_7_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_7}" Text="7" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Style="{StaticResource LandscapeNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="7"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                         <Button AutomationId="Key_8_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_8}" Text="8" Grid.Row="3" Grid.Column="3" Grid.ColumnSpan="3" Style="{StaticResource LandscapeNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="8"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                         <Button AutomationId="Key_9_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_9}" Text="9" Grid.Row="3" Grid.Column="6" Grid.ColumnSpan="3" Style="{StaticResource LandscapeNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="9"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_MAdd_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_MAdd}" Text="M+" Grid.Row="3" Grid.Column="9" Grid.ColumnSpan="3" Style="{StaticResource LandscapeFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="M+" FontSize="{Binding LandscapeKeySmallFunctionFontSize}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_MR_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_MR}" Text="MR" Grid.Row="3" Grid.Column="12" Grid.ColumnSpan="3" Style="{StaticResource LandscapeFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MR" FontSize="{Binding LandscapeKeySmallFunctionFontSize}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_MAdd_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_MAdd}" Text="M+" Grid.Row="3" Grid.Column="9" Grid.ColumnSpan="3" Style="{StaticResource LandscapeMemoryKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="M+" FontSize="{Binding LandscapeKeySmallFunctionFontSize}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_MR_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_MR}" Text="MR" Grid.Row="3" Grid.Column="12" Grid.ColumnSpan="3" Style="{StaticResource LandscapeMemoryKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MR" FontSize="{Binding LandscapeKeySmallFunctionFontSize}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                         <Button AutomationId="Key_Clear_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_Clear}" Text="AC" Grid.Row="3" Grid.Column="15" Grid.ColumnSpan="3" Style="{StaticResource LandscapeAccentKeyStyle}" Command="{Binding ClearCommand}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
 
                         <Button AutomationId="Key_4_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_4}" Text="4" Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="3" Style="{StaticResource LandscapeNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="4"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                         <Button AutomationId="Key_5_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_5}" Text="5" Grid.Row="5" Grid.Column="3" Grid.ColumnSpan="3" Style="{StaticResource LandscapeNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="5"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                         <Button AutomationId="Key_6_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_6}" Text="6" Grid.Row="5" Grid.Column="6" Grid.ColumnSpan="3" Style="{StaticResource LandscapeNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="6"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_MSub_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_MSub}" Text="M-" Grid.Row="5" Grid.Column="9" Grid.ColumnSpan="3" Style="{StaticResource LandscapeFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="M-" FontSize="{Binding LandscapeKeySmallFunctionFontSize}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                        <Button AutomationId="Key_MC_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_MC}" Text="MC" Grid.Row="5" Grid.Column="12" Grid.ColumnSpan="3" Style="{StaticResource LandscapeFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MC" FontSize="{Binding LandscapeKeySmallFunctionFontSize}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_MSub_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_MSub}" Text="M-" Grid.Row="5" Grid.Column="9" Grid.ColumnSpan="3" Style="{StaticResource LandscapeMemoryKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="M-" FontSize="{Binding LandscapeKeySmallFunctionFontSize}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                        <Button AutomationId="Key_MC_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_MC}" Text="MC" Grid.Row="5" Grid.Column="12" Grid.ColumnSpan="3" Style="{StaticResource LandscapeMemoryKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MC" FontSize="{Binding LandscapeKeySmallFunctionFontSize}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                         <Button AutomationId="Key_Backspace_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_Backspace}" Text="⌫" Grid.Row="5" Grid.Column="15" Grid.ColumnSpan="3" Style="{StaticResource LandscapeFunctionKeyStyle}" Command="{Binding BackspaceCommand}"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
 
                         <Button AutomationId="Key_1_BasicLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_1}" Text="1" Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="3" Style="{StaticResource LandscapeNumberKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="1"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
@@ -892,10 +893,10 @@
                             <Button AutomationId="Toolbar_Hist_ScientificLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Hist}" Text="{loc:Translate Toolbar_Hist}" Grid.Row="0" Grid.Column="2" Command="{Binding OpenHistoryCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="{Binding LandscapeToolbarFontSize}" MinimumHeightRequest="0" VerticalOptions="Fill" />
                             <Button AutomationId="Toolbar_Memo_ScientificLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Memo}" Text="{loc:Translate Toolbar_Memo}" Grid.Row="0" Grid.Column="3" Command="{Binding EditMemoCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="{Binding LandscapeToolbarFontSize}" MinimumHeightRequest="0" VerticalOptions="Fill" />
                             <Button AutomationId="Toolbar_Set_ScientificLandscape" SemanticProperties.Description="{loc:Translate A11y_Toolbar_Set}" Text="{loc:Translate Toolbar_Set}" Grid.Row="0" Grid.Column="4" Command="{Binding OpenSettingsCommand}" Style="{StaticResource ClassicToolbarKeyStyle}" FontSize="{Binding LandscapeToolbarFontSize}" MinimumHeightRequest="0" VerticalOptions="Fill" />
-                            <Button AutomationId="Key_MR_TopScientificLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_MR}" Text="MR" Grid.Row="0" Grid.Column="5" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MR" FontSize="{Binding LandscapeKeySmallFunctionFontSize}" FontAttributes="Bold" MinimumHeightRequest="0" VerticalOptions="Fill"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                            <Button AutomationId="Key_MAdd_TopScientificLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_MAdd}" Text="M+" Grid.Row="0" Grid.Column="6" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="M+" FontSize="{Binding LandscapeKeySmallFunctionFontSize}" FontAttributes="Bold" MinimumHeightRequest="0" VerticalOptions="Fill"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                            <Button AutomationId="Key_MSub_TopScientificLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_MSub}" Text="M-" Grid.Row="0" Grid.Column="7" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="M-" FontSize="{Binding LandscapeKeySmallFunctionFontSize}" FontAttributes="Bold" MinimumHeightRequest="0" VerticalOptions="Fill"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
-                            <Button AutomationId="Key_MC_TopScientificLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_MC}" Text="MC" Grid.Row="0" Grid.Column="8" Style="{StaticResource ClassicFunctionKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MC" FontSize="{Binding LandscapeKeySmallFunctionFontSize}" FontAttributes="Bold" MinimumHeightRequest="0" VerticalOptions="Fill"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                            <Button AutomationId="Key_MR_TopScientificLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_MR}" Text="MR" Grid.Row="0" Grid.Column="5" Style="{StaticResource ClassicMemoryKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MR" FontSize="{Binding LandscapeKeySmallFunctionFontSize}" FontAttributes="Bold" MinimumHeightRequest="0" VerticalOptions="Fill"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                            <Button AutomationId="Key_MAdd_TopScientificLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_MAdd}" Text="M+" Grid.Row="0" Grid.Column="6" Style="{StaticResource ClassicMemoryKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="M+" FontSize="{Binding LandscapeKeySmallFunctionFontSize}" FontAttributes="Bold" MinimumHeightRequest="0" VerticalOptions="Fill"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                            <Button AutomationId="Key_MSub_TopScientificLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_MSub}" Text="M-" Grid.Row="0" Grid.Column="7" Style="{StaticResource ClassicMemoryKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="M-" FontSize="{Binding LandscapeKeySmallFunctionFontSize}" FontAttributes="Bold" MinimumHeightRequest="0" VerticalOptions="Fill"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
+                            <Button AutomationId="Key_MC_TopScientificLandscape" SemanticProperties.Description="{loc:Translate A11y_Key_MC}" Text="MC" Grid.Row="0" Grid.Column="8" Style="{StaticResource ClassicMemoryKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="MC" FontSize="{Binding LandscapeKeySmallFunctionFontSize}" FontAttributes="Bold" MinimumHeightRequest="0" VerticalOptions="Fill"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
 
                             <Button x:Name="Key_Sin_Landscape" AutomationId="Key_Sin_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Sin}" Text="sin" Grid.Row="2" Grid.Column="0" Style="{StaticResource ClassicScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="sin" FontSize="{Binding LandscapeScientificKeyFontSize}" FontAttributes="Bold" MinimumHeightRequest="0" VerticalOptions="Fill"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>
                             <Button x:Name="Key_Cos_Landscape" AutomationId="Key_Cos_Landscape" SemanticProperties.Description="{loc:Translate A11y_Key_Cos}" Text="cos" Grid.Row="2" Grid.Column="1" Style="{StaticResource ClassicScientificKeyStyle}" Command="{Binding PressKeyCommand}" CommandParameter="cos" FontSize="{Binding LandscapeScientificKeyFontSize}" FontAttributes="Bold" MinimumHeightRequest="0" VerticalOptions="Fill"><Button.Behaviors><behaviors:CalculatorKeyAnimationBehavior /></Button.Behaviors></Button>

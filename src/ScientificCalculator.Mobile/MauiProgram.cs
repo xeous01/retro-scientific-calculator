@@ -11,6 +11,7 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
+        StartupTrace.Mark("CreateMauiApp:start");
         var builder = MauiApp.CreateBuilder();
         builder
             .UseMauiApp<App>()
@@ -76,7 +77,7 @@ public static class MauiProgram
         // First-screen critical services: eager Singleton (used by MainPage on cold launch)
         builder.Services.AddSingleton<ILocalizationService, LocalizationService>();
         builder.Services.AddSingleton<IThemeService, ThemeService>();
-        builder.Services.AddSingleton<INavigationService, ShellNavigationService>();
+        builder.Services.AddSingleton<INavigationService, PageNavigationService>();
         builder.Services.AddSingleton<IDialogService, DialogService>();
         builder.Services.AddSingleton<IDisplayFormatter, DisplayFormatter>();
         builder.Services.AddSingleton<ICalculatorEngineFactory, CalculatorEngineFactory>();
@@ -174,7 +175,10 @@ public static class MauiProgram
                 LookupResourceColor);
         });
 
-        return builder.Build();
+        StartupTrace.Mark("CreateMauiApp:before-build");
+        var app = builder.Build();
+        StartupTrace.Mark("CreateMauiApp:built");
+        return app;
     }
 
     private static Color? LookupResourceColor(string key)

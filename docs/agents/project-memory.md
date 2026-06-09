@@ -86,6 +86,9 @@
 - PowerShell에서 `foreach (...) { ... } | Format-Table`처럼 statement 블록 바로 뒤에 파이프를 붙이지 않는다. 검증/요약 출력은 `$rows=@(); foreach (...) { $rows += ... }; $rows | Format-Table`처럼 먼저 배열에 모은 뒤 별도 문장에서 파이프한다. 파이프 위치 오류가 나면 작업 실패가 아니라 검증 명령 작성 오류로 분리해 수정 재실행한다.
 - evidence 루트에 보조 PNG를 생성하는 스크립트의 `-Clean`은 절대 `*.png` 전체 삭제로 작성하지 않는다. 실제 캡처 PNG와 같은 폴더에 두는 경우 삭제 패턴은 `device-*-preview*.png`처럼 산출물 전용 접미사로 좁히고, runlog/manifest가 참조하는 실제 캡처 PNG는 건드리지 않는다.
 - 같은 `.csproj`를 대상으로 한 `dotnet test`/빌드는 병렬 실행하지 않는다. Windows/AhnLab 파일 잠금으로 `obj/bin` DLL을 쓰지 못하는 오류가 나면 코드 실패로 보고하지 말고, 병렬 실행 여부를 분리한 뒤 `/nr:false`와 순차 실행으로 재검증한다.
+- Galaxy Note 8(Android 9, SM-N950N) cold launch 최적화에서 Release `RunAOTCompilation=false`는 실패 실험이다. 같은 코드에서 `TotalTime`이 약 2.6~2.8초대에서 5.5초대로 악화되고 `MainPage.InitializeComponent`도 크게 느려졌다. Note 8 2초 목표는 AOT 해제가 아니라 첫 화면 XAML/native view tree 축소, mode-specific layout lazy/deferred attachment, 버튼/셸 shadow 비용 같은 첫 draw 경로를 줄이는 방향으로 접근한다. 2026-06-09 실험에서 첫 portrait basic 렌더 전 landscape/scientific 패널을 `CalculatorContent`에서 제거하고 SCI/가로 전환 때 복원하는 deferred panel은 `TotalTime`을 약 2.6초대에서 2.0초선(`2115/1999/1984ms`)까지 줄였다.
+- Note 8 같은 구형 Android에서 첫 화면이 나온 뒤 계산기 그래픽이 살짝 움직이면, 숨김/지연 표시부터 하지 말고 시작 직후 전체 `ApplyCalculatorContentRows()`가 예약 실행되는지와 `SetViewportSize()` 중간 `PropertyChanged`가 레이아웃을 중복 적용하는지 먼저 확인한다. LCD만 재측정하면 되는 지연 refresh에서 버튼/셸 전체 row를 다시 적용하면 첫 프레임 이후 시각적 이동이 생길 수 있다.
+- `MainViewModel`의 파생 표시 문자열이 bool 상태와 값 상태를 함께 의존하면, bool이 이미 같은 값인 상태에서 내부 값만 바뀌는 연산에도 `OnPropertyChanged(nameof(...Text))`를 직접 보내야 한다. 예: `MemoryIndicatorText`는 `HasMemoryRegister`가 계속 `true`인 `M+`/`M-` 반복에서도 갱신 알림이 필요하다.
 
 ## 메모리 관리 규칙
 

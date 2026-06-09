@@ -55,18 +55,24 @@ public sealed class MainPageXamlTests
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Grid.Row", "2");
         AssertVisualStateHasNoSetter(document, "LcdLandscape", "LcdResultLabel", "Grid.RowSpan");
         AssertVisualStateHasNoSetter(document, "LcdLandscape", "ExpressionEntry", "Entry.FontSize");
-        AssertVisualStateSetter(document, "LcdLandscape", "ExpressionEntry", "Entry.Margin", "0,0,56,0");
+        AssertVisualStateHasNoSetter(document, "LcdLandscape", "ExpressionEntry", "Entry.Margin");
         AssertVisualStateHasNoSetter(document, "LcdLandscape", "LcdResultLabel", "Label.FontSize");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.VerticalTextAlignment", "Start");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Padding", "0,6,8,0");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Margin", "0");
         AssertVisualStateSetter(document, "LcdLandscape", "MiniHistoryGrid", "IsVisible", "False");
-        AssertVisualStateSetter(document, "LcdLandscape", "LcdStatusStrip", "RowDefinitions", "18");
-        AssertVisualStateSetter(document, "LcdLandscape", "LcdStatusStrip", "ColumnDefinitions", "*,Auto,Auto");
+        AssertVisualStateSetter(document, "LcdLandscape", "LcdStatusStrip", "RowDefinitions", "18,18");
+        AssertVisualStateSetter(document, "LcdLandscape", "LcdStatusStrip", "ColumnDefinitions", "*,Auto");
+        AssertVisualStateSetter(document, "LcdLandscape", "LcdMemoryIndicator", "Grid.Row", "1");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdMemoryIndicator", "Grid.Column", "1");
-        AssertVisualStateSetter(document, "LcdLandscape", "LcdAngleIndicator", "Grid.Column", "2");
+        AssertVisualStateSetter(document, "LcdLandscape", "LcdMemoryIndicator", "Label.HorizontalTextAlignment", "End");
+        AssertVisualStateSetter(document, "LcdLandscape", "LcdAngleIndicator", "Grid.Column", "1");
+        Assert.Contains("ApplyLcdStatusStripLayout(isLandscape)", File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml.cs")), StringComparison.Ordinal);
         AssertVisualStateHasNoSetter(document, "LcdPortrait", "LcdContent", "RowDefinitions");
         AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "Grid.Row", "3");
+        AssertVisualStateSetter(document, "LcdPortrait", "LcdMemoryIndicator", "Grid.Row", "1");
+        AssertVisualStateSetter(document, "LcdPortrait", "LcdMemoryIndicator", "Grid.Column", "1");
+        AssertVisualStateSetter(document, "LcdPortrait", "LcdMemoryIndicator", "Label.HorizontalTextAlignment", "End");
         AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "Label.VerticalTextAlignment", "Start");
         AssertVisualStateHasNoSetter(document, "LcdPortrait", "LcdResultLabel", "Label.Padding");
         AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "Label.Margin", "0");
@@ -126,6 +132,29 @@ public sealed class MainPageXamlTests
         {
             Assert.Same(scientificTopRows, FindByAutomationId(document, automationId).Parent);
         }
+    }
+
+    [Fact]
+    public void MiniHistoryAvoidsMemoryIndicatorWhileExpressionStaysSingleLine()
+    {
+        var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
+        var expressionInput = FindNamedElement(document, "ExpressionEntry");
+        var memoryIndicator = FindNamedElement(document, "LcdMemoryIndicator");
+        var mainPageCode = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml.cs"));
+
+        Assert.Equal("Entry", expressionInput.Name.LocalName);
+        Assert.Equal("1", GetAttribute(memoryIndicator, "MaxLines"));
+        Assert.Equal("TailTruncation", GetAttribute(memoryIndicator, "LineBreakMode"));
+        Assert.Equal("{Binding LcdMiniHistoryFontSize}", GetAttribute(memoryIndicator, "FontSize"));
+        AssertVisualStateHasNoSetter(document, "LcdPortrait", "ExpressionEntry", "Entry.Margin");
+        AssertVisualStateHasNoSetter(document, "LcdLandscape", "ExpressionEntry", "Entry.Margin");
+        Assert.Contains("GetMiniHistoryRightInset()", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("ViewModel.LcdMiniHistoryFontSize * 0.7", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("GetLcdStatusStripRowHeight()", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("S22UltraSizing.LcdMiniHistoryRowHeightDp * ViewModel.LcdContentScale", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("LcdMemoryIndicator.TranslationY = -2;", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("LcdMemoryIndicator.TranslationY = 0;", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("nameof(MainViewModel.MemoryIndicatorText)", mainPageCode, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -346,6 +375,42 @@ public sealed class MainPageXamlTests
 
             Assert.Equal("Fill", GetAttribute(verticalOptionsSetter, "Value"));
         }
+    }
+
+    [Fact]
+    public void MemoryButtonsUseDedicatedButtonStyleWithoutRecoloringMemoryIndicator()
+    {
+        var page = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
+        var app = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/App.xaml"));
+        var theme = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/Resources/Themes/ClassicGreen.xaml"));
+
+        AssertStyleSetter(app, "ClassicMemoryKeyStyle", "TextColor", "{DynamicResource ButtonTextLight}");
+        AssertStyleSetter(app, "ClassicMemoryKeyStyle", "Background", "{DynamicResource ClassicMemoryKeyBrush}");
+        AssertStyleSetter(app, "ClassicMemoryKeyStyle", "BorderColor", "{DynamicResource MemoryKey}");
+        AssertStyleSetter(app, "LandscapeMemoryKeyStyle", "TextColor", "{DynamicResource ButtonTextLight}");
+        AssertStyleSetter(app, "LandscapeMemoryKeyStyle", "Background", "{DynamicResource ClassicMemoryKeyBrush}");
+        AssertStyleSetter(app, "LandscapeMemoryKeyStyle", "BorderColor", "{DynamicResource MemoryKey}");
+        Assert.NotNull(theme.Descendants().SingleOrDefault(element => GetOptionalAttribute(element, "Key") == "MemoryKey"));
+        Assert.NotNull(theme.Descendants().SingleOrDefault(element => GetOptionalAttribute(element, "Key") == "ClassicMemoryKeyBrush"));
+
+        foreach (var automationId in new[] { "Key_MR", "Key_MAdd", "Key_MSub", "Key_MC" })
+        {
+            Assert.Equal("{StaticResource ClassicMemoryKeyStyle}", GetAttribute(FindByAutomationId(page, automationId), "Style"));
+        }
+
+        foreach (var automationId in new[] { "Key_MAdd_BasicLandscape", "Key_MR_BasicLandscape", "Key_MSub_BasicLandscape", "Key_MC_BasicLandscape" })
+        {
+            Assert.Equal("{StaticResource LandscapeMemoryKeyStyle}", GetAttribute(FindByAutomationId(page, automationId), "Style"));
+        }
+
+        foreach (var automationId in new[] { "Key_MR_TopScientificLandscape", "Key_MAdd_TopScientificLandscape", "Key_MSub_TopScientificLandscape", "Key_MC_TopScientificLandscape" })
+        {
+            Assert.Equal("{StaticResource ClassicMemoryKeyStyle}", GetAttribute(FindByAutomationId(page, automationId), "Style"));
+        }
+
+        Assert.Equal("{DynamicResource DisplayText}", GetAttribute(FindNamedElement(page, "LcdMemoryIndicator"), "TextColor"));
+        Assert.Equal("{StaticResource ClassicToolbarKeyStyle}", GetAttribute(FindByAutomationId(page, "Toolbar_Memo_BasicLandscape"), "Style"));
+        Assert.Equal("{StaticResource ClassicToolbarKeyStyle}", GetAttribute(FindByAutomationId(page, "Toolbar_Memo_ScientificLandscape"), "Style"));
     }
 
     [Fact]
@@ -1060,6 +1125,16 @@ public sealed class MainPageXamlTests
         document.Descendants()
             .Single(element => element.Name.LocalName == "Style"
                 && GetOptionalAttribute(element, "Key") == key);
+
+    private static void AssertStyleSetter(XDocument document, string styleKey, string propertyName, string expectedValue)
+    {
+        var style = FindStyleByKey(document, styleKey);
+        var setter = style.Elements()
+            .Single(element => element.Name.LocalName == "Setter"
+                && GetOptionalAttribute(element, "Property") == propertyName);
+
+        Assert.Equal(expectedValue, GetAttribute(setter, "Value"));
+    }
 
     private static string FindRepoFile(string relativePath)
     {

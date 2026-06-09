@@ -20,6 +20,7 @@
     <Color x:Key="AccentKey">#D7552E</Color>
     <Color x:Key="ToolbarKey">#285982</Color>
     <Color x:Key="ScientificKey">#686D68</Color>
+    <Color x:Key="MemoryKey">#4E746E</Color>
     <Color x:Key="SecondModeKey">#3F8F45</Color>
     <Color x:Key="SecondModeKeyBorder">#86A875</Color>
     <SolidColorBrush x:Key="SecondModeKeyBrush" Color="#3F8F45" />
@@ -67,6 +68,11 @@
         <GradientStop Color="#CBD0CB" Offset="0.00" />
         <GradientStop Color="#BFC6BF" Offset="0.55" />
         <GradientStop Color="#959A95" Offset="1.00" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ClassicMemoryKeyBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#6E9089" Offset="0.00" />
+        <GradientStop Color="#4E746E" Offset="0.55" />
+        <GradientStop Color="#3D5A55" Offset="1.00" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="ClassicToolbarKeyBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#4F7798" Offset="0.00" />

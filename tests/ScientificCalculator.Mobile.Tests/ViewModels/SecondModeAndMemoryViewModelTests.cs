@@ -60,7 +60,49 @@ public sealed class SecondModeAndMemoryViewModelTests
         vm.PressKeyCommand.Execute("M+");
 
         Assert.True(vm.HasMemoryRegister);
-        Assert.Equal("M", vm.MemoryIndicatorText);
+        Assert.Equal("M=12", vm.MemoryIndicatorText);
+    }
+
+    [Fact]
+    public void Press_MAdd_ShowsFormattedMemoryValue()
+    {
+        var vm = CreateViewModel();
+        vm.PressKeyCommand.Execute("3");
+        vm.PressKeyCommand.Execute("6");
+        vm.PressKeyCommand.Execute("2");
+        vm.PressKeyCommand.Execute("5");
+
+        vm.PressKeyCommand.Execute("M+");
+
+        Assert.True(vm.HasMemoryRegister);
+        Assert.Equal("M=3,625", vm.MemoryIndicatorText);
+    }
+
+    [Fact]
+    public void Press_MAdd_And_MSub_RaiseMemoryIndicatorTextChangeWhenMemoryAlreadyExists()
+    {
+        var vm = CreateViewModel();
+        var changes = new List<string?>();
+        vm.PropertyChanged += (_, args) => changes.Add(args.PropertyName);
+        vm.PressKeyCommand.Execute("1");
+        vm.PressKeyCommand.Execute("0");
+        vm.PressKeyCommand.Execute("M+");
+        changes.Clear();
+
+        vm.PressKeyCommand.Execute("AC");
+        vm.PressKeyCommand.Execute("5");
+        vm.PressKeyCommand.Execute("M+");
+
+        Assert.Equal("M=15", vm.MemoryIndicatorText);
+        Assert.Contains(nameof(MainViewModel.MemoryIndicatorText), changes);
+
+        changes.Clear();
+        vm.PressKeyCommand.Execute("AC");
+        vm.PressKeyCommand.Execute("3");
+        vm.PressKeyCommand.Execute("M-");
+
+        Assert.Equal("M=12", vm.MemoryIndicatorText);
+        Assert.Contains(nameof(MainViewModel.MemoryIndicatorText), changes);
     }
 
     [Fact]
