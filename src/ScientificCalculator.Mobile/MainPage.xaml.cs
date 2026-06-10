@@ -387,14 +387,12 @@ public partial class MainPage : ContentPage
 
     private void ApplyLcdResultPadding(bool isLandscape)
     {
-        var scaleX = GetLcdGlassHorizontalScale();
-        var scaleY = GetLcdGlassVerticalScale();
-        var top = (isLandscape ? 6.0 : 8.0) * scaleY;
-        // 결과 숫자 우측 끝을 가로바(LcdDivider) 우측 끝에 맞추기 위해 우측 패딩을 0으로 둔다.
-        // (남는 글리프 우측 베어링은 GetResultRightFlushTranslationX의 TranslationX로 보정한다.)
-        // 세로/가로·모든 기종 공통.
-        var right = 0.0;
-        LcdResultLabel.Padding = new Thickness(0, Math.Max(0, top), Math.Max(0, right), 0);
+        // 결과 우측 패딩 0: 결과 숫자 우측 끝을 가로바 우측 끝에 맞춘다(베어링은 GetResultRightFlushTranslationX로 보정).
+        // 상하 패딩은 대칭(폰트 비례): 콤마 descender 여유를 주고, VerticalOptions=Center 중앙 정렬이
+        // 비대칭 패딩으로 치우치지 않게 한다. 세로/가로·모든 기종 공통.
+        _ = isLandscape;
+        var vpad = S22UltraSizing.ResultVerticalPaddingRatio * Math.Max(1.0, ViewModel.DisplayFontSize);
+        LcdResultLabel.Padding = new Thickness(0, Math.Max(0, vpad), 0, Math.Max(0, vpad));
     }
 
     // 결과 숫자 ink 우측 끝을 가로바(LcdDivider) 우측 끝에 맞추기 위한 우측 TranslationX(dp).
@@ -418,18 +416,12 @@ public partial class MainPage : ContentPage
     // 그 차이를 폰트 비례로 보정한다. 양수면 아래로. 세로/가로·모든 기종 공통.
     private double GetResultInkCenterTranslationY()
     {
-        // VerticalOptions=Center가 라벨을 셀 중앙에 두지만 ink 중심은 셀 중앙보다 약간 위에 있다.
-        // 그 잔차(라인박스 leading)는 결과 폰트 크기에 비례하므로 방향별 비율 × DisplayFontSize로 아래로 민다.
-        var fontSize = ViewModel.DisplayFontSize;
-        if (fontSize <= 0)
-        {
-            return 0.0;
-        }
-
-        var ratio = ViewModel.IsLandscape
-            ? S22UltraSizing.ResultInkCenterCorrectionRatioLandscape
-            : S22UltraSizing.ResultInkCenterCorrectionRatioPortrait;
-        return ratio * fontSize;
+        // 대칭 패딩 + VerticalOptions=Center로 라벨을 셀 중앙에 둔 뒤, ink 중심을 [가로바 하단, 글래스 창
+        // 안쪽 하단] 중점에 맞추기 위한 방향별 고정 보정(음수=위로). 잔차가 방향별로 거의 일정한 dp라
+        // 폰트 비례가 아니라 고정 dp로 둔다(가로가 세로보다 더 위로 필요).
+        return ViewModel.IsLandscape
+            ? S22UltraSizing.ResultInkCenterCorrectionDpLandscape
+            : S22UltraSizing.ResultInkCenterCorrectionDpPortrait;
     }
 
     private double GetLcdGlassHorizontalScale()

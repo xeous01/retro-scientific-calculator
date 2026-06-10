@@ -103,8 +103,15 @@ public static class S22UltraSizing
     // TranslationY = (방향별 비율) × DisplayFontSize 로 둔다. 방향별로 기준 폰트가 달라(세로 33dp/가로 22.6dp)
     // 비율을 분리한다. S22 420dpi 측정: 세로/가로 모두 약 +2.7dp 필요 → 세로 2.7/33≈0.082, 가로 2.7/22.6≈0.119.
     // 폰트 비례라 tab_s9(가로 LCD 폰트 확대) 등 폰트가 큰 기종에서 보정이 자동으로 커진다.
-    public const double ResultInkCenterCorrectionRatioPortrait = 0.073;
-    public const double ResultInkCenterCorrectionRatioLandscape = 0.125;
+    // 결과 라벨 상하 대칭 패딩(폰트 비례). 콤마 descender가 라벨 하단에서 잘리지 않게 여유를 주고,
+    // 상하 동일값이라 VerticalOptions=Center 중앙 정렬이 비대칭 패딩으로 치우치지 않는다.
+    public const double ResultVerticalPaddingRatio = 0.13;
+    // 결과 ink 수직 중심을 [가로바 하단, 글래스 창 안쪽 하단] 중점에 맞추기 위한 보정 TranslationY(dp).
+    // 부호: 음수=위로. 대칭 패딩으로 패딩 비대칭 성분을 없애면 남는 잔차(셀 중심 vs 글래스 중심 + 라인박스
+    // leading)가 방향별로 거의 일정한 dp라(폰트 비례 아님, 가로가 세로보다 더 위로 필요) 고정 dp로 둔다.
+    // 글래스 창 안쪽 하단 기준 측정(2026-06-10 subset): 세로 ~-4.0dp, 가로 ~-5.1dp에서 전 기종 ±1.2dp 이내.
+    public const double ResultInkCenterCorrectionDpPortrait = -4.0;
+    public const double ResultInkCenterCorrectionDpLandscape = -5.1;
     public const double LandscapeLcdResultTranslationYDp = 0.35;
     public const double LandscapeLcdTopWeight = 1.02;
     public const double LandscapeLcdResultWeight = 1.15;

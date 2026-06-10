@@ -354,6 +354,49 @@ function Get-InkBounds([string]$ImagePath, [object]$Area) {
     }
 }
 
+function Get-GlassInnerBottom([string]$ImagePath, [object]$ResultInkBounds, [object]$LcdOuterBounds) {
+    # 실제 보이는 LCD 글래스 창 "안쪽 하단" y를 찾는다. lcdOuterBounds.Bottom은 글래스 창이 아니라
+    # 그 아래 외곽 프레임/패널 가장자리라서 수직 중앙 기준으로 쓰면 결과가 하부로 치우친다.
+    # 결과 ink 하단 바로 아래부터 아래로 스캔해 글래스(밝음) → 프레임(어두움) 첫 전환 직전 y를 잡는다.
+    # 첫 전환에서 멈추므로 프레임 아래의 바닥 베젤 하이라이트(두 번째 밝은 띠)는 배제된다.
+    # 결과 좌우 여러 x의 중앙값으로 둥근 모서리/노이즈를 줄인다.
+    if (-not $ImagePath -or -not (Test-Path -LiteralPath $ImagePath) -or -not $ResultInkBounds -or -not $LcdOuterBounds) { return $null }
+    Add-Type -AssemblyName System.Drawing
+    $bmp = [System.Drawing.Bitmap]::new($ImagePath)
+    try {
+        $left = [math]::Max(0, [int]$ResultInkBounds.Left)
+        $right = [math]::Min($bmp.Width - 1, [int]$ResultInkBounds.Right)
+        $startY = [math]::Min($bmp.Height - 1, [int]$ResultInkBounds.Bottom + 1)
+        $endY = [math]::Min($bmp.Height - 1, [int]$LcdOuterBounds.Bottom)
+        if ($right -le $left -or $endY -le $startY) { return $null }
+        $cols = New-Object System.Collections.Generic.List[int]
+        $step = [math]::Max(1, [int](($right - $left) / 9))
+        for ($x = $left; $x -le $right; $x += $step) {
+            $lastGlass = $null
+            for ($y = $startY; $y -le $endY; $y++) {
+                $c = $bmp.GetPixel($x, $y)
+                $bright = ($c.R + $c.G + $c.B) / 3.0
+                if ($bright -gt 95) {
+                    $lastGlass = $y
+                } elseif ($bright -lt 60) {
+                    $dark2 = $true
+                    if ($y + 1 -le $endY) {
+                        $c2 = $bmp.GetPixel($x, $y + 1)
+                        if ((($c2.R + $c2.G + $c2.B) / 3.0) -ge 60) { $dark2 = $false }
+                    }
+                    if ($dark2 -and $null -ne $lastGlass) { $cols.Add($lastGlass); break }
+                }
+            }
+        }
+        if ($cols.Count -eq 0) { return $null }
+        $sorted = @($cols | Sort-Object)
+        return [int]$sorted[[int]([math]::Floor($sorted.Count / 2))]
+    }
+    finally {
+        $bmp.Dispose()
+    }
+}
+
 function Test-ButtonLayout([object[]]$Buttons, [int]$Density) {
     $issues = New-Object System.Collections.Generic.List[string]
     if ($Buttons.Count -eq 0) {
@@ -789,17 +832,18 @@ function Compare-RatiosToBaseline([object]$CurrentRatios, [object]$BaselineRatio
     }
 }
 
-function Test-ResultVerticalCenter([object]$InkBounds, [object]$DividerBounds, [object]$LcdBounds, [int]$Density) {
-    # 결과 ink(폰트 상부 끝 ~ 콤마 맨아래)의 수직 중심을 LCD 가로바 하단 ~ LCD 창 하단 구간 중점에 맞춘다.
-    # gapTop    = inkTop    - dividerBottom  (가로바 하단 → 폰트 상부)
-    # gapBottom = lcdBottom - inkBottom      (콤마 하단   → LCD 하단)
+function Test-ResultVerticalCenter([object]$InkBounds, [object]$DividerBounds, [object]$GlassInnerBottom, [int]$Density) {
+    # 결과 ink(폰트 상부 끝 ~ 콤마 맨아래)의 수직 중심을 LCD 가로바 하단 ~ "보이는 글래스 창 안쪽 하단" 중점에 맞춘다.
+    # gapTop    = inkTop          - dividerBottom    (가로바 하단 → 폰트 상부)
+    # gapBottom = glassInnerBottom - inkBottom        (콤마 하단   → 글래스 창 안쪽 하단)
+    # 기준 하단은 lcdOuterBounds.Bottom(외곽 프레임)이 아니라 Get-GlassInnerBottom으로 잰 글래스 창 하단이다.
     # 두 거리가 같아야 한다(차이가 작을수록 PASS).
-    if (-not $InkBounds -or -not $DividerBounds -or -not $LcdBounds -or $Density -le 0) {
+    if (-not $InkBounds -or -not $DividerBounds -or $null -eq $GlassInnerBottom -or $Density -le 0) {
         return [pscustomobject]@{ verdict = 'PASS'; diffDp = $null; gapTopDp = $null; gapBottomDp = $null; issues = @() }
     }
     $pxPerDp = $Density / 160.0
     $gapTop = [double]$InkBounds.Top - [double]$DividerBounds.Bottom
-    $gapBottom = [double]$LcdBounds.Bottom - [double]$InkBounds.Bottom
+    $gapBottom = [double]$GlassInnerBottom - [double]$InkBounds.Bottom
     $diffDp = [math]::Round(($gapTop - $gapBottom) / $pxPerDp, 2)
     $gapTopDp = [math]::Round($gapTop / $pxPerDp, 2)
     $gapBottomDp = [math]::Round($gapBottom / $pxPerDp, 2)
@@ -899,8 +943,10 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
     $label = [pscustomobject]@{ verdict = 'PASS'; clippedCount = 0; minTextPadDp = $null; issues = @() }
     $gap = Test-GapLayout $xml $resultBounds $controls $density
     $sci = Test-SciVisible $xml $Mode
-    # 결과 수직 중앙 정렬 게이트: 결과 ink 수직 중심을 가로바 하단 ~ LCD 창 하단 구간 중점에 맞춘다.
-    $vcenter = Test-ResultVerticalCenter $lcd.inkBounds $gap.metrics.lcdDividerBounds $gap.metrics.lcdOuterBounds $density
+    # 결과 수직 중앙 정렬 게이트: 결과 ink 수직 중심을 가로바 하단 ~ "보이는 글래스 창 안쪽 하단" 중점에 맞춘다.
+    # 기준 하단은 외곽 프레임(lcdOuterBounds.Bottom)이 아니라 픽셀로 잰 글래스 창 안쪽 하단을 쓴다.
+    $glassInnerBottom = Get-GlassInnerBottom $imagePath $lcd.inkBounds $gap.metrics.lcdOuterBounds
+    $vcenter = Test-ResultVerticalCenter $lcd.inkBounds $gap.metrics.lcdDividerBounds $glassInnerBottom $density
     foreach ($v in @($lcd.verdict, $button.verdict, $label.verdict, $gap.verdict, $sci.verdict, $vcenter.verdict)) { $verdicts.Add($v) }
     foreach ($msg in @($lcd.issues + $button.issues + $label.issues + $gap.issues + $sci.issues + $vcenter.issues)) { if ($msg) { $issues.Add($msg) } }
 
@@ -933,6 +979,7 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
         resultVerticalCenterDiffDp = $vcenter.diffDp
         resultVerticalGapTopDp = $vcenter.gapTopDp
         resultVerticalGapBottomDp = $vcenter.gapBottomDp
+        lcdGlassInnerBottomPx = $glassInnerBottom
     }
     # 비율 메트릭 (density 무관). baseline-ratios.json과 비교에 사용.
     $ratios = ConvertTo-RatioMetrics $metricsObj $density

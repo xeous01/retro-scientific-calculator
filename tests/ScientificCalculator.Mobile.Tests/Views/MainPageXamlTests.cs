@@ -182,7 +182,9 @@ public sealed class MainPageXamlTests
         Assert.Contains("DisplayGlass.Padding = new Thickness(10, Math.Max(0, top), 10, bottom);", mainPageCode, StringComparison.Ordinal);
         // 결과 수직 위치는 세로/가로 공통으로 중앙 정렬 보정(GetResultInkCenterTranslationY)이 소유한다.
         Assert.Contains("LcdResultLabel.TranslationY = GetResultInkCenterTranslationY()", mainPageCode, StringComparison.Ordinal);
-        Assert.Contains("ResultInkCenterCorrectionRatio", mainPageCode, StringComparison.Ordinal);
+        // 보정은 방향별 고정 dp(글래스 창 안쪽 하단 기준 캘리브레이션) + 결과 라벨 상하 대칭 패딩(폰트 비례)이다.
+        Assert.Contains("ResultInkCenterCorrectionDp", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("S22UltraSizing.ResultVerticalPaddingRatio", mainPageCode, StringComparison.Ordinal);
     }
 
     [Fact]

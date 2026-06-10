@@ -571,6 +571,9 @@ LLM/사람 시각 검토는 숫자 판정을 낮출 수 없다. 즉 `android-dev
 | landscape 버튼 높이 균일성 | 같은 캡처 안에서 `=` 제외 버튼 height 편차 2~4dp | 같은 캡처 안에서 `=` 제외 버튼 height 편차 `> 4dp` |
 | 버튼 겹침 | - | key overlap (실제 겹침) |
 | SCI+ 표시 | - | SCI+ 캡처에서 과학 키가 충분히 보이지 않음 |
+| 결과 수직 중앙 정렬 (vcenter) | `gapTop`(가로바 하단 → 결과 폰트 상부)과 `gapBottom`(콤마 맨아래 → 보이는 글래스 창 안쪽 하단) 차이 `> 1.5dp` | 차이 `> 3.5dp` |
+
+> vcenter 기준 하단은 uidump의 LCD 외곽 프레임 bounds 하단이 아니라 **PNG 픽셀로 잰 보이는 글래스 창 안쪽 하단**(`Get-GlassInnerBottom`)이다. 외곽 프레임 하단을 쓰면 글래스 아래 프레임 밴드 두께만큼 결과가 하부로 치우친 상태를 PASS로 잘못 판정한다. 결과 위치 ratio 4개(`lcdResultTopOverLcdHeight`/InkTop/InkBottom/InkCenter)는 S22-baseline ratio 게이트에서 제외되었고 자기일관 vcenter 게이트가 이를 대체한다(divider/mini-history 위치 비교는 유지).
 
 > 2026-05-25 정책 변경: S22 Ultra baseline이 디자인의 단일 진실로 확정되었으므로 Material Design 절대 임계(키 width/height ≥ 44dp/48dp, 키 간격 ≥ 2dp/4dp)는 더 이상 FAIL/WARN 게이트가 아니다. 다른 디바이스는 baseline × ScaleY 비례가 정답이며, 절대 dp 값이 baseline보다 작아도 비례만 맞으면 OK다. 분석기는 `minWidthDp`/`minHeightDp`/`minGapDp`를 리포트에 계속 기록하지만 판정에는 쓰지 않는다.
 
