@@ -69,10 +69,14 @@ public sealed class ShakeBehavior : Behavior<VisualElement>
     {
         try
         {
-            await view.TranslateTo(-6, 0, 20, Easing.CubicOut);
-            await view.TranslateTo(6, 0, 25, Easing.CubicInOut);
-            await view.TranslateTo(-4, 0, 20, Easing.CubicInOut);
-            await view.TranslateTo(0, 0, 20, Easing.CubicIn);
+            // 결과 정렬용 TranslationX/Y(rest)를 기준으로 흔들고 rest로 복귀한다(0,0이 아니라).
+            // 그래야 에러 흔들기 후에도 결과 우측 정렬·수직 위치가 유지된다.
+            var restX = view.TranslationX;
+            var restY = view.TranslationY;
+            await view.TranslateTo(restX - 6, restY, 20, Easing.CubicOut);
+            await view.TranslateTo(restX + 6, restY, 25, Easing.CubicInOut);
+            await view.TranslateTo(restX - 4, restY, 20, Easing.CubicInOut);
+            await view.TranslateTo(restX, restY, 20, Easing.CubicIn);
         }
         catch
         {

@@ -524,6 +524,19 @@ function Test-LcdPositionKey([string]$Key) {
     ) -contains $Key
 }
 
+function Test-ResultPositionRatioKey([string]$Key) {
+    # 결과 숫자의 수직 위치 관련 비율. 결과는 더 이상 S22 절대 위치와 비교하지 않고, 전 기종을
+    # 가로바 하단~LCD 하단 중앙에 맞추는 자기일관 vcenter 게이트(Test-ResultVerticalCenter)가 대신한다.
+    # 따라서 이 비율들은 S22-baseline ratio FAIL/WARN 게이트에서 제외하고 JSON에는 추적용으로 남긴다.
+    # 가로바(divider)/미니 히스토리 위치는 B1에서 바뀌지 않으므로 계속 baseline과 비교한다.
+    return @(
+        'lcdResultTopOverLcdHeight',
+        'lcdResultInkTopOverLcdHeight',
+        'lcdResultInkBottomOverLcdHeight',
+        'lcdResultInkCenterYOverLcdHeight'
+    ) -contains $Key
+}
+
 function Get-RatioMetricDisplayName([string]$Key) {
     switch ($Key) {
         'lcdWidthRatio' { return 'LCD 창 가로 크기' }
@@ -699,7 +712,12 @@ function Compare-RatiosToBaseline([object]$CurrentRatios, [object]$BaselineRatio
             # ratio FAIL/WARN 게이트에 올리지 않는다. 값은 JSON deviation에 남겨 추적만 한다.
             $itemVerdict = 'PASS'
         }
-        if ((Test-LcdPositionKey $key) -and $null -ne $CurrentMetrics) {
+        if (Test-ResultPositionRatioKey $key) {
+            # 결과 숫자 수직 위치는 S22 절대 위치 비교 대신 자기일관 vcenter 게이트가 판정한다.
+            # 여기서는 PASS로 두어 ratio 게이트에서 제외하고, 값은 deviation에 추적용으로만 남긴다.
+            $itemVerdict = 'PASS'
+        }
+        if ((Test-LcdPositionKey $key) -and -not (Test-ResultPositionRatioKey $key) -and $null -ne $CurrentMetrics) {
             $lcdBounds = Get-RatioValue $CurrentMetrics 'lcdOuterBounds'
             if ($null -ne $lcdBounds -and [double]$lcdBounds.Height -gt 0) {
                 $positionErrorPx = [math]::Round([math]::Abs($currDouble - $baseDouble) * [double]$lcdBounds.Height, 2)
@@ -769,6 +787,34 @@ function Compare-RatiosToBaseline([object]$CurrentRatios, [object]$BaselineRatio
         deviations = @($deviations.ToArray())
         issues     = @($issueList.ToArray())
     }
+}
+
+function Test-ResultVerticalCenter([object]$InkBounds, [object]$DividerBounds, [object]$LcdBounds, [int]$Density) {
+    # 결과 ink(폰트 상부 끝 ~ 콤마 맨아래)의 수직 중심을 LCD 가로바 하단 ~ LCD 창 하단 구간 중점에 맞춘다.
+    # gapTop    = inkTop    - dividerBottom  (가로바 하단 → 폰트 상부)
+    # gapBottom = lcdBottom - inkBottom      (콤마 하단   → LCD 하단)
+    # 두 거리가 같아야 한다(차이가 작을수록 PASS).
+    if (-not $InkBounds -or -not $DividerBounds -or -not $LcdBounds -or $Density -le 0) {
+        return [pscustomobject]@{ verdict = 'PASS'; diffDp = $null; gapTopDp = $null; gapBottomDp = $null; issues = @() }
+    }
+    $pxPerDp = $Density / 160.0
+    $gapTop = [double]$InkBounds.Top - [double]$DividerBounds.Bottom
+    $gapBottom = [double]$LcdBounds.Bottom - [double]$InkBounds.Bottom
+    $diffDp = [math]::Round(($gapTop - $gapBottom) / $pxPerDp, 2)
+    $gapTopDp = [math]::Round($gapTop / $pxPerDp, 2)
+    $gapBottomDp = [math]::Round($gapBottom / $pxPerDp, 2)
+    $absDp = [math]::Abs($diffDp)
+    $issues = @()
+    $verdict = 'PASS'
+    if ($absDp -gt 3.5) {
+        $verdict = 'FAIL'
+        $dir = if ($diffDp -lt 0) { '위로 치우침(가로바 쪽 여백이 좁음)' } else { '아래로 치우침(LCD 하단 쪽 여백이 좁음)' }
+        $issues += "결과 숫자 수직 중앙 정렬이 어긋납니다: 가로바↔폰트상부=${gapTopDp}dp vs 콤마하단↔LCD하단=${gapBottomDp}dp (차이 ${diffDp}dp, $dir)."
+    } elseif ($absDp -gt 1.5) {
+        $verdict = 'WARN'
+        $issues += "결과 숫자 수직 중앙 정렬 편차 ${diffDp}dp (가로바↔폰트상부=${gapTopDp}dp, 콤마하단↔LCD하단=${gapBottomDp}dp)."
+    }
+    return [pscustomobject]@{ verdict = $verdict; diffDp = $diffDp; gapTopDp = $gapTopDp; gapBottomDp = $gapBottomDp; issues = $issues }
 }
 
 function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, [string]$EvidenceDir) {
@@ -853,8 +899,10 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
     $label = [pscustomobject]@{ verdict = 'PASS'; clippedCount = 0; minTextPadDp = $null; issues = @() }
     $gap = Test-GapLayout $xml $resultBounds $controls $density
     $sci = Test-SciVisible $xml $Mode
-    foreach ($v in @($lcd.verdict, $button.verdict, $label.verdict, $gap.verdict, $sci.verdict)) { $verdicts.Add($v) }
-    foreach ($msg in @($lcd.issues + $button.issues + $label.issues + $gap.issues + $sci.issues)) { if ($msg) { $issues.Add($msg) } }
+    # 결과 수직 중앙 정렬 게이트: 결과 ink 수직 중심을 가로바 하단 ~ LCD 창 하단 구간 중점에 맞춘다.
+    $vcenter = Test-ResultVerticalCenter $lcd.inkBounds $gap.metrics.lcdDividerBounds $gap.metrics.lcdOuterBounds $density
+    foreach ($v in @($lcd.verdict, $button.verdict, $label.verdict, $gap.verdict, $sci.verdict, $vcenter.verdict)) { $verdicts.Add($v) }
+    foreach ($msg in @($lcd.issues + $button.issues + $label.issues + $gap.issues + $sci.issues + $vcenter.issues)) { if ($msg) { $issues.Add($msg) } }
 
     $metricsObj = [ordered]@{
         lcdInkHeightRatio = $lcdInkHeightRatioForRatio
@@ -881,6 +929,10 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
         resultInkBounds = $lcd.inkBounds
         miniHistoryBounds = $miniHistoryBounds
         sciKeyCount = $sci.sciKeyCount
+        resultVerticalCenterVerdict = $vcenter.verdict
+        resultVerticalCenterDiffDp = $vcenter.diffDp
+        resultVerticalGapTopDp = $vcenter.gapTopDp
+        resultVerticalGapBottomDp = $vcenter.gapBottomDp
     }
     # 비율 메트릭 (density 무관). baseline-ratios.json과 비교에 사용.
     $ratios = ConvertTo-RatioMetrics $metricsObj $density

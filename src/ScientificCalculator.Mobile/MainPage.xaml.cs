@@ -239,7 +239,8 @@ public partial class MainPage : ContentPage
             LcdResultLabel.Margin = GetCompactStandardLandscapeResultMargin();
             // 가로도 결과 숫자 우측 끝을 가로바 우측 끝에 맞춘다(세로와 동일 규칙).
             LcdResultLabel.TranslationX = GetResultRightFlushTranslationX();
-            LcdResultLabel.TranslationY = S22UltraSizing.LandscapeLcdResultTranslationYDp
+            // 결과 ink 수직 중심을 가로바 하단~LCD 하단 구간 중점에 맞춘다(VerticalTextAlignment=Center + ink 보정).
+            LcdResultLabel.TranslationY = GetResultInkCenterTranslationY()
                 + ViewModel.LcdResultVerticalPositionCorrection;
             if (LcdContent.RowDefinitions.Count >= 3)
             {
@@ -264,9 +265,9 @@ public partial class MainPage : ContentPage
         LcdResultLabel.Margin = new Thickness(0);
         // 세로도 결과 숫자 우측 끝을 가로바 우측 끝에 맞춘다(모든 기종 공통).
         LcdResultLabel.TranslationX = GetResultRightFlushTranslationX();
-        LcdResultLabel.TranslationY = S22UltraSizing.PortraitLcdResultTranslationYDp
-            + ViewModel.LcdResultVerticalPositionCorrection
-            + GetPortraitResultTranslationYOffsetDp();
+        // 결과 ink 수직 중심을 가로바 하단~LCD 하단 구간 중점에 맞춘다(VerticalTextAlignment=Center + ink 보정).
+        LcdResultLabel.TranslationY = GetResultInkCenterTranslationY()
+            + ViewModel.LcdResultVerticalPositionCorrection;
         LcdContent.RowDefinitions[0].Height = new GridLength((S22UltraSizing.PortraitLcdMiniHistoryAreaHeightDp + GetPortraitResultTopOffsetDp()) * scale);
         LcdContent.RowDefinitions[1].Height = new GridLength(S22UltraSizing.PortraitLcdExpressionRowHeightDp * scale);
         LcdContent.RowDefinitions[2].Height = new GridLength(ViewModel.ScaledDividerThickness);
@@ -334,21 +335,6 @@ public partial class MainPage : ContentPage
         return 0.0;
     }
 
-    private double GetPortraitResultTranslationYOffsetDp()
-    {
-        if (IsTall21By9WidePortraitScale())
-        {
-            return 1.6;
-        }
-
-        if (IsTallNarrowFoldPortraitScale())
-        {
-            return 0.9;
-        }
-
-        return 0.0;
-    }
-
     private Thickness GetCompactStandardLandscapeResultMargin()
         => IsCompactStandard20By9Scale()
             ? new Thickness(0, -1, 0, 1)
@@ -381,32 +367,6 @@ public partial class MainPage : ContentPage
            && ViewModel.Scale.ScaleX <= 0.92
            && ViewModel.Scale.ScaleY >= 0.86
            && ViewModel.Scale.ScaleY <= 0.94;
-    }
-
-    private bool IsTall21By9WidePortraitScale()
-    {
-        if (ViewModel.IsLandscape || ViewModel.Scale.ScreenWidthDp <= 0)
-        {
-            return false;
-        }
-
-        var screenAspect = ViewModel.Scale.ScreenHeightDp / ViewModel.Scale.ScreenWidthDp;
-        return ViewModel.Scale.ScreenWidthDp >= 390
-            && screenAspect >= 2.05
-            && screenAspect <= 2.30;
-    }
-
-    private bool IsTallNarrowFoldPortraitScale()
-    {
-        if (ViewModel.IsLandscape || ViewModel.Scale.ScreenWidthDp <= 0)
-        {
-            return false;
-        }
-
-        var screenAspect = ViewModel.Scale.ScreenHeightDp / ViewModel.Scale.ScreenWidthDp;
-        return ViewModel.Scale.ScreenWidthDp < 390
-            && screenAspect >= 2.05
-            && screenAspect <= 2.30;
     }
 
     private void ApplyLcdGlassVerticalScale(bool isLandscape)
@@ -448,7 +408,28 @@ public partial class MainPage : ContentPage
             return 0.0;
         }
 
-        return S22UltraSizing.ResultGlyphRightBearingRatio * fontSize;
+        // 베어링만큼 우측으로 밀되, 클립 경계에 정확히 붙지 않게 안전 여백만큼 덜 민다.
+        return Math.Max(0.0, (S22UltraSizing.ResultGlyphRightBearingRatio * fontSize) - S22UltraSizing.ResultRightFlushSafetyDp);
+    }
+
+    // 결과 ink(폰트 상부 ~ 콤마 하단)의 수직 중심을 가로바 하단~LCD 하단 구간 중점에 맞추기 위한
+    // TranslationY(dp). 결과 셀이 그 구간이고 VerticalTextAlignment=Center면 text-box 중심이 셀 중앙에
+    // 오지만, 콤마 하강분/digit 상승분 비대칭 때문에 ink 중심이 라인박스 중심보다 약간 아래에 있다.
+    // 그 차이를 폰트 비례로 보정한다. 양수면 아래로. 세로/가로·모든 기종 공통.
+    private double GetResultInkCenterTranslationY()
+    {
+        // VerticalOptions=Center가 라벨을 셀 중앙에 두지만 ink 중심은 셀 중앙보다 약간 위에 있다.
+        // 그 잔차(라인박스 leading)는 결과 폰트 크기에 비례하므로 방향별 비율 × DisplayFontSize로 아래로 민다.
+        var fontSize = ViewModel.DisplayFontSize;
+        if (fontSize <= 0)
+        {
+            return 0.0;
+        }
+
+        var ratio = ViewModel.IsLandscape
+            ? S22UltraSizing.ResultInkCenterCorrectionRatioLandscape
+            : S22UltraSizing.ResultInkCenterCorrectionRatioPortrait;
+        return ratio * fontSize;
     }
 
     private double GetLcdGlassHorizontalScale()

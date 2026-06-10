@@ -411,7 +411,7 @@
                                                 <Setter TargetName="LcdAngleIndicator" Property="Grid.Row" Value="0" />
                                                 <Setter TargetName="LcdAngleIndicator" Property="Grid.Column" Value="1" />
                                                 <Setter TargetName="MiniHistoryGrid" Property="IsVisible" Value="True" />
-                                                <Setter TargetName="LcdResultLabel" Property="Label.VerticalTextAlignment" Value="Start" />
+                                                <Setter TargetName="LcdResultLabel" Property="Label.VerticalTextAlignment" Value="Center" />
                                             </VisualState.Setters>
                                         </VisualState>
                                         <VisualState x:Name="LcdLandscape">
@@ -426,7 +426,7 @@
                                                 <Setter TargetName="LcdResultLabel" Property="Grid.Row" Value="2" />
                                                 <Setter TargetName="LcdToast" Property="Grid.Row" Value="2" />
                                                 <Setter TargetName="LcdResultLabel" Property="Label.Margin" Value="0" />
-                                                <Setter TargetName="LcdResultLabel" Property="Label.VerticalTextAlignment" Value="Start" />
+                                                <Setter TargetName="LcdResultLabel" Property="Label.VerticalTextAlignment" Value="Center" />
                                                 <!-- 우측 패딩 0: 결과 숫자 우측 끝을 가로바 우측 끝에 맞춘다(code-behind ApplyLcdResultPadding와 일치). -->
                                                 <Setter TargetName="LcdResultLabel" Property="Label.Padding" Value="0,6,0,0" />
                                                 <Setter TargetName="LcdStatusStrip" Property="RowDefinitions" Value="18,18" />
@@ -437,7 +437,7 @@
                                                 <Setter TargetName="LcdAngleIndicator" Property="Grid.Row" Value="0" />
                                                 <Setter TargetName="LcdAngleIndicator" Property="Grid.Column" Value="1" />
                                                 <Setter TargetName="MiniHistoryGrid" Property="IsVisible" Value="False" />
-                                                <Setter TargetName="LcdResultLabel" Property="TranslationY" Value="0.35" />
+                                                <!-- 결과 TranslationY는 code-behind(ApplyLcdContentRows)에서 수직 중앙 정렬로 설정한다. VSM이 덮어쓰지 않도록 setter 제거. -->
                                             </VisualState.Setters>
                                         </VisualState>
                                     </VisualStateGroup>
@@ -564,7 +564,7 @@
                                        LineBreakMode="TailTruncation"
                                        MaxLines="1"
                                        HorizontalOptions="Fill"
-                                       VerticalOptions="Fill"
+                                       VerticalOptions="Center"
                                        HorizontalTextAlignment="End"
                                        VerticalTextAlignment="Center"
                                        TranslationY="2.0"

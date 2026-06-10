@@ -61,10 +61,14 @@ public sealed class ResultEntryAnimationBehavior : Behavior<VisualElement>
     {
         try
         {
-            view.TranslationY = -8;
+            // 레이아웃이 설정한 정렬용 TranslationX(수평)와 TranslationY(수직 중앙 정렬)를 보존한다.
+            // 0,0으로 복귀하면 결과 우측 정렬·수직 위치가 지워지므로 rest 값으로 복귀한다.
+            var restX = view.TranslationX;
+            var restY = view.TranslationY;
+            view.TranslationY = restY - 8;
             view.Opacity = 0.4;
             await Task.WhenAll(
-                view.TranslateTo(0, 0, 120, Easing.CubicOut),
+                view.TranslateTo(restX, restY, 120, Easing.CubicOut),
                 view.FadeTo(1.0, 120, Easing.CubicOut));
         }
         catch

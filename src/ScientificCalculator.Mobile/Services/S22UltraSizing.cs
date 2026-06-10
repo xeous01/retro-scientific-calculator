@@ -93,6 +93,18 @@ public static class S22UltraSizing
     // 베어링은 폰트 크기에 비례하므로 세로/가로·모든 기종에 자동으로 스케일된다. 음수 마진은 Android
     // Grid 셀(Fill)에서 무시되므로 TranslationX를 쓴다. S22 420dpi 측정: 베어링 9px / 폰트 33dp(86.6px) ≈ 0.104.
     public const double ResultGlyphRightBearingRatio = 0.104;
+    // 결과 ink 우측을 가로바 끝(= LCD 콘텐츠 우측 경계 = 라벨 클립 경계)에 정확히 붙이면 마지막 글자의
+    // 우측 stroke가 경계에서 깎인다(세로는 ~1px 여유로 안전, 가로는 0px라 잘림). 양 방향 모두 경계보다
+    // 이 dp만큼 안쪽에 두어 잘림을 막는다. 시각적으로는 여전히 가로바 끝에 정렬된 것으로 보인다.
+    public const double ResultRightFlushSafetyDp = 1.0;
+    // 결과 ink(폰트 상부 끝 ~ 콤마 맨아래)의 수직 중심을 (가로바 하단 + LCD 창 하단)/2 에 맞추기 위한 보정.
+    // 결과 라벨을 VerticalOptions=Center로 두면 라벨이 셀 중앙에 오지만, 라인박스 상단 leading 때문에 실제 ink
+    // 중심이 셀 중앙보다 약간 위에 있다. 그 차이만큼 아래로 민다(양수=아래). 잔차는 결과 폰트 크기에 비례하므로
+    // TranslationY = (방향별 비율) × DisplayFontSize 로 둔다. 방향별로 기준 폰트가 달라(세로 33dp/가로 22.6dp)
+    // 비율을 분리한다. S22 420dpi 측정: 세로/가로 모두 약 +2.7dp 필요 → 세로 2.7/33≈0.082, 가로 2.7/22.6≈0.119.
+    // 폰트 비례라 tab_s9(가로 LCD 폰트 확대) 등 폰트가 큰 기종에서 보정이 자동으로 커진다.
+    public const double ResultInkCenterCorrectionRatioPortrait = 0.073;
+    public const double ResultInkCenterCorrectionRatioLandscape = 0.125;
     public const double LandscapeLcdResultTranslationYDp = 0.35;
     public const double LandscapeLcdTopWeight = 1.02;
     public const double LandscapeLcdResultWeight = 1.15;

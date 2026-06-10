@@ -57,8 +57,8 @@ public sealed class MainPageXamlTests
         AssertVisualStateHasNoSetter(document, "LcdLandscape", "ExpressionEntry", "Entry.FontSize");
         AssertVisualStateHasNoSetter(document, "LcdLandscape", "ExpressionEntry", "Entry.Margin");
         AssertVisualStateHasNoSetter(document, "LcdLandscape", "LcdResultLabel", "Label.FontSize");
-        AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.VerticalTextAlignment", "Start");
-        AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Padding", "0,6,8,0");
+        AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.VerticalTextAlignment", "Center");
+        AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Padding", "0,6,0,0");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Margin", "0");
         AssertVisualStateSetter(document, "LcdLandscape", "MiniHistoryGrid", "IsVisible", "False");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdStatusStrip", "RowDefinitions", "18,18");
@@ -73,7 +73,7 @@ public sealed class MainPageXamlTests
         AssertVisualStateSetter(document, "LcdPortrait", "LcdMemoryIndicator", "Grid.Row", "1");
         AssertVisualStateSetter(document, "LcdPortrait", "LcdMemoryIndicator", "Grid.Column", "1");
         AssertVisualStateSetter(document, "LcdPortrait", "LcdMemoryIndicator", "Label.HorizontalTextAlignment", "End");
-        AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "Label.VerticalTextAlignment", "Start");
+        AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "Label.VerticalTextAlignment", "Center");
         AssertVisualStateHasNoSetter(document, "LcdPortrait", "LcdResultLabel", "Label.Padding");
         AssertVisualStateSetter(document, "LcdPortrait", "LcdResultLabel", "Label.Margin", "0");
         AssertVisualStateHasNoSetter(document, "LcdPortrait", "DisplayGlass", "Padding");
@@ -169,18 +169,20 @@ public sealed class MainPageXamlTests
         AssertVisualStateHasNoSetter(document, "LcdPortrait", "LcdResultLabel", "Label.Padding");
         AssertVisualStateHasNoSetter(document, "LcdPortrait", "LcdResultLabel", "TranslationY");
 
-        // Landscape는 S22 current 보호값을 기존 VSM 값으로 유지한다. non-S22 landscape 보정은
-        // S22 보호 캡처가 유지된 뒤 별도 방향별 경로로 분리해야 한다.
+        // Landscape도 결과 라벨 수직 위치는 code-behind(ApplyLcdContentRows)가 단독 소유한다.
+        // 결과는 전 기종을 가로바 하단~LCD 하단 중앙에 맞추므로 VSM이 TranslationY/우측 패딩을
+        // 다시 설정하면 그 정렬이 캡처 직전에 덮이는 회귀가 재발한다. (결과 우측 패딩=0, VSM TranslationY 없음)
         AssertVisualStateSetter(document, "LcdLandscape", "DisplayGlass", "Padding", "10,4,10,1");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdContent", "RowDefinitions", "1.02*,1,1.15*");
-        AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Padding", "0,6,8,0");
-        AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "TranslationY", "0.35");
+        AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Padding", "0,6,0,0");
+        AssertVisualStateHasNoSetter(document, "LcdLandscape", "LcdResultLabel", "TranslationY");
 
         var mainPageCode = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml.cs"));
         Assert.Contains("IsS22NearScale()", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("DisplayGlass.Padding = new Thickness(10, Math.Max(0, top), 10, bottom);", mainPageCode, StringComparison.Ordinal);
-        Assert.Contains("LcdResultLabel.TranslationY = S22UltraSizing.PortraitLcdResultTranslationYDp", mainPageCode, StringComparison.Ordinal);
-        Assert.Contains("LcdResultLabel.TranslationY = S22UltraSizing.LandscapeLcdResultTranslationYDp", mainPageCode, StringComparison.Ordinal);
+        // 결과 수직 위치는 세로/가로 공통으로 중앙 정렬 보정(GetResultInkCenterTranslationY)이 소유한다.
+        Assert.Contains("LcdResultLabel.TranslationY = GetResultInkCenterTranslationY()", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("ResultInkCenterCorrectionRatio", mainPageCode, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -195,15 +197,12 @@ public sealed class MainPageXamlTests
         Assert.Contains("ViewModel.Scale.ScaleY >= 0.86", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("ViewModel.Scale.ScaleY <= 0.94", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("screenAspect <= 2.25", mainPageCode, StringComparison.Ordinal);
+        // 결과 셀 상단(가로바 위치)에 영향을 주는 compact 전용 row-top 보정만 남는다. 결과 숫자의 수직
+        // 위치 per-class 보정(GetPortraitResultTranslationYOffsetDp / IsTall21By9 / IsTallNarrowFold)은
+        // 전 기종 공통 중앙 정렬(GetResultInkCenterTranslationY)로 대체되어 제거됐다.
         Assert.Contains("GetPortraitResultTopOffsetDp()", mainPageCode, StringComparison.Ordinal);
-        Assert.Contains("GetPortraitResultTranslationYOffsetDp()", mainPageCode, StringComparison.Ordinal);
-        Assert.Contains("IsTall21By9WidePortraitScale()", mainPageCode, StringComparison.Ordinal);
-        Assert.Contains("IsTallNarrowFoldPortraitScale()", mainPageCode, StringComparison.Ordinal);
-        Assert.Contains("return 1.6;", mainPageCode, StringComparison.Ordinal);
-        Assert.Contains("return 0.9;", mainPageCode, StringComparison.Ordinal);
-        Assert.Contains("ViewModel.Scale.ScreenWidthDp >= 390", mainPageCode, StringComparison.Ordinal);
-        Assert.Contains("screenAspect >= 2.05", mainPageCode, StringComparison.Ordinal);
-        Assert.Contains("screenAspect <= 2.30", mainPageCode, StringComparison.Ordinal);
+        Assert.DoesNotContain("GetPortraitResultTranslationYOffsetDp", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("GetResultInkCenterTranslationY()", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("GetCompactStandardLandscapeResultMargin()", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("GetLandscapeLcdTopWeight()", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("GetLandscapeLcdResultWeight()", mainPageCode, StringComparison.Ordinal);
