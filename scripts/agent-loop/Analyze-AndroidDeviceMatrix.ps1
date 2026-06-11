@@ -465,6 +465,87 @@ function Test-ResultBottomClip([string]$ImagePath, [object]$ResultBounds, [int]$
     }
 }
 
+function Test-CommaTailPresence([string]$ImagePath, [object]$ResultBounds, [object]$DividerBounds, [object]$GlassInnerBottom, [int]$Density, [string]$ResultText) {
+    # 콤마 꼬리 존재 게이트: 결과 텍스트에 콤마가 있는데 PNG에서 콤마 꼬리(숫자 하단보다 아래로
+    # 내려가는 디센더)가 없으면 꼬리가 잘린 것이다(콤마가 점으로 보임). 2026-06-11 xperia 사례처럼
+    # 잘린 ink가 중앙에 오면 vcenter가 PASS, 절단선이 라벨 경계가 아니면 bottomClip도 PASS가 되는
+    # 맹점을 막는 시각 무결성 게이트다. 측정: 가로바 하단~글래스 안쪽 하단에서 행별 ink 폭을 재고,
+    # 숫자 본체 행(최대 폭의 25% 이상)의 마지막 행과 전체 ink 마지막 행의 차이 = 꼬리 길이(px).
+    if (-not $ImagePath -or -not (Test-Path -LiteralPath $ImagePath) -or -not $ResultBounds -or -not $DividerBounds -or -not $GlassInnerBottom -or $Density -le 0) {
+        return [pscustomobject]@{ verdict = 'PASS'; tailPx = $null; digitBottomPx = $null; issues = @() }
+    }
+    if (-not $ResultText -or $ResultText -notmatch ',') {
+        return [pscustomobject]@{ verdict = 'PASS'; tailPx = $null; digitBottomPx = $null; issues = @() }
+    }
+    Add-Type -AssemblyName System.Drawing
+    $bmp = [System.Drawing.Bitmap]::new($ImagePath)
+    try {
+        $left = [math]::Max(0, [int]$ResultBounds.Left + 4)
+        $right = [math]::Min($bmp.Width - 1, [int]$ResultBounds.Right - 4)
+        $top = [math]::Max(0, [int]$DividerBounds.Bottom + 2)
+        # 하단 경계는 글래스 베젤 가장자리 AA(전폭 어두운 행)를 피해 density 비례 마진을 둔다.
+        # 마진이 모자라면 베젤 행이 "숫자 본체"로 잡혀 tailPx=0 오검출이 난다(2026-06-11 캘리브레이션).
+        $edgeMargin = [math]::Max(3, [int][math]::Round(4.0 * $Density / 420.0))
+        $bottom = [math]::Min($bmp.Height - 1, [int]$GlassInnerBottom - $edgeMargin)
+        if ($right -le $left -or $bottom -le $top) {
+            return [pscustomobject]@{ verdict = 'PASS'; tailPx = $null; digitBottomPx = $null; issues = @() }
+        }
+        # 배경색: 16버킷 최빈색 (기존 게이트와 동일 방식)
+        $hist = @{}
+        for ($y = $top; $y -le $bottom; $y += 2) {
+            for ($x = $left; $x -le $right; $x += 4) {
+                $c = $bmp.GetPixel($x, $y)
+                $key = "$([int]($c.R / 16)),$([int]($c.G / 16)),$([int]($c.B / 16))"
+                if ($hist.ContainsKey($key)) { $hist[$key]++ } else { $hist[$key] = 1 }
+            }
+        }
+        $modeKey = ($hist.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 1).Key
+        $parts = $modeKey -split ','
+        $br = ([int]$parts[0] * 16) + 8; $bg = ([int]$parts[1] * 16) + 8; $bb = ([int]$parts[2] * 16) + 8
+        $sampledCols = [int][math]::Floor(($right - $left) / 2) + 1
+        $rowCounts = New-Object int[] ($bottom - $top + 1)
+        for ($y = $top; $y -le $bottom; $y++) {
+            $cnt = 0
+            for ($x = $left; $x -le $right; $x += 2) {
+                $c = $bmp.GetPixel($x, $y)
+                $dist = [math]::Sqrt([math]::Pow($c.R - $br, 2) + [math]::Pow($c.G - $bg, 2) + [math]::Pow($c.B - $bb, 2))
+                if ($dist -gt 85) { $cnt++ }
+            }
+            # 전폭에 가까운 어두운 행은 글리프가 아니라 글래스 가장자리/구분선류 아티팩트다 — 제외.
+            if ($cnt -ge [int]($sampledCols * 0.8)) { $cnt = 0 }
+            $rowCounts[$y - $top] = $cnt
+        }
+        $max = ($rowCounts | Measure-Object -Maximum).Maximum
+        if ($max -lt 5) {
+            return [pscustomobject]@{ verdict = 'PASS'; tailPx = $null; digitBottomPx = $null; issues = @() }
+        }
+        $digitThreshold = [math]::Max(3, [int]($max * 0.25))
+        $digitBottom = -1; $inkBottom = -1
+        for ($i = 0; $i -lt $rowCounts.Length; $i++) {
+            if ($rowCounts[$i] -ge $digitThreshold) { $digitBottom = $top + $i }
+            if ($rowCounts[$i] -ge 1) { $inkBottom = $top + $i }
+        }
+        if ($digitBottom -lt 0) {
+            return [pscustomobject]@{ verdict = 'PASS'; tailPx = $null; digitBottomPx = $null; issues = @() }
+        }
+        $tailPx = [math]::Max(0, $inkBottom - $digitBottom)
+        # 정상 꼬리는 폰트 비례(가로 22.6dp 기준 ~11px@420dpi). density 비례 임계:
+        # FAIL < 4px@420(사실상 꼬리 없음 = 콤마가 점), WARN < 7px@420(꼬리 일부 잘림 의심).
+        $failTh = [math]::Max(2, [int][math]::Round(4.0 * $Density / 420.0))
+        $warnTh = [math]::Max(3, [int][math]::Round(7.0 * $Density / 420.0))
+        $issues = @(); $verdict = 'PASS'
+        if ($tailPx -lt $failTh) {
+            $verdict = 'FAIL'
+            $issues += "콤마 꼬리가 잘렸습니다: 숫자 하단 아래 꼬리 길이 ${tailPx}px (기준 ${failTh}px 미만 = 콤마가 점으로 보임). 결과 위치가 맞아도 시각 무결성 실패입니다."
+        } elseif ($tailPx -lt $warnTh) {
+            $verdict = 'WARN'
+            $issues += "콤마 꼬리가 짧습니다: ${tailPx}px (기준 ${warnTh}px 미만, 일부 잘림 의심)."
+        }
+        return [pscustomobject]@{ verdict = $verdict; tailPx = $tailPx; digitBottomPx = $digitBottom; issues = $issues }
+    }
+    finally { $bmp.Dispose() }
+}
+
 function Test-MemoryHistoryOverlap([object]$MemoryBounds, [object]$MiniHistoryBounds, [int]$Density) {
     # M= 표시(Lcd_MemoryIndicator)와 미니 히스토리(Lcd_MiniHistory) 텍스트 충돌 게이트.
     # 두 노드가 모두 존재할 때만 동작한다(메모리 미설정·스트레스 OFF 캡처에는 영향 없음).
@@ -1064,8 +1145,13 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
             issues = @("스트레스 캡처인데 M= 표시가 없습니다(메모리 시드 유실). 이 캡처는 MAX 길이 스트레스 증거로 쓸 수 없습니다.")
         }
     }
-    foreach ($v in @($lcd.verdict, $button.verdict, $label.verdict, $gap.verdict, $sci.verdict, $vcenter.verdict, $bottomClip.verdict, $memHist.verdict, $stressEvidence.verdict)) { $verdicts.Add($v) }
-    foreach ($msg in @($lcd.issues + $button.issues + $label.issues + $gap.issues + $sci.issues + $vcenter.issues + $bottomClip.issues + $memHist.issues + $stressEvidence.issues)) { if ($msg) { $issues.Add($msg) } }
+    # 콤마 꼬리 존재 게이트: 잘린 ink가 중앙에 오면 vcenter PASS, 절단선이 라벨 경계가 아니면
+    # bottomClip PASS가 되는 맹점을 막는다(2026-06-11 xperia — 콤마가 점으로 보이는데 게이트 통과).
+    $resultNode = Get-NodeByResourceSuffix $xml ':id/Lcd_Result'
+    $resultText = if ($resultNode) { $resultNode.GetAttribute('text') } else { '' }
+    $commaTail = Test-CommaTailPresence $imagePath $resultBounds $gap.metrics.lcdDividerBounds $glassInnerBottom $density $resultText
+    foreach ($v in @($lcd.verdict, $button.verdict, $label.verdict, $gap.verdict, $sci.verdict, $vcenter.verdict, $bottomClip.verdict, $memHist.verdict, $stressEvidence.verdict, $commaTail.verdict)) { $verdicts.Add($v) }
+    foreach ($msg in @($lcd.issues + $button.issues + $label.issues + $gap.issues + $sci.issues + $vcenter.issues + $bottomClip.issues + $memHist.issues + $stressEvidence.issues + $commaTail.issues)) { if ($msg) { $issues.Add($msg) } }
 
     $metricsObj = [ordered]@{
         lcdInkHeightRatio = $lcdInkHeightRatioForRatio
@@ -1106,6 +1192,8 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
         memoryMiniHistoryGapDp = $memHist.gapDp
         memoryIndicatorText = $memIndicatorText
         stressEvidenceVerdict = $stressEvidence.verdict
+        commaTailVerdict = $commaTail.verdict
+        commaTailPx = $commaTail.tailPx
     }
     # 비율 메트릭 (density 무관). baseline-ratios.json과 비교에 사용.
     $ratios = ConvertTo-RatioMetrics $metricsObj $density

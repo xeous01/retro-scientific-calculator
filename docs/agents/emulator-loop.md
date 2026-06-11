@@ -575,6 +575,7 @@ LLM/사람 시각 검토는 숫자 판정을 낮출 수 없다. 즉 `android-dev
 | 결과 하단 잘림 (bottomClip) | 결과 ink가 결과 글자 영역 하단 경계에 닿음(여유 0px, 경계 행 col 소수) | 경계 행(B−1)에서 플랫하게 끝나는 col이 임계 이상(420dpi 기준 8, density 비례) — 콤마 꼬리/글리프 잘림 |
 | M=↔미니 히스토리 충돌 (memHist overlap) | 같은 행 범위에서 가로 간격 `< 4dp` (근접) | `Lcd_MemoryIndicator`와 `Lcd_MiniHistory` bounds가 양 축 1px 초과 교차 (텍스트 충돌) |
 | 스트레스 증거 (stressEvidence) | - | runlog가 `stressMemoryHistory=true`인데 캡처 uidump에 `M=` 표시가 없음 (시드 유실 오염 캡처) |
+| 콤마 꼬리 존재 (commaTail) | 숫자 하단 아래 꼬리 길이 `< 7px@420dpi`(density 비례) — 일부 잘림 의심 | 꼬리 길이 `< 4px@420dpi` — 콤마가 점으로 보임. **잘린 ink가 중앙에 오면 vcenter PASS, 절단선이 라벨 경계 밖이면 bottomClip PASS가 되는 맹점을 막는 시각 무결성 게이트**(2026-06-11 xperia 사례) |
 
 > vcenter 기준 하단은 uidump의 LCD 외곽 프레임 bounds 하단이 아니라 **PNG 픽셀로 잰 보이는 글래스 창 안쪽 하단**(`Get-GlassInnerBottom`)이다. 외곽 프레임 하단을 쓰면 글래스 아래 프레임 밴드 두께만큼 결과가 하부로 치우친 상태를 PASS로 잘못 판정한다. 결과 위치 ratio 4개(`lcdResultTopOverLcdHeight`/InkTop/InkBottom/InkCenter)는 S22-baseline ratio 게이트에서 제외되었고 자기일관 vcenter 게이트가 이를 대체한다(divider/mini-history 위치 비교는 유지).
 >
