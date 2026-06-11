@@ -417,11 +417,19 @@ public partial class MainPage : ContentPage
     private double GetResultInkCenterTranslationY()
     {
         // 대칭 패딩 + VerticalOptions=Center로 라벨을 셀 중앙에 둔 뒤, ink 중심을 [가로바 하단, 글래스 창
-        // 안쪽 하단] 중점에 맞추기 위한 방향별 고정 보정(음수=위로). 잔차가 방향별로 거의 일정한 dp라
-        // 폰트 비례가 아니라 고정 dp로 둔다(가로가 세로보다 더 위로 필요).
-        return ViewModel.IsLandscape
-            ? S22UltraSizing.ResultInkCenterCorrectionDpLandscape
-            : S22UltraSizing.ResultInkCenterCorrectionDpPortrait;
+        // 안쪽 하단] 중점에 맞추기 위한 보정(음수=위로). 잔차의 주성분(라인박스 leading + 콤마 꼬리)이
+        // 폰트 비례라 방향별 ratio × DisplayFontSize로 둔다. 폰트가 큰 기종(tab_s9 가로 ×1.25 등)에서
+        // 보정이 자동으로 커진다.
+        var fontSize = ViewModel.DisplayFontSize;
+        if (fontSize <= 0)
+        {
+            return 0.0;
+        }
+
+        var ratio = ViewModel.IsLandscape
+            ? S22UltraSizing.ResultInkCenterCorrectionRatioLandscape
+            : S22UltraSizing.ResultInkCenterCorrectionRatioPortrait;
+        return ratio * fontSize;
     }
 
     private double GetLcdGlassHorizontalScale()

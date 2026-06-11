@@ -58,7 +58,9 @@ public sealed class MainPageXamlTests
         AssertVisualStateHasNoSetter(document, "LcdLandscape", "ExpressionEntry", "Entry.Margin");
         AssertVisualStateHasNoSetter(document, "LcdLandscape", "LcdResultLabel", "Label.FontSize");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.VerticalTextAlignment", "Center");
-        AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Padding", "0,6,0,0");
+        // 결과 Padding은 code-behind(ApplyLcdResultPadding)가 단독 소유한다. VSM setter는 code-behind보다
+        // 우선 적용되어 하단 패딩을 0으로 덮어쓰고 콤마 꼬리를 잘리게 했으므로 없어야 한다.
+        AssertVisualStateHasNoSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Padding");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Margin", "0");
         AssertVisualStateSetter(document, "LcdLandscape", "MiniHistoryGrid", "IsVisible", "False");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdStatusStrip", "RowDefinitions", "18,18");
@@ -174,7 +176,9 @@ public sealed class MainPageXamlTests
         // 다시 설정하면 그 정렬이 캡처 직전에 덮이는 회귀가 재발한다. (결과 우측 패딩=0, VSM TranslationY 없음)
         AssertVisualStateSetter(document, "LcdLandscape", "DisplayGlass", "Padding", "10,4,10,1");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdContent", "RowDefinitions", "1.02*,1,1.15*");
-        AssertVisualStateSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Padding", "0,6,0,0");
+        // 결과 라벨 Padding/TranslationY는 code-behind가 단독 소유(VSM setter가 덮어쓰면 대칭 패딩이
+        // 깨져 콤마 꼬리 잘림이 재발한다).
+        AssertVisualStateHasNoSetter(document, "LcdLandscape", "LcdResultLabel", "Label.Padding");
         AssertVisualStateHasNoSetter(document, "LcdLandscape", "LcdResultLabel", "TranslationY");
 
         var mainPageCode = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml.cs"));
@@ -182,8 +186,9 @@ public sealed class MainPageXamlTests
         Assert.Contains("DisplayGlass.Padding = new Thickness(10, Math.Max(0, top), 10, bottom);", mainPageCode, StringComparison.Ordinal);
         // 결과 수직 위치는 세로/가로 공통으로 중앙 정렬 보정(GetResultInkCenterTranslationY)이 소유한다.
         Assert.Contains("LcdResultLabel.TranslationY = GetResultInkCenterTranslationY()", mainPageCode, StringComparison.Ordinal);
-        // 보정은 방향별 고정 dp(글래스 창 안쪽 하단 기준 캘리브레이션) + 결과 라벨 상하 대칭 패딩(폰트 비례)이다.
-        Assert.Contains("ResultInkCenterCorrectionDp", mainPageCode, StringComparison.Ordinal);
+        // 보정은 방향별 폰트 비례 ratio(글래스 창 안쪽 하단 기준, 잘리지 않은 콤마 꼬리 포함 캘리브레이션)
+        // + 결과 라벨 상하 대칭 패딩(폰트 비례)이다.
+        Assert.Contains("ResultInkCenterCorrectionRatio", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("S22UltraSizing.ResultVerticalPaddingRatio", mainPageCode, StringComparison.Ordinal);
     }
 

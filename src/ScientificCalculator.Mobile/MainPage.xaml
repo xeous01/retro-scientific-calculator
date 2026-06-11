@@ -427,8 +427,9 @@
                                                 <Setter TargetName="LcdToast" Property="Grid.Row" Value="2" />
                                                 <Setter TargetName="LcdResultLabel" Property="Label.Margin" Value="0" />
                                                 <Setter TargetName="LcdResultLabel" Property="Label.VerticalTextAlignment" Value="Center" />
-                                                <!-- 우측 패딩 0: 결과 숫자 우측 끝을 가로바 우측 끝에 맞춘다(code-behind ApplyLcdResultPadding와 일치). -->
-                                                <Setter TargetName="LcdResultLabel" Property="Label.Padding" Value="0,6,0,0" />
+                                                <!-- 결과 Padding은 code-behind(ApplyLcdResultPadding)가 양 방향 단독 소유한다(상하 대칭, 우측 0).
+                                                     VSM Padding setter는 code-behind보다 우선 적용되어 하단 패딩을 0으로 덮어쓰고
+                                                     콤마 꼬리(descender)를 잘리게 했으므로 TranslationY와 같은 이유로 setter를 두지 않는다. -->
                                                 <Setter TargetName="LcdStatusStrip" Property="RowDefinitions" Value="18,18" />
                                                 <Setter TargetName="LcdStatusStrip" Property="ColumnDefinitions" Value="*,Auto" />
                                                 <Setter TargetName="LcdMemoryIndicator" Property="Grid.Row" Value="1" />

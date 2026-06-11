@@ -103,15 +103,23 @@ public static class S22UltraSizing
     // TranslationY = (방향별 비율) × DisplayFontSize 로 둔다. 방향별로 기준 폰트가 달라(세로 33dp/가로 22.6dp)
     // 비율을 분리한다. S22 420dpi 측정: 세로/가로 모두 약 +2.7dp 필요 → 세로 2.7/33≈0.082, 가로 2.7/22.6≈0.119.
     // 폰트 비례라 tab_s9(가로 LCD 폰트 확대) 등 폰트가 큰 기종에서 보정이 자동으로 커진다.
-    // 결과 라벨 상하 대칭 패딩(폰트 비례). 콤마 descender가 라벨 하단에서 잘리지 않게 여유를 주고,
+    // 결과 라벨 상하 대칭 패딩(폰트 비례). 콤마 descender(꼬리)가 라벨 하단에서 잘리지 않게 여유를 주고,
     // 상하 동일값이라 VerticalOptions=Center 중앙 정렬이 비대칭 패딩으로 치우치지 않는다.
-    public const double ResultVerticalPaddingRatio = 0.13;
-    // 결과 ink 수직 중심을 [가로바 하단, 글래스 창 안쪽 하단] 중점에 맞추기 위한 보정 TranslationY(dp).
-    // 부호: 음수=위로. 대칭 패딩으로 패딩 비대칭 성분을 없애면 남는 잔차(셀 중심 vs 글래스 중심 + 라인박스
-    // leading)가 방향별로 거의 일정한 dp라(폰트 비례 아님, 가로가 세로보다 더 위로 필요) 고정 dp로 둔다.
-    // 글래스 창 안쪽 하단 기준 측정(2026-06-10 subset): 세로 ~-4.0dp, 가로 ~-5.1dp에서 전 기종 ±1.2dp 이내.
-    public const double ResultInkCenterCorrectionDpPortrait = -4.0;
-    public const double ResultInkCenterCorrectionDpLandscape = -5.1;
+    // DSEG 글리프는 includeFontPadding=false 줄박스보다 아래로 내려가고, 콤마 꼬리는 실기기 baseline
+    // 측정으로 숫자 하단보다 16px@33dp 아래까지(테이퍼 종료) 내려간다. 에뮬레이터 렌더는 AA/글로우
+    // 프린지로 2~4px 더 굵게 잡혀, 0.13/0.20/0.27 모두 꼬리 끝이 라벨 하단에서 플랫 컷됐다.
+    // 0.30에서 세로는 여유 2px로 해소됐지만 가로는 꼬리 끝 AA 행이 경계에 정확히 닿았다(시각상 완전,
+    // 게이트상 접촉). 0.33이 가로 꼬리 끝에도 1px 이상 여유를 준다. 가로는 LcdLandscape VSM Padding
+    // setter가 이 값을 0으로 덮어써 꼬리가 전멸했던 회귀가 있으므로 setter를 두지 않는다(code-behind 단독 소유).
+    public const double ResultVerticalPaddingRatio = 0.33;
+    // 결과 ink 수직 중심을 [가로바 하단, 글래스 창 안쪽 하단] 중점에 맞추기 위한 보정
+    // TranslationY = (방향별 ratio) × DisplayFontSize. 부호: 음수=위로.
+    // 잔차의 주성분(라인박스 leading + 콤마 꼬리 길이)이 폰트 비례라 고정 dp가 아니라 폰트 비례로 둔다.
+    // "고정 dp면 충분"이라는 이전 캘리브레이션은 잘린 ink(라벨 하단에서 일정 절단)가 만든 아티팩트였다 —
+    // 잘림 해소 후 tab_s9 가로(폰트 ×1.25)에서 고정 dp는 8.8dp FAIL을 만들었다.
+    // S22 측정(잘리지 않은 콤마 꼬리 포함 ink): 세로 -6.8dp@33dp → -0.206, 가로 -5.0dp@22.6dp → -0.221.
+    public const double ResultInkCenterCorrectionRatioPortrait = -0.206;
+    public const double ResultInkCenterCorrectionRatioLandscape = -0.221;
     public const double LandscapeLcdResultTranslationYDp = 0.35;
     public const double LandscapeLcdTopWeight = 1.02;
     public const double LandscapeLcdResultWeight = 1.15;
