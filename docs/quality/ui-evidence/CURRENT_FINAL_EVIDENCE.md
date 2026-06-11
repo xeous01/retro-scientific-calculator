@@ -1,15 +1,17 @@
 # 현재 Android UI 증거 인덱스
 
-**갱신일:** 2026-06-11 (MAX 스트레스 전체 매트릭스 완료 후)
+**갱신일:** 2026-06-11 저녁 (가로 콤마 꼬리 수정 + commaTail 게이트 + 최종 회귀 후)
 **목적:** 날짜별 `docs/quality/ui-evidence/` 산출물 중 현재 코드 기준으로 어떤 캡처를 최종 판단에 써야 하는지 고정한다.
 
 ## 결론
 
-현재 코드의 전체 기종 매트릭스 기준 증거는 **[2026-06-11](2026-06-11/) 폴더의 MAX 스트레스 매트릭스**다.
+현재 코드의 전체 기종 매트릭스 기준 증거는 **[2026-06-11](2026-06-11/) 폴더의 18:35~19:28 전체 cold 매트릭스**(스트레스 ON, 가로 비대칭 패딩 코드, 커밋 `a5f2c3e`)다.
 
-- 14개 지원 기종 전부 `ok` (midrange_18x9 포함), `zflip6_cover_square`만 정책상 미지원.
-- 모든 캡처에 **MAX 길이 스트레스 시드** 포함: `M=-999,999,999`(표시 가능 최장 14자) + 미니 히스토리 35자×3행.
-- 스트레스 증거 게이트(stressEvidence)·M=↔미니 히스토리 충돌 게이트(memHist overlap) 전 캡처 통과 — **텍스트 충돌 0건**(최소 가로 간격 `classic_16x9` 21.7dp).
+- 13개 기종 `ok` + `zflip6_cover_square` 정책 미지원 + `flagship_xxxhdpi` 부분(slug `install failed`→userdata wipe 후 portrait 2장+sci landscape 확보, basic landscape 누락).
+- 모든 캡처에 **MAX 길이 스트레스 시드**: `M=-999,999,999`(최장 14자) + 미니 히스토리 35자×3행. 충돌 게이트 전 캡처 통과(텍스트 충돌 0건).
+- **가로 콤마 꼬리 클립 수정 반영**: TranslationY→비대칭 패딩으로 pixel_7a/pixel_8/classic/legacy/lowend/s24/midrange/budget/tab_s9 가로 꼬리 복원·vcenter PASS/WARN.
+- **잔존 FAIL 6**: xperia 가로 ×2(commaTail 0px — AVD 렌더 특이 클립 백로그), tab_s9 portrait ×2(vcenter 기존 백로그), flagship ×2(미캡처 1 + 가로 클립 1).
+- 게이트: vcenter / bottomClip / memHist overlap / stressEvidence / **commaTail(콤마 꼬리 존재 — 꼬리 4px@420dpi 미만이면 위치 무관 FAIL)**.
 - 직전(2026-06-10) 매트릭스는 스트레스 OFF 증거로, M= 표시가 없는 것이 정상이다.
 
 ## 현재 APK 기준
@@ -35,17 +37,18 @@
 
 | 항목 | 값 |
 |---|---:|
-| runlog 모델 상태 | `ok` 14, `unsupported_by_policy` 1 |
-| 지원 캡처 | 52 (원본 + scale 각 52장) |
-| 자동 분석 집계 | PASS 0 / WARN 40 / FAIL 12 / UNSUPPORTED 8 |
-| 자동 분석 verdict | `FAIL` (아래 기하 클러스터 때문, 캡처/시드 문제 아님) |
+| runlog 모델 상태 | `ok` 13, `unsupported_by_policy` 1, `failed` 1(flagship 부분) |
+| 최종 PNG | 99장 (runlog 참조 원본 51 + scale 48) |
+| 자동 분석 집계 | PASS 0 / WARN 46 / FAIL 6 / UNSUPPORTED 8 |
+| 자동 분석 verdict | `FAIL` (아래 잔존 클러스터 때문, 캡처/시드 문제 아님) |
 | 스트레스 증거·충돌 게이트 | 전 캡처 PASS |
 
-잔여 FAIL 12건 — 전부 **기하(geometry) 클러스터**로 다음 수정 대상이다:
+잔존 FAIL 6건:
 
 | 클러스터 | 캡처 | 증상 |
 |---|---|---|
-| 가로 결과 수직 치우침 | `pixel_7a`·`pixel_8`·`xperia`·`classic`·`legacy` landscape ×2 | 결과 ink가 위로 ~5dp 치우침(폰트 상부가 가로바에 근접), 일부 하단 경계 접촉/잘림 |
+| AVD 렌더 특이 클립 | `xperia_1v_long_21x9` landscape ×2, `flagship_xxxhdpi` sci landscape | commaTail 0px — 콤마가 점으로 보임(동일 폰트·밀도·코드에서 두 AVD만 발생, 백로그) |
+| flagship 캡처 누락 | `flagship_xxxhdpi` basic landscape | slug `install failed`(userdata 8.6GB wipe 후 부분 성공) |
 | tab_s9 portrait | `tab_s9_tablet` portrait ×2 | vcenter -5.84dp 위 치우침 (기지 백로그) |
 
 ## 이전 증거 폴더
