@@ -120,6 +120,11 @@ public static class S22UltraSizing
     // S22 측정(잘리지 않은 콤마 꼬리 포함 ink): 세로 -6.8dp@33dp → -0.206, 가로 -5.0dp@22.6dp → -0.221.
     public const double ResultInkCenterCorrectionRatioPortrait = -0.206;
     public const double ResultInkCenterCorrectionRatioLandscape = -0.221;
+    // 참고(2026-06-11 실패 실험 기록): xperia_1v_long_21x9 가로는 동일 폰트(22.6dp)·밀도(420)·코드 경로에서도
+    // 라인 상단 ~0.935em에서 글리프 디센더(콤마 꼬리·숫자 하단 세그먼트)를 플랫 컷한다(S22/pixel_8은 1.15em까지
+    // 렌더). ① 명시 HeightRequest는 S22 숫자 절반 잘림, ② LineHeight 1.2 + shift 보상은 단일 행에서 측정 높이를
+    // 바꾸지 않아 S22 ink만 1.5dp 하강시키고 xperia 클립도 못 풀었다. xperia는 AVD 렌더 경로 특이 케이스로
+    // 백로그 분리(handoff 참조). 같은 두 경로를 반복하지 않는다.
     public const double LandscapeLcdResultTranslationYDp = 0.35;
     public const double LandscapeLcdTopWeight = 1.02;
     public const double LandscapeLcdResultWeight = 1.15;

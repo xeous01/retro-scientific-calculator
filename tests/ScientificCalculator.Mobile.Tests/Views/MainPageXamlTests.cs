@@ -184,12 +184,17 @@ public sealed class MainPageXamlTests
         var mainPageCode = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml.cs"));
         Assert.Contains("IsS22NearScale()", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("DisplayGlass.Padding = new Thickness(10, Math.Max(0, top), 10, bottom);", mainPageCode, StringComparison.Ordinal);
-        // 결과 수직 위치는 세로/가로 공통으로 중앙 정렬 보정(GetResultInkCenterTranslationY)이 소유한다.
+        // 세로 결과 수직 위치는 중앙 정렬 보정(GetResultInkCenterTranslationY)이 소유한다.
         Assert.Contains("LcdResultLabel.TranslationY = GetResultInkCenterTranslationY()", mainPageCode, StringComparison.Ordinal);
         // 보정은 방향별 폰트 비례 ratio(글래스 창 안쪽 하단 기준, 잘리지 않은 콤마 꼬리 포함 캘리브레이션)
         // + 결과 라벨 상하 대칭 패딩(폰트 비례)이다.
         Assert.Contains("ResultInkCenterCorrectionRatio", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("S22UltraSizing.ResultVerticalPaddingRatio", mainPageCode, StringComparison.Ordinal);
+        // 가로 결과 수직 위치는 음수 TranslationY가 아니라 비대칭 패딩(top−shift/bottom+shift)이 소유한다.
+        // 음수 TranslationY는 텍스트 클립 경계를 위로 끌어올려 일부 기종에서 콤마 꼬리를 점으로 잘랐다
+        // (2026-06-11 가로 클러스터 회귀 — 재도입 금지).
+        Assert.Contains("LcdResultLabel.TranslationY = ViewModel.LcdResultVerticalPositionCorrection;", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("new Thickness(0, Math.Max(0, basePad - shift), 0, Math.Max(0, basePad + shift))", mainPageCode, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -239,9 +239,9 @@ public partial class MainPage : ContentPage
             LcdResultLabel.Margin = GetCompactStandardLandscapeResultMargin();
             // 가로도 결과 숫자 우측 끝을 가로바 우측 끝에 맞춘다(세로와 동일 규칙).
             LcdResultLabel.TranslationX = GetResultRightFlushTranslationX();
-            // 결과 ink 수직 중심을 가로바 하단~LCD 하단 구간 중점에 맞춘다(VerticalTextAlignment=Center + ink 보정).
-            LcdResultLabel.TranslationY = GetResultInkCenterTranslationY()
-                + ViewModel.LcdResultVerticalPositionCorrection;
+            // 가로 ink 수직 중앙 보정은 TranslationY가 아니라 ApplyLcdResultPadding의 비대칭 패딩이 담당한다.
+            // 음수 TranslationY는 텍스트 클립 경계를 위로 끌어올려 일부 기종에서 콤마 꼬리를 잘랐다(2026-06-11).
+            LcdResultLabel.TranslationY = ViewModel.LcdResultVerticalPositionCorrection;
             if (LcdContent.RowDefinitions.Count >= 3)
             {
                 LcdContent.RowDefinitions[0].Height = new GridLength(GetLandscapeLcdTopWeight(), GridUnitType.Star);
@@ -388,11 +388,26 @@ public partial class MainPage : ContentPage
     private void ApplyLcdResultPadding(bool isLandscape)
     {
         // 결과 우측 패딩 0: 결과 숫자 우측 끝을 가로바 우측 끝에 맞춘다(베어링은 GetResultRightFlushTranslationX로 보정).
-        // 상하 패딩은 대칭(폰트 비례): 콤마 descender 여유를 주고, VerticalOptions=Center 중앙 정렬이
-        // 비대칭 패딩으로 치우치지 않게 한다. 세로/가로·모든 기종 공통.
-        _ = isLandscape;
-        var vpad = S22UltraSizing.ResultVerticalPaddingRatio * Math.Max(1.0, ViewModel.DisplayFontSize);
-        LcdResultLabel.Padding = new Thickness(0, Math.Max(0, vpad), 0, Math.Max(0, vpad));
+        // 세로: 상하 패딩 대칭(폰트 비례) — 콤마 descender 여유 + VerticalOptions=Center 중앙 정렬 유지.
+        // 가로: 같은 총 패딩을 비대칭(top 축소/bottom 확대)으로 나눠 ink를 위로 올린다. 이전에는 음수
+        // TranslationY로 라벨을 위로 끌어올렸는데, 일부 기종(pixel_8/xperia/flagship 등)에서 텍스트 클립
+        // 경계가 함께 위로 끌려가 콤마 꼬리가 점으로 잘렸다(2026-06-11 가로 클러스터). 패딩 방식은
+        // 박스(자연 측정 높이)와 클립 경계를 움직이지 않고 텍스트만 박스 안에서 위로 이동시키므로
+        // 꼬리 아래 여유가 basePad+shift로 오히려 커진다. 명시 HeightRequest/Fill은 이 라벨의 커스텀
+        // 매퍼(includeFontPadding=false)와 충돌해 숫자 절반이 잘리므로 금지(2026-06-11 실패 실험).
+        var fontSize = Math.Max(1.0, ViewModel.DisplayFontSize);
+        var basePad = S22UltraSizing.ResultVerticalPaddingRatio * fontSize;
+        if (isLandscape)
+        {
+            // LineHeight 확장 실험(1.2 + shift 보상)은 실패: Android 단일 행에서 line spacing 배수가
+            // 측정 높이를 바꾸지 않아 보상이 S22 ink를 1.5dp 아래로 끌었고, xperia 클립도 못 풀었다
+            // (2026-06-11). LineHeight는 기본값을 유지한다.
+            var shift = Math.Abs(S22UltraSizing.ResultInkCenterCorrectionRatioLandscape) * fontSize;
+            LcdResultLabel.Padding = new Thickness(0, Math.Max(0, basePad - shift), 0, Math.Max(0, basePad + shift));
+            return;
+        }
+
+        LcdResultLabel.Padding = new Thickness(0, Math.Max(0, basePad), 0, Math.Max(0, basePad));
     }
 
     // 결과 숫자 ink 우측 끝을 가로바(LcdDivider) 우측 끝에 맞추기 위한 우측 TranslationX(dp).
