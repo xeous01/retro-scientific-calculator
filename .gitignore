@@ -24,6 +24,7 @@ tombstone_*.txt
 # 다른 디바이스 시점 캡처/분석 산출물(docs/quality/ui-evidence/...)은 로컬 검증 자료로 기본 추적 제외.
 !docs/quality/ui-baseline/**/*.png
 docs/quality/ui-evidence/**
+!docs/quality/ui-evidence/CURRENT_FINAL_EVIDENCE.md
 
 # Agent UI terminology reference images: 문서에서 직접 참조하는 고정 설명 PNG.
 !docs/agents/ui-layout-terminology-*.png
