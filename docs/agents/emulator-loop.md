@@ -572,8 +572,15 @@ LLM/사람 시각 검토는 숫자 판정을 낮출 수 없다. 즉 `android-dev
 | 버튼 겹침 | - | key overlap (실제 겹침) |
 | SCI+ 표시 | - | SCI+ 캡처에서 과학 키가 충분히 보이지 않음 |
 | 결과 수직 중앙 정렬 (vcenter) | `gapTop`(가로바 하단 → 결과 폰트 상부)과 `gapBottom`(콤마 맨아래 → 보이는 글래스 창 안쪽 하단) 차이 `> 1.5dp` | 차이 `> 3.5dp` |
+| 결과 하단 잘림 (bottomClip) | 결과 ink가 결과 글자 영역 하단 경계에 닿음(여유 0px, 경계 행 col 소수) | 경계 행(B−1)에서 플랫하게 끝나는 col이 임계 이상(420dpi 기준 8, density 비례) — 콤마 꼬리/글리프 잘림 |
+| M=↔미니 히스토리 충돌 (memHist overlap) | 같은 행 범위에서 가로 간격 `< 4dp` (근접) | `Lcd_MemoryIndicator`와 `Lcd_MiniHistory` bounds가 양 축 1px 초과 교차 (텍스트 충돌) |
+| 스트레스 증거 (stressEvidence) | - | runlog가 `stressMemoryHistory=true`인데 캡처 uidump에 `M=` 표시가 없음 (시드 유실 오염 캡처) |
 
 > vcenter 기준 하단은 uidump의 LCD 외곽 프레임 bounds 하단이 아니라 **PNG 픽셀로 잰 보이는 글래스 창 안쪽 하단**(`Get-GlassInnerBottom`)이다. 외곽 프레임 하단을 쓰면 글래스 아래 프레임 밴드 두께만큼 결과가 하부로 치우친 상태를 PASS로 잘못 판정한다. 결과 위치 ratio 4개(`lcdResultTopOverLcdHeight`/InkTop/InkBottom/InkCenter)는 S22-baseline ratio 게이트에서 제외되었고 자기일관 vcenter 게이트가 이를 대체한다(divider/mini-history 위치 비교는 유지).
+>
+> **vcenter는 잘린 ink로도 PASS가 날 수 있다**(잘린 box를 중앙에 두면 수치가 맞아 보임). 따라서 bottomClip 게이트(`Test-ResultBottomClip`)가 별도로 결과 글자 영역 마지막 행의 플랫 컷을 검사한다. 정상 콤마 꼬리는 테이퍼로 끝난다(S22 실기기 baseline: 끝 행 2~4 cols). 결과 라벨 Padding은 code-behind `ApplyLcdResultPadding`(상하 대칭, `ResultVerticalPaddingRatio`)가 양 방향 단독 소유하며, VSM `Label.Padding` setter를 다시 넣으면 code-behind를 덮어써 잘림이 재발한다(2026-06-10 회귀).
+>
+> **MAX 스트레스 시드(`-StressMemoryHistory`)**: 메모리는 `999999999` 입력 후 `M-`로 시드해 `M=-999,999,999`(14자)를 만든다 — `FormatMemoryIndicatorValue`가 포맷 12자 초과 시 7유효숫자로 축약하므로 12자 포맷(음수)이 표시 가능 최장이다. 미니 히스토리는 9자리 덧셈 3건(`999999999+999999999` 등)으로 행당 정확히 35자(콤마 포함 결과, wrap 없는 단일 행 최장)를 3행 채운다. 10자리 덧셈은 38자가 되어 2행 wrap되므로 쓰지 않는다(2026-06-11 실측). 시드 성공은 3중으로 강제한다: ① 캡처 스크립트 게이트는 함수의 마지막 출력값을 `-ne $true`로 엄격 비교, ② 캡처 직후 디바이스에서 `M=` 텍스트 재확인, ③ analyzer `stressEvidence` 게이트. 2026-06-11에 게이트 우회로 시드 없는 캡처가 `status=ok`로 남은 사고의 재발 방지책이다.
 
 > 2026-05-25 정책 변경: S22 Ultra baseline이 디자인의 단일 진실로 확정되었으므로 Material Design 절대 임계(키 width/height ≥ 44dp/48dp, 키 간격 ≥ 2dp/4dp)는 더 이상 FAIL/WARN 게이트가 아니다. 다른 디바이스는 baseline × ScaleY 비례가 정답이며, 절대 dp 값이 baseline보다 작아도 비례만 맞으면 OK다. 분석기는 `minWidthDp`/`minHeightDp`/`minGapDp`를 리포트에 계속 기록하지만 판정에는 쓰지 않는다.
 

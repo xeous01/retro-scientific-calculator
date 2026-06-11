@@ -397,6 +397,105 @@ function Get-GlassInnerBottom([string]$ImagePath, [object]$ResultInkBounds, [obj
     }
 }
 
+function Test-ResultBottomClip([string]$ImagePath, [object]$ResultBounds, [int]$Density) {
+    # 결과 글자(특히 콤마 꼬리)가 결과 글자 영역(라벨) 하단 경계에서 잘렸는지 검사한다.
+    # 영역 안에서 column별 가장 낮은 ink y를 구해, 마지막 행(Bottom-1)에서 끝나는 column 수를 센다.
+    # 정상 콤마 꼬리는 테이퍼로 끝나 마지막 행에 column이 거의 없다(S22 실기기 baseline: 2~4 cols).
+    # 임계 이상이 경계에 플랫하게 닿으면 글리프 중간이 잘린 것으로 본다.
+    # 이 잘림은 vcenter 게이트가 잡지 못한다(잘린 ink를 측정해 PASS가 나올 수 있다).
+    if (-not $ImagePath -or -not (Test-Path -LiteralPath $ImagePath) -or -not $ResultBounds -or $Density -le 0) {
+        return [pscustomobject]@{ verdict = 'PASS'; edgeCols = $null; clearancePx = $null; issues = @() }
+    }
+    Add-Type -AssemblyName System.Drawing
+    $bmp = [System.Drawing.Bitmap]::new($ImagePath)
+    try {
+        $left = [math]::Max(0, [int]$ResultBounds.Left)
+        $top = [math]::Max(0, [int]$ResultBounds.Top)
+        $right = [math]::Min($bmp.Width - 1, [int]$ResultBounds.Right - 1)
+        $bottom = [math]::Min($bmp.Height - 1, [int]$ResultBounds.Bottom - 1)
+        if ($right -le $left -or $bottom -le $top) {
+            return [pscustomobject]@{ verdict = 'PASS'; edgeCols = $null; clearancePx = $null; issues = @() }
+        }
+        # 배경색: Get-InkBounds와 동일한 16버킷 최빈색 방식 (2px 간격 샘플)
+        $hist = @{}
+        for ($y = $top; $y -le $bottom; $y += 2) {
+            for ($x = $left; $x -le $right; $x += 2) {
+                $c = $bmp.GetPixel($x, $y)
+                $key = "$([int]($c.R / 16)),$([int]($c.G / 16)),$([int]($c.B / 16))"
+                if ($hist.ContainsKey($key)) { $hist[$key]++ } else { $hist[$key] = 1 }
+            }
+        }
+        $modeKey = ($hist.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 1).Key
+        $parts = $modeKey -split ','
+        $br = ([int]$parts[0] * 16) + 8
+        $bg = ([int]$parts[1] * 16) + 8
+        $bb = ([int]$parts[2] * 16) + 8
+
+        $edgeCols = 0; $maxInkBottom = -1
+        for ($x = $left; $x -le $right; $x++) {
+            for ($y = $bottom; $y -ge $top; $y--) {
+                $c = $bmp.GetPixel($x, $y)
+                $dist = [math]::Sqrt([math]::Pow($c.R - $br, 2) + [math]::Pow($c.G - $bg, 2) + [math]::Pow($c.B - $bb, 2))
+                if ($dist -gt 85) {
+                    if ($y -gt $maxInkBottom) { $maxInkBottom = $y }
+                    if ($y -eq $bottom) { $edgeCols++ }
+                    break
+                }
+            }
+        }
+        if ($maxInkBottom -lt 0) {
+            return [pscustomobject]@{ verdict = 'PASS'; edgeCols = 0; clearancePx = $null; issues = @() }
+        }
+        $clearance = $bottom - $maxInkBottom
+        # 임계는 density 비례(420dpi 기준 8 cols). 테이퍼 끝(2~4 cols)과 플랫 컷을 구분한다.
+        $failThreshold = [math]::Max(6, [int][math]::Round(8.0 * $Density / 420.0))
+        $issues = @()
+        $verdict = 'PASS'
+        if ($edgeCols -ge $failThreshold) {
+            $verdict = 'FAIL'
+            $issues += "결과 글자 하단 잘림: 결과 글자 영역 맨 아래 행에서 ${edgeCols}개 column이 플랫하게 끝납니다(콤마 꼬리 잘림). 정상 콤마는 테이퍼로 끝나야 합니다."
+        } elseif ($edgeCols -ge 1) {
+            $verdict = 'WARN'
+            $issues += "결과 글자가 결과 글자 영역 하단 경계에 닿아 있습니다(여유 0px, ${edgeCols} cols). 잘림 직전 상태입니다."
+        }
+        return [pscustomobject]@{ verdict = $verdict; edgeCols = $edgeCols; clearancePx = $clearance; issues = $issues }
+    }
+    finally {
+        $bmp.Dispose()
+    }
+}
+
+function Test-MemoryHistoryOverlap([object]$MemoryBounds, [object]$MiniHistoryBounds, [int]$Density) {
+    # M= 표시(Lcd_MemoryIndicator)와 미니 히스토리(Lcd_MiniHistory) 텍스트 충돌 게이트.
+    # 두 노드가 모두 존재할 때만 동작한다(메모리 미설정·스트레스 OFF 캡처에는 영향 없음).
+    # 2026-06-09 세션의 일회성 수동 측정(uidump 가로 간격 37~104px)을 자동 게이트로 승격.
+    # 판정: bounds가 양 축으로 1px 초과 교차하면 FAIL(충돌), 같은 행 범위에서 가로 gap < 4dp면 WARN(근접).
+    if (-not $MemoryBounds -or -not $MiniHistoryBounds -or $Density -le 0) {
+        return [pscustomobject]@{ verdict = 'PASS'; gapPx = $null; gapDp = $null; issues = @() }
+    }
+    $xOverlap = [math]::Min($MemoryBounds.Right, $MiniHistoryBounds.Right) - [math]::Max($MemoryBounds.Left, $MiniHistoryBounds.Left)
+    $yOverlap = [math]::Min($MemoryBounds.Bottom, $MiniHistoryBounds.Bottom) - [math]::Max($MemoryBounds.Top, $MiniHistoryBounds.Top)
+    if ($xOverlap -gt 1 -and $yOverlap -gt 1) {
+        return [pscustomobject]@{
+            verdict = 'FAIL'; gapPx = -$xOverlap; gapDp = [math]::Round((Convert-PxToDp (-$xOverlap) $Density), 2)
+            issues = @("M= 표시와 미니 히스토리 텍스트가 겹칩니다(가로 ${xOverlap}px, 세로 ${yOverlap}px 교차). 텍스트 충돌입니다.")
+        }
+    }
+    if ($yOverlap -le 0) {
+        # 세로로 같은 행 범위를 공유하지 않으면 가로 근접은 충돌 위험이 아니다.
+        return [pscustomobject]@{ verdict = 'PASS'; gapPx = $null; gapDp = $null; issues = @() }
+    }
+    $gapPx = - $xOverlap
+    $gapDp = [math]::Round((Convert-PxToDp $gapPx $Density), 2)
+    if ($gapDp -lt 4.0) {
+        return [pscustomobject]@{
+            verdict = 'WARN'; gapPx = $gapPx; gapDp = $gapDp
+            issues = @("M= 표시와 미니 히스토리 텍스트의 가로 간격이 ${gapDp}dp(${gapPx}px)로 좁습니다. 충돌 직전 상태입니다.")
+        }
+    }
+    return [pscustomobject]@{ verdict = 'PASS'; gapPx = $gapPx; gapDp = $gapDp; issues = @() }
+}
+
 function Test-ButtonLayout([object[]]$Buttons, [int]$Density) {
     $issues = New-Object System.Collections.Generic.List[string]
     if ($Buttons.Count -eq 0) {
@@ -861,7 +960,7 @@ function Test-ResultVerticalCenter([object]$InkBounds, [object]$DividerBounds, [
     return [pscustomobject]@{ verdict = $verdict; diffDp = $diffDp; gapTopDp = $gapTopDp; gapBottomDp = $gapBottomDp; issues = $issues }
 }
 
-function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, [string]$EvidenceDir) {
+function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, [string]$EvidenceDir, [bool]$StressExpected = $false) {
     $slugKebab = $Row.slug -replace '_','-'
     $prefix = "device-$slugKebab-$Mode-$Orientation"
     $metaPath = Join-Path $EvidenceDir "$prefix.meta.json"
@@ -947,8 +1046,26 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
     # 기준 하단은 외곽 프레임(lcdOuterBounds.Bottom)이 아니라 픽셀로 잰 글래스 창 안쪽 하단을 쓴다.
     $glassInnerBottom = Get-GlassInnerBottom $imagePath $lcd.inkBounds $gap.metrics.lcdOuterBounds
     $vcenter = Test-ResultVerticalCenter $lcd.inkBounds $gap.metrics.lcdDividerBounds $glassInnerBottom $density
-    foreach ($v in @($lcd.verdict, $button.verdict, $label.verdict, $gap.verdict, $sci.verdict, $vcenter.verdict)) { $verdicts.Add($v) }
-    foreach ($msg in @($lcd.issues + $button.issues + $label.issues + $gap.issues + $sci.issues + $vcenter.issues)) { if ($msg) { $issues.Add($msg) } }
+    # 결과 하단 잘림 게이트: 콤마 꼬리가 결과 글자 영역 하단에서 플랫하게 잘리면 FAIL.
+    # vcenter는 잘린 ink 기준으로도 PASS가 날 수 있으므로 이 게이트가 별도로 필요하다.
+    $bottomClip = Test-ResultBottomClip $imagePath $resultBounds $density
+    # M= ↔ 미니 히스토리 텍스트 충돌 게이트 (둘 다 존재하는 캡처에서만 동작; 스트레스 시드 검증용).
+    $memoryIndicatorBounds = Get-NodeBounds $xml ':id/Lcd_MemoryIndicator'
+    $memHist = Test-MemoryHistoryOverlap $memoryIndicatorBounds $miniHistoryBounds $density
+    # 스트레스 run 증거 게이트: runlog가 stressMemoryHistory=true인데 uidump에 M= 표시가 없으면
+    # 시드가 유실된 오염 캡처다. 캡처 스크립트 게이트가 어떤 경로로 우회되어도 분석 단계에서
+    # FAIL로 차단한다(2026-06-11 게이트 우회 사고 재발 방지 — 증거 차원 최종 방어선).
+    $memNode = Get-NodeByResourceSuffix $xml ':id/Lcd_MemoryIndicator'
+    $memIndicatorText = if ($memNode) { $memNode.GetAttribute('text') } else { '' }
+    $stressEvidence = [pscustomobject]@{ verdict = 'PASS'; issues = @() }
+    if ($StressExpected -and $memIndicatorText -notmatch '^M=') {
+        $stressEvidence = [pscustomobject]@{
+            verdict = 'FAIL'
+            issues = @("스트레스 캡처인데 M= 표시가 없습니다(메모리 시드 유실). 이 캡처는 MAX 길이 스트레스 증거로 쓸 수 없습니다.")
+        }
+    }
+    foreach ($v in @($lcd.verdict, $button.verdict, $label.verdict, $gap.verdict, $sci.verdict, $vcenter.verdict, $bottomClip.verdict, $memHist.verdict, $stressEvidence.verdict)) { $verdicts.Add($v) }
+    foreach ($msg in @($lcd.issues + $button.issues + $label.issues + $gap.issues + $sci.issues + $vcenter.issues + $bottomClip.issues + $memHist.issues + $stressEvidence.issues)) { if ($msg) { $issues.Add($msg) } }
 
     $metricsObj = [ordered]@{
         lcdInkHeightRatio = $lcdInkHeightRatioForRatio
@@ -980,6 +1097,15 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
         resultVerticalGapTopDp = $vcenter.gapTopDp
         resultVerticalGapBottomDp = $vcenter.gapBottomDp
         lcdGlassInnerBottomPx = $glassInnerBottom
+        resultBottomClipVerdict = $bottomClip.verdict
+        resultBottomClipEdgeCols = $bottomClip.edgeCols
+        resultInkBottomClearancePx = $bottomClip.clearancePx
+        memoryIndicatorBounds = $memoryIndicatorBounds
+        memoryMiniHistoryOverlapVerdict = $memHist.verdict
+        memoryMiniHistoryGapPx = $memHist.gapPx
+        memoryMiniHistoryGapDp = $memHist.gapDp
+        memoryIndicatorText = $memIndicatorText
+        stressEvidenceVerdict = $stressEvidence.verdict
     }
     # 비율 메트릭 (density 무관). baseline-ratios.json과 비교에 사용.
     $ratios = ConvertTo-RatioMetrics $metricsObj $density
@@ -1053,6 +1179,9 @@ if (-not $OutputMarkdown) { $OutputMarkdown = Join-Path $EvidenceDir 'android-de
 if (-not (Test-Path -LiteralPath $RunlogPath)) { throw "Runlog not found: $RunlogPath" }
 
 $runlog = Get-Content $RunlogPath -Raw | ConvertFrom-Json
+# 스트레스 run 여부: stressMemoryHistory=true인 runlog의 모든 지원 캡처는 M= 표시가 있어야 한다.
+$stressExpected = $false
+try { $stressExpected = [bool]$runlog.stressMemoryHistory } catch {}
 $captures = New-Object System.Collections.Generic.List[object]
 foreach ($row in @($runlog.results)) {
     foreach ($pair in @(
@@ -1061,7 +1190,7 @@ foreach ($row in @($runlog.results)) {
         @{ mode = 'basic'; orientation = 'landscape' },
         @{ mode = 'sci'; orientation = 'landscape' }
     )) {
-        $captures.Add((New-CaptureAnalysis $row $pair.mode $pair.orientation $EvidenceDir))
+        $captures.Add((New-CaptureAnalysis $row $pair.mode $pair.orientation $EvidenceDir $stressExpected))
     }
 }
 

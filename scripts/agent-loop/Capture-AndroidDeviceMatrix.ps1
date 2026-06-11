@@ -624,8 +624,15 @@ function Get-MemoryIndicatorText([string]$adb, [string]$serial) {
 }
 
 function Set-MemoryHistoryStress([string]$adb, [string]$serial, [string]$orientation) {
-    # 메모리 표시(M=999,999,999)와 미니 히스토리 3줄을 가득 채운 "스트레스 상태"를 만든다.
-    # 목적: 긴 M= 값이 미니 히스토리와 겹치는지 portrait에서 검증할 시드.
+    # 메모리 표시(M=-999,999,999)와 미니 히스토리 3줄을 "최대 길이"로 가득 채운 스트레스 상태를 만든다.
+    # 목적: MAX 길이 M= 값이 MAX 길이 미니 히스토리와 겹치는지 portrait에서 검증할 시드.
+    # MAX 근거:
+    #   - M=: FormatMemoryIndicatorValue는 포맷 결과 12자 초과 시 7유효숫자로 축약(짧아짐)하므로
+    #     12자 포맷이 표시 한계. 999999999 M- => "-999,999,999"(정확히 12자) => "M=-999,999,999"(14자 최장).
+    #   - 미니 히스토리: HistoryPreviewFormatter가 "{expr} = {result}"를 행당 35자로 wrap하므로
+    #     wrap 없는 단일 행 최장은 35자. 미니 히스토리의 결과 표시는 콤마 포함이므로(실측: 15,555,555,554)
+    #     9자리 덧셈이 정확히 35자를 채운다: "999999999+999999999 = 1,999,999,998" = 19+3+13 = 35자.
+    #     10자리 덧셈은 38자 → 2행 wrap되어 한 항목이 행 예산을 소모하므로 쓰지 않는다(2026-06-11 실측).
     # 멱등: 메모리가 이미 설정돼 있으면(Lcd_MemoryIndicator 텍스트에 숫자 존재) 건너뛴다.
     # 메모리/히스토리는 AC로 지워지지 않으므로(엔진 Clear는 currentExpression만 비움),
     # 첫 portrait basic 캡처에서 한 번만 만들면 이후 모든 방향/모드 캡처에 지속된다.
@@ -653,12 +660,12 @@ function Set-MemoryHistoryStress([string]$adb, [string]$serial, [string]$orienta
         $suffixMap[$digit] = if ($landscape) { @("${key}_Landscape", $key) } else { @($key, "${key}_Landscape") }
     }
     $suffixMap['clear']  = if ($landscape) { @('Key_Clear_Landscape', 'Key_Clear') } else { @('Key_Clear', 'Key_Clear_Landscape') }
-    $suffixMap['plus']   = if ($landscape) { @('Key_Plus_BasicLandscape', 'Key_Plus_SciLandscape', 'Key_Plus') } else { @('Key_Plus', 'Key_Plus_BasicLandscape') }
-    $suffixMap['equals'] = if ($landscape) { @('Key_Equals_BasicLandscape', 'Key_Equals_SciLandscape', 'Key_Equals') } else { @('Key_Equals', 'Key_Equals_BasicLandscape') }
-    $suffixMap['madd']   = if ($landscape) { @('Key_MAdd_BasicLandscape', 'Key_MAdd_SciLandscape', 'Key_MAdd') } else { @('Key_MAdd', 'Key_MAdd_BasicLandscape') }
+    $suffixMap['plus']   = if ($landscape) { @('Key_Plus_Landscape', 'Key_Plus_BasicLandscape', 'Key_Plus_SciLandscape', 'Key_Plus') } else { @('Key_Plus', 'Key_Plus_Landscape', 'Key_Plus_BasicLandscape') }
+    $suffixMap['equals'] = if ($landscape) { @('Key_Equals_Landscape', 'Key_Equals_BasicLandscape', 'Key_Equals_SciLandscape', 'Key_Equals') } else { @('Key_Equals', 'Key_Equals_Landscape', 'Key_Equals_BasicLandscape') }
+    $suffixMap['msub']   = if ($landscape) { @('Key_MSub_TopScientificLandscape', 'Key_MSub_Landscape', 'Key_MSub_BasicLandscape', 'Key_MSub') } else { @('Key_MSub', 'Key_MSub_TopScientificLandscape', 'Key_MSub_Landscape', 'Key_MSub_BasicLandscape') }
 
     $centers = Get-ClickableCentersByResourceSuffix $xml $suffixMap
-    $required = @('clear','plus','equals','madd','9','8','7','6','5','4','3','2','1','0')
+    $required = @('clear','plus','equals','msub','9','8','7','6','5','4','3','2','1','0')
     foreach ($r in $required) {
         if (-not $centers[$r]) {
             Write-Host "      WARNING: memory/history stress skipped; key '$r' not found (orientation=$orientation)"
@@ -672,9 +679,10 @@ function Set-MemoryHistoryStress([string]$adb, [string]$serial, [string]$orienta
         Start-Sleep -Milliseconds 140
     }
 
-    Write-Host "      memory/history stress: 3 mini-history lines + M=999,999,999"
-    # 미니 히스토리 3줄 (각 "expr = result" 35자 이하 단일 줄로 채워 3계산=3줄).
-    $calcs = @('98765432+98765432', '12345678+12345678', '88888888+11111111')
+    Write-Host "      memory/history stress: 3 max-length mini-history lines + M=-999,999,999"
+    # 미니 히스토리 3줄 — 각 "expr = result"가 정확히 35자(= wrap 없는 단일 행 최장)인 9자리 덧셈.
+    # 예: "999999999+999999999 = 1,999,999,998" = 19+3+13 = 35자(결과 콤마 포함).
+    $calcs = @('999999999+999999999', '888888888+888888888', '777777777+777777777')
     foreach ($calc in $calcs) {
         & $tap $centers['clear']
         $parts = $calc.Split('+')
@@ -685,10 +693,10 @@ function Set-MemoryHistoryStress([string]$adb, [string]$serial, [string]$orienta
         Start-Sleep -Milliseconds 250
     }
 
-    # 메모리: AC -> 999999999 -> M+  => M=999,999,999
+    # 메모리: AC -> 999999999 -> M-  => M=-999,999,999 (14자 = 표시 가능 최장; M+보다 1자 김)
     & $tap $centers['clear']
     foreach ($d in '999999999'.ToCharArray()) { & $tap $centers[[string]$d] }
-    & $tap $centers['madd']
+    & $tap $centers['msub']
     Start-Sleep -Milliseconds 350
 
     $verify = Get-MemoryIndicatorText $adb $serial
@@ -858,7 +866,7 @@ if ([string]::IsNullOrWhiteSpace($SeedDisplayValue)) {
     Write-Host "display   = $(Format-SeedDisplayValue $SeedDisplayValue) (seed from $SeedDisplayValue)"
 }
 if ($StressMemoryHistory) {
-    Write-Host "stress    = memory+miniHistory (M=999,999,999 + 3 mini-history lines, portrait overlap check)"
+    Write-Host "stress    = memory+miniHistory (max-length M=-999,999,999 + 3x 35-char mini-history lines, portrait overlap check)"
 }
 
 $manifest = Get-Content $ManifestPath -Raw | ConvertFrom-Json
@@ -1326,16 +1334,26 @@ foreach ($entry in $manifest) {
             try {
                 $captureStableStart = Start-TimingStage $row.timings "${captureTimingName}_stable"
                 Handle-SystemUiAnr $Adb $serial | Out-Null
-                Wait-SystemStable -adb $Adb -serial $serial -Phase "pre-capture/$label" -RequireAppFocus -CleanSamples 3 -TimeoutSec 120 | Out-Null
+                # 게이트 boolean은 마지막 출력값을 $true와 엄격 비교한다. 2026-06-11 전체 run에서
+                # 이 게이트들이 우회되어 시드 없는 캡처가 status=ok로 남는 사고가 있었다.
+                # 출력 오염(다중 출력)·비boolean 반환이 섞여도 [-1] -ne $true 비교는 안전하다.
+                $stableForCapture = @(Wait-SystemStable -adb $Adb -serial $serial -Phase "pre-capture/$label" -RequireAppFocus -CleanSamples 3 -TimeoutSec 120)[-1]
+                if ($stableForCapture -ne $true) {
+                    throw "stability gate failed before capture: $label/$orientation"
+                }
                 Stop-TimingStage $row.timings "${captureTimingName}_stable" $captureStableStart
                 $seedStart = Start-TimingStage $row.timings "${captureTimingName}_seed"
                 if ($StressMemoryHistory) {
-                    if (-not (Set-MemoryHistoryStress $Adb $serial $orientation)) {
+                    $stressOk = @(Set-MemoryHistoryStress $Adb $serial $orientation)[-1]
+                    if ($stressOk -ne $true) {
                         $row.notes = @($row.notes + "memory_history_stress_failed: $label/$orientation")
+                        throw "memory/history stress setup failed before capture: $label/$orientation"
                     }
                 }
-                if (-not (Set-SeedDisplayValue $Adb $serial $orientation $SeedDisplayValue $densityMatch)) {
+                $seedOk = @(Set-SeedDisplayValue $Adb $serial $orientation $SeedDisplayValue $densityMatch)[-1]
+                if ($seedOk -ne $true) {
                     $row.notes = @($row.notes + "seed_display_failed: expected $(Format-SeedDisplayValue $SeedDisplayValue) before $label/$orientation")
+                    throw "seed display setup failed before capture: $label/$orientation"
                 }
                 Stop-TimingStage $row.timings "${captureTimingName}_seed" $seedStart
                 $pngStart = Start-TimingStage $row.timings "${captureTimingName}_png"
@@ -1351,16 +1369,23 @@ foreach ($entry in $manifest) {
                     }
                     if (Handle-SystemUiAnr $Adb $serial) {
                         $recaptureStableStart = Start-TimingStage $row.timings "${captureTimingName}_recaptureStable"
-                        Wait-SystemStable -adb $Adb -serial $serial -Phase "pre-recapture/$label" -RequireAppFocus -CleanSamples 3 -TimeoutSec 120 | Out-Null
+                        $stableForRecapture = @(Wait-SystemStable -adb $Adb -serial $serial -Phase "pre-recapture/$label" -RequireAppFocus -CleanSamples 3 -TimeoutSec 120)[-1]
+                        if ($stableForRecapture -ne $true) {
+                            throw "stability gate failed before recapture: $label/$orientation"
+                        }
                         Stop-TimingStage $row.timings "${captureTimingName}_recaptureStable" $recaptureStableStart
                         $recaptureSeedStart = Start-TimingStage $row.timings "${captureTimingName}_recaptureSeed"
                         if ($StressMemoryHistory) {
-                            if (-not (Set-MemoryHistoryStress $Adb $serial $orientation)) {
+                            $stressOkRetry = @(Set-MemoryHistoryStress $Adb $serial $orientation)[-1]
+                            if ($stressOkRetry -ne $true) {
                                 $row.notes = @($row.notes + "memory_history_stress_failed: recapture $label/$orientation")
+                                throw "memory/history stress setup failed before recapture: $label/$orientation"
                             }
                         }
-                        if (-not (Set-SeedDisplayValue $Adb $serial $orientation $SeedDisplayValue $densityMatch)) {
+                        $seedOkRetry = @(Set-SeedDisplayValue $Adb $serial $orientation $SeedDisplayValue $densityMatch)[-1]
+                        if ($seedOkRetry -ne $true) {
                             $row.notes = @($row.notes + "seed_display_failed: expected $(Format-SeedDisplayValue $SeedDisplayValue) before recapture $label/$orientation")
+                            throw "seed display setup failed before recapture: $label/$orientation"
                         }
                         Stop-TimingStage $row.timings "${captureTimingName}_recaptureSeed" $recaptureSeedStart
                         $recapturePngStart = Start-TimingStage $row.timings "${captureTimingName}_recapturePng"
@@ -1375,6 +1400,15 @@ foreach ($entry in $manifest) {
                             }
                             throw "ANR still present after recapture for $label"
                         }
+                    }
+                }
+                # 캡처 후 스트레스 상태 하드 검증: 게이트가 우회되더라도 M= 없는 PNG가
+                # status=ok 증거로 남지 못하게 캡처 직후 실제 디바이스 상태를 다시 읽는다(2026-06-11 사고 재발 방지).
+                if ($StressMemoryHistory) {
+                    $memAfterCapture = @(Get-MemoryIndicatorText $Adb $serial)[-1]
+                    if ($memAfterCapture -notmatch '^M=') {
+                        $row.notes = @($row.notes + "stress_state_missing_after_capture: $label/$orientation")
+                        throw "stress state missing after capture: $label/$orientation (memory indicator: '$memAfterCapture')"
                     }
                 }
             }
