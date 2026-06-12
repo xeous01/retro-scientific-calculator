@@ -190,11 +190,22 @@ public sealed class MainPageXamlTests
         // + 결과 라벨 상하 대칭 패딩(폰트 비례)이다.
         Assert.Contains("ResultInkCenterCorrectionRatio", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("S22UltraSizing.ResultVerticalPaddingRatio", mainPageCode, StringComparison.Ordinal);
-        // 가로 결과 수직 위치는 음수 TranslationY가 아니라 비대칭 패딩(top−shift/bottom+shift)이 소유한다.
-        // 음수 TranslationY는 텍스트 클립 경계를 위로 끌어올려 일부 기종에서 콤마 꼬리를 점으로 잘랐다
-        // (2026-06-11 가로 클러스터 회귀 — 재도입 금지).
-        Assert.Contains("LcdResultLabel.TranslationY = ViewModel.LcdResultVerticalPositionCorrection;", mainPageCode, StringComparison.Ordinal);
-        Assert.Contains("new Thickness(0, Math.Max(0, basePad - shift), 0, Math.Max(0, basePad + shift))", mainPageCode, StringComparison.Ordinal);
+        // 결과 라벨 패딩은 상하 대칭 AA 여백만 담당한다 — 콤마 꼬리 공간은 폰트 디센더 패치
+        // (SegClassic RSC, descent 0→0.24em)가 라인박스 차원에서 보장한다(2026-06-12).
+        // 큰 패딩(0.33em)을 되돌리면 좁은 가로 셀에서 라벨 압축 → 패딩 박스 클립이 재발한다.
+        Assert.Contains("new Thickness(0, Math.Max(0, basePad), 0, Math.Max(0, basePad))", mainPageCode, StringComparison.Ordinal);
+        Assert.Equal(0.08, ScientificCalculator.Mobile.Services.S22UltraSizing.ResultVerticalPaddingRatio, precision: 2);
+    }
+
+    [Fact]
+    public void ResultRightFlushIsDisabledOnLowDensityToPreventRightClipping()
+    {
+        var mainPageCode = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml.cs"));
+        // 저밀도(mdpi급)에서는 우측 밀기를 끈다: 420dpi 캘리브레이션 베어링이 mdpi 렌더에서 과소
+        // 추정되어 ink 우측이 클립 경계에 flush로 잘렸다(2026-06-12 legacy_mdpi 가로). 안전여백
+        // 1~2px 증가 실험으로는 해소되지 않아 저밀도 분기가 필요하다(고밀도는 기존 식 유지 = S22 no-op).
+        Assert.Contains("density < S22UltraSizing.ResultRightFlushMinDensity", mainPageCode, StringComparison.Ordinal);
+        Assert.Equal(1.5, ScientificCalculator.Mobile.Services.S22UltraSizing.ResultRightFlushMinDensity, precision: 1);
     }
 
     [Fact]

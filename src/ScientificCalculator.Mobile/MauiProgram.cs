@@ -68,6 +68,17 @@ public static class MauiProgram
                 }
             }
         });
+
+        // 실패 실험 기록(2026-06-12, 재시도 금지 #3): xperia/flagship 가로의 베이스라인 아래 절단을
+        // LastBaselineToBottomHeight로 막으려 했으나, 이 API는 내부적으로 TextView bottom padding을
+        // 설정할 뿐이라 직후 code-behind ApplyLcdResultPadding의 Padding 적용에 덮여 무효였다
+        // (S22/xperia/flagship 캡처 모두 변화 0). 베이스라인 아래 절단은 패딩 계열 레버로는 못 막는다.
+
+        // 근본 원인 기록(2026-06-12): 원본 DSEG7Classic은 hhea/typo/win descent=0을 선언해 라인박스가
+        // 베이스라인에서 끝났고, 콤마(폰트에 글리프 없음 → 시스템 폴백)의 꼬리와 숫자 하단 AA는 전부
+        // 베이스라인 아래라 일부 AVD 렌더 경로(xperia/flagship 가로)에서 플랫 컷됐다(콤마가 점으로 보임).
+        // 해결: 폰트 자체에 descent 0.24em 패치(SegClassic RSC로 개명, OFL RFN 준수) — 패딩/높이/번역
+        // 어떤 앱 코드 조합으로도 "레이아웃에 없는 공간"은 만들 수 없으므로 폰트 패치가 유일한 근본 수정이다.
 #endif
 
 #if DEBUG

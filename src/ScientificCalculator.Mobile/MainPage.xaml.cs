@@ -239,9 +239,11 @@ public partial class MainPage : ContentPage
             LcdResultLabel.Margin = GetCompactStandardLandscapeResultMargin();
             // 가로도 결과 숫자 우측 끝을 가로바 우측 끝에 맞춘다(세로와 동일 규칙).
             LcdResultLabel.TranslationX = GetResultRightFlushTranslationX();
-            // 가로 ink 수직 중앙 보정은 TranslationY가 아니라 ApplyLcdResultPadding의 비대칭 패딩이 담당한다.
-            // 음수 TranslationY는 텍스트 클립 경계를 위로 끌어올려 일부 기종에서 콤마 꼬리를 잘랐다(2026-06-11).
-            LcdResultLabel.TranslationY = ViewModel.LcdResultVerticalPositionCorrection;
+            // 가로도 수직 중앙은 TranslationY가 소유한다. 폰트 디센더 패치 전에는 음수 TranslationY가
+            // 라인박스 밖에 그려지던 꼬리를 잘라 비대칭 패딩으로 우회했지만(2026-06-11), 패치 후에는
+            // 꼬리가 라인박스 안에 있어 번역이 클립과 분리될 수 없다(뷰와 함께 이동).
+            LcdResultLabel.TranslationY = GetResultInkCenterTranslationY()
+                + ViewModel.LcdResultVerticalPositionCorrection;
             if (LcdContent.RowDefinitions.Count >= 3)
             {
                 LcdContent.RowDefinitions[0].Height = new GridLength(GetLandscapeLcdTopWeight(), GridUnitType.Star);
@@ -395,18 +397,13 @@ public partial class MainPage : ContentPage
         // 박스(자연 측정 높이)와 클립 경계를 움직이지 않고 텍스트만 박스 안에서 위로 이동시키므로
         // 꼬리 아래 여유가 basePad+shift로 오히려 커진다. 명시 HeightRequest/Fill은 이 라벨의 커스텀
         // 매퍼(includeFontPadding=false)와 충돌해 숫자 절반이 잘리므로 금지(2026-06-11 실패 실험).
+        // 콤마 꼬리/하단 AA 여유는 이제 폰트 디센더(0.24em 패치, SegClassic RSC)가 라인박스 차원에서
+        // 보장한다 — 패딩으로 꼬리를 보호하던 시절(0.33em)의 큰 패딩은 좁은 가로 셀에서 라벨 압축을
+        // 일으켰으므로 AA 여백만 남긴다. 가로 비대칭 패딩(top−shift/bottom+shift)도 폰트 패치로 역할이
+        // 끝나 대칭으로 환원한다(수직 중앙은 TranslationY가 단독 소유).
+        _ = isLandscape;
         var fontSize = Math.Max(1.0, ViewModel.DisplayFontSize);
         var basePad = S22UltraSizing.ResultVerticalPaddingRatio * fontSize;
-        if (isLandscape)
-        {
-            // LineHeight 확장 실험(1.2 + shift 보상)은 실패: Android 단일 행에서 line spacing 배수가
-            // 측정 높이를 바꾸지 않아 보상이 S22 ink를 1.5dp 아래로 끌었고, xperia 클립도 못 풀었다
-            // (2026-06-11). LineHeight는 기본값을 유지한다.
-            var shift = Math.Abs(S22UltraSizing.ResultInkCenterCorrectionRatioLandscape) * fontSize;
-            LcdResultLabel.Padding = new Thickness(0, Math.Max(0, basePad - shift), 0, Math.Max(0, basePad + shift));
-            return;
-        }
-
         LcdResultLabel.Padding = new Thickness(0, Math.Max(0, basePad), 0, Math.Max(0, basePad));
     }
 
@@ -422,6 +419,20 @@ public partial class MainPage : ContentPage
         }
 
         // 베어링만큼 우측으로 밀되, 클립 경계에 정확히 붙지 않게 안전 여백만큼 덜 민다.
+        // 저밀도(mdpi급, density < 1.5)에서는 우측 밀기를 끈다: 베어링 비율(0.104)은 S22 420dpi
+        // 캘리브레이션이라 1dp=1px 단위인 mdpi 렌더(AA 포함)에서는 과소 추정되어, 안전여백을 1~2px
+        // 늘려도 ink가 경계에 flush로 잘렸다(2026-06-12 legacy_mdpi 실측: 여유 0px 불변). 밀지 않으면
+        // ink는 베어링(~2.6px)만큼만 안쪽이라 시각상 여전히 가로바 끝 정렬이고 잘림이 없다.
+        var density = DeviceDisplay.Current.MainDisplayInfo.Density;
+        if (density > 0 && density < S22UltraSizing.ResultRightFlushMinDensity)
+        {
+            // 가로는 밀기를 꺼도 자연 렌더가 경계에 flush(소형 폰트 힌팅에서 우측 베어링 0)라
+            // 음수 인셋으로 안쪽으로 당긴다. 세로는 끄기만으로 여유가 확보된다(2026-06-12 실측).
+            return ViewModel.IsLandscape
+                ? -S22UltraSizing.ResultRightFlushLowDensityLandscapeInsetDp
+                : 0.0;
+        }
+
         return Math.Max(0.0, (S22UltraSizing.ResultGlyphRightBearingRatio * fontSize) - S22UltraSizing.ResultRightFlushSafetyDp);
     }
 

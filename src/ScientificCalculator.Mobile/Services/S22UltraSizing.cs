@@ -97,6 +97,16 @@ public static class S22UltraSizing
     // 우측 stroke가 경계에서 깎인다(세로는 ~1px 여유로 안전, 가로는 0px라 잘림). 양 방향 모두 경계보다
     // 이 dp만큼 안쪽에 두어 잘림을 막는다. 시각적으로는 여전히 가로바 끝에 정렬된 것으로 보인다.
     public const double ResultRightFlushSafetyDp = 1.0;
+    // 우측 밀기(right-flush)를 적용하는 최소 밀도. 베어링 비율(0.104)은 S22 420dpi 캘리브레이션이라
+    // 1dp=1px 단위인 mdpi급 렌더에서는 과소 추정되어 ink 우측이 클립 경계에 flush로 잘렸다
+    // (2026-06-12 legacy_mdpi: 안전여백 +1px 실험도 여유 0px 불변 → 저밀도에서는 밀기 자체를 끈다.
+    // 안 밀어도 베어링 ~2.6px만큼만 안쪽이라 시각상 가로바 끝 정렬 유지). 420dpi(2.625)는 영향 없음.
+    public const double ResultRightFlushMinDensity = 1.5;
+    // 저밀도 가로 전용 우측 인셋. legacy_mdpi 가로는 우측 밀기를 꺼도(translation 0) 글리프가 자연
+    // 렌더에서 라벨 우측 경계에 flush로 닿아 잘렸다(2026-06-12 실측: 세로는 끄기만으로 여유 2px 확보,
+    // 가로는 0px 불변 — 소형 폰트 힌팅에서 우측 베어링이 0으로 붕괴). 가로만 음수 TranslationX로
+    // 2dp(=mdpi 2px) 안쪽으로 당긴다. 시각상 가로바 끝 정렬은 유지된다.
+    public const double ResultRightFlushLowDensityLandscapeInsetDp = 2.0;
     // 결과 ink(폰트 상부 끝 ~ 콤마 맨아래)의 수직 중심을 (가로바 하단 + LCD 창 하단)/2 에 맞추기 위한 보정.
     // 결과 라벨을 VerticalOptions=Center로 두면 라벨이 셀 중앙에 오지만, 라인박스 상단 leading 때문에 실제 ink
     // 중심이 셀 중앙보다 약간 위에 있다. 그 차이만큼 아래로 민다(양수=아래). 잔차는 결과 폰트 크기에 비례하므로
@@ -111,15 +121,20 @@ public static class S22UltraSizing
     // 0.30에서 세로는 여유 2px로 해소됐지만 가로는 꼬리 끝 AA 행이 경계에 정확히 닿았다(시각상 완전,
     // 게이트상 접촉). 0.33이 가로 꼬리 끝에도 1px 이상 여유를 준다. 가로는 LcdLandscape VSM Padding
     // setter가 이 값을 0으로 덮어써 꼬리가 전멸했던 회귀가 있으므로 setter를 두지 않는다(code-behind 단독 소유).
-    public const double ResultVerticalPaddingRatio = 0.33;
+    // 폰트 디센더 패치(2026-06-12, SegClassic RSC: hhea/typo/win descent 0 → 0.24em) 후에는 콤마 꼬리가
+    // 라인박스 안에 포함되므로 패딩은 AA 여백만 담당한다. 0.33em 시절의 큰 패딩은 좁은 가로 셀에서
+    // 라벨 압축(natural > cell)을 일으켜 일부 렌더 경로에서 패딩 박스 클립을 유발했다.
+    public const double ResultVerticalPaddingRatio = 0.08;
     // 결과 ink 수직 중심을 [가로바 하단, 글래스 창 안쪽 하단] 중점에 맞추기 위한 보정
     // TranslationY = (방향별 ratio) × DisplayFontSize. 부호: 음수=위로.
     // 잔차의 주성분(라인박스 leading + 콤마 꼬리 길이)이 폰트 비례라 고정 dp가 아니라 폰트 비례로 둔다.
     // "고정 dp면 충분"이라는 이전 캘리브레이션은 잘린 ink(라벨 하단에서 일정 절단)가 만든 아티팩트였다 —
     // 잘림 해소 후 tab_s9 가로(폰트 ×1.25)에서 고정 dp는 8.8dp FAIL을 만들었다.
-    // S22 측정(잘리지 않은 콤마 꼬리 포함 ink): 세로 -6.8dp@33dp → -0.206, 가로 -5.0dp@22.6dp → -0.221.
-    public const double ResultInkCenterCorrectionRatioPortrait = -0.206;
-    public const double ResultInkCenterCorrectionRatioLandscape = -0.221;
+    // 폰트 디센더 패치(0→0.24em)로 라인박스가 아래로 자라 Center 기준 ink가 0.12em 위로 이동했다.
+    // 패치 전 캘리브레이션(세로 -0.206 / 가로 -0.221)에 +0.12를 더한 추정 초기값이며,
+    // S22 subset 캡처(vcenter gapTop/gapBottom)로 재캘리브레이션한다.
+    public const double ResultInkCenterCorrectionRatioPortrait = -0.086;
+    public const double ResultInkCenterCorrectionRatioLandscape = -0.101;
     // 참고(2026-06-11 실패 실험 기록): xperia_1v_long_21x9 가로는 동일 폰트(22.6dp)·밀도(420)·코드 경로에서도
     // 라인 상단 ~0.935em에서 글리프 디센더(콤마 꼬리·숫자 하단 세그먼트)를 플랫 컷한다(S22/pixel_8은 1.15em까지
     // 렌더). ① 명시 HeightRequest는 S22 숫자 절반 잘림, ② LineHeight 1.2 + shift 보상은 단일 행에서 측정 높이를
