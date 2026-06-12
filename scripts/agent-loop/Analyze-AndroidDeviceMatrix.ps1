@@ -397,7 +397,7 @@ function Get-GlassInnerBottom([string]$ImagePath, [object]$ResultInkBounds, [obj
     }
 }
 
-function Test-ResultBottomClip([string]$ImagePath, [object]$ResultBounds, [int]$Density) {
+function Test-ResultBottomClip([string]$ImagePath, [object]$ResultBounds, [int]$Density, [object]$GlassInnerBottom = $null) {
     # 결과 글자(특히 콤마 꼬리)가 결과 글자 영역(라벨) 하단 경계에서 잘렸는지 검사한다.
     # 영역 안에서 column별 가장 낮은 ink y를 구해, 마지막 행(Bottom-1)에서 끝나는 column 수를 센다.
     # 정상 콤마 꼬리는 테이퍼로 끝나 마지막 행에 column이 거의 없다(S22 실기기 baseline: 2~4 cols).
@@ -413,6 +413,12 @@ function Test-ResultBottomClip([string]$ImagePath, [object]$ResultBounds, [int]$
         $top = [math]::Max(0, [int]$ResultBounds.Top)
         $right = [math]::Min($bmp.Width - 1, [int]$ResultBounds.Right - 1)
         $bottom = [math]::Min($bmp.Height - 1, [int]$ResultBounds.Bottom - 1)
+        # 폰트 디센더 패치(2026-06-12) 후 라벨이 아래로 자라 라벨 하단 행이 글래스 베젤 AA와
+        # 겹칠 수 있다(midrange 1689 cols 전폭 오검출). 글래스 안쪽 하단 기준 density 비례 마진으로 clamp.
+        if ($GlassInnerBottom) {
+            $edgeMargin = [math]::Max(3, [int][math]::Round(4.0 * $Density / 420.0))
+            $bottom = [math]::Min($bottom, [int]$GlassInnerBottom - $edgeMargin)
+        }
         if ($right -le $left -or $bottom -le $top) {
             return [pscustomobject]@{ verdict = 'PASS'; edgeCols = $null; clearancePx = $null; issues = @() }
         }
@@ -431,6 +437,19 @@ function Test-ResultBottomClip([string]$ImagePath, [object]$ResultBounds, [int]$
         $bg = ([int]$parts[1] * 16) + 8
         $bb = ([int]$parts[2] * 16) + 8
 
+        # 하단 경계 행이 전폭(80% 이상)에 가깝게 어두우면 글리프가 아니라 베젤/구분선류 아티팩트다.
+        # 그런 행은 경계에서 제외하고 위로 올라간다(최대 6px; commaTail 게이트와 동일 방어).
+        $width = $right - $left + 1
+        for ($guard = 0; $guard -lt 6 -and $bottom -gt $top; $guard++) {
+            $rowInk = 0
+            for ($x = $left; $x -le $right; $x += 2) {
+                $c = $bmp.GetPixel($x, $bottom)
+                $dist = [math]::Sqrt([math]::Pow($c.R - $br, 2) + [math]::Pow($c.G - $bg, 2) + [math]::Pow($c.B - $bb, 2))
+                if ($dist -gt 85) { $rowInk++ }
+            }
+            if ($rowInk -lt [int](($width / 2) * 0.8)) { break }
+            $bottom--
+        }
         $edgeCols = 0; $maxInkBottom = -1
         for ($x = $left; $x -le $right; $x++) {
             for ($y = $bottom; $y -ge $top; $y--) {
@@ -1129,7 +1148,7 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
     $vcenter = Test-ResultVerticalCenter $lcd.inkBounds $gap.metrics.lcdDividerBounds $glassInnerBottom $density
     # 결과 하단 잘림 게이트: 콤마 꼬리가 결과 글자 영역 하단에서 플랫하게 잘리면 FAIL.
     # vcenter는 잘린 ink 기준으로도 PASS가 날 수 있으므로 이 게이트가 별도로 필요하다.
-    $bottomClip = Test-ResultBottomClip $imagePath $resultBounds $density
+    $bottomClip = Test-ResultBottomClip $imagePath $resultBounds $density $glassInnerBottom
     # M= ↔ 미니 히스토리 텍스트 충돌 게이트 (둘 다 존재하는 캡처에서만 동작; 스트레스 시드 검증용).
     $memoryIndicatorBounds = Get-NodeBounds $xml ':id/Lcd_MemoryIndicator'
     $memHist = Test-MemoryHistoryOverlap $memoryIndicatorBounds $miniHistoryBounds $density
@@ -1150,6 +1169,18 @@ function New-CaptureAnalysis([object]$Row, [string]$Mode, [string]$Orientation, 
     $resultNode = Get-NodeByResourceSuffix $xml ':id/Lcd_Result'
     $resultText = if ($resultNode) { $resultNode.GetAttribute('text') } else { '' }
     $commaTail = Test-CommaTailPresence $imagePath $resultBounds $gap.metrics.lcdDividerBounds $glassInnerBottom $density $resultText
+    # 정합 규칙(2026-06-12): 폰트 디센더 패치 후 라벨 하단이 꼬리 끝과 거의 일치해(여유 ~0.05em)
+    # 꼬리 끝 AA 행이 라벨 경계에 닿는 "접촉"이 생길 수 있다. 꼬리 길이를 실측하는 commaTail이
+    # PASS(꼬리 온전)면 이 접촉은 잘림이 아니므로 bottomClip FAIL을 WARN으로 강등한다.
+    # 실제 잘림은 꼬리가 짧아져 commaTail이 WARN/FAIL이 되므로 bottomClip FAIL이 유지된다.
+    if ($bottomClip.verdict -eq 'FAIL' -and $commaTail.verdict -eq 'PASS' -and $null -ne $commaTail.tailPx) {
+        $bottomClip = [pscustomobject]@{
+            verdict = 'WARN'
+            edgeCols = $bottomClip.edgeCols
+            clearancePx = $bottomClip.clearancePx
+            issues = @("결과 글자 영역 하단 경계 접촉($($bottomClip.edgeCols) cols)이지만 콤마 꼬리 길이($($commaTail.tailPx)px)는 온전합니다 — 잘림이 아닌 접촉으로 WARN 처리.")
+        }
+    }
     foreach ($v in @($lcd.verdict, $button.verdict, $label.verdict, $gap.verdict, $sci.verdict, $vcenter.verdict, $bottomClip.verdict, $memHist.verdict, $stressEvidence.verdict, $commaTail.verdict)) { $verdicts.Add($v) }
     foreach ($msg in @($lcd.issues + $button.issues + $label.issues + $gap.issues + $sci.issues + $vcenter.issues + $bottomClip.issues + $memHist.issues + $stressEvidence.issues + $commaTail.issues)) { if ($msg) { $issues.Add($msg) } }
 
