@@ -327,6 +327,11 @@
       "Value": "0"
     },
     {
+      "Name": "ShellTextureGrid",
+      "Property": "RowDefinitions",
+      "Value": "*,*,*,*,*,*,*,*,*"
+    },
+    {
       "Name": "ToolbarPanel",
       "Property": "ColumnDefinitions",
       "Value": "*,*,*,*,*"
@@ -433,13 +438,6 @@
       "Group": "LcdOrientation",
       "State": "LcdLandscape",
       "Target": "ExpressionEntry",
-      "Property": "Entry.Margin",
-      "Value": "0,0,56,0"
-    },
-    {
-      "Group": "LcdOrientation",
-      "State": "LcdLandscape",
-      "Target": "ExpressionEntry",
       "Property": "Grid.Row",
       "Value": "0"
     },
@@ -448,7 +446,7 @@
       "State": "LcdLandscape",
       "Target": "LcdAngleIndicator",
       "Property": "Grid.Column",
-      "Value": "2"
+      "Value": "1"
     },
     {
       "Group": "LcdOrientation",
@@ -483,7 +481,14 @@
       "State": "LcdLandscape",
       "Target": "LcdMemoryIndicator",
       "Property": "Grid.Row",
-      "Value": "0"
+      "Value": "1"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdLandscape",
+      "Target": "LcdMemoryIndicator",
+      "Property": "Label.HorizontalTextAlignment",
+      "Value": "End"
     },
     {
       "Group": "LcdOrientation",
@@ -503,36 +508,22 @@
       "Group": "LcdOrientation",
       "State": "LcdLandscape",
       "Target": "LcdResultLabel",
-      "Property": "Label.Padding",
-      "Value": "0,6,8,0"
-    },
-    {
-      "Group": "LcdOrientation",
-      "State": "LcdLandscape",
-      "Target": "LcdResultLabel",
       "Property": "Label.VerticalTextAlignment",
-      "Value": "Start"
-    },
-    {
-      "Group": "LcdOrientation",
-      "State": "LcdLandscape",
-      "Target": "LcdResultLabel",
-      "Property": "TranslationY",
-      "Value": "0.35"
+      "Value": "Center"
     },
     {
       "Group": "LcdOrientation",
       "State": "LcdLandscape",
       "Target": "LcdStatusStrip",
       "Property": "ColumnDefinitions",
-      "Value": "*,Auto,Auto"
+      "Value": "*,Auto"
     },
     {
       "Group": "LcdOrientation",
       "State": "LcdLandscape",
       "Target": "LcdStatusStrip",
       "Property": "RowDefinitions",
-      "Value": "18"
+      "Value": "18,18"
     },
     {
       "Group": "LcdOrientation",
@@ -547,13 +538,6 @@
       "Target": "MiniHistoryGrid",
       "Property": "IsVisible",
       "Value": "False"
-    },
-    {
-      "Group": "LcdOrientation",
-      "State": "LcdPortrait",
-      "Target": "ExpressionEntry",
-      "Property": "Entry.Margin",
-      "Value": "0"
     },
     {
       "Group": "LcdOrientation",
@@ -600,6 +584,13 @@
     {
       "Group": "LcdOrientation",
       "State": "LcdPortrait",
+      "Target": "LcdMemoryIndicator",
+      "Property": "Label.HorizontalTextAlignment",
+      "Value": "End"
+    },
+    {
+      "Group": "LcdOrientation",
+      "State": "LcdPortrait",
       "Target": "LcdResultLabel",
       "Property": "Grid.Row",
       "Value": "3"
@@ -616,7 +607,7 @@
       "State": "LcdPortrait",
       "Target": "LcdResultLabel",
       "Property": "Label.VerticalTextAlignment",
-      "Value": "Start"
+      "Value": "Center"
     },
     {
       "Group": "LcdOrientation",

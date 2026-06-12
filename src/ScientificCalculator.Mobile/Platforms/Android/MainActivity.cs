@@ -28,16 +28,7 @@ public class MainActivity : MauiAppCompatActivity
 
         ApplyAndroidCulture();
 
-        if (!OperatingSystem.IsAndroidVersionAtLeast(35))
-        {
-            Window?.SetStatusBarColor(Android.Graphics.Color.ParseColor("#D9D7BF"));
-            Window?.SetNavigationBarColor(Android.Graphics.Color.Black);
-        }
-
-        if (OperatingSystem.IsAndroidVersionAtLeast(23) && !OperatingSystem.IsAndroidVersionAtLeast(30))
-        {
-            Window!.DecorView.SystemUiFlags = SystemUiFlags.LightStatusBar;
-        }
+        Services.ThemeService.ApplyCurrentPlatformSystemBars();
         Services.StartupTrace.Mark("MainActivity:OnCreate:end");
     }
 

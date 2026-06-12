@@ -81,6 +81,8 @@
 - Tablet landscape의 결과 숫자 세로 위치는 `LcdResultLabel.TranslationY` 직접 보정보다 `LcdContent` landscape row weight 쪽 영향이 크다. `TranslationY`가 analyzer bounds를 움직이지 않을 수 있으므로, tablet landscape 보정은 row weight/gap/font scale을 우선 조정하고 subset 캡처로 확인한다.
 - Tablet landscape에서 LCD height 자체를 키우면 결과 숫자 위치가 좋아져도 버튼 row gap/key ratio가 악화될 수 있다. 큰 화면 landscape는 LCD height 확대보다 targeted row weight, row gap, font scale 조합으로 조정하고 S22 subset을 먼저 보호한다.
 - `legacy_mdpi`처럼 160dpi 계열은 1dp가 실제 1px라 3~4dp짜리 row/column gap 비율이 정수 픽셀 반올림에 크게 흔들린다. 작은 gap의 절대 편차가 1.0dp 이하이면 비율 %가 커도 측정/반올림 범위로 보고, 라벨 잘림/겹침 원본 PNG를 함께 확인한다.
+- 세션 검증에서 targeted `--filter` 테스트만 돌리면 전체 스위트 RED를 오래 놓칠 수 있다(2026-06-12 발견: `ThemeServiceStartupTests` 3건 + `XamlBaselineSnapshotTests` 1건이 18일간 RED — 25b56a3가 구현을 삭제하며 테스트 미갱신 + MainPage.xaml 정적 dp 변경 후 snapshot 미재생성). 실질 작업 마무리 게이트에는 mobile 전체 스위트와 Core 전체 스위트를 1회 포함한다(각 ~1초/0.1초라 비용이 없다). MainPage.xaml 정적 dp를 바꾼 세션은 `UPDATE_BASELINE_SNAPSHOT=1` 재생성·커밋을 같이 한다.
+- 구현 파일을 삭제/단순화하는 큰 디자인 커밋에서는 그 소스를 텍스트로 검사하는 테스트(`ThemeServiceStartupTests`류 source-assert 테스트)를 같은 커밋에서 갱신하거나 의도를 기록한다. 테스트만 남기고 구현을 지우면 "의도된 단순화"인지 "기능 손실"인지 다음 세션이 판별하는 비용이 커진다.
 
 ## 환경 / 도구 메모리
 
