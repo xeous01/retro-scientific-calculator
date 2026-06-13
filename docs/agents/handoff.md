@@ -16,6 +16,8 @@
 
 ## 직전 세션 요약
 
+2026-06-13 Codex GitHub repo 연결/push 세션("https://github.com/xeous01/retro-scientific-calculator"): 로컬 `origin`을 `https://github.com/xeous01/retro-scientific-calculator.git`로 추가하고 현재 HEAD를 원격 `main`에 push했다. 추가 커밋 `60b492a docs(play-store): 개인정보처리방침 공개 페이지를 준비`에는 `docs/privacy-policy.html`과 개인정보처리방침 문구 정리가 포함된다. 다음 단계는 GitHub repo Settings → Pages에서 Source `Deploy from a branch`, Branch `main`, Folder `/docs`로 활성화하고 URL `https://xeous01.github.io/retro-scientific-calculator/privacy-policy.html` 접근을 확인하는 것이다. (updated: 2026-06-13, by Codex, commit 60b492a)
+
 2026-06-13 Codex 개인정보처리방침 공개 URL 준비 세션("나의 git 허브가 있어"): 로컬 repo에는 아직 `git remote`가 등록되어 있지 않았다. GitHub Pages에서 바로 쓸 수 있도록 `docs/privacy-policy.html`을 추가했고, `docs/play-store/privacy-policy.md`의 "햅틱/소리 설정값 저장" 문구를 실제 1.0 상태에 맞게 제거했다. 추천 공개 방식은 GitHub Pages source를 `main` branch `/docs`로 켜고 URL `https://<github-id>.github.io/<repo-name>/privacy-policy.html`를 Play Console에 넣는 것이다. (updated: 2026-06-13, by Codex, commit cc557cf + uncommitted)
 
 2026-06-13 Codex 버전업/Pro 정책 룰 고정 세션("그러면 이 룰을 지금 박아줘"): `docs/agents/versioning-policy.md`를 새 SSOT로 추가하고 `AGENTS.md`/`CLAUDE.md` 라우팅에 연결했다. 정책은 1.0 무료 출시(Pro 언급 없음), 1.1 Pro 존재 알림(업데이트 후 1회 안내 + 설정 메뉴, 기본 무료 유지 문구 필수), 1.2 실제 Pro/결제 도입(기존 1.0 무료 기능 잠금 금지)이다. `docs/agents/project-memory.md`에도 해당 SSOT 포인터를 남겼다. (updated: 2026-06-13, by Codex, commit 92074bc + uncommitted)
@@ -281,6 +283,8 @@
 
 ## 현재 상태
 
+- **최신 GitHub 상태(2026-06-13, Codex — repo 연결/push 완료)**: `origin`은 `https://github.com/xeous01/retro-scientific-calculator.git`이고, 현재 HEAD `60b492a`를 원격 `main`으로 push 완료했다. 개인정보처리방침 공개 후보 파일은 원격의 `docs/privacy-policy.html`에 있다. GitHub Pages는 아직 웹 설정에서 활성화 확인이 필요하며, 목표 URL은 `https://xeous01.github.io/retro-scientific-calculator/privacy-policy.html`이다. (updated: 2026-06-13, by Codex, commit 60b492a)
+
 - **최신 행정 준비 상태(2026-06-13, Codex — 개인정보처리방침 GitHub Pages 후보)**: `docs/privacy-policy.html`이 추가됐고 `docs/play-store/privacy-policy.md`는 1.0 실제 상태에 맞춰 기기 내부 저장 문구에서 햅틱/소리 설정 언급을 제거했다. 로컬 repo에는 아직 `git remote`가 없으므로 GitHub Pages URL은 사용자의 GitHub 저장소에 push하고 Pages를 켠 뒤 확정해야 한다. 예상 URL 형식은 `https://<github-id>.github.io/<repo-name>/privacy-policy.html`이다. (updated: 2026-06-13, by Codex, commit cc557cf + uncommitted)
 
 - **최신 정책 상태(2026-06-13, Codex — 버전업/Pro 정책 SSOT 추가)**: `docs/agents/versioning-policy.md`가 새 SSOT다. `AGENTS.md`와 `CLAUDE.md` 라우팅에 연결했고 `docs/agents/project-memory.md`에도 포인터를 추가했다. 다음 Pro 관련 판단은 1.0 무료 출시, 1.1 Pro 알림, 1.2 실제 결제라는 단계 정책과 "기존 무료 기능 잠금 금지"를 따른다. (updated: 2026-06-13, by Codex, commit 92074bc + uncommitted)
@@ -452,8 +456,8 @@
 
 ### ★0-최신. 개인정보처리방침 공개 URL 만들기
 - 트리거: "개인정보처리방침 URL", "privacy policy 올려", "Play Console URL".
-- 현재: `docs/privacy-policy.html` 공개용 파일은 준비됐다. 로컬 repo에는 아직 remote가 없으므로 사용자의 GitHub 저장소에 push한 뒤 GitHub Pages source를 `/docs`로 켜야 한다. URL은 `https://<github-id>.github.io/<repo-name>/privacy-policy.html` 형식이 된다.
-- 스코프: 작음~중간. [필요: GitHub 저장소/remote 설정, Pages 활성화]
+- 현재: `docs/privacy-policy.html`은 `https://github.com/xeous01/retro-scientific-calculator` 원격 `main`에 push됐다. 남은 일은 GitHub Pages source를 `main`/`docs`로 켜고 `https://xeous01.github.io/retro-scientific-calculator/privacy-policy.html`가 `HTTP 200`으로 열리는지 확인하는 것이다.
+- 스코프: 작음. [필요: GitHub repo Settings → Pages 활성화]
 
 ### ~~★0-최신. 폰트 디센더 패치 후 전체 14기종 회귀 확인~~ — 완료(2026-06-12)
 - 결과: 전체 15 entries `ok`(classic 부팅 flake 1회·midrange PNG 손상 1회는 단독 재시도로 해소), 집계 **WARN 50 / FAIL 2 / UNSUPPORTED 8**. 잔존 FAIL은 tab_s9 portrait vcenter ×2뿐(21.61/27.45 — 폰트 패치 전후 동일 수치, 폰트 무관 기하 백로그 유지). lowend/classic/midrange 가로의 bottomClip "경계 접촉"은 commaTail PASS(꼬리 온전) 시 WARN으로 강등하는 정합 규칙으로 처리(crop 육안으로 꼬리 완전 확인). evidence `docs/quality/ui-evidence/2026-06-12/`(최종 104 PNG).
