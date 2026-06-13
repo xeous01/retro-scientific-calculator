@@ -12,8 +12,9 @@ public sealed class ToolViewModelTests
     {
         var vm = CreateSettingsViewModel();
 
-        Assert.Equal(6, vm.ThemeOptions.Count);
+        Assert.Equal(4, vm.ThemeOptions.Count);
         Assert.Equal(CalculatorTheme.PureDark, vm.SelectedTheme!.Theme);
+        Assert.DoesNotContain(vm.ThemeOptions, option => option.Theme.ToString() is "SolarLight" or "Sepia");
         Assert.Contains(vm.ThemeOptions, option => option.Theme == CalculatorTheme.BrushedAluminum);
         Assert.Contains(vm.ThemeOptions, option => option.Theme == CalculatorTheme.EngineerWorkstation);
         Assert.Equal(5, vm.HapticIntensityLevel);
@@ -27,9 +28,9 @@ public sealed class ToolViewModelTests
         var themeService = new FakeThemeService();
         var vm = CreateSettingsViewModel(themeService);
 
-        vm.SelectedTheme = vm.ThemeOptions.Single(option => option.Theme == CalculatorTheme.Sepia);
+        vm.SelectedTheme = vm.ThemeOptions.Single(option => option.Theme == CalculatorTheme.BrushedAluminum);
 
-        Assert.Equal(CalculatorTheme.Sepia, themeService.CurrentTheme);
+        Assert.Equal(CalculatorTheme.BrushedAluminum, themeService.CurrentTheme);
     }
 
     [Fact]
@@ -1115,8 +1116,6 @@ public sealed class ToolViewModelTests
             [
                 CalculatorTheme.ClassicGreen,
                 CalculatorTheme.PureDark,
-                CalculatorTheme.SolarLight,
-                CalculatorTheme.Sepia,
                 CalculatorTheme.BrushedAluminum,
                 CalculatorTheme.EngineerWorkstation
             ];

@@ -27,7 +27,7 @@ public sealed class MainPageStartupTests
         Assert.DoesNotContain("new CoachmarkOverlayView", constructorBody, StringComparison.Ordinal);
         Assert.Contains("initiallyVisible: false", constructorBody, StringComparison.Ordinal);
         Assert.Contains("ScheduleDeferredCoachmark", source, StringComparison.Ordinal);
-        Assert.Contains("DeferredCoachmarkDelay = TimeSpan.FromMilliseconds(700)", source, StringComparison.Ordinal);
+        Assert.Contains("DeferredCoachmarkDelay = TimeSpan.FromMilliseconds(2500)", source, StringComparison.Ordinal);
         Assert.Contains("EnsureCoachmarkOverlay", source, StringComparison.Ordinal);
         Assert.Contains("nameof(MainViewModel.IsCoachmarkVisible)", source, StringComparison.Ordinal);
     }
@@ -49,6 +49,36 @@ public sealed class MainPageStartupTests
         Assert.Contains("AddSingleton<INavigationService, PageNavigationService>", mauiProgramSource, StringComparison.Ordinal);
         Assert.Contains("<Compile Remove=\"AppShell.xaml.cs\" />", projectSource, StringComparison.Ordinal);
         Assert.Contains("<MauiXaml Remove=\"AppShell.xaml\" />", projectSource, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void MainViewModelKeepsShareAndExportServicesLazyOnColdLaunch()
+    {
+        var source = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MauiProgram.cs"));
+        var factoryBody = source[
+            source.IndexOf("AddTransient<MainViewModel>", StringComparison.Ordinal)..
+            source.IndexOf("AddSingleton<IHapticSettings", StringComparison.Ordinal)];
+
+        Assert.Contains("() => services.GetRequiredService<IMainPageDialogs>()", factoryBody, StringComparison.Ordinal);
+        Assert.Contains("() => services.GetRequiredService<IClipboardService>()", factoryBody, StringComparison.Ordinal);
+        Assert.Contains("() => services.GetRequiredService<IHistoryExportService>()", factoryBody, StringComparison.Ordinal);
+        Assert.Contains("() => services.GetRequiredService<IShareService>()", factoryBody, StringComparison.Ordinal);
+        var argumentLines = factoryBody
+            .Split(["\r\n", "\n"], StringSplitOptions.None)
+            .Select(line => line.Trim());
+        Assert.DoesNotContain("services.GetRequiredService<IMainPageDialogs>(),", argumentLines);
+        Assert.DoesNotContain("services.GetRequiredService<IHistoryExportService>(),", argumentLines);
+    }
+
+    [Fact]
+    public void GraphPageExposesSharePngActionWithAccessibilityLabel()
+    {
+        var source = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/Pages/GraphPage.xaml"));
+
+        Assert.Contains("AutomationId=\"Graph_SharePngButton\"", source, StringComparison.Ordinal);
+        Assert.Contains("Text=\"{loc:Translate Graph_SharePng}\"", source, StringComparison.Ordinal);
+        Assert.Contains("Command=\"{Binding SharePngCommand}\"", source, StringComparison.Ordinal);
+        Assert.Contains("SemanticProperties.Description=\"{loc:Translate A11y_Graph_SharePng}\"", source, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -95,6 +95,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IResponsiveLayoutService, ResponsiveLayoutService>();
         builder.Services.AddSingleton<IHapticService, HapticService>();
         builder.Services.AddSingleton<IHistoryRepository, JsonHistoryRepository>();
+        builder.Services.AddSingleton<IMemoryRegisterStore, MemoryRegisterStore>();
         builder.Services.AddSingleton<ICrashLogService, CrashLogService>();
 
         // Secondary services: keep Singleton but lifecycle remains lazy via .NET DI
@@ -124,11 +125,12 @@ public static class MauiProgram
                 services.GetRequiredService<IHistoryRepository>(),
                 services.GetRequiredService<IDisplayFormatter>(),
                 services.GetRequiredService<INavigationService>(),
-                services.GetRequiredService<IMainPageDialogs>(),
+                () => services.GetRequiredService<IMainPageDialogs>(),
                 key => localization[key],
-                services.GetRequiredService<IClipboardService>(),
-                services.GetRequiredService<IHistoryExportService>(),
-                services.GetRequiredService<IShareService>());
+                () => services.GetRequiredService<IClipboardService>(),
+                () => services.GetRequiredService<IHistoryExportService>(),
+                () => services.GetRequiredService<IShareService>(),
+                services.GetRequiredService<IMemoryRegisterStore>());
         });
         builder.Services.AddSingleton<IHapticSettings, HapticSettingsAdapter>();
         builder.Services.AddSingleton<ISettingsDialog, SettingsDialog>();

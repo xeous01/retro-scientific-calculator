@@ -153,12 +153,6 @@
   <data name="Theme_PureDark" xml:space="preserve">
     <value>퓨어 다크</value>
   </data>
-  <data name="Theme_SolarLight" xml:space="preserve">
-    <value>솔라 라이트</value>
-  </data>
-  <data name="Theme_Sepia" xml:space="preserve">
-    <value>세피아</value>
-  </data>
   <data name="Theme_BrushedAluminum" xml:space="preserve">
     <value>브러시드 알루미늄</value>
   </data>

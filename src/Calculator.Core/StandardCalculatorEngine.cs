@@ -35,6 +35,27 @@ public sealed class StandardCalculatorEngine
 
     public decimal MemoryValue => memory.RecallDecimal();
 
+    public string MemoryDisplay => FormatMemoryValue();
+
+    public void RestoreMemoryRegister(decimal value)
+    {
+        memory.Save(value);
+    }
+
+    public void RestoreMemoryRegister(string valueText)
+    {
+        if (decimal.TryParse(valueText, NumberStyles.Float, CultureInfo.InvariantCulture, out var decimalValue))
+        {
+            RestoreMemoryRegister(decimalValue);
+            return;
+        }
+
+        if (double.TryParse(valueText, NumberStyles.Float, CultureInfo.InvariantCulture, out var approximateValue))
+        {
+            memory.SaveApproximate(approximateValue);
+        }
+    }
+
     public void Press(string key)
     {
         if (key is "AC")
@@ -296,9 +317,10 @@ public sealed class StandardCalculatorEngine
                 currentEntry = "0";
             }
 
-            var recalledValue = memory.RecallDecimal();
-            currentExpression += recalledValue.ToString("G12", CultureInfo.InvariantCulture);
-            AddMemoryHistoryEntry("MR", Format(recalledValue));
+            currentExpression += memory.IsApproximate
+                ? FormatScientific(memory.Recall())
+                : memory.RecallDecimal().ToString("G12", CultureInfo.InvariantCulture);
+            AddMemoryHistoryEntry("MR", MemoryDisplay);
             return;
         }
 
@@ -310,16 +332,16 @@ public sealed class StandardCalculatorEngine
         switch (key)
         {
             case "MS":
-                memory.Save(operand);
-                AddMemoryHistoryEntry($"MS {Format(operand)}", Format(memory.RecallDecimal()));
+                SaveMemoryOperand(operand);
+                AddMemoryHistoryEntry($"MS {FormatOperand(operand)}", MemoryDisplay);
                 break;
             case "M+":
-                memory.Add(operand);
-                AddMemoryHistoryEntry($"M+ {Format(operand)}", Format(memory.RecallDecimal()));
+                AddMemoryOperand(operand);
+                AddMemoryHistoryEntry($"M+ {FormatOperand(operand)}", MemoryDisplay);
                 break;
             case "M-":
-                memory.Subtract(operand);
-                AddMemoryHistoryEntry($"M- {Format(operand)}", Format(memory.RecallDecimal()));
+                SubtractMemoryOperand(operand);
+                AddMemoryHistoryEntry($"M- {FormatOperand(operand)}", MemoryDisplay);
                 break;
         }
     }
@@ -342,20 +364,103 @@ public sealed class StandardCalculatorEngine
         }
     }
 
-    private bool TryGetOperandValue(out decimal value)
+    private bool TryGetOperandValue(out MemoryOperand value)
     {
-        value = 0m;
+        value = default;
         if (!string.IsNullOrWhiteSpace(currentExpression))
         {
             var evaluated = new ExpressionEvaluator(ParseLastAnswer()).TryEvaluate(currentExpression, angleMode: AngleMode);
             if (evaluated.HasValue)
             {
-                value = evaluated.Value;
+                value = MemoryOperand.FromDecimal(evaluated.Value);
+                return true;
+            }
+
+            if (TryEvaluateApproximateValue(currentExpression, out var approximate))
+            {
+                value = MemoryOperand.FromApproximate(approximate);
                 return true;
             }
         }
 
-        return decimal.TryParse(lastAnswer, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+        if (decimal.TryParse(lastAnswer, NumberStyles.Float, CultureInfo.InvariantCulture, out var decimalValue))
+        {
+            value = MemoryOperand.FromDecimal(decimalValue);
+            return true;
+        }
+
+        if (double.TryParse(lastAnswer, NumberStyles.Float, CultureInfo.InvariantCulture, out var approximateValue))
+        {
+            value = MemoryOperand.FromApproximate(approximateValue);
+            return true;
+        }
+
+        return false;
+    }
+
+    private void SaveMemoryOperand(MemoryOperand operand)
+    {
+        if (operand.IsApproximate)
+        {
+            memory.SaveApproximate(operand.ApproximateValue);
+            return;
+        }
+
+        memory.Save(operand.DecimalValue);
+    }
+
+    private void AddMemoryOperand(MemoryOperand operand)
+    {
+        if (operand.IsApproximate)
+        {
+            memory.AddApproximate(operand.ApproximateValue);
+            return;
+        }
+
+        memory.Add(operand.DecimalValue);
+    }
+
+    private void SubtractMemoryOperand(MemoryOperand operand)
+    {
+        if (operand.IsApproximate)
+        {
+            memory.SubtractApproximate(operand.ApproximateValue);
+            return;
+        }
+
+        memory.Subtract(operand.DecimalValue);
+    }
+
+    private string FormatOperand(MemoryOperand operand)
+        => operand.IsApproximate
+            ? FormatScientific(operand.ApproximateValue)
+            : Format(operand.DecimalValue);
+
+    private string FormatMemoryValue()
+        => memory.IsApproximate
+            ? FormatScientific(memory.Recall())
+            : Format(memory.RecallDecimal());
+
+    private bool TryEvaluateApproximateValue(string expression, out double value)
+    {
+        value = 0d;
+        try
+        {
+            value = new ApproximateExpressionEvaluator(ParseLastAnswerApproximate()).Evaluate(expression.Trim(), AngleMode);
+            return true;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+        catch (DivideByZeroException)
+        {
+            return false;
+        }
+        catch (OverflowException)
+        {
+            return false;
+        }
     }
 
     private void AppendOperator(string operation)
@@ -474,4 +579,15 @@ public sealed class StandardCalculatorEngine
             : 0m;
     }
 
+    private readonly record struct MemoryOperand(
+        bool IsApproximate,
+        decimal DecimalValue,
+        double ApproximateValue)
+    {
+        public static MemoryOperand FromDecimal(decimal value)
+            => new(false, value, 0d);
+
+        public static MemoryOperand FromApproximate(double value)
+            => new(true, 0m, value);
+    }
 }

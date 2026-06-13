@@ -28,11 +28,16 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly IHistoryRepository historyRepository;
     private readonly IDisplayFormatter displayFormatter;
     private readonly INavigationService navigationService;
-    private readonly IMainPageDialogs dialogs;
-    private readonly IClipboardService? clipboard;
-    private readonly IHistoryExportService? historyExportService;
-    private readonly IShareService? shareService;
+    private readonly Func<IMainPageDialogs> dialogsFactory;
+    private readonly Func<IClipboardService?> clipboardFactory;
+    private readonly Func<IHistoryExportService?> historyExportServiceFactory;
+    private readonly Func<IShareService?> shareServiceFactory;
+    private readonly IMemoryRegisterStore? memoryRegisterStore;
     private readonly Func<string, string> localize;
+    private IMainPageDialogs? dialogs;
+    private IClipboardService? clipboard;
+    private IHistoryExportService? historyExportService;
+    private IShareService? shareService;
     private bool startNewExpressionOnNextInput;
     private DateTimeOffset lastHistoryRefresh = DateTimeOffset.MinValue;
     private string lastValidDisplayText = "0";
@@ -50,21 +55,79 @@ public sealed partial class MainViewModel : ObservableObject
         Func<string, string>? localize = null,
         IClipboardService? clipboard = null,
         IHistoryExportService? historyExportService = null,
-        IShareService? shareService = null)
+        IShareService? shareService = null,
+        IMemoryRegisterStore? memoryRegisterStore = null)
     {
         calculator = calculatorEngineFactory.CreateStandardEngine();
         this.historyRepository = historyRepository;
         this.displayFormatter = displayFormatter;
         this.navigationService = navigationService;
-        this.dialogs = dialogs;
-        this.clipboard = clipboard;
-        this.historyExportService = historyExportService;
-        this.shareService = shareService;
+        dialogsFactory = () => dialogs;
+        clipboardFactory = () => clipboard;
+        historyExportServiceFactory = () => historyExportService;
+        shareServiceFactory = () => shareService;
+        this.memoryRegisterStore = memoryRegisterStore;
         this.localize = localize ?? (key => key);
         Display = "0";
         ScientificModeText = "SCI";
         AngleModeText = "DEG";
+        RestoreMemoryRegister();
         ExpandedHistory.CollectionChanged += (_, _) => OnPropertyChanged(nameof(FilteredHistory));
+    }
+
+    public MainViewModel(
+        ICalculatorEngineFactory calculatorEngineFactory,
+        IHistoryRepository historyRepository,
+        IDisplayFormatter displayFormatter,
+        INavigationService navigationService,
+        Func<IMainPageDialogs> dialogsFactory,
+        Func<string, string>? localize = null,
+        Func<IClipboardService?>? clipboardFactory = null,
+        Func<IHistoryExportService?>? historyExportServiceFactory = null,
+        Func<IShareService?>? shareServiceFactory = null,
+        IMemoryRegisterStore? memoryRegisterStore = null)
+    {
+        calculator = calculatorEngineFactory.CreateStandardEngine();
+        this.historyRepository = historyRepository;
+        this.displayFormatter = displayFormatter;
+        this.navigationService = navigationService;
+        this.dialogsFactory = dialogsFactory;
+        this.clipboardFactory = clipboardFactory ?? (() => null);
+        this.historyExportServiceFactory = historyExportServiceFactory ?? (() => null);
+        this.shareServiceFactory = shareServiceFactory ?? (() => null);
+        this.memoryRegisterStore = memoryRegisterStore;
+        this.localize = localize ?? (key => key);
+        Display = "0";
+        ScientificModeText = "SCI";
+        AngleModeText = "DEG";
+        RestoreMemoryRegister();
+        ExpandedHistory.CollectionChanged += (_, _) => OnPropertyChanged(nameof(FilteredHistory));
+    }
+
+    private IMainPageDialogs Dialogs => dialogs ??= dialogsFactory();
+
+    private IClipboardService? Clipboard => clipboard ??= clipboardFactory();
+
+    private IHistoryExportService? HistoryExportService => historyExportService ??= historyExportServiceFactory();
+
+    private IShareService? ShareService => shareService ??= shareServiceFactory();
+
+    private void RestoreMemoryRegister()
+    {
+        if (memoryRegisterStore is null)
+        {
+            return;
+        }
+
+        var snapshot = memoryRegisterStore.Load();
+        if (!snapshot.HasValue)
+        {
+            return;
+        }
+
+        calculator.RestoreMemoryRegister(snapshot.ValueText);
+        HasMemoryRegister = calculator.HasMemoryRegister;
+        OnPropertyChanged(nameof(MemoryIndicatorText));
     }
 
     [ObservableProperty]
@@ -260,21 +323,26 @@ public sealed partial class MainViewModel : ObservableObject
     private bool hasMemoryRegister;
 
     public string MemoryIndicatorText => HasMemoryRegister
-        ? $"M={FormatMemoryIndicatorValue(calculator.MemoryValue)}"
+        ? $"M={FormatMemoryIndicatorValue(calculator.MemoryDisplay)}"
         : string.Empty;
 
     private Action? onCoachmarkDismissed;
 
-    private string FormatMemoryIndicatorValue(decimal value)
+    private string FormatMemoryIndicatorValue(string value)
     {
-        var rawValue = value.ToString("G29", CultureInfo.InvariantCulture);
+        if (!decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var decimalValue))
+        {
+            return value;
+        }
+
+        var rawValue = decimalValue.ToString("G29", CultureInfo.InvariantCulture);
         var formatted = displayFormatter.FormatForDisplay(rawValue);
         if (formatted.Length <= 12)
         {
             return formatted;
         }
 
-        return NumericFormatter.Format(value, significantDigits: 7);
+        return NumericFormatter.Format(decimalValue, significantDigits: 7);
     }
 
     public void ConfigureCoachmark(bool initiallyVisible, Action? onDismissed)
@@ -432,6 +500,8 @@ public sealed partial class MainViewModel : ObservableObject
             ? S22UltraSizing.LandscapeLcdResultVerticalCorrectionDp
             : S22UltraSizing.PortraitLcdResultVerticalCorrectionDp);
 
+    public bool UsesTabletPortraitResultPositionCorrection => IsTabletPortraitResultCorrectionTarget();
+
     public double KeyNumberFontSize => ClampPortraitButtonFont(S22UltraSizing.KeyNumberFontSizeDp * Scale.ScaleY);
 
     public double KeyOperatorFontSize => ClampPortraitButtonFont(S22UltraSizing.KeyOperatorFontSizeDp * Scale.ScaleY);
@@ -469,6 +539,19 @@ public sealed partial class MainViewModel : ObservableObject
 
         var direction = delta < 0 ? -1.0 : 1.0;
         return direction * Math.Sqrt(Math.Abs(delta)) * coefficient;
+    }
+
+    private bool IsTabletPortraitResultCorrectionTarget()
+    {
+        if (!IsLargePortrait || IsS22NearScale() || Scale.ScreenWidthDp <= 0)
+        {
+            return false;
+        }
+
+        var aspect = Scale.ScreenHeightDp / Scale.ScreenWidthDp;
+        return aspect >= 1.30
+            && Scale.ScaleX >= 1.9
+            && Scale.ScaleY >= 1.6;
     }
 
     private bool IsS22NearScale()
@@ -673,7 +756,8 @@ public sealed partial class MainViewModel : ObservableObject
         ExpressionCursorPosition = Expression.Length;
         HasMemoryRegister = calculator.HasMemoryRegister;
         OnPropertyChanged(nameof(MemoryIndicatorText));
-        startNewExpressionOnNextInput = !isMemoryRecall;
+        PersistMemoryRegister();
+        startNewExpressionOnNextInput = false;
         if (historyGrew)
         {
             SaveHistory();
@@ -682,6 +766,23 @@ public sealed partial class MainViewModel : ObservableObject
 
         UpdateDisplay();
         startNewExpressionOnNextInput = true;
+    }
+
+    private void PersistMemoryRegister()
+    {
+        if (memoryRegisterStore is null)
+        {
+            return;
+        }
+
+        if (calculator.HasMemoryRegister)
+        {
+            memoryRegisterStore.Save(calculator.MemoryDisplay);
+        }
+        else
+        {
+            memoryRegisterStore.Clear();
+        }
     }
 
     [RelayCommand]
@@ -728,12 +829,13 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task PasteExpressionAsync()
     {
-        if (clipboard is null)
+        var clipboardService = Clipboard;
+        if (clipboardService is null)
         {
             return;
         }
 
-        var text = await clipboard.GetTextAsync();
+        var text = await clipboardService.GetTextAsync();
         if (string.IsNullOrWhiteSpace(text))
         {
             return;
@@ -839,7 +941,7 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task OpenTools()
     {
-        var selectedKey = await dialogs.PickToolAsync();
+        var selectedKey = await Dialogs.PickToolAsync();
         switch (selectedKey)
         {
             case "Tools_UnitConverter":
@@ -857,12 +959,13 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task CopyResult()
     {
-        if (clipboard is null || IsError || string.IsNullOrEmpty(Display))
+        var clipboardService = Clipboard;
+        if (clipboardService is null || IsError || string.IsNullOrEmpty(Display))
         {
             return;
         }
 
-        await clipboard.SetTextAsync(Display);
+        await clipboardService.SetTextAsync(Display);
         await ShowToastAsync(localize("Toast_Copied"));
     }
 
@@ -910,7 +1013,7 @@ public sealed partial class MainViewModel : ObservableObject
             var latestCalculation = calculator.History.FirstOrDefault(static entry => entry.Kind == StandardHistoryEntryKind.Calculation);
             if (latestCalculation is not null)
             {
-                var historyNote = await dialogs.EditHistoryNoteAsync(latestCalculation);
+                var historyNote = await Dialogs.EditHistoryNoteAsync(latestCalculation);
                 if (historyNote is null)
                 {
                     return;
@@ -925,7 +1028,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         var prompt = string.IsNullOrWhiteSpace(Expression) ? "Current calculation" : Expression;
-        var note = await dialogs.EditCurrentMemoAsync(prompt, CurrentMemo);
+        var note = await Dialogs.EditCurrentMemoAsync(prompt, CurrentMemo);
         if (note is null)
         {
             return;
@@ -969,7 +1072,7 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
-        var note = await dialogs.EditHistoryNoteAsync(entry);
+        var note = await Dialogs.EditHistoryNoteAsync(entry);
         if (note is null)
         {
             return;
@@ -983,15 +1086,17 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private async Task ExportHistoryCsvAsync()
     {
-        if (historyExportService is null || calculator.History.Count == 0)
+        var exportService = HistoryExportService;
+        if (exportService is null || calculator.History.Count == 0)
         {
             return;
         }
 
-        var path = await historyExportService.ExportCsvAsync(calculator.History);
-        if (shareService is not null)
+        var path = await exportService.ExportCsvAsync(calculator.History);
+        var share = ShareService;
+        if (share is not null)
         {
-            await shareService.ShareFileAsync(path, localize("History_ExportCsv"));
+            await share.ShareFileAsync(path, localize("History_ExportCsv"));
         }
     }
 
@@ -1003,7 +1108,7 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
-        if (!await dialogs.ConfirmClearHistoryAsync())
+        if (!await Dialogs.ConfirmClearHistoryAsync())
         {
             return;
         }

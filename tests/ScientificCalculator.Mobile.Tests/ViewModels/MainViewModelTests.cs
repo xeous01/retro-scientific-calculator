@@ -374,6 +374,35 @@ public sealed class MainViewModelTests
     }
 
     [Fact]
+    public void TabletPortraitResultCorrectionMovesTabS9DownWithoutChangingS22OrFold()
+    {
+        var s22 = CreateViewModel();
+        s22.SetViewportSize(widthDp: S22UltraBaseline.PortraitWidthDp, heightDp: S22UltraBaseline.PortraitViewportHeightDp);
+
+        var foldInner = CreateViewModel();
+        foldInner.SetViewportSize(widthDp: 1968, heightDp: 1917);
+
+        var tabletPortrait = CreateViewModel();
+        tabletPortrait.SetViewportSize(widthDp: 934.306569, heightDp: 1423.890511);
+
+        var tabletPortraitRuntimeViewport = CreateViewModel();
+        tabletPortraitRuntimeViewport.SetViewportSize(widthDp: 934.306569, heightDp: 1330.0);
+
+        Assert.Equal(0.0, s22.LcdResultVerticalPositionCorrection, 6);
+        Assert.False(s22.UsesTabletPortraitResultPositionCorrection);
+        Assert.True(foldInner.IsLargePortrait);
+        Assert.Equal(0.0, foldInner.LcdResultVerticalPositionCorrection, 6);
+        Assert.False(foldInner.UsesTabletPortraitResultPositionCorrection);
+        Assert.True(tabletPortrait.IsLargePortrait);
+        Assert.Equal(0.0, tabletPortrait.LcdResultVerticalPositionCorrection, 6);
+        Assert.True(tabletPortrait.UsesTabletPortraitResultPositionCorrection);
+        Assert.Equal(0.0, tabletPortraitRuntimeViewport.LcdResultVerticalPositionCorrection, 6);
+        Assert.True(tabletPortraitRuntimeViewport.UsesTabletPortraitResultPositionCorrection);
+        Assert.Equal(0.0, S22UltraSizing.TabletPortraitLcdResultPaddingShiftDp);
+        Assert.Equal(-6.4, S22UltraSizing.TabletPortraitLcdDividerTranslationYDp);
+    }
+
+    [Fact]
     public void LcdVerticalPositionCorrectionKeepsLandscapeLockedForCurrentTuningStep()
     {
         var viewModel = CreateViewModel();

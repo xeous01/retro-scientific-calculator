@@ -76,7 +76,7 @@ public sealed class GraphViewModelThemeTests
         vm.RedrawRequested += (_, _) => redrawCount++;
         vm.Dispose();
 
-        themeService.RaiseThemeChanged(CalculatorTheme.Sepia);
+        themeService.RaiseThemeChanged(CalculatorTheme.BrushedAluminum);
 
         Assert.Equal(0, redrawCount);
     }
@@ -95,7 +95,7 @@ public sealed class GraphViewModelThemeTests
         vm.Dispose();
         vm.Dispose();
 
-        themeService.RaiseThemeChanged(CalculatorTheme.Sepia);
+        themeService.RaiseThemeChanged(CalculatorTheme.EngineerWorkstation);
         Assert.Equal("#000000", vm.Functions[0].Color);
     }
 
@@ -107,8 +107,8 @@ public sealed class GraphViewModelThemeTests
         [
             CalculatorTheme.ClassicGreen,
             CalculatorTheme.PureDark,
-            CalculatorTheme.SolarLight,
-            CalculatorTheme.Sepia
+            CalculatorTheme.BrushedAluminum,
+            CalculatorTheme.EngineerWorkstation
         ];
 
         public event EventHandler<ThemeChangedEventArgs>? ThemeChanged;

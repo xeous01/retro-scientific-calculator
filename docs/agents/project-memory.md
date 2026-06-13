@@ -83,6 +83,7 @@
 - `legacy_mdpi`처럼 160dpi 계열은 1dp가 실제 1px라 3~4dp짜리 row/column gap 비율이 정수 픽셀 반올림에 크게 흔들린다. 작은 gap의 절대 편차가 1.0dp 이하이면 비율 %가 커도 측정/반올림 범위로 보고, 라벨 잘림/겹침 원본 PNG를 함께 확인한다.
 - 세션 검증에서 targeted `--filter` 테스트만 돌리면 전체 스위트 RED를 오래 놓칠 수 있다(2026-06-12 발견: `ThemeServiceStartupTests` 3건 + `XamlBaselineSnapshotTests` 1건이 18일간 RED — 25b56a3가 구현을 삭제하며 테스트 미갱신 + MainPage.xaml 정적 dp 변경 후 snapshot 미재생성). 실질 작업 마무리 게이트에는 mobile 전체 스위트와 Core 전체 스위트를 1회 포함한다(각 ~1초/0.1초라 비용이 없다). MainPage.xaml 정적 dp를 바꾼 세션은 `UPDATE_BASELINE_SNAPSHOT=1` 재생성·커밋을 같이 한다.
 - 구현 파일을 삭제/단순화하는 큰 디자인 커밋에서는 그 소스를 텍스트로 검사하는 테스트(`ThemeServiceStartupTests`류 source-assert 테스트)를 같은 커밋에서 갱신하거나 의도를 기록한다. 테스트만 남기고 구현을 지우면 "의도된 단순화"인지 "기능 손실"인지 다음 세션이 판별하는 비용이 커진다.
+- `Smoke-Test.ps1` 같은 emulator 자동 조작은 이전 세션의 방향/화면 상태를 신뢰하지 않는다. 시작 직후 portrait를 강제하고, `Back` 키나 고정 좌표보다 `AutomationId` 기반 탭/검증을 우선한다. 현재 메모리 smoke 흐름은 `MS`가 아니라 `M+`로 값을 넣고 LCD `M=` 표시를 확인한다.
 
 ## 환경 / 도구 메모리
 
@@ -94,6 +95,8 @@
 - Galaxy Note 8(Android 9, SM-N950N) cold launch 최적화에서 Release `RunAOTCompilation=false`는 실패 실험이다. 같은 코드에서 `TotalTime`이 약 2.6~2.8초대에서 5.5초대로 악화되고 `MainPage.InitializeComponent`도 크게 느려졌다. Note 8 2초 목표는 AOT 해제가 아니라 첫 화면 XAML/native view tree 축소, mode-specific layout lazy/deferred attachment, 버튼/셸 shadow 비용 같은 첫 draw 경로를 줄이는 방향으로 접근한다. 2026-06-09 실험에서 첫 portrait basic 렌더 전 landscape/scientific 패널을 `CalculatorContent`에서 제거하고 SCI/가로 전환 때 복원하는 deferred panel은 `TotalTime`을 약 2.6초대에서 2.0초선(`2115/1999/1984ms`)까지 줄였다.
 - Note 8 같은 구형 Android에서 첫 화면이 나온 뒤 계산기 그래픽이 살짝 움직이면, 숨김/지연 표시부터 하지 말고 시작 직후 전체 `ApplyCalculatorContentRows()`가 예약 실행되는지와 `SetViewportSize()` 중간 `PropertyChanged`가 레이아웃을 중복 적용하는지 먼저 확인한다. LCD만 재측정하면 되는 지연 refresh에서 버튼/셸 전체 row를 다시 적용하면 첫 프레임 이후 시각적 이동이 생길 수 있다.
 - `MainViewModel`의 파생 표시 문자열이 bool 상태와 값 상태를 함께 의존하면, bool이 이미 같은 값인 상태에서 내부 값만 바뀌는 연산에도 `OnPropertyChanged(nameof(...Text))`를 직접 보내야 한다. 예: `MemoryIndicatorText`는 `HasMemoryRegister`가 계속 `true`인 `M+`/`M-` 반복에서도 갱신 알림이 필요하다.
+- `=`를 누르기 전 LCD 결과는 코어 `calculator.Display`가 아니라 `MainViewModel.GetDisplayText()`의 `TryPreviewExpression(Expression)` 결과일 수 있다. 입력 중인 식에서 `M+`/`MS`/`M-` 같은 side-effect 키를 처리한 뒤 화면을 갱신할 때는 미리보기 경로를 보존해야 `2+3 -> M+`가 `0`으로 떨어지지 않는다.
+- 메모리 레지스터는 `decimal` 범위 값뿐 아니라 화면에 표시되는 과학표기/근사값도 사용자 관점의 저장 대상이다. `M+`/`MS`/`MR`/앱 재시작 회귀 테스트에는 `10^100 -> 1E+100` 같은 decimal overflow 케이스를 포함한다.
 
 ## 메모리 관리 규칙
 

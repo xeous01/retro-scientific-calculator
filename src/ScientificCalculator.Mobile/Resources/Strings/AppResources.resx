@@ -153,12 +153,6 @@
   <data name="Theme_PureDark" xml:space="preserve">
     <value>Pure Dark</value>
   </data>
-  <data name="Theme_SolarLight" xml:space="preserve">
-    <value>Solar Light</value>
-  </data>
-  <data name="Theme_Sepia" xml:space="preserve">
-    <value>Sepia</value>
-  </data>
   <data name="Theme_BrushedAluminum" xml:space="preserve">
     <value>Brushed Aluminum</value>
   </data>

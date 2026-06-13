@@ -31,6 +31,18 @@ public sealed class ThemeServiceStartupTests
     }
 
     [Fact]
+    public void ThemeReplacementPublishesResourcesToRefreshDynamicBindings()
+    {
+        var source = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/Services/ThemeService.cs"));
+
+        Assert.Contains("var themeDictionary = CreateThemeDictionary(theme)", source, StringComparison.Ordinal);
+        Assert.Contains("resources.MergedDictionaries.Add(themeDictionary)", source, StringComparison.Ordinal);
+        Assert.Contains("PublishThemeResources(resources, themeDictionary)", source, StringComparison.Ordinal);
+        Assert.Contains("resources[key] = themeDictionary[key]", source, StringComparison.Ordinal);
+        Assert.Contains("ThemeDictionaryNameKey", source, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void StartupAndThemeChangesRefreshPlatformSystemBars()
     {
         var source = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/Services/ThemeService.cs"));
@@ -52,6 +64,25 @@ public sealed class ThemeServiceStartupTests
         Assert.DoesNotContain("SetNavigationBarColor(Android.Graphics.Color.Black)", activity, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void RemovedThemesAreNotPackagedOrReferenced()
+    {
+        var themeService = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/Services/ThemeService.cs"));
+        var themeContract = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/Services/IThemeService.cs"));
+        var androidThemeService = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/Platforms/Android/ThemeService.Android.cs"));
+
+        Assert.DoesNotContain("SolarLight", themeService, StringComparison.Ordinal);
+        Assert.DoesNotContain("Sepia", themeService, StringComparison.Ordinal);
+        Assert.DoesNotContain("SolarLight", themeContract, StringComparison.Ordinal);
+        Assert.DoesNotContain("Sepia", themeContract, StringComparison.Ordinal);
+        Assert.DoesNotContain("SolarLight", androidThemeService, StringComparison.Ordinal);
+        Assert.DoesNotContain("Sepia", androidThemeService, StringComparison.Ordinal);
+        AssertRepoFileMissing("src/ScientificCalculator.Mobile/Resources/Themes/SolarLight.xaml");
+        AssertRepoFileMissing("src/ScientificCalculator.Mobile/Resources/Themes/SolarLight.xaml.cs");
+        AssertRepoFileMissing("src/ScientificCalculator.Mobile/Resources/Themes/Sepia.xaml");
+        AssertRepoFileMissing("src/ScientificCalculator.Mobile/Resources/Themes/Sepia.xaml.cs");
+    }
+
     private static string FindRepoFile(string relativePath)
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
@@ -67,5 +98,23 @@ public sealed class ThemeServiceStartupTests
         }
 
         throw new FileNotFoundException($"Could not find {relativePath} from {AppContext.BaseDirectory}.");
+    }
+
+    private static void AssertRepoFileMissing(string relativePath)
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null)
+        {
+            var repoRoot = Path.Combine(directory.FullName, "src", "ScientificCalculator.Mobile");
+            if (Directory.Exists(repoRoot))
+            {
+                Assert.False(File.Exists(Path.Combine(directory.FullName, relativePath)), relativePath);
+                return;
+            }
+
+            directory = directory.Parent;
+        }
+
+        throw new DirectoryNotFoundException($"Could not find repo root from {AppContext.BaseDirectory}.");
     }
 }

@@ -20,8 +20,6 @@ public sealed partial class ThemeService : IThemeService
     [
         CalculatorTheme.ClassicGreen,
         CalculatorTheme.PureDark,
-        CalculatorTheme.SolarLight,
-        CalculatorTheme.Sepia,
         CalculatorTheme.BrushedAluminum,
         CalculatorTheme.EngineerWorkstation
     ];
@@ -70,13 +68,28 @@ public sealed partial class ThemeService : IThemeService
         var themeDictionaries = resources.MergedDictionaries
             .Where(dictionary => dictionary.ContainsKey(ThemeDictionaryNameKey))
             .ToList();
+        var themeDictionary = CreateThemeDictionary(theme);
 
         foreach (var dictionary in themeDictionaries)
         {
             resources.MergedDictionaries.Remove(dictionary);
         }
 
-        resources.MergedDictionaries.Add(CreateThemeDictionary(theme));
+        resources.MergedDictionaries.Add(themeDictionary);
+        PublishThemeResources(resources, themeDictionary);
+    }
+
+    private static void PublishThemeResources(ResourceDictionary resources, ResourceDictionary themeDictionary)
+    {
+        foreach (var key in themeDictionary.Keys)
+        {
+            if (key is string stringKey && string.Equals(stringKey, ThemeDictionaryNameKey, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            resources[key] = themeDictionary[key];
+        }
     }
 
     private static bool HasThemeDictionary(ResourceDictionary resources, CalculatorTheme theme)
@@ -92,8 +105,6 @@ public sealed partial class ThemeService : IThemeService
         return theme switch
         {
             CalculatorTheme.PureDark => new PureDark(),
-            CalculatorTheme.SolarLight => new SolarLight(),
-            CalculatorTheme.Sepia => new Sepia(),
             CalculatorTheme.BrushedAluminum => new BrushedAluminum(),
             CalculatorTheme.EngineerWorkstation => new EngineerWorkstation(),
             _ => new ClassicGreen()

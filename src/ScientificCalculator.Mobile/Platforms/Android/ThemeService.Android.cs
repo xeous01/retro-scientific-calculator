@@ -65,8 +65,6 @@ public sealed partial class ThemeService
         return theme switch
         {
             CalculatorTheme.PureDark => Microsoft.Maui.Graphics.Color.FromArgb("#20241F"),
-            CalculatorTheme.SolarLight => Microsoft.Maui.Graphics.Color.FromArgb("#EFEBDD"),
-            CalculatorTheme.Sepia => Microsoft.Maui.Graphics.Color.FromArgb("#DED1B8"),
             CalculatorTheme.BrushedAluminum => Microsoft.Maui.Graphics.Color.FromArgb("#CDD2CE"),
             CalculatorTheme.EngineerWorkstation => Microsoft.Maui.Graphics.Color.FromArgb("#090A0C"),
             _ => Microsoft.Maui.Graphics.Color.FromArgb("#D9D7BF")

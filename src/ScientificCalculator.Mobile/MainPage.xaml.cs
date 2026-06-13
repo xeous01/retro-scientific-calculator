@@ -15,7 +15,7 @@ public partial class MainPage : ContentPage
     private const int MaxPortraitRowRefreshRetries = 20;
     private const int PortraitKeypadButtonRows = 7;
     private static readonly TimeSpan DeferredHistoryLoadDelay = TimeSpan.FromMilliseconds(1200);
-    private static readonly TimeSpan DeferredCoachmarkDelay = TimeSpan.FromMilliseconds(700);
+    private static readonly TimeSpan DeferredCoachmarkDelay = TimeSpan.FromMilliseconds(2500);
 
     private MainViewModel ViewModel => (MainViewModel)BindingContext;
     private HistoryOverlayView? historyOverlay;
@@ -231,6 +231,9 @@ public partial class MainPage : ContentPage
 
         ApplyLcdGlassVerticalScale(isLandscape);
         ApplyLcdStatusStripLayout(isLandscape);
+        LcdDivider.TranslationY = !isLandscape && ViewModel.UsesTabletPortraitResultPositionCorrection
+            ? S22UltraSizing.TabletPortraitLcdDividerTranslationYDp
+            : 0.0;
 
         if (isLandscape)
         {
@@ -404,7 +407,15 @@ public partial class MainPage : ContentPage
         _ = isLandscape;
         var fontSize = Math.Max(1.0, ViewModel.DisplayFontSize);
         var basePad = S22UltraSizing.ResultVerticalPaddingRatio * fontSize;
-        LcdResultLabel.Padding = new Thickness(0, Math.Max(0, basePad), 0, Math.Max(0, basePad));
+        var topPad = basePad;
+        var bottomPad = basePad;
+        if (!isLandscape && ViewModel.UsesTabletPortraitResultPositionCorrection)
+        {
+            topPad = Math.Max(0, basePad - S22UltraSizing.TabletPortraitLcdResultPaddingShiftDp);
+            bottomPad = basePad + S22UltraSizing.TabletPortraitLcdResultPaddingShiftDp;
+        }
+
+        LcdResultLabel.Padding = new Thickness(0, Math.Max(0, topPad), 0, Math.Max(0, bottomPad));
     }
 
     // 결과 숫자 ink 우측 끝을 가로바(LcdDivider) 우측 끝에 맞추기 위한 우측 TranslationX(dp).

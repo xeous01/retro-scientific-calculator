@@ -187,14 +187,19 @@ public sealed class MainPageXamlTests
         // 세로 결과 수직 위치는 중앙 정렬 보정(GetResultInkCenterTranslationY)이 소유한다.
         Assert.Contains("LcdResultLabel.TranslationY = GetResultInkCenterTranslationY()", mainPageCode, StringComparison.Ordinal);
         // 보정은 방향별 폰트 비례 ratio(글래스 창 안쪽 하단 기준, 잘리지 않은 콤마 꼬리 포함 캘리브레이션)
-        // + 결과 라벨 상하 대칭 패딩(폰트 비례)이다.
+        // + 결과 라벨 상하 패딩(기본 대칭, Tab S9 portrait만 비대칭 shift)이다.
         Assert.Contains("ResultInkCenterCorrectionRatio", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("S22UltraSizing.ResultVerticalPaddingRatio", mainPageCode, StringComparison.Ordinal);
-        // 결과 라벨 패딩은 상하 대칭 AA 여백만 담당한다 — 콤마 꼬리 공간은 폰트 디센더 패치
-        // (SegClassic RSC, descent 0→0.24em)가 라인박스 차원에서 보장한다(2026-06-12).
-        // 큰 패딩(0.33em)을 되돌리면 좁은 가로 셀에서 라벨 압축 → 패딩 박스 클립이 재발한다.
-        Assert.Contains("new Thickness(0, Math.Max(0, basePad), 0, Math.Max(0, basePad))", mainPageCode, StringComparison.Ordinal);
+        // 결과 라벨 패딩은 기본적으로 상하 대칭 AA 여백만 담당한다. Tab S9 portrait는 결과 라벨
+        // TranslationY/패딩이 큰 픽셀 스냅을 일으켜 가로바만 내려 결과 ink 중심을 맞춘다.
+        Assert.Contains("var topPad = basePad;", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("var bottomPad = basePad;", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("ViewModel.UsesTabletPortraitResultPositionCorrection", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("LcdDivider.TranslationY", mainPageCode, StringComparison.Ordinal);
+        Assert.Contains("new Thickness(0, Math.Max(0, topPad), 0, Math.Max(0, bottomPad))", mainPageCode, StringComparison.Ordinal);
         Assert.Equal(0.08, ScientificCalculator.Mobile.Services.S22UltraSizing.ResultVerticalPaddingRatio, precision: 2);
+        Assert.Equal(0.0, ScientificCalculator.Mobile.Services.S22UltraSizing.TabletPortraitLcdResultPaddingShiftDp, precision: 1);
+        Assert.Equal(-6.4, ScientificCalculator.Mobile.Services.S22UltraSizing.TabletPortraitLcdDividerTranslationYDp, precision: 1);
     }
 
     [Fact]

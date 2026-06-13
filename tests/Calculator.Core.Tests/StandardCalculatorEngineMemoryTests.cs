@@ -55,6 +55,19 @@ public sealed class StandardCalculatorEngineMemoryTests
     }
 
     [Fact]
+    public void MAdd_StoresScientificResultWhenDecimalOverflowed()
+    {
+        var engine = new StandardCalculatorEngine();
+        engine.SetExpression("10^100");
+        engine.Press("APPLY");
+
+        engine.Press("M+");
+
+        Assert.True(engine.HasMemoryRegister);
+        Assert.Equal("1E+100", engine.MemoryDisplay);
+    }
+
+    [Fact]
     public void MemoryKeys_AddMemoryEventsToHistory()
     {
         var engine = new StandardCalculatorEngine();
@@ -118,6 +131,21 @@ public sealed class StandardCalculatorEngineMemoryTests
 
         Assert.False(engine.HasMemoryRegister);
         Assert.Equal(0m, engine.MemoryValue);
+    }
+
+    [Fact]
+    public void RestoreMemoryRegister_RehydratesMemoryWithoutHistoryEvent()
+    {
+        var engine = new StandardCalculatorEngine();
+
+        engine.RestoreMemoryRegister(12m);
+        engine.Press("MR");
+
+        Assert.True(engine.HasMemoryRegister);
+        Assert.Equal(12m, engine.MemoryValue);
+        Assert.Equal("12", engine.Expression);
+        Assert.Single(engine.History);
+        Assert.Equal("MR", engine.History[0].Expression);
     }
 
     [Fact]

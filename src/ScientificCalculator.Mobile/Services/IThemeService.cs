@@ -4,8 +4,6 @@ public enum CalculatorTheme
 {
     ClassicGreen,
     PureDark,
-    SolarLight,
-    Sepia,
     BrushedAluminum,
     EngineerWorkstation
 }

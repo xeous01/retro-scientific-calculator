@@ -83,6 +83,8 @@ public static class S22UltraSizing
     public const double S22NearScaleToleranceY = 0.08;
     public const double PortraitLcdGlassVerticalCorrectionDp = 0.0;
     public const double PortraitLcdResultVerticalCorrectionDp = 0.0;
+    public const double TabletPortraitLcdResultPaddingShiftDp = 0.0;
+    public const double TabletPortraitLcdDividerTranslationYDp = -6.4;
     public const double LandscapeLcdGlassVerticalCorrectionDp = 0.0;
     public const double LandscapeLcdResultVerticalCorrectionDp = 0.0;
     public const double PortraitLcdResultTranslationYDp = 2.0;

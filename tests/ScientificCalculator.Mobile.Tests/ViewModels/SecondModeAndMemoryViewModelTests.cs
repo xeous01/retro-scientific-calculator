@@ -79,6 +79,22 @@ public sealed class SecondModeAndMemoryViewModelTests
     }
 
     [Fact]
+    public void Press_MAdd_PreservesPreviewResultWhenExpressionWasNotApplied()
+    {
+        var vm = CreateViewModel();
+        vm.PressKeyCommand.Execute("2");
+        vm.PressKeyCommand.Execute("+");
+        vm.PressKeyCommand.Execute("3");
+        Assert.Equal("5", vm.Display);
+
+        vm.PressKeyCommand.Execute("M+");
+
+        Assert.True(vm.HasMemoryRegister);
+        Assert.Equal("M=5", vm.MemoryIndicatorText);
+        Assert.Equal("5", vm.Display);
+    }
+
+    [Fact]
     public void Press_MAdd_And_MSub_RaiseMemoryIndicatorTextChangeWhenMemoryAlreadyExists()
     {
         var vm = CreateViewModel();
@@ -230,14 +246,59 @@ public sealed class SecondModeAndMemoryViewModelTests
         Assert.Equal(string.Empty, vm.MemoryIndicatorText);
     }
 
-    private static MainViewModel CreateViewModel()
+    [Fact]
+    public void Constructor_RestoresPersistedMemoryRegister()
+    {
+        var memoryStore = new InMemoryRegisterStore();
+        var first = CreateViewModel(memoryStore);
+        first.PressKeyCommand.Execute("1");
+        first.PressKeyCommand.Execute("2");
+        first.PressKeyCommand.Execute("M+");
+
+        var second = CreateViewModel(memoryStore);
+        second.PressKeyCommand.Execute("MR");
+
+        Assert.True(second.HasMemoryRegister);
+        Assert.Equal("M=12", second.MemoryIndicatorText);
+        Assert.Equal("12", second.Expression);
+    }
+
+    [Fact]
+    public void Constructor_RestoresPersistedScientificMemoryRegister()
+    {
+        var memoryStore = new InMemoryRegisterStore();
+        memoryStore.Save("1E+100");
+
+        var vm = CreateViewModel(memoryStore);
+
+        Assert.True(vm.HasMemoryRegister);
+        Assert.Equal("M=1E+100", vm.MemoryIndicatorText);
+    }
+
+    [Fact]
+    public void Press_MC_ClearsPersistedMemoryRegister()
+    {
+        var memoryStore = new InMemoryRegisterStore();
+        var first = CreateViewModel(memoryStore);
+        first.PressKeyCommand.Execute("9");
+        first.PressKeyCommand.Execute("M+");
+        first.PressKeyCommand.Execute("MC");
+
+        var second = CreateViewModel(memoryStore);
+
+        Assert.False(second.HasMemoryRegister);
+        Assert.Equal(string.Empty, second.MemoryIndicatorText);
+    }
+
+    private static MainViewModel CreateViewModel(IMemoryRegisterStore? memoryRegisterStore = null)
     {
         return new MainViewModel(
             new CalculatorEngineFactory(),
             new InMemoryHistoryRepository(),
             new DisplayFormatter(),
             new NoopNavigationService(),
-            new StubDialogs());
+            new StubDialogs(),
+            memoryRegisterStore: memoryRegisterStore);
     }
 
     private sealed class InMemoryHistoryRepository : IHistoryRepository
@@ -255,6 +316,17 @@ public sealed class SecondModeAndMemoryViewModelTests
     private sealed class NoopNavigationService : INavigationService
     {
         public Task GoToAsync(string route) => Task.CompletedTask;
+    }
+
+    private sealed class InMemoryRegisterStore : IMemoryRegisterStore
+    {
+        private MemoryRegisterSnapshot snapshot;
+
+        public MemoryRegisterSnapshot Load() => snapshot;
+
+        public void Save(string valueText) => snapshot = new MemoryRegisterSnapshot(true, valueText);
+
+        public void Clear() => snapshot = default;
     }
 
     private sealed class StubDialogs : IMainPageDialogs

@@ -128,6 +128,36 @@ public sealed class AgentLoopScriptTests
     }
 
     [Fact]
+    public void SmokeTestForcesPortraitBeforeCoordinateSensitiveSteps()
+    {
+        var script = File.ReadAllText(FindRepoFile("scripts/agent-loop/Smoke-Test.ps1"));
+
+        Assert.Contains("Set-DevicePortrait", script, StringComparison.Ordinal);
+        Assert.Contains("Smoke 1/7: cold launch via Deploy-AndCapture run", script, StringComparison.Ordinal);
+        Assert.Contains("Smoke 2/7: type 1024*768 then =", script, StringComparison.Ordinal);
+        Assert.True(
+            script.IndexOf("Set-DevicePortrait", StringComparison.Ordinal) <
+            script.IndexOf("Smoke 2/7: type 1024*768 then =", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void SmokeTestWritesKoreanReportAndUsesAutomationIdsForMainKeys()
+    {
+        var script = File.ReadAllText(FindRepoFile("scripts/agent-loop/Smoke-Test.ps1"));
+
+        Assert.Contains("# Smoke 테스트 리포트", script, StringComparison.Ordinal);
+        Assert.Contains("**판정:**", script, StringComparison.Ordinal);
+        Assert.Contains("AutomationId 확인", script, StringComparison.Ordinal);
+        Assert.Contains("7단계 골든패스 완료", script, StringComparison.Ordinal);
+        Assert.Contains("Find-BoundsByResourceSuffix", script, StringComparison.Ordinal);
+        Assert.Contains("TapByResourceSuffix 'Toolbar_Sci'", script, StringComparison.Ordinal);
+        Assert.Contains("TapByResourceSuffix 'Key_MAdd'", script, StringComparison.Ordinal);
+        Assert.Contains("TapByResourceSuffix 'History_Close'", script, StringComparison.Ordinal);
+        Assert.Contains("TapByResourceSuffix 'Settings_ProgrammerButton'", script, StringComparison.Ordinal);
+        Assert.DoesNotContain("# Smoke Test Report", script, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void MatrixCaptureSeparatesUnsupportedPolicyFromFailures()
     {
         var captureScript = File.ReadAllText(FindRepoFile("scripts/agent-loop/Capture-AndroidDeviceMatrix.ps1"));
