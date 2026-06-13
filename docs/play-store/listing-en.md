@@ -14,13 +14,14 @@ Features:
 - Live result preview while typing
 - 10 recent calculation history entries
 - History notes
+- CSV export for recent history
 - Portrait and landscape layouts
 - Thousands separators for readable results
 - No ads
 - No in-app purchases
 - No account required
 
-Version 1.0 focuses on the core calculator experience. Currency conversion, graphing, extra themes, and Pro purchases are not included.
+Version 1.0 focuses on the core calculator experience. Currency conversion, graphing, extra themes, cloud sync, and Pro purchases are not included.
 
 ## Keyword Notes
 

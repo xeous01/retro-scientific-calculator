@@ -92,6 +92,19 @@ public sealed class ToolViewModelTests
     }
 
     [Fact]
+    public async Task Settings_OpenPrivacyPolicyUsesPublishedPolicyUrl()
+    {
+        var launcher = new FakeExternalLauncher();
+        var vm = CreateSettingsViewModel(launcher: launcher);
+
+        await vm.OpenPrivacyPolicyCommand.ExecuteAsync(null);
+
+        Assert.Equal(
+            "https://xeous01.github.io/retro-scientific-calculator/privacy-policy.html",
+            launcher.LastUri);
+    }
+
+    [Fact]
     public void UnitConverter_InitializesUnitsForDefaultCategory()
     {
         var vm = new UnitConverterViewModel();
@@ -1094,7 +1107,8 @@ public sealed class ToolViewModelTests
         FakeHapticSettings? haptics = null,
         FakeSoundSettings? sound = null,
         FakeNavigationService? navigation = null,
-        FakeSettingsDialog? dialog = null)
+        FakeSettingsDialog? dialog = null,
+        FakeExternalLauncher? launcher = null)
     {
         return new SettingsViewModel(
             themeService ?? new FakeThemeService(),
@@ -1102,7 +1116,7 @@ public sealed class ToolViewModelTests
             sound ?? new FakeSoundSettings(),
             navigation ?? new FakeNavigationService(),
             dialog ?? new FakeSettingsDialog(),
-            new FakeExternalLauncher(),
+            launcher ?? new FakeExternalLauncher(),
             new FakeAppInfo(),
             key => key);
     }
@@ -1183,8 +1197,11 @@ public sealed class ToolViewModelTests
 
     private sealed class FakeExternalLauncher : IExternalLauncher
     {
+        public string? LastUri { get; private set; }
+
         public Task OpenAsync(string uri)
         {
+            LastUri = uri;
             return Task.CompletedTask;
         }
     }

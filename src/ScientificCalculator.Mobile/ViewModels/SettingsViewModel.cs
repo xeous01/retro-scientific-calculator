@@ -173,7 +173,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private Task OpenPrivacyPolicy()
     {
-        return launcher.OpenAsync("https://example.com/retro-scientific-calculator/privacy");
+        return launcher.OpenAsync("https://xeous01.github.io/retro-scientific-calculator/privacy-policy.html");
     }
 
     [RelayCommand]

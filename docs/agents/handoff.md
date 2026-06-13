@@ -16,6 +16,10 @@
 
 ## 직전 세션 요약
 
+2026-06-13 Codex 개인정보처리방침 링크/정책 수정 세션("해줘 커밋하고 push"): 앱 내부 개인정보 버튼 URL을 `https://xeous01.github.io/retro-scientific-calculator/privacy-policy.html`로 교체하고 회귀 테스트 `Settings_OpenPrivacyPolicyUsesPublishedPolicyUrl`를 추가했다. 정책 문서는 SilverBell/CSV 내보내기/기기 내부 저장/삭제/보안/아동 대상 아님/영문 섹션을 보강했고, CSV 내보내기는 1.0 무료 기능으로 `versioning-policy`와 `project-memory`에 고정했다. 검증: GitHub Pages URL `HTTP 200`, Mobile tests 268/268 PASS, Release ARM64 설치/실행 `WaitTime=816ms`, 실기기 캡처 `privacy-fixed-browser-155713-current.png`에서 실제 개인정보처리방침 표시 확인, 새 AAB SHA-256 `CDFDF0E6B5061E3E3F97A12FF558A02BA3918367C871A8591F9C577909014891`. (updated: 2026-06-13, by Codex, commit pending)
+
+2026-06-13 Codex Play Store 개인정보 링크 실기기 확인 세션("너가 내폰을 캡쳐해"): 연결된 갤럭시 `R5CT21P7QQA`에서 Release 캡처 `docs/quality/ui-evidence/2026-06-13/privacy-check-155200-current.png`를 생성했다. 폰 화면은 Brave 브라우저에서 `example.com/retro-scientific-calculato...`가 열리고 `Example Domain` placeholder가 표시되는 상태라, 앱 내부 개인정보 링크가 실제 공개 개인정보처리방침 URL로 교체되지 않았거나 폰/브라우저가 잘못된 placeholder URL을 보고 있다. Play 출시 전 차단 항목이며 목표 URL은 GitHub Pages `https://xeous01.github.io/retro-scientific-calculator/privacy-policy.html` 확인 후 앱/Play Console 양쪽에 맞춰야 한다. (updated: 2026-06-13, by Codex, commit 5cf36ea)
+
 2026-06-13 Codex GitHub repo 연결/push 세션("https://github.com/xeous01/retro-scientific-calculator"): 로컬 `origin`을 `https://github.com/xeous01/retro-scientific-calculator.git`로 추가하고 현재 HEAD를 원격 `main`에 push했다. 추가 커밋 `60b492a docs(play-store): 개인정보처리방침 공개 페이지를 준비`에는 `docs/privacy-policy.html`과 개인정보처리방침 문구 정리가 포함된다. 다음 단계는 GitHub repo Settings → Pages에서 Source `Deploy from a branch`, Branch `main`, Folder `/docs`로 활성화하고 URL `https://xeous01.github.io/retro-scientific-calculator/privacy-policy.html` 접근을 확인하는 것이다. (updated: 2026-06-13, by Codex, commit 60b492a)
 
 2026-06-13 Codex 개인정보처리방침 공개 URL 준비 세션("나의 git 허브가 있어"): 로컬 repo에는 아직 `git remote`가 등록되어 있지 않았다. GitHub Pages에서 바로 쓸 수 있도록 `docs/privacy-policy.html`을 추가했고, `docs/play-store/privacy-policy.md`의 "햅틱/소리 설정값 저장" 문구를 실제 1.0 상태에 맞게 제거했다. 추천 공개 방식은 GitHub Pages source를 `main` branch `/docs`로 켜고 URL `https://<github-id>.github.io/<repo-name>/privacy-policy.html`를 Play Console에 넣는 것이다. (updated: 2026-06-13, by Codex, commit cc557cf + uncommitted)
@@ -283,6 +287,8 @@
 
 ## 현재 상태
 
+- **최신 행정 준비 상태(2026-06-13, Codex — 개인정보 링크/정책 수정 완료)**: 앱 내부 개인정보 링크는 `https://xeous01.github.io/retro-scientific-calculator/privacy-policy.html`로 교체됐고, 실기기 `R5CT21P7QQA` Release 캡처 `docs/quality/ui-evidence/2026-06-13/privacy-fixed-browser-155713-current.png`에서 Brave 주소창과 실제 개인정보처리방침 본문 표시를 확인했다. 공개 URL은 `HTTP 200`이다. 새 Play 업로드 후보 AAB는 `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/com.seongji.retroscicalc-Signed.aab`, SHA-256 `CDFDF0E6B5061E3E3F97A12FF558A02BA3918367C871A8591F9C577909014891`이다. (updated: 2026-06-13, by Codex, commit pending)
+
 - **최신 GitHub 상태(2026-06-13, Codex — repo 연결/push 완료)**: `origin`은 `https://github.com/xeous01/retro-scientific-calculator.git`이고, 현재 HEAD `60b492a`를 원격 `main`으로 push 완료했다. 개인정보처리방침 공개 후보 파일은 원격의 `docs/privacy-policy.html`에 있다. GitHub Pages는 아직 웹 설정에서 활성화 확인이 필요하며, 목표 URL은 `https://xeous01.github.io/retro-scientific-calculator/privacy-policy.html`이다. (updated: 2026-06-13, by Codex, commit 60b492a)
 
 - **최신 행정 준비 상태(2026-06-13, Codex — 개인정보처리방침 GitHub Pages 후보)**: `docs/privacy-policy.html`이 추가됐고 `docs/play-store/privacy-policy.md`는 1.0 실제 상태에 맞춰 기기 내부 저장 문구에서 햅틱/소리 설정 언급을 제거했다. 로컬 repo에는 아직 `git remote`가 없으므로 GitHub Pages URL은 사용자의 GitHub 저장소에 push하고 Pages를 켠 뒤 확정해야 한다. 예상 URL 형식은 `https://<github-id>.github.io/<repo-name>/privacy-policy.html`이다. (updated: 2026-06-13, by Codex, commit cc557cf + uncommitted)
@@ -456,8 +462,11 @@
 
 ### ★0-최신. 개인정보처리방침 공개 URL 만들기
 - 트리거: "개인정보처리방침 URL", "privacy policy 올려", "Play Console URL".
-- 현재: `docs/privacy-policy.html`은 `https://github.com/xeous01/retro-scientific-calculator` 원격 `main`에 push됐다. 남은 일은 GitHub Pages source를 `main`/`docs`로 켜고 `https://xeous01.github.io/retro-scientific-calculator/privacy-policy.html`가 `HTTP 200`으로 열리는지 확인하는 것이다.
+- 현재: `docs/privacy-policy.html`은 `https://github.com/xeous01/retro-scientific-calculator` 원격 `main`에 push됐다. 남은 일은 GitHub Pages source를 `main`/`docs`로 켜고 `https://xeous01.github.io/retro-scientific-calculator/privacy-policy.html`가 `HTTP 200`으로 열리는지 확인하는 것이다. 2026-06-13 폰 캡처에서는 앱/브라우저가 아직 `example.com/...` placeholder를 열어 출시 차단 상태다.
 - 스코프: 작음. [필요: GitHub repo Settings → Pages 활성화]
+
+### ~~★0-최신. 앱 내부 개인정보 링크 실제 URL로 교체~~ — 완료(2026-06-13)
+- 결과: `SettingsViewModel.OpenPrivacyPolicy()`가 GitHub Pages 개인정보처리방침 URL을 열도록 수정했고 회귀 테스트를 추가했다. 실기기 Release에서 설정 → 개인정보처리방침 버튼을 눌러 `xeous01.github.io/.../privacy-policy.html` 페이지가 열리는 캡처까지 확인했다. [필요: 추가 없음]
 
 ### ~~★0-최신. 폰트 디센더 패치 후 전체 14기종 회귀 확인~~ — 완료(2026-06-12)
 - 결과: 전체 15 entries `ok`(classic 부팅 flake 1회·midrange PNG 손상 1회는 단독 재시도로 해소), 집계 **WARN 50 / FAIL 2 / UNSUPPORTED 8**. 잔존 FAIL은 tab_s9 portrait vcenter ×2뿐(21.61/27.45 — 폰트 패치 전후 동일 수치, 폰트 무관 기하 백로그 유지). lowend/classic/midrange 가로의 bottomClip "경계 접촉"은 commaTail PASS(꼬리 온전) 시 WARN으로 강등하는 정합 규칙으로 처리(crop 육안으로 꼬리 완전 확인). evidence `docs/quality/ui-evidence/2026-06-12/`(최종 104 PNG).
@@ -667,6 +676,8 @@
 - [필요: 코드 분석만]
 
 ## 컨텍스트 / 유의 사항
+
+- 앱 내부 개인정보 링크가 `example.com/...` placeholder로 열리면 Play 출시 전 차단으로 본다. 2026-06-13에는 이 문제가 수정됐고 `docs/quality/ui-evidence/2026-06-13/privacy-fixed-browser-155713-current.png`에서 실제 공개 개인정보처리방침이 열리는 것을 확인했다. 향후 URL을 바꾸면 앱 내부 링크, Play Console URL, 공개 HTML을 함께 맞춘다. (updated: 2026-06-13, by Codex, commit pending)
 
 - Play Console 개인정보처리방침 URL은 파일 업로드가 아니라 공개 `https://` URL이다. 이 repo에서는 `docs/privacy-policy.html`을 GitHub Pages source `/docs`에서 제공하는 방식을 기본 후보로 잡는다. Google Play 정책상 PDF가 아닌 공개 접근 URL이어야 하며, 앱 안의 개인정보처리방침 버튼도 같은 URL로 맞추는 것이 좋다. (updated: 2026-06-13, by Codex, commit cc557cf + uncommitted)
 
