@@ -1,33 +1,25 @@
-# Closed Test Instructions
+# 비공개 테스트 안내
 
-## Install
+## 설치
 
-1. Join the closed test from the Google Play testing link.
-2. Install Retro Scientific Calculator from Google Play.
-3. Confirm the app opens without crashing.
+1. Google Play 테스트 링크로 참여합니다.
+2. Google Play에서 `레트로 공학용 계산기`를 설치합니다.
+3. 앱이 충돌 없이 열리는지 확인합니다.
 
-## Free Mode Checks
+## 1.0 무료 기능 확인
 
-1. Enter `1000+2` and confirm the result preview shows `= 1,002`.
-2. Enter `+(` and confirm the result stays `= 1,002`.
-3. Rotate the device and confirm the expression and result are still visible.
-4. Open history and confirm entries are readable.
+1. `1000+2`를 입력하고 결과 미리보기가 `= 1,002`로 보이는지 확인합니다.
+2. `+(`를 입력했을 때 이전 정상 결과가 깨지지 않는지 확인합니다.
+3. 기기를 회전해도 수식과 결과가 보이는지 확인합니다.
+4. 계산을 12번 이상 수행한 뒤 기록이 최근 10개만 남는지 확인합니다.
+5. 기록 메모를 추가하고 다시 열었을 때 읽을 수 있는지 확인합니다.
+6. 설정 화면에 테마 선택, 햅틱, 소리, Pro 결제, 환율, 그래프 버튼이 보이지 않는지 확인합니다.
 
-## Pro Checks
+## 보고 항목
 
-1. Open the Pro upgrade page.
-2. Purchase Pro with the license tester account.
-3. Confirm ads disappear.
-4. Confirm Pro features unlock.
-5. Close and reopen the app. Confirm Pro is still unlocked.
-6. Use Restore Purchases and confirm it succeeds.
+문제가 있으면 아래 정보를 함께 알려 주세요.
 
-## Report
-
-Please report:
-
-- Device model
-- Android version
-- Screenshot or screen recording if the layout breaks
-- Steps that caused any crash or wrong result
-
+- 기기 모델
+- Android 버전
+- 화면이 깨진 경우 스크린샷 또는 화면 녹화
+- 충돌이나 오답을 만든 입력 순서

@@ -2,24 +2,26 @@
 
 ## Short Description
 
-A retro scientific calculator with live results, history, notes, and Pro tools.
+A free retro scientific calculator with no ads, live preview, and recent calculation history.
 
 ## Full Description
 
-Retro Scientific Calculator combines a classic calculator-inspired interface with practical modern tools for Android.
+Retro Scientific Calculator is an Android calculator focused on a familiar calculator feel, a clear LCD-style display, and fast everyday scientific calculations.
 
 Features:
 
 - Basic and scientific calculations
 - Live result preview while typing
-- Calculation history and notes
+- 10 recent calculation history entries
+- History notes
 - Portrait and landscape layouts
 - Thousands separators for readable results
-- Pro features: unlimited history, CSV export, themes, unit conversion, statistics, graphing, widget, and expanded scientific functions
+- No ads
+- No in-app purchases
+- No account required
 
-Use the free version for everyday calculations, then unlock Pro with a one-time purchase.
+Version 1.0 focuses on the core calculator experience. Currency conversion, graphing, extra themes, and Pro purchases are not included.
 
 ## Keyword Notes
 
-calculator, scientific calculator, retro calculator, unit converter, statistics calculator
-
+calculator, scientific calculator, retro calculator, free calculator

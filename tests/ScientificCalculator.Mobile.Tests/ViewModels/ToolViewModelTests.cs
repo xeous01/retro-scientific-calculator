@@ -12,51 +12,50 @@ public sealed class ToolViewModelTests
     {
         var vm = CreateSettingsViewModel();
 
-        Assert.Equal(4, vm.ThemeOptions.Count);
-        Assert.Equal(CalculatorTheme.PureDark, vm.SelectedTheme!.Theme);
+        Assert.Single(vm.ThemeOptions);
+        Assert.Equal(CalculatorTheme.ClassicGreen, vm.SelectedTheme!.Theme);
         Assert.DoesNotContain(vm.ThemeOptions, option => option.Theme.ToString() is "SolarLight" or "Sepia");
-        Assert.Contains(vm.ThemeOptions, option => option.Theme == CalculatorTheme.BrushedAluminum);
-        Assert.Contains(vm.ThemeOptions, option => option.Theme == CalculatorTheme.EngineerWorkstation);
-        Assert.Equal(5, vm.HapticIntensityLevel);
-        Assert.Equal(4, vm.SoundVolumeLevel);
+        Assert.DoesNotContain(vm.ThemeOptions, option => option.Theme != CalculatorTheme.ClassicGreen);
+        Assert.Equal(0, vm.HapticIntensityLevel);
+        Assert.Equal(0, vm.SoundVolumeLevel);
         Assert.Contains("1.2", vm.VersionText);
     }
 
     [Fact]
-    public void Settings_SelectingThemeAppliesTheme()
+    public void Settings_ThemeOptionsExposeOnlyClassicGreenForOneZero()
     {
         var themeService = new FakeThemeService();
         var vm = CreateSettingsViewModel(themeService);
 
-        vm.SelectedTheme = vm.ThemeOptions.Single(option => option.Theme == CalculatorTheme.BrushedAluminum);
-
-        Assert.Equal(CalculatorTheme.BrushedAluminum, themeService.CurrentTheme);
+        Assert.Single(vm.ThemeOptions);
+        Assert.Equal(CalculatorTheme.ClassicGreen, vm.ThemeOptions[0].Theme);
+        Assert.Equal(CalculatorTheme.ClassicGreen, themeService.CurrentTheme);
     }
 
     [Fact]
-    public void Settings_TogglingHapticsPersistsState()
+    public void Settings_HapticsStayDisabledForOneZeroFree()
     {
         var haptics = new FakeHapticSettings();
         var vm = CreateSettingsViewModel(haptics: haptics);
 
         vm.HapticIntensityLevel = 7;
 
-        Assert.True(haptics.IsEnabled);
-        Assert.Equal(7, haptics.IntensityLevel);
-        Assert.True(haptics.WasTapped);
+        Assert.False(haptics.IsEnabled);
+        Assert.Equal(0, haptics.IntensityLevel);
+        Assert.False(haptics.WasTapped);
     }
 
     [Fact]
-    public void Settings_TogglingSoundPersistsStateAndPlaysTestClick()
+    public void Settings_SoundStaysDisabledForOneZeroFree()
     {
         var sound = new FakeSoundSettings();
         var vm = CreateSettingsViewModel(sound: sound);
 
         vm.SoundVolumeLevel = 6;
 
-        Assert.True(sound.IsEnabled);
-        Assert.Equal(6, sound.VolumeLevel);
-        Assert.True(sound.WasClicked);
+        Assert.False(sound.IsEnabled);
+        Assert.Equal(0, sound.VolumeLevel);
+        Assert.False(sound.WasClicked);
     }
 
     [Fact]
@@ -1110,14 +1109,11 @@ public sealed class ToolViewModelTests
 
     private sealed class FakeThemeService : IThemeService
     {
-        public CalculatorTheme CurrentTheme { get; private set; } = CalculatorTheme.PureDark;
+        public CalculatorTheme CurrentTheme { get; private set; } = CalculatorTheme.ClassicGreen;
 
         public IReadOnlyList<CalculatorTheme> Themes { get; } =
             [
-                CalculatorTheme.ClassicGreen,
-                CalculatorTheme.PureDark,
-                CalculatorTheme.BrushedAluminum,
-                CalculatorTheme.EngineerWorkstation
+                CalculatorTheme.ClassicGreen
             ];
 
         public event EventHandler<ThemeChangedEventArgs>? ThemeChanged;
@@ -1134,16 +1130,15 @@ public sealed class ToolViewModelTests
         public bool IsEnabled
         {
             get => IntensityLevel > 0;
-            set => IntensityLevel = value ? 5 : 0;
+            set => IntensityLevel = 0;
         }
 
-        public int IntensityLevel { get; set; } = 5;
+        public int IntensityLevel { get; set; }
 
         public bool WasTapped { get; private set; }
 
         public void Light()
         {
-            WasTapped = true;
         }
     }
 
@@ -1152,16 +1147,15 @@ public sealed class ToolViewModelTests
         public bool IsEnabled
         {
             get => VolumeLevel > 0;
-            set => VolumeLevel = value ? 4 : 0;
+            set => VolumeLevel = 0;
         }
 
-        public int VolumeLevel { get; set; } = 4;
+        public int VolumeLevel { get; set; }
 
         public bool WasClicked { get; private set; }
 
         public void Click()
         {
-            WasClicked = true;
         }
     }
 

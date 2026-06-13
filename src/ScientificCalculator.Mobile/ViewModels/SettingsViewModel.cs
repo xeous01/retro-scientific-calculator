@@ -48,7 +48,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly IExternalLauncher launcher;
     private readonly IMotionSettings? motionSettings;
     private bool syncingTheme;
-    private bool syncingFeedbackLevels;
 
     public SettingsViewModel(
         IThemeService themeService,
@@ -68,12 +67,14 @@ public sealed partial class SettingsViewModel : ObservableObject
         this.dialog = dialog;
         this.launcher = launcher;
         this.motionSettings = motionSettings;
-        syncingFeedbackLevels = true;
-        HapticsEnabled = hapticSettings.IsEnabled;
-        SoundEnabled = soundSettings.IsEnabled;
-        HapticIntensityLevel = hapticSettings.IntensityLevel;
-        SoundVolumeLevel = soundSettings.VolumeLevel;
-        syncingFeedbackLevels = false;
+        hapticSettings.IsEnabled = false;
+        soundSettings.IsEnabled = false;
+        hapticSettings.IntensityLevel = 0;
+        soundSettings.VolumeLevel = 0;
+        HapticsEnabled = false;
+        SoundEnabled = false;
+        HapticIntensityLevel = 0;
+        SoundVolumeLevel = 0;
         ReduceMotion = motionSettings?.ReduceMotion ?? false;
         VersionText = appInfo.VersionText;
 
@@ -111,22 +112,14 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnHapticsEnabledChanged(bool value)
     {
-        hapticSettings.IsEnabled = value;
+        hapticSettings.IsEnabled = false;
         HapticIntensityLevel = hapticSettings.IntensityLevel;
-        if (value)
-        {
-            hapticSettings.Light();
-        }
     }
 
     partial void OnSoundEnabledChanged(bool value)
     {
-        soundSettings.IsEnabled = value;
+        soundSettings.IsEnabled = false;
         SoundVolumeLevel = soundSettings.VolumeLevel;
-        if (value)
-        {
-            soundSettings.Click();
-        }
     }
 
     partial void OnHapticIntensityLevelChanged(double value)
@@ -138,12 +131,8 @@ public sealed partial class SettingsViewModel : ObservableObject
             return;
         }
 
-        hapticSettings.IntensityLevel = level;
+        hapticSettings.IntensityLevel = 0;
         HapticsEnabled = hapticSettings.IsEnabled;
-        if (!syncingFeedbackLevels && level > 0)
-        {
-            hapticSettings.Light();
-        }
     }
 
     partial void OnSoundVolumeLevelChanged(double value)
@@ -155,12 +144,8 @@ public sealed partial class SettingsViewModel : ObservableObject
             return;
         }
 
-        soundSettings.VolumeLevel = level;
+        soundSettings.VolumeLevel = 0;
         SoundEnabled = soundSettings.IsEnabled;
-        if (!syncingFeedbackLevels && level > 0)
-        {
-            soundSettings.Click();
-        }
     }
 
     partial void OnReduceMotionChanged(bool value)

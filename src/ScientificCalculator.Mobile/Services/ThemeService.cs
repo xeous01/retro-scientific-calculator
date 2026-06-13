@@ -16,13 +16,7 @@ public sealed partial class ThemeService : IThemeService
 
     public CalculatorTheme CurrentTheme { get; private set; }
 
-    public IReadOnlyList<CalculatorTheme> Themes { get; } =
-    [
-        CalculatorTheme.ClassicGreen,
-        CalculatorTheme.PureDark,
-        CalculatorTheme.BrushedAluminum,
-        CalculatorTheme.EngineerWorkstation
-    ];
+    public IReadOnlyList<CalculatorTheme> Themes { get; } = [CalculatorTheme.ClassicGreen];
 
     public event EventHandler<ThemeChangedEventArgs>? ThemeChanged;
 
@@ -33,6 +27,7 @@ public sealed partial class ThemeService : IThemeService
 
     public void ApplyTheme(CalculatorTheme theme)
     {
+        theme = NormalizeSupportedTheme(theme);
         CurrentTheme = theme;
         Preferences.Default.Set(ThemePreferenceKey, theme.ToString());
         EnsureThemeApplied(theme, forceReplace: true);
@@ -54,6 +49,13 @@ public sealed partial class ThemeService : IThemeService
     {
         var saved = Preferences.Default.Get(ThemePreferenceKey, CalculatorTheme.ClassicGreen.ToString());
         return Enum.TryParse<CalculatorTheme>(saved, out var theme)
+            ? NormalizeSupportedTheme(theme)
+            : CalculatorTheme.ClassicGreen;
+    }
+
+    private static CalculatorTheme NormalizeSupportedTheme(CalculatorTheme theme)
+    {
+        return theme == CalculatorTheme.ClassicGreen
             ? theme
             : CalculatorTheme.ClassicGreen;
     }

@@ -311,15 +311,30 @@ public sealed class StandardCalculatorEngineTests
     public void LoadHistory_RespectsHistoryLimit()
     {
         var calculator = new StandardCalculatorEngine();
-        // HistoryLimit is 50_000; loading exactly that count + 5 verifies the cap.
-        var entries = Enumerable.Range(1, 50_005)
+        var entries = Enumerable.Range(1, 15)
             .Select(value => new StandardHistoryEntry(value.ToString(), value.ToString()));
 
         calculator.LoadHistory(entries);
 
-        Assert.Equal(50_000, calculator.History.Count);
+        Assert.Equal(10, calculator.History.Count);
         Assert.Equal("1", calculator.History[0].Expression);
-        Assert.Equal("50000", calculator.History[^1].Expression);
+        Assert.Equal("10", calculator.History[^1].Expression);
+    }
+
+    [Fact]
+    public void Press_CapsHistoryAtTenEntries()
+    {
+        var calculator = new StandardCalculatorEngine();
+
+        foreach (var value in Enumerable.Range(1, 12))
+        {
+            calculator.SetExpression($"{value}+1");
+            calculator.Press("=");
+        }
+
+        Assert.Equal(10, calculator.History.Count);
+        Assert.Equal("12+1", calculator.History[0].Expression);
+        Assert.Equal("3+1", calculator.History[^1].Expression);
     }
 
     [Fact]

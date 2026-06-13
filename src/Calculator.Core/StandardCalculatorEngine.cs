@@ -12,7 +12,7 @@ public enum CalculatorErrorKind
 
 public sealed class StandardCalculatorEngine
 {
-    private const int HistoryLimit = 50_000;
+    private const int HistoryLimit = 10;
     private readonly List<StandardHistoryEntry> history = [];
     private readonly MemoryStore memory = new();
     private string currentExpression = string.Empty;

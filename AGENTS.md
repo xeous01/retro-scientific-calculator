@@ -13,6 +13,7 @@
 | 작업 정리, 액기스 유지, 무엇을 지우고 무엇을 남길지 | [docs/agents/cleanup-policy.md](docs/agents/cleanup-policy.md) |
 | 계산기 UI 디자인 용어, LCD/테두리/버튼/간격 명칭, portrait/landscape 공통 레이아웃 용어 | [docs/agents/ui-layout-terminology.md](docs/agents/ui-layout-terminology.md) |
 | Canvas/Skia 전환 금지, native XAML 유지, Windows MAUI preview 폐기 | [docs/agents/skia-single-renderer-migration.md](docs/agents/skia-single-renderer-migration.md) |
+| 버전업, 수익화, Pro 안내/결제 도입 정책 | [docs/agents/versioning-policy.md](docs/agents/versioning-policy.md) |
 | Codex/Claude 공용 장기 메모리, 반복 실수 방지, 사용자 선호/프로젝트 운영 기억, "프로젝트 로컬 지침/스킬" 정리 | [docs/agents/project-memory.md](docs/agents/project-memory.md) |
 | "다음에 뭐 해?", "계획 중 남은 게 뭐야?", "이어서 작업해", "인수인계", "직전 세션 요약", "Codex/Claude 어디까지 했는지" — 세션 간 인수인계와 살아있는 백로그 | [docs/agents/handoff.md](docs/agents/handoff.md) |
 | 알려진 회귀와 그 해결책 | [docs/solutions/](docs/solutions/) |

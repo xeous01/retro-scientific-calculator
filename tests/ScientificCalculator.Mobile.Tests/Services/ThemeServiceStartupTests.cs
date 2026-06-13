@@ -83,6 +83,22 @@ public sealed class ThemeServiceStartupTests
         AssertRepoFileMissing("src/ScientificCalculator.Mobile/Resources/Themes/Sepia.xaml.cs");
     }
 
+    [Fact]
+    public void OneZeroThemeListExposesOnlyClassicGreen()
+    {
+        var themeService = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/Services/ThemeService.cs"));
+        var settingsPage = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/Pages/SettingsPage.xaml"));
+
+        Assert.Contains("public IReadOnlyList<CalculatorTheme> Themes { get; } = [CalculatorTheme.ClassicGreen];", themeService, StringComparison.Ordinal);
+        Assert.Contains("NormalizeSupportedTheme", themeService, StringComparison.Ordinal);
+        Assert.DoesNotContain("Settings_ThemePicker", settingsPage, StringComparison.Ordinal);
+        Assert.DoesNotContain("Settings_ProRoadmapButton", settingsPage, StringComparison.Ordinal);
+        Assert.DoesNotContain("Settings_CurrencyButton", settingsPage, StringComparison.Ordinal);
+        Assert.DoesNotContain("Settings_GraphButton", settingsPage, StringComparison.Ordinal);
+        Assert.DoesNotContain("Settings_HapticIntensitySlider", settingsPage, StringComparison.Ordinal);
+        Assert.DoesNotContain("Settings_SoundVolumeSlider", settingsPage, StringComparison.Ordinal);
+    }
+
     private static string FindRepoFile(string relativePath)
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);

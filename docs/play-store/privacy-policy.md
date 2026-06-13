@@ -1,24 +1,29 @@
-# Privacy Policy
+# 개인정보처리방침
 
-Effective date: 2026-05-13
+시행일: 2026-06-13
 
-Retro Scientific Calculator is a calculator app for Android.
+레트로 공학용 계산기는 Android용 무료 계산기 앱입니다.
 
-## Data Collection
+## 수집하는 정보
 
-The app does not require an account and does not ask users to enter personal information.
+앱은 계정을 요구하지 않으며, 사용자가 이름, 이메일, 전화번호 같은 개인정보를 입력하도록 요구하지 않습니다.
 
-The free version is planned to show advertisements. Advertising SDKs may collect device and advertising data according to Google AdMob policies. Crash reporting may collect diagnostic data such as crash logs, device model, operating system version, and app version.
+1.0 버전은 광고, 앱 내 결제, 자체 분석 SDK, 원격 Crash reporting SDK를 사용하지 않습니다.
 
-## Data Use
+## 기기 내부 저장
 
-Collected diagnostic data is used only to improve app stability and fix crashes. Advertising data is used to show and measure ads in the free version.
+앱은 최근 계산 기록 10개와 기록 메모, 햅틱/소리 같은 설정값을 사용자 기기 내부에 저장할 수 있습니다. 이 정보는 앱 기능을 위해서만 사용되며 개발자 서버로 전송되지 않습니다.
 
-## Purchases
+## 권한
 
-Pro unlock purchases are processed by Google Play Billing. The app checks purchase status to unlock Pro features. Payment information is handled by Google Play, not by this app.
+1.0 버전은 인터넷 권한과 진동 권한을 사용하지 않습니다.
 
-## Contact
+## 광고와 결제
 
-For privacy questions, contact the developer at: developer@example.com
+1.0 버전에는 광고가 없고, Pro 결제나 앱 내 구매가 없습니다.
 
+## 문의
+
+개인정보 관련 문의는 아래 이메일로 연락할 수 있습니다.
+
+xeous01@gmail.com

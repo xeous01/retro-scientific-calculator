@@ -16,7 +16,21 @@
 
 ## 직전 세션 요약
 
-2026-06-13 Codex 현상태 커밋 세션("현상태 커밋해줘"): `feat/observability-smoke`의 미커밋 변경 전체를 `bab7335 feat(mobile): 메모리 개선과 테마 정리를 반영`으로 정리했다. 커밋 전 fresh 검증은 Core 416/416 PASS, Mobile 266/266 PASS, Tier 0 LayoutSpec 2/2 PASS. 변경 묶음에는 M+ 메모리 영속화/큰 숫자 저장/`=` 전 M+ 미리보기 유지, Sepia/SolarLight 테마 제거, Smoke-Test drift 수정, Graph Share/cold start 개선, 관련 테스트/문서 갱신이 포함된다. (updated: 2026-06-13, by Codex, commit bab7335)
+2026-06-13 Codex 버전업/Pro 정책 룰 고정 세션("그러면 이 룰을 지금 박아줘"): `docs/agents/versioning-policy.md`를 새 SSOT로 추가하고 `AGENTS.md`/`CLAUDE.md` 라우팅에 연결했다. 정책은 1.0 무료 출시(Pro 언급 없음), 1.1 Pro 존재 알림(업데이트 후 1회 안내 + 설정 메뉴, 기본 무료 유지 문구 필수), 1.2 실제 Pro/결제 도입(기존 1.0 무료 기능 잠금 금지)이다. `docs/agents/project-memory.md`에도 해당 SSOT 포인터를 남겼다. (updated: 2026-06-13, by Codex, commit 92074bc + uncommitted)
+
+2026-06-13 Codex 1.0 무료 범위 확정 + Play Console 업로드 후보 준비 세션("히스토리 10개로 하나 무료" → "AAB 파일까지 만들어 Play Console 업로드 후보로 준비" → "햅틱 소리도 막자 무료버젼은"): 1.0 범위를 무료/광고 없음/결제 없음/기본 테마 1개/히스토리 10개/환율·그래프·Pro 숨김/햅틱·소리 비활성으로 정리했다. 앱 이름은 `레트로 공학용 계산기`, 개인정보 연락처는 `xeous01@gmail.com`으로 문서와 Android 표시명을 맞췄고, `INTERNET`/`VIBRATE` 권한과 sound raw packaging을 제거했다. 검증: Core 417/417 PASS, Mobile 267/267 PASS. 서명된 AAB `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/com.seongji.retroscicalc-Signed.aab`, SHA-256 `6F9615C652870B622E6A7EE5D48C08924ECDA2D05F1D14CB2272FC5182C66493`, size `30,081,577` bytes, `jarsigner` 검증 OK. Release ARM64 APK는 `R5CT21P7QQA`에 설치 성공했으나 마지막 launch/capture 시 폰이 잠금화면이라 앱 성능/화면 최종 증거로는 무효다. (updated: 2026-06-13, by Codex, commit 92074bc + uncommitted)
+
+2026-06-13 Codex Play Store 준비 전 현재상태 최종 성능 확인 세션("현재상태 를 필드해줘 play store 준비전 최종 성능확인"): 현재 미커밋 테마 버튼색 변경 포함 상태로 fresh 검증 후 Release ARM64를 재빌드/재설치했다. 검증: Core 416/416 PASS, Mobile 268/268 PASS. Release build/install: `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Release`, build 2.7s(AOT 산출물 재사용), install 19.9s, APK SHA-256 `4F89DF298669436CD3C36F5AE1B8F90EB94BF3EB1C37354F9091B8B7E0DBD06E`, size `19,412,038` bytes. 연결 폰 `R5CT21P7QQA` cold launch 5회: `TotalTime/WaitTime` 792/795ms, 848/852ms, 786/788ms, 801/805ms, 788/790ms. 평균 약 803/806ms, 최악 848/852ms, 최선 786/788ms. 최종 캡처 `docs/quality/ui-evidence/2026-06-13/final-performance-release-142130-current.png`. (updated: 2026-06-13, by Codex, commit 92074bc + uncommitted)
+
+2026-06-13 Codex 테마 버튼색 실제 반영 + Release 설치 세션("진행해서 release 파일을 폰에 깔아줘"): BrushedAluminum은 일반 연산자 버튼을 더 밝은 blue-gray 계열(`#6F8791/#5B6F78/#3D4F57`)로 낮추고 테마별 `ClassicMemoryKeyBrush`/`MemoryKey`(`#6E948D/#587C75/#3F5F59`)를 추가했다. EngineerWorkstation은 일반 연산자를 dark bronze/iron 계열(`#726249/#5A4B35/#342A1D`)로 낮춰 `=` amber와 위계를 분리하고 테마별 memory brush(`#6E8D84/#4A6A63/#334A45`)를 추가했다. 테스트는 RED 확인 후 GREEN: `MainPageXamlTests` 29/29 PASS, Mobile 전체 268/268 PASS. 최신 Release ARM64 APK 새 빌드/설치 성공(`build=58.4s`, `install=30.4s`, SHA-256 `4F89DF298669436CD3C36F5AE1B8F90EB94BF3EB1C37354F9091B8B7E0DBD06E`, size `19,412,038` bytes). 잠금 해제 후 Release cold launch `TotalTime/WaitTime=803/806ms`로 정상 실행됐고, 유효 앱 캡처는 `docs/quality/ui-evidence/2026-06-13/theme-color-release-unlocked-140536-current.png`다. 이전 `theme-color-release-installed-135640-current.png`는 잠금화면 캡처라 앱 증거로 쓰지 않는다. (updated: 2026-06-13, by Codex, commit 92074bc + uncommitted)
+
+2026-06-13 Codex 테마 버튼색 현재/제안 비교 목업 생성 세션("현재 캡쳐와 제안한 그림을 비교해서 보여줘"): 기존 실제 캡처 `theme-PureDark.png`, `theme-BrushedAluminum.png`, `theme-EngineerWorkstation.png`를 기반으로 앱 코드는 건드리지 않고 버튼 영역만 색상 시뮬레이션한 비교 PNG를 생성했다. 산출물 폴더는 `docs/quality/ui-evidence/2026-06-13/theme-button-color-proposals/`이며, 전체 요약은 `theme-button-color-current-vs-proposed-overview.png`, 개별 비교는 `PureDark-current-vs-proposed.png`, `BrushedAluminum-current-vs-proposed.png`, `EngineerWorkstation-current-vs-proposed.png`다. 제안 방향: PureDark는 사실상 유지, BrushedAluminum은 일반 연산자 버튼을 덜 무겁게, EngineerWorkstation은 일반 연산자와 `=`의 앰버 위계를 분리. (updated: 2026-06-13, by Codex, commit 92074bc + uncommitted)
+
+2026-06-13 Codex 갤럭시 S22 Ultra 최신 커밋 Release cold launch 측정 세션("최신 커밋의 release 달아서 속도를 측정해줘"): 최신 커밋 `92074bc` 기준 Release ARM64 APK를 새로 빌드/설치했다. APK `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/android-arm64/com.seongji.retroscicalc-Signed.apk`, SHA-256 `DDC1E2F6B93AC1115CD3A3BCD00B2E09DA4F830020060C250AE5710498F83C22`, size `19,412,038` bytes, 빌드 77.4s/설치 29.2s. 연결된 `R5CT21P7QQA`에서 Release cold launch 5회는 `TotalTime/WaitTime` 794/796ms, 859/864ms, 793/797ms, 889/891ms, 760/761ms로 평균 약 819ms/822ms, 최악 약 889/891ms. Debug 3초대 문제는 Debug/Embedded 개발 빌드 오버헤드로 판단하며, 최신 Release 기준 부팅속도는 1초 미만으로 양호하다. (updated: 2026-06-13, by Codex, commit 92074bc + uncommitted)
+
+2026-06-13 Codex 갤럭시 S22 Ultra Debug cold launch 측정 세션("노트 울트라22 꽃혀있는데... 계산기 부팅속도를 체크해서 문제점을 보고해줘"): 연결된 `R5CT21P7QQA`에 이미 설치된 Debug ARM64 Embedded APK를 `Deploy-AndCapture.ps1 -Action launch -Target galaxy -Configuration Debug -SkipBuild`로 3회 cold launch 측정했다. 결과는 `TotalTime/WaitTime` 3534/3538ms, 3230/3233ms, 3158/3160ms로 평균 약 3.31초. Debug APK 기준이라 Release/Play 체감 결론은 보류해야 하며, 코드상 남은 후보는 `App` ctor의 `IThemeService` 강제 생성/테마 리소스 publish, `MainPage.InitializeComponent`가 landscape/scientific 패널까지 먼저 생성한 뒤 detach하는 구조, Debug 빌드/Embedded 배포 오버헤드다. (updated: 2026-06-13, by Codex, commit 92074bc + uncommitted)
+
+2026-06-13 Codex 현상태 커밋 세션("현상태 커밋해줘"): `feat/observability-smoke`의 미커밋 변경 전체를 `92074bc feat(mobile): 메모리 개선과 테마 정리를 반영`으로 정리했다. 커밋 전 fresh 검증은 Core 416/416 PASS, Mobile 266/266 PASS, Tier 0 LayoutSpec 2/2 PASS. 변경 묶음에는 M+ 메모리 영속화/큰 숫자 저장/`=` 전 M+ 미리보기 유지, Sepia/SolarLight 테마 제거, Smoke-Test drift 수정, Graph Share/cold start 개선, 관련 테스트/문서 갱신이 포함된다. (updated: 2026-06-13, by Codex, commit 92074bc)
 
 2026-06-13 Codex 세피아/솔라라이트 테마 제거 세션("세피아 와 솔라라이트는 테마에서 삭제하나 프로그램도 가벼워지게"): 테마 선택지를 숨기는 수준이 아니라 `CalculatorTheme` enum, `ThemeService.Themes`, 테마 딕셔너리 생성 switch, Android system bar fallback, 한/영 문자열 리소스에서 `SolarLight`/`Sepia`를 제거했고 `Resources/Themes/SolarLight.xaml(.cs)`, `Resources/Themes/Sepia.xaml(.cs)` 파일을 삭제했다. 남은 테마는 `ClassicGreen`, `PureDark`, `BrushedAluminum`, `EngineerWorkstation` 4개다. 기존 사용자 preference가 삭제된 테마 문자열이면 `Enum.TryParse` 실패로 `ClassicGreen`으로 자동 fallback된다. 회귀 테스트 `RemovedThemesAreNotPackagedOrReferenced` 추가 및 설정/그래프 테마 테스트 갱신. 검증: targeted 85/85 PASS, Mobile 전체 266/266 PASS, Core 전체 416/416 PASS, Tier 0 2/2 PASS, Debug x64/ARM64 APK publish PASS. APK 크기: x64 `64,761,967 -> 64,757,871` bytes, ARM64 `64,660,854 -> 64,656,758` bytes로 각 4,096 bytes 감소. (updated: 2026-06-13, by Codex, commit a6c9edb + uncommitted)
 
@@ -265,7 +279,11 @@
 
 ## 현재 상태
 
-- **최신 코드 상태(2026-06-13, Codex — 현상태 커밋 완료)**: 미커밋 변경 전체가 `bab7335 feat(mobile): 메모리 개선과 테마 정리를 반영`으로 커밋됐다. 앱에서 `SolarLight`/`Sepia` 테마를 제거했고 현재 노출/패키징되는 테마는 `ClassicGreen`, `PureDark`, `BrushedAluminum`, `EngineerWorkstation` 4종이다. 삭제 전 저장된 preference가 `SolarLight`/`Sepia`면 시작 시 `ClassicGreen`으로 fallback된다. 같은 커밋에는 M+ 메모리 영속화/큰 숫자 저장/`=` 전 M+ 미리보기 유지, Smoke-Test drift 수정, Graph Share/cold start 개선, 관련 테스트/문서 갱신도 포함된다. 커밋 전 fresh 검증: Core 416/416, Mobile 266/266, Tier 0 2/2 PASS. Debug APK publish 기록상 크기는 x64 `64,757,871` bytes, ARM64 `64,656,758` bytes이며 테마 삭제 전 대비 각 4,096 bytes 감소했다. (updated: 2026-06-13, by Codex, commit bab7335)
+- **최신 정책 상태(2026-06-13, Codex — 버전업/Pro 정책 SSOT 추가)**: `docs/agents/versioning-policy.md`가 새 SSOT다. `AGENTS.md`와 `CLAUDE.md` 라우팅에 연결했고 `docs/agents/project-memory.md`에도 포인터를 추가했다. 다음 Pro 관련 판단은 1.0 무료 출시, 1.1 Pro 알림, 1.2 실제 결제라는 단계 정책과 "기존 무료 기능 잠금 금지"를 따른다. (updated: 2026-06-13, by Codex, commit 92074bc + uncommitted)
+
+- **최신 코드 상태(2026-06-13, Codex — 1.0 무료/무광고/무결제 후보)**: 워킹트리는 `92074bc` 위에 미커밋 변경이 있다. 사용자 확정 범위는 기본 테마 `ClassicGreen` 1개, 히스토리 10개, 광고/결제/Pro/환율/그래프 없음, 햅틱/소리 없음이다. `ThemeService.Themes`는 1개만 노출하고, 설정 화면은 테마/Pro/도구/햅틱/소리 컨트롤을 숨긴다. `HapticService`와 `SoundSettings`는 no-op/disabled이며 Android manifest에서 `INTERNET`/`VIBRATE` 제거, sound raw packaging 제거. Play 문서(`listing-ko/en`, `privacy-policy`, `tester-instructions`)는 앱 이름 `레트로 공학용 계산기`, 연락처 `xeous01@gmail.com`, 로컬 저장/히스토리 10개/권한 최소화 기준으로 갱신됐다. 최신 AAB는 `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/com.seongji.retroscicalc-Signed.aab`, SHA-256 `6F9615C652870B622E6A7EE5D48C08924ECDA2D05F1D14CB2272FC5182C66493`, 서명 검증 OK. Core 417/417, Mobile 267/267 PASS. 폰 `R5CT21P7QQA`에는 Release ARM64 APK 설치 성공, 단 최종 launch/capture는 잠금화면이라 재측정 필요. (updated: 2026-06-13, by Codex, commit 92074bc + uncommitted)
+
+- **최신 코드 상태(2026-06-13, Codex — 현상태 커밋 완료)**: 미커밋 변경 전체가 `92074bc feat(mobile): 메모리 개선과 테마 정리를 반영`으로 커밋됐다. 앱에서 `SolarLight`/`Sepia` 테마를 제거했고 현재 노출/패키징되는 테마는 `ClassicGreen`, `PureDark`, `BrushedAluminum`, `EngineerWorkstation` 4종이다. 삭제 전 저장된 preference가 `SolarLight`/`Sepia`면 시작 시 `ClassicGreen`으로 fallback된다. 같은 커밋에는 M+ 메모리 영속화/큰 숫자 저장/`=` 전 M+ 미리보기 유지, Smoke-Test drift 수정, Graph Share/cold start 개선, 관련 테스트/문서 갱신도 포함된다. 커밋 전 fresh 검증: Core 416/416, Mobile 266/266, Tier 0 2/2 PASS. Debug APK publish 기록상 크기는 x64 `64,757,871` bytes, ARM64 `64,656,758` bytes이며 테마 삭제 전 대비 각 4,096 bytes 감소했다. (updated: 2026-06-13, by Codex, commit 92074bc)
 
 - **이전 산출물(2026-06-13, Codex — 삭제 전 테마 5종 캡처)**: 점검용 PNG 5장은 `docs/quality/ui-evidence/2026-06-13/theme-5-captures/`에 있다. 이 캡처에는 삭제 전 테마인 `SolarLight`, `Sepia`가 포함되어 있으므로 현재 앱의 선택 가능 테마 목록으로 해석하지 않는다. 파일은 모두 `1080x2340`, non-empty 확인. (updated: 2026-06-13, by Codex, commit a6c9edb + uncommitted)
 
@@ -407,6 +425,31 @@
 ## 백로그 (다음에 할 수 있는 일)
 
 각 항목 끝의 `[필요: ...]`는 폰/에뮬레이터/외부 인프라 의존성.
+
+### ★0-최신. 버전업/Pro 정책 기반 1.1 설계
+- 트리거: "1.1 준비", "Pro 안내 넣자", "업데이트 안내 만들자", "유료 있다는 걸 알리자".
+- 현재: `docs/agents/versioning-policy.md`가 정책 SSOT다. 1.1은 결제가 아니라 Pro 존재 알림이 목표이며, 업데이트 후 1회 안내와 설정 메뉴를 추가하되 "기본 계산기는 계속 무료" 문구를 반드시 포함한다.
+- 스코프: 중간. [필요: 코드 변경 시 emulator/폰 UI 확인]
+
+### ★0-최신. 1.0 무료 후보 Release 폰 최종 재측정
+- 트리거: "잠금 풀었어", "폰 다시 확인", "최종 성능 재측정", "앱 화면 캡처 다시".
+- 현재: 최신 Release ARM64 APK 설치는 성공했지만 마지막 launch/capture는 폰 잠금화면이어서 앱 증거로 무효다. 잠금 해제 후 `Deploy-AndCapture.ps1 -Action launch/capture -Target galaxy -Configuration Release -SkipBuild` 흐름으로 앱 foreground, launch time, PNG를 다시 확인한다.
+- 스코프: 작음. 코드 변경 없음. [필요: 잠금 해제된 `R5CT21P7QQA` 실기기]
+
+### ★0-최신. 1.0 무료 범위 커밋
+- 트리거: "커밋해", "현재상태 커밋", "1.0 무료 범위 저장".
+- 현재: 기본 테마 1개, 히스토리 10개, 광고/결제/환율/그래프/Pro/햅틱/소리 제거, Play 문서, AAB 준비 변경이 미커밋이다. 커밋 전 `git diff --name-only`로 범위를 확인하고, 커밋 메시지는 한글 규칙을 따른다.
+- 스코프: 작음. [필요: git만]
+
+### ★0-최신. Play Console 행정 입력/업로드
+- 트리거: "Play Console 올리자", "스토어 등록하자", "행정 준비 진행".
+- 현재: AAB 후보와 listing/privacy/tester 문서는 준비됐다. 남은 것은 Play Console 개발자 계정에서 앱 생성, 앱 콘텐츠/데이터 보안/타겟층/광고 없음/결제 없음 입력, 개인정보처리방침 URL 등록, 내부 테스트 또는 프로덕션 트랙 업로드다.
+- 스코프: 중간. [필요: 사용자 Play Console 로그인/권한, 개인정보처리방침 공개 URL]
+
+### ★0-최신. 개인정보처리방침 공개 URL 만들기
+- 트리거: "개인정보처리방침 URL", "privacy policy 올려", "Play Console URL".
+- 현재: `docs/play-store/privacy-policy.md` 내용은 준비됐지만 Play Console에는 공개 접근 가능한 URL이 필요하다. GitHub Pages, 개인 웹호스팅, Notion 공개 페이지 등 중 하나로 게시하고 URL을 확인해야 한다.
+- 스코프: 작음~중간. [필요: 공개 웹 게시 위치/계정]
 
 ### ~~★0-최신. 폰트 디센더 패치 후 전체 14기종 회귀 확인~~ — 완료(2026-06-12)
 - 결과: 전체 15 entries `ok`(classic 부팅 flake 1회·midrange PNG 손상 1회는 단독 재시도로 해소), 집계 **WARN 50 / FAIL 2 / UNSUPPORTED 8**. 잔존 FAIL은 tab_s9 portrait vcenter ×2뿐(21.61/27.45 — 폰트 패치 전후 동일 수치, 폰트 무관 기하 백로그 유지). lowend/classic/midrange 가로의 bottomClip "경계 접촉"은 commaTail PASS(꼬리 온전) 시 WARN으로 강등하는 정합 규칙으로 처리(crop 육안으로 꼬리 완전 확인). evidence `docs/quality/ui-evidence/2026-06-12/`(최종 104 PNG).
@@ -616,6 +659,14 @@
 - [필요: 코드 분석만]
 
 ## 컨텍스트 / 유의 사항
+
+- 버전업/수익화/Pro 정책은 `docs/agents/versioning-policy.md`를 따른다. 핵심은 1.0 무료 출시(Pro 언급 없음), 1.1 Pro 존재 알림(업데이트 후 1회 안내 + 설정 메뉴), 1.2 실제 Pro/결제 도입이며, 기존 1.0 무료 기능은 업데이트 후에도 잠그지 않는 것이다. (updated: 2026-06-13, by Codex, commit 92074bc + uncommitted)
+
+- 1.0 무료 정책은 사용자 발화로 확정됐다: `ClassicGreen` 기본 테마 1개만 노출, 히스토리 10개, 광고 없음, 결제/Pro 없음, 환율/그래프 등 부가 도구 없음, 햅틱/소리 없음. 이 범위를 다시 넓히려면 사용자 명시 허락을 받는다. (updated: 2026-06-13, by Codex, commit 92074bc + uncommitted)
+
+- Play Console용 업로드 키는 저장소 밖 `C:\Users\user\.retroscicalc-release\retroscicalc-upload-key.jks`에 만들었다. 비밀번호 파일은 `C:\Users\user\.retroscicalc-release\retroscicalc-upload-key-password.txt`이며 절대 커밋하지 않는다. alias는 `retroscicalc_upload_2026`, 인증서 SHA-256은 `D6:24:2D:38:DC:FF:D0:C0:74:D2:9C:91:C4:CF:EC:97:9B:7A:95:4B:A0:9A:EA:E9:BD:19:62:7A:59:90:AD:87`. 키와 비밀번호를 잃으면 업데이트 릴리스가 매우 번거로워지므로 별도 백업이 필요하다. (updated: 2026-06-13, by Codex, commit 92074bc + uncommitted)
+
+- 2026-06-13 최신 1.0 무료 후보 폰 검증에서 `R5CT21P7QQA` Release APK 설치는 성공했지만 마지막 launch/capture는 잠금화면이었다. `WaitTime` 약 3초 기록과 `onezero-free-final-145630-current.png`는 앱 성능/화면 증거로 쓰지 않는다. 사용자가 잠금 해제했다고 하면 `-SkipBuild`로 재실행해 앱 foreground PNG와 launch time을 새로 남긴다. (updated: 2026-06-13, by Codex, commit 92074bc + uncommitted)
 
 - `M+`/`MS`/`M-`는 계산 확정(`=`) 전 입력 중인 식에도 동작해야 한다. 이때 LCD의 값은 코어 `Display`가 아니라 `TryPreviewExpression(Expression)` 미리보기 결과일 수 있으므로, 메모리 키 후 `UpdateDisplay()`에서 미리보기 경로를 보존해야 한다. 대표 회귀: `2 + 3 -> M+` 후 `Display=5`, `MemoryIndicatorText=M=5`, 다음 숫자 입력은 새 식으로 시작. (updated: 2026-06-13, by Codex, commit a6c9edb + uncommitted)
 

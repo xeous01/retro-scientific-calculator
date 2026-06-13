@@ -10,6 +10,7 @@
 ## 프로젝트 운영 메모리
 
 - 프로젝트 전용 규칙은 전역 지침보다 로컬 `AGENTS.md`, `CLAUDE.md`, `docs/agents/`, `.codex/skills/`, `.claude/skills/`에 둔다.
+- 버전업/수익화/Pro 안내/결제 정책은 `docs/agents/versioning-policy.md`를 SSOT로 따른다. 현재 제품 방향은 1.0 무료 출시, 1.1 Pro 존재 알림, 1.2 실제 Pro/결제 도입이며, 기존 무료 사용자의 1.0 기능은 업데이트 후에도 잠그지 않는다.
 - Codex/Claude 공용 동작은 양쪽 파일과 양쪽 스킬을 함께 갱신해 행동을 맞춘다.
 - 사용자가 "프로젝트 로컬 지침/스킬"이라고 하면 `AGENTS.md`, `CLAUDE.md`, `docs/agents/*.md`, `.codex/skills/`, `.claude/skills/`, `docs/agents/project-memory.md`, `docs/solutions/`, 라우팅 표 중 필요한 위치를 골라 Codex/Claude 동작을 맞추라는 뜻으로 해석한다.
 - 전역 자동 메모리 캡처 원칙의 이 프로젝트 저장소는 이 문서, 로컬 `project-memory-loop` 스킬, `docs/solutions/`다.
