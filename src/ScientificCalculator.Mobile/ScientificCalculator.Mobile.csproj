@@ -23,11 +23,12 @@
 		<ApplicationTitle>레트로 공학용 계산기</ApplicationTitle>
 
 		<!-- App Identifier -->
-		<ApplicationId>com.seongji.retroscicalc</ApplicationId>
+		<ApplicationId>com.silverbell.retroscicalc</ApplicationId>
+		<RetroSciCalcEdition Condition="'$(RetroSciCalcEdition)' == ''">Free</RetroSciCalcEdition>
 
 		<!-- Versions -->
 		<ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
-		<ApplicationVersion>1</ApplicationVersion>
+		<ApplicationVersion>3</ApplicationVersion>
 		<AndroidTargetSdkVersion>35</AndroidTargetSdkVersion>
 		<MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
 		<RetroSciCalcEnableSentry Condition="'$(RetroSciCalcEnableSentry)' == ''">false</RetroSciCalcEnableSentry>
@@ -50,6 +51,12 @@
 	<PropertyGroup Condition="'$(Configuration)' == 'Release' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
 		<RunAOTCompilation>true</RunAOTCompilation>
 		<AndroidLinkMode>SdkOnly</AndroidLinkMode>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(RetroSciCalcEdition)' == 'Pro'">
+		<ApplicationTitle>레트로 공학용 계산기 Pro</ApplicationTitle>
+		<ApplicationId>com.silverbell.retroscicalc.pro</ApplicationId>
+		<DefineConstants>$(DefineConstants);RETROSCICALC_PRO</DefineConstants>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(RetroSciCalcEnableSentry)' == 'true'">
@@ -78,7 +85,7 @@
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
-		<MauiAsset Remove="Resources\Raw\sound_*.wav" />
+		<MauiAsset Remove="Resources\Raw\sound_*.wav" Condition="'$(RetroSciCalcEdition)' != 'Pro'" />
 	</ItemGroup>
 
 	<ItemGroup>
