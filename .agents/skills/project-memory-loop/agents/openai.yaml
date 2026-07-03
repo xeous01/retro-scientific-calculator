@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Memory Loop"
+  short_description: "Use repository files as durable memory for Codex and Claude."
+  default_prompt: "Use the project memory loop to read, apply, update, and verify durable project/user memory."

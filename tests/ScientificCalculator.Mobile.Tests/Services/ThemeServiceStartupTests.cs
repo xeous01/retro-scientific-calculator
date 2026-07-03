@@ -84,19 +84,26 @@ public sealed class ThemeServiceStartupTests
     }
 
     [Fact]
-    public void OneZeroThemeListExposesOnlyClassicGreen()
+    public void SettingsPageExposesProControlsWhileFreePolicyStillLimitsThemes()
     {
         var themeService = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/Services/ThemeService.cs"));
+        var appEdition = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/Services/AppEdition.cs"));
         var settingsPage = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/Pages/SettingsPage.xaml"));
 
-        Assert.Contains("public IReadOnlyList<CalculatorTheme> Themes { get; } = [CalculatorTheme.ClassicGreen];", themeService, StringComparison.Ordinal);
+        Assert.Contains("public IReadOnlyList<CalculatorTheme> Themes => AppEdition.SupportedThemes;", themeService, StringComparison.Ordinal);
+        Assert.Contains("public const bool IsPro = false;", appEdition, StringComparison.Ordinal);
+        Assert.Contains("CalculatorTheme.ClassicGreen", appEdition, StringComparison.Ordinal);
         Assert.Contains("NormalizeSupportedTheme", themeService, StringComparison.Ordinal);
-        Assert.DoesNotContain("Settings_ThemePicker", settingsPage, StringComparison.Ordinal);
-        Assert.DoesNotContain("Settings_ProRoadmapButton", settingsPage, StringComparison.Ordinal);
-        Assert.DoesNotContain("Settings_CurrencyButton", settingsPage, StringComparison.Ordinal);
-        Assert.DoesNotContain("Settings_GraphButton", settingsPage, StringComparison.Ordinal);
-        Assert.DoesNotContain("Settings_HapticIntensitySlider", settingsPage, StringComparison.Ordinal);
-        Assert.DoesNotContain("Settings_SoundVolumeSlider", settingsPage, StringComparison.Ordinal);
+        Assert.Contains("Settings_ThemePicker", settingsPage, StringComparison.Ordinal);
+        Assert.Contains("Settings_HapticIntensitySlider", settingsPage, StringComparison.Ordinal);
+        Assert.Contains("Settings_SoundVolumeSlider", settingsPage, StringComparison.Ordinal);
+        Assert.Contains("Settings_ProRoadmapButton", settingsPage, StringComparison.Ordinal);
+        Assert.Contains("Settings_UnitsButton", settingsPage, StringComparison.Ordinal);
+        Assert.Contains("Settings_CurrencyButton", settingsPage, StringComparison.Ordinal);
+        Assert.Contains("Settings_StatsButton", settingsPage, StringComparison.Ordinal);
+        Assert.Contains("Settings_GraphButton", settingsPage, StringComparison.Ordinal);
+        Assert.Contains("Settings_ProgrammerButton", settingsPage, StringComparison.Ordinal);
+        Assert.Contains("IsVisible=\"{Binding IsPro}\"", settingsPage, StringComparison.Ordinal);
     }
 
     private static string FindRepoFile(string relativePath)

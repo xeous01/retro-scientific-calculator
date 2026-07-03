@@ -16,7 +16,7 @@ public sealed partial class ThemeService : IThemeService
 
     public CalculatorTheme CurrentTheme { get; private set; }
 
-    public IReadOnlyList<CalculatorTheme> Themes { get; } = [CalculatorTheme.ClassicGreen];
+    public IReadOnlyList<CalculatorTheme> Themes => AppEdition.SupportedThemes;
 
     public event EventHandler<ThemeChangedEventArgs>? ThemeChanged;
 
@@ -55,7 +55,7 @@ public sealed partial class ThemeService : IThemeService
 
     private static CalculatorTheme NormalizeSupportedTheme(CalculatorTheme theme)
     {
-        return theme == CalculatorTheme.ClassicGreen
+        return AppEdition.SupportedThemes.Contains(theme)
             ? theme
             : CalculatorTheme.ClassicGreen;
     }

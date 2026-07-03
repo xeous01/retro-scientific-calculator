@@ -112,14 +112,31 @@ public sealed class MainPageStartupTests
     public void StartupViewportAndLcdRefreshDoNotReapplyWholeLayoutAfterFirstFrame()
     {
         var source = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml.cs"));
-        var queueLcdBody = source[
-            source.IndexOf("private void QueueLcdContentRefresh()", StringComparison.Ordinal)..
-            source.IndexOf("private void ApplyPortraitButtonRowHeights", StringComparison.Ordinal)];
+        var onSizeAllocatedBody = source[
+            source.IndexOf("protected override void OnSizeAllocated", StringComparison.Ordinal)..
+            source.IndexOf("private void ApplyCalculatorContentRows()", StringComparison.Ordinal)];
 
         Assert.Contains("suppressViewportLayoutRefresh = true", source, StringComparison.Ordinal);
         Assert.Contains("if (suppressViewportLayoutRefresh)", source, StringComparison.Ordinal);
-        Assert.Contains("ApplyLcdContentRows(ViewModel.IsLandscape)", queueLcdBody, StringComparison.Ordinal);
-        Assert.DoesNotContain("ApplyCalculatorContentRows();", queueLcdBody, StringComparison.Ordinal);
+        Assert.Contains("lastAllocatedViewportHeight = height", onSizeAllocatedBody, StringComparison.Ordinal);
+        Assert.Contains("ApplyCalculatorContentRows();", onSizeAllocatedBody, StringComparison.Ordinal);
+        Assert.DoesNotContain("QueueLcdContentRefresh();", onSizeAllocatedBody, StringComparison.Ordinal);
+        Assert.Contains("GetEstimatedPortraitContentHostHeight()", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("private void QueueLcdContentRefresh()", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(240)", source, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CalculatorShellDoesNotDelayFirstVisibleFrameBehindBlankScreen()
+    {
+        var source = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml.cs"));
+        var xaml = File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
+
+        Assert.Contains("x:Name=\"CalculatorShell\"", xaml, StringComparison.Ordinal);
+        Assert.DoesNotContain("Opacity=\"0\"", xaml, StringComparison.Ordinal);
+        Assert.DoesNotContain("QueueFirstStableCalculatorFrameReveal", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("ShowFirstStableCalculatorFrame", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("CalculatorShell.Opacity = 1;", source, StringComparison.Ordinal);
     }
 
     [Fact]

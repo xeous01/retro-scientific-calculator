@@ -30,9 +30,9 @@
 ## 2. 행정 트랙 핵심 점검
 
 - **APK 빌드 산출물**: `dotnet publish src/ScientificCalculator.Mobile/ScientificCalculator.Mobile.csproj -f net9.0-android -c Release -p:RuntimeIdentifier=android-arm64 -p:AndroidPackageFormat=apk`
-  - 출력: `bin/Release/net9.0-android/android-arm64/com.seongji.retroscicalc-Signed.apk`
+  - 출력: `bin/Release/net9.0-android/android-arm64/com.silverbell.retroscicalc-Signed.apk`
 - **aapt 검증**: `aapt dump badging`으로 다음 확인
-  - `package: name='com.seongji.retroscicalc'`
+  - `package: name='com.silverbell.retroscicalc'`
   - `native-code: 'arm64-v8a'`
   - `sdkVersion`, `targetSdkVersion`, `versionCode`, `versionName`
   - 서명 알고리즘 (사용자 글로벌 룰의 Release ARM64 Signed APK 기준)

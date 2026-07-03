@@ -25,7 +25,7 @@ if (-not (Test-Path $MatrixScript)) {
 }
 
 if (-not $Apk) {
-    $Apk = Join-Path $RepoRoot 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-x64\com.seongji.retroscicalc-Signed.apk'
+    $Apk = Join-Path $RepoRoot 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-x64\com.silverbell.retroscicalc-Signed.apk'
 }
 
 if (-not (Test-Path $Apk)) {

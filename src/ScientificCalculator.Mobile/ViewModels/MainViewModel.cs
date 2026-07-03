@@ -285,6 +285,7 @@ public sealed partial class MainViewModel : ObservableObject
     private string scientificModeText;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AngleModeDisplayText))]
     private string angleModeText;
 
     [ObservableProperty]
@@ -325,6 +326,10 @@ public sealed partial class MainViewModel : ObservableObject
     public string MemoryIndicatorText => HasMemoryRegister
         ? $"M={FormatMemoryIndicatorValue(calculator.MemoryDisplay)}"
         : string.Empty;
+
+    public string AngleModeDisplayText => Services.AppEdition.IsPro
+        ? $"PRO {AngleModeText}"
+        : AngleModeText;
 
     private Action? onCoachmarkDismissed;
 
@@ -947,11 +952,17 @@ public sealed partial class MainViewModel : ObservableObject
             case "Tools_UnitConverter":
                 await navigationService.GoToAsync("units");
                 break;
+            case "Settings_Currency":
+                await navigationService.GoToAsync("currency");
+                break;
             case "Tools_Statistics":
                 await navigationService.GoToAsync("statistics");
                 break;
             case "Tools_Graph":
                 await navigationService.GoToAsync("graph");
+                break;
+            case "Settings_Programmer":
+                await navigationService.GoToAsync("programmer");
                 break;
         }
     }

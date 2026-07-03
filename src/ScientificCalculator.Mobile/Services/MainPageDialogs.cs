@@ -45,8 +45,6 @@ public sealed class MainPageDialogs(IDialogService dialogService, ILocalizationS
         return dialogService.ActionSheetAsync(
             "Tools_MenuTitle",
             "Action_Cancel",
-            "Tools_UnitConverter",
-            "Tools_Statistics",
-            "Tools_Graph");
+            AppEdition.ToolOptionKeys);
     }
 }

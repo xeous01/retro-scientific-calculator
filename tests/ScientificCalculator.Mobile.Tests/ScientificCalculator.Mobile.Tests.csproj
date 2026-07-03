@@ -14,6 +14,7 @@
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\IMemoryRegisterStore.cs" Link="Services\IMemoryRegisterStore.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\INavigationService.cs" Link="Services\INavigationService.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\IThemeService.cs" Link="Services\IThemeService.cs" />
+    <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\AppEdition.cs" Link="Services\AppEdition.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\IClipboardService.cs" Link="Services\IClipboardService.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\IHistoryExportService.cs" Link="Services\IHistoryExportService.cs" />
     <Compile Include="..\..\src\ScientificCalculator.Mobile\Services\HistoryExportService.cs" Link="Services\HistoryExportService.cs" />

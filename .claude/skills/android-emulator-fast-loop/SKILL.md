@@ -29,7 +29,7 @@ For Galaxy quick confirmation with an existing Debug ARM64 embedded APK:
 .\scripts\agent-loop\Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Debug -SkipBuild
 ```
 
-The emulator `android-x64` Debug APK cannot be installed on a Galaxy ARM64 phone; use the Debug ARM64 embedded APK for phones. Debug ARM64 builds must include `-p:EmbedAssembliesIntoApk=true`; otherwise the phone can crash with `No assemblies found in '/data/user/0/com.seongji.retroscicalc/files/.__override__/arm64-v8a'`.
+The emulator `android-x64` Debug APK cannot be installed on a Galaxy ARM64 phone; use the Debug ARM64 embedded APK for phones. Debug ARM64 builds must include `-p:EmbedAssembliesIntoApk=true`; otherwise the phone can crash with `No assemblies found in '/data/user/0/com.silverbell.retroscicalc/files/.__override__/arm64-v8a'`.
 
 ## Default UI Check: Unattended Matrix
 
@@ -155,7 +155,7 @@ Report:
 - 매트릭스 실행 후 사용자가 별도 요청 없어도 항상 `docs/quality/ui-evidence/<날짜>/android-device-matrix-report.md`와 `fail-list-<YYYY-MM-DD>.md`를 자동 작성한다. `fail-list`는 `docs/quality/ui-evidence/2026-06-02/fail-list-2026-06-02.md` 형식을 따른다: 최종 게이트 집계, 신규/기존 회귀 구분, FAIL 클러스터별 섹션, `# / PNG / 현상` 표, 클러스터 요약, 절대 evidence 경로를 포함한다. `unsupported_by_policy`는 FAIL로 세지 않는다. FAIL이 0건이어도 `FAIL 캡처 없음` 리포트를 만든다.
 - 한 AVD가 실패해도 중간 중단하지 않는다. 실패는 runlog/report에 남기고 다음 AVD로 계속 간다. 전체 종료 후 실패 슬러그만 `-Slugs`로 재시도한다.
 - `Analyze-AndroidDeviceMatrix.ps1` 숫자 게이트 결과를 먼저 읽는다. LCD clipping, key min size, overlap, SCI+ visible 중 `FAIL`/`WARN`이 있으면 "문제없음"이라고 쓰지 않는다.
-- 매트릭스는 캡처 전 안정화 게이트를 반드시 통과해야 한다. 각 캡처 직전에 `SurfaceFlinger` 응답, ANR focus 부재, 앱 focus 유지(`com.seongji.retroscicalc`)를 3회 연속 확인한 뒤에만 PNG를 저장한다. post-boot/pre-install, post-launch/pre-capture-sequence, pre-capture, pre-recapture 단계에서 이 게이트를 생략하지 않는다.
+- 매트릭스는 캡처 전 안정화 게이트를 반드시 통과해야 한다. 각 캡처 직전에 `SurfaceFlinger` 응답, ANR focus 부재, 앱 focus 유지(`com.silverbell.retroscicalc`)를 3회 연속 확인한 뒤에만 PNG를 저장한다. post-boot/pre-install, post-launch/pre-capture-sequence, pre-capture, pre-recapture 단계에서 이 게이트를 생략하지 않는다.
 - 캡처 이미지에 `System UI isn't responding`, `<앱 이름> isn't responding`, `Application Not Responding` 팝업이 보이면 그 PNG는 즉시 무효다. 비교/분석/보고에 쓰지 말고, 스크립트가 해당 파일을 삭제한 뒤 ANR을 `Wait` 처리하고 같은 라벨로 다시 캡처해야 한다. ANR 오염 캡처를 증거 폴더에 남겨서 사용자가 다시 보게 만들지 않는다.
 - 매트릭스 AVD는 캡처 전 항상 3-button navigation을 적용해 실기기 Galaxy의 오른쪽 내비게이션/inset 비교와 맞춘다. 제스처 바가 아래에 남아 있는 캡처는 실제 폰 비교용으로 쓰지 않는다.
 - 매트릭스 무인 실행 중 사용자가 "System UI isn't responding" 스크린샷이나 진행 정지를 보고하면 즉시 매트릭스 kill이나 'Wait' 탭이나 에뮬레이터 강제 재시작 같은 외부 개입을 하지 않는다. 먼저 매트릭스 로그를 tail해 어느 단계인지 확인하고, 무인 가드가 자동 복구 중일 수 있으니 30초 추가 대기를 권유한 뒤 그래도 진행 안 되면 사용자에게 보고하고 결정 받는다.

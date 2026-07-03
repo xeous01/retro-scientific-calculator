@@ -40,6 +40,18 @@ public sealed class MainPageXamlTests
     }
 
     [Fact]
+    public void FirstPortraitFrameUsesBoundLayoutRowsInsteadOfStaleHardCodedHeights()
+    {
+        var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
+
+        Assert.Equal("{Binding PortraitDisplayHeight}", GetAttribute(FindNamedElement(document, "CalculatorDisplayRow"), "Height"));
+        Assert.Equal("{Binding PortraitKeypadRowGap}", GetAttribute(FindNamedElement(document, "CalculatorDisplayGapRow"), "Height"));
+        Assert.Equal("{Binding PortraitKeypadRowGap}", GetAttribute(FindNamedElement(document, "CalculatorToolbarGapRow"), "Height"));
+        Assert.Equal("0", GetAttribute(FindNamedElement(document, "CalculatorScientificRow"), "Height"));
+        Assert.Equal("0", GetAttribute(FindNamedElement(document, "CalculatorScientificGapRow"), "Height"));
+    }
+
+    [Fact]
     public void LandscapeCalculatorUsesFullWidthDisplayAboveSingleFunctionRow()
     {
         var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
@@ -65,6 +77,7 @@ public sealed class MainPageXamlTests
         AssertVisualStateSetter(document, "LcdLandscape", "MiniHistoryGrid", "IsVisible", "False");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdStatusStrip", "RowDefinitions", "18,18");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdStatusStrip", "ColumnDefinitions", "*,Auto");
+        Assert.Contains("AngleModeDisplayText", File.ReadAllText(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml")), StringComparison.Ordinal);
         AssertVisualStateSetter(document, "LcdLandscape", "LcdMemoryIndicator", "Grid.Row", "1");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdMemoryIndicator", "Grid.Column", "1");
         AssertVisualStateSetter(document, "LcdLandscape", "LcdMemoryIndicator", "Label.HorizontalTextAlignment", "End");
@@ -240,7 +253,7 @@ public sealed class MainPageXamlTests
         Assert.Contains("? S22UltraSizing.TabletLandscapeLcdResultWeight", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("new Thickness(0, -1, 0, 1)", mainPageCode, StringComparison.Ordinal);
         Assert.Contains("LcdResultLabel.Margin = new Thickness(0);", mainPageCode, StringComparison.Ordinal);
-        Assert.Contains("TimeSpan.FromMilliseconds(240)", mainPageCode, StringComparison.Ordinal);
+        Assert.DoesNotContain("TimeSpan.FromMilliseconds(240)", mainPageCode, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -288,16 +301,19 @@ public sealed class MainPageXamlTests
     // 시각 라운드/테두리 보존은 baseline PNG가 보장하므로 driver test는 제거한다.
 
     [Fact]
-    public void CalculatorContentCompactRowsUseFixedDpAndFoldOverrideUsesStars()
+    public void CalculatorContentCompactRowsUseBoundDpAndFoldOverrideUsesStars()
     {
         var document = XDocument.Load(FindRepoFile("src/ScientificCalculator.Mobile/MainPage.xaml"));
         var calculatorContent = FindNamedElement(document, "CalculatorContent");
 
         Assert.Equal("0", GetAttribute(calculatorContent, "RowSpacing"));
         Assert.Equal("0", GetAttribute(calculatorContent, "ColumnSpacing"));
-        Assert.Equal("188", GetAttribute(FindNamedElement(document, "CalculatorDisplayRow"), "Height"));
+        Assert.Equal("{Binding PortraitDisplayHeight}", GetAttribute(FindNamedElement(document, "CalculatorDisplayRow"), "Height"));
+        Assert.Equal("{Binding PortraitKeypadRowGap}", GetAttribute(FindNamedElement(document, "CalculatorDisplayGapRow"), "Height"));
         Assert.Equal("{Binding PortraitToolbarHeight}", GetAttribute(FindNamedElement(document, "CalculatorToolbarRow"), "Height"));
-        Assert.Equal("Auto", GetAttribute(FindNamedElement(document, "CalculatorScientificRow"), "Height"));
+        Assert.Equal("{Binding PortraitKeypadRowGap}", GetAttribute(FindNamedElement(document, "CalculatorToolbarGapRow"), "Height"));
+        Assert.Equal("0", GetAttribute(FindNamedElement(document, "CalculatorScientificRow"), "Height"));
+        Assert.Equal("0", GetAttribute(FindNamedElement(document, "CalculatorScientificGapRow"), "Height"));
         Assert.Equal("*", GetAttribute(FindNamedElement(document, "CalculatorKeypadRow"), "Height"));
 
         // 2026-05-26: 메모리 행을 KeypadGrid Row 0으로 흡수. CalculatorContent의 메모리 슬롯(이전 40dp) 제거.

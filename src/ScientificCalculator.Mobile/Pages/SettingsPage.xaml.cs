@@ -28,17 +28,25 @@ public partial class SettingsPage : ContentPage
             SettingsLayout.RowDefinitions.Add(new RowDefinition(GridLength.Star));
             SettingsLayout.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             SettingsLayout.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            SettingsLayout.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
 
-            Place(SettingsHeader, 0, 0);
-            Place(SettingsInfoPanel, 0, 0);
+            Place(SettingsHeader, 0, 0, 2);
+            Place(SettingsControlsPanel, 0, 0);
+            Place(SettingsToolsPanel, 0, 1);
+            Place(SettingsInfoPanel, 1, 0, 2);
             return;
         }
 
-        SettingsLayout.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        for (var i = 0; i < 3; i++)
+        {
+            SettingsLayout.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        }
 
         SettingsLayout.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
         Place(SettingsHeader, 0, 0);
-        Place(SettingsInfoPanel, 0, 0);
+        Place(SettingsControlsPanel, 0, 0);
+        Place(SettingsToolsPanel, 1, 0);
+        Place(SettingsInfoPanel, 2, 0);
     }
 
     private static void Place(View view, int row, int column, int columnSpan = 1)

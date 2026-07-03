@@ -18,6 +18,9 @@ param(
     [ValidateSet('auto','Debug','Release')]
     [string]$Configuration = 'auto',
 
+    [ValidateSet('Free','Pro')]
+    [string]$Edition = 'Free',
+
     [string]$Label,
     [int]$TapX = -1,
     [int]$TapY = -1,
@@ -42,18 +45,23 @@ Set-StrictMode -Version Latest
 
 $RepoRoot      = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $Csproj        = Join-Path $RepoRoot 'src\ScientificCalculator.Mobile\ScientificCalculator.Mobile.csproj'
-$Package       = 'com.seongji.retroscicalc'
-$Activity      = 'com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity'
+$Package       = if ($Edition -eq 'Pro') { 'com.silverbell.retroscicalc.pro' } else { 'com.silverbell.retroscicalc' }
+$Activity      = "$Package/crc641f84ad03e3d4c730.MainActivity"
 $AdbPath       = Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
 $StateDir      = Join-Path $RepoRoot '.agent-loop'
 $LastRunPath   = Join-Path $StateDir 'last-run.json'
 $EvidenceRoot  = Join-Path $RepoRoot 'docs\quality\ui-evidence'
 
-$ApkRelArm64   = 'src\ScientificCalculator.Mobile\bin\Release\net9.0-android\android-arm64\com.seongji.retroscicalc-Signed.apk'
-$ApkRelUniversal = 'src\ScientificCalculator.Mobile\bin\Release\net9.0-android\com.seongji.retroscicalc-Signed.apk'
-$ApkDebugArm64 = 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-arm64\com.seongji.retroscicalc-Signed.apk'
-$ApkDebugMulti = 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\com.seongji.retroscicalc-Signed.apk'
-$ApkDebugX64   = 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-x64\com.seongji.retroscicalc-Signed.apk'
+$ApkRelArm64   = 'src\ScientificCalculator.Mobile\bin\Release\net9.0-android\android-arm64\com.silverbell.retroscicalc-Signed.apk'
+$ApkRelUniversal = 'src\ScientificCalculator.Mobile\bin\Release\net9.0-android\com.silverbell.retroscicalc-Signed.apk'
+$ApkDebugArm64 = 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-arm64\com.silverbell.retroscicalc-Signed.apk'
+$ApkDebugMulti = 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\com.silverbell.retroscicalc-Signed.apk'
+$ApkDebugX64   = 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-x64\com.silverbell.retroscicalc-Signed.apk'
+$ApkProRelArm64 = 'src\ScientificCalculator.Mobile\bin\Release\net9.0-android\android-arm64\com.silverbell.retroscicalc.pro-Signed.apk'
+$ApkProRelUniversal = 'src\ScientificCalculator.Mobile\bin\Release\net9.0-android\com.silverbell.retroscicalc.pro-Signed.apk'
+$ApkProDebugArm64 = 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-arm64\com.silverbell.retroscicalc.pro-Signed.apk'
+$ApkProDebugMulti = 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\com.silverbell.retroscicalc.pro-Signed.apk'
+$ApkProDebugX64 = 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-x64\com.silverbell.retroscicalc.pro-Signed.apk'
 
 # --- Helpers ---------------------------------------------------------------
 
@@ -121,6 +129,15 @@ function Resolve-ConfigForKind([string]$kind) {
 
 function Resolve-ApkForKind([string]$kind) {
     $cfg = Resolve-ConfigForKind $kind
+    if ($Edition -eq 'Pro') {
+        if ($kind -eq 'galaxy') {
+            if ($cfg -eq 'Release') { return (Join-Path $RepoRoot $ApkProRelArm64) }
+            return (Join-Path $RepoRoot $ApkProDebugArm64)
+        }
+        if ($cfg -eq 'Release') { return (Join-Path $RepoRoot $ApkProRelUniversal) }
+        if ($kind -eq 'emulator') { return (Join-Path $RepoRoot $ApkProDebugX64) }
+        return (Join-Path $RepoRoot $ApkProDebugMulti)
+    }
     if ($kind -eq 'galaxy') {
         if ($cfg -eq 'Release') { return (Join-Path $RepoRoot $ApkRelArm64) }
         return (Join-Path $RepoRoot $ApkDebugArm64)
@@ -213,6 +230,7 @@ function Invoke-Build([string]$kind, [string]$deployMode) {
         '-f', 'net9.0-android',
         '-c', $cfg,
         '--nologo',
+        "-p:RetroSciCalcEdition=$Edition",
         '-p:UseSharedCompilation=false',
         '/nr:false'
     )
@@ -904,6 +922,7 @@ function Save-LastRun([string]$action, [object[]]$results, [object]$captures) {
         action      = $action
         target      = $Target
         configuration = $Configuration
+        edition     = $Edition
         warmLaunch  = [bool]$WarmLaunch
         results     = $results
         lastCapture = $captures
@@ -935,6 +954,7 @@ foreach ($p in $picks) {
         target        = $kind
         serial        = $serial
         configuration = $cfg
+        edition       = $Edition
         deployMode    = $deployMode
         apk           = (Resolve-Path -Path $apk -ErrorAction SilentlyContinue | ForEach-Object Path) -as [string]
         buildExit     = $null

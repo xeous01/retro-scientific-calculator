@@ -10,13 +10,19 @@
 ## 프로젝트 운영 메모리
 
 - 프로젝트 전용 규칙은 전역 지침보다 로컬 `AGENTS.md`, `CLAUDE.md`, `docs/agents/`, `.codex/skills/`, `.claude/skills/`에 둔다.
-- 버전업/수익화/Pro 안내/결제 정책은 `docs/agents/versioning-policy.md`를 SSOT로 따른다. 현재 제품 방향은 1.0 무료 출시, 1.1 Pro 존재 알림, 1.2 실제 Pro/결제 도입이며, 기존 무료 사용자의 1.0 기능은 업데이트 후에도 잠그지 않는다.
+- 버전업/수익화/Pro 안내/결제 정책은 `docs/agents/versioning-policy.md`를 SSOT로 따른다. 현재 제품 방향은 1.0 무료 출시, 1.1 Pro 존재 알림, 1.2 실제 Pro/결제 도입이며, 기존 무료 사용자의 1.0 기능은 업데이트 후에도 잠그지 않는다. Free/Pro를 동시에 다뤄야 하면 먼저 `RetroSciCalcEdition=Free|Pro` 빌드 변형과 패키지명 분리를 확인한다. 권장 패키지는 Free `com.silverbell.retroscicalc`, Pro `com.silverbell.retroscicalc.pro`다.
+- 사용자가 “무료버전 바로 전 Pro”를 요구하면 새 Pro를 임의로 만들지 말고 무료화 커밋 `cc557cf`의 직전 커밋 `92074bc`를 기준으로 기능을 복원한다. 해당 무료화 커밋은 Pro/환율/그래프/햅틱/소리를 제거했으므로, Pro 복원 검증에는 `VIBRATE` 권한, `settings.haptics.*`, `settings.sound.*`, `sound_digital.wav`/`sound_error.wav`, Pro 설정 패널을 함께 확인한다.
+- Pro 실기기 설치를 완료했다고 보고하려면 패키지 `com.silverbell.retroscicalc.pro` 설치/launch 성공만으로 부족하다. Free `com.silverbell.retroscicalc`와 Pro가 동시에 있을 수 있으므로, 첫 화면 또는 설정 화면에서 사용자가 구분 가능한 Pro 표식(`PRO DEG` 등)과 Pro 전용 컨트롤 노출을 캡처로 확인한다.
 - 히스토리 10개 CSV 내보내기는 1.0 무료 기능으로 유지한다. Pro 후보는 무료 CSV 내보내기를 잠그는 방식이 아니라 확장 백업, 대량 내보내기, 기기간 동기화처럼 추가 가치로 설계한다.
 - Codex/Claude 공용 동작은 양쪽 파일과 양쪽 스킬을 함께 갱신해 행동을 맞춘다.
 - 사용자가 "프로젝트 로컬 지침/스킬"이라고 하면 `AGENTS.md`, `CLAUDE.md`, `docs/agents/*.md`, `.codex/skills/`, `.claude/skills/`, `docs/agents/project-memory.md`, `docs/solutions/`, 라우팅 표 중 필요한 위치를 골라 Codex/Claude 동작을 맞추라는 뜻으로 해석한다.
 - 전역 자동 메모리 캡처 원칙의 이 프로젝트 저장소는 이 문서, 로컬 `project-memory-loop` 스킬, `docs/solutions/`다.
 - Codex/Claude의 지속 메모리 SSOT는 이 문서와 로컬 스킬이다.
 - 메모리는 사용자가 명시적으로 "기억해"라고 말할 때만 쓰는 것이 아니다. 에이전트가 스스로 한 실수, 사용자가 바로잡은 표현/정책, 반복될 가능성이 있는 검증 누락을 발견하면 작업 마무리 전에 이 문서 또는 `docs/solutions/`에 남길지 판단한다.
+- 인증된 웹 콘솔, 특히 HomeTax/정부/세무/금융 사이트에서는 메뉴 탐색을 넓은 텍스트 검색으로 처리하지 않는다. `설치`, `신청`, `조회`, `확인` 같은 흔한 단어는 엉뚱한 업무 메뉴와 충돌할 수 있으므로, 정확한 menu id/전체 라벨/주변 섹션이 맞을 때만 클릭한다.
+- 인증 화면 자동화에서 필요한 목적 필드만 읽는다. 전체 DOM/input 덤프는 주민등록번호, 전화번호, 이메일, 주소 같은 민감정보를 노출할 수 있으므로 whitelist 방식으로 좁히고, 실수로 본 민감정보는 리포트/메모리에 남기지 않는다.
+- 정정/신고/신청 폼은 기존 정보가 보여도 edit context다. 읽기 전용 조회/증명 화면을 먼저 찾고, 정정 폼을 열어야 하면 조회/펼치기/다음 화면 표시와 저장/제출/신청을 명확히 구분해 사용자에게 보고한다.
+- Windows PowerShell에서 Node/CDP 자동화를 할 때 Bash식 heredoc(`node - <<'JS'`)을 쓰지 않는다. inline script는 PowerShell here-string `@' ... '@ | node -`을 사용하고, 후보 확인/클릭/검증을 별도 명령으로 나눠 PowerShell 문법 오류와 실제 사이트 동작 실패를 분리한다.
 
 ## 반복 회귀 / 보호 동작
 
@@ -38,8 +44,10 @@
 - 회전 관련 레이아웃 수정은 첫 세로 화면만 보지 말고 반드시 `portrait → landscape → portrait` 복귀 캡처를 확인한다. MAUI에서 회전 직후 `Height`가 중간값인 상태로 row를 계산하면 버튼 행이 얇게 찌그러지는 stale layout 회귀가 생길 수 있다.
 - `Capture-AndroidDeviceMatrix.ps1`는 기존 Debug x64 APK를 재사용할 수 있다. C#/XAML을 수정한 뒤 전체 매트릭스 판정에 쓰려면 먼저 Debug x64 APK를 명시적으로 재빌드하고 APK SHA-256/타임스탬프를 확인한다. 오래된 APK로 캡처하면 코드 수정 효과가 없는 같은 실패가 반복된다.
 - APK publish와 SHA-256 확인은 순차 실행한다. publish와 hash 확인을 병렬로 돌리면 hash 명령이 publish 완료 전의 이전 APK를 읽어 stale 해시를 최신 빌드처럼 보고할 수 있다.
+- Play Console 업로드용 AAB는 파일명 `*-Signed.aab`만 믿지 말고 반드시 `jarsigner -verify -verbose -certs`로 signer DN을 확인한다. 2026-06-15 기준 기본 publish 산출물 `com.silverbell.retroscicalc-Signed.aab`가 `CN=Android Debug`로 남을 수 있었고, 실제 업로드 후보는 unsigned AAB를 저장소 밖 업로드 키로 별도 서명한 `com.silverbell.retroscicalc-play-upload.aab`였다.
 - 매트릭스 캡처에서 `Deploy-AndCapture.ps1`를 서브프로세스로 호출할 때는 현재 매트릭스가 추적 중인 `$serial`을 `-DeviceSerial`로 반드시 넘긴다. Fold/Tablet AVD처럼 `emulator-5554`와 `emulator-5556`가 잠시 함께 보이면 `-Target emulator`만으로는 캡처가 실패하고, 이후 파일 탐색이 같은 날짜 폴더의 오래된 PNG를 주워 stale 분석을 만들 수 있다.
 - `adb -e`는 이 프로젝트에서 금지다. 매트릭스/visible 루프 중 두 개 이상의 에뮬레이터가 동시에 떠 있으면 `adb.exe: more than one emulator`가 반복되므로, 모든 ADB 호출은 `-s <serial>` 또는 스크립트의 `-DeviceSerial`로 대상 serial을 명시해야 한다. 자동 캡처/매트릭스는 시작 전 기존 emulator serial을 정리하고, 단일 visible 작업은 stale `DeviceMatrix_*` AVD를 자동 종료한 뒤에도 일반 emulator가 2대 이상이면 serial을 명시한다.
+- 패키지명을 `com.silverbell.retroscicalc`로 바꾼 뒤 matrix/캡처 스크립트의 focus 판정에 예전 `com.seongji.retroscicalc`가 남아 있으면 앱이 실제로 focus 상태여도 `app did not gain focus`로 전 모델이 실패한다. 패키지명 변경 작업은 install/launch 경로뿐 아니라 `Wait-SystemStable`, focus polling, report/analyzer helper의 grep 패턴까지 `rg "com\\.seongji\\.retroscicalc|seongji"`로 확인한다.
 - portrait 버튼 행 계산은 `CalculatorContent.Height` 같은 자기 자신 row 합계에 의존하면 안 된다. 초기 Basic 화면에서 줄어든 row 합계를 다시 기준으로 삼아 버튼 본체가 4~16dp로 붕괴할 수 있으므로, 부모 host 가용 높이를 기준으로 계산하고 20dp 미만 키 높이는 레이아웃 붕괴로 FAIL 처리한다.
 - Android 전체 사이즈 정책에서 영역/좌표/간격은 S22 기준 `scaleX`/`scaleY`를 따르되, 계산기 외곽/LCD/버튼 테두리, divider 선 굵기, corner radius, shadow offset/radius는 고정값이 아니라 `scaleUniform = min(scaleX, scaleY)`로 등방 스케일한다. `scaleX`와 `scaleY`를 따로 적용해 가로/세로 stroke/radius/shadow가 달라지면 실패다.
 - 폰트 크기는 고정값으로 두면 안 된다. LCD 창/버튼/toolbar 컨트롤이 S22 기준보다 줄거나 커지면 해당 컨트롤의 스케일된 높이 비율에 맞춰 폰트 크기도 비례 증감해야 한다. 글자 모양 자체를 가로로 찌그러뜨리는 것은 여전히 금지다. 결과 폰트는 상하폭/결과 영역 높이가 좁아질 때만 줄이고, 좌우 폭 부족만으로는 줄이지 않는다.
@@ -91,11 +99,13 @@
 
 - Windows에서 Python은 기본적으로 `py` launcher를 사용한다.
 - PowerShell 검증식에서 `Where-Object` 안의 명령 호출과 boolean 연산은 괄호로 감싼다.
+- PowerShell에서 range 인자는 표현식으로 감싼다. 예: `Select-Object -Index (148..163)`을 사용하고 `Select-Object -Index 148..163`처럼 쓰지 않는다. range 문법 오류가 나면 실제 작업 실패가 아니라 명령 작성 오류로 분리해 수정 재실행한다.
 - PowerShell에서 `foreach (...) { ... } | Format-Table`처럼 statement 블록 바로 뒤에 파이프를 붙이지 않는다. 검증/요약 출력은 `$rows=@(); foreach (...) { $rows += ... }; $rows | Format-Table`처럼 먼저 배열에 모은 뒤 별도 문장에서 파이프한다. 파이프 위치 오류가 나면 작업 실패가 아니라 검증 명령 작성 오류로 분리해 수정 재실행한다.
 - evidence 루트에 보조 PNG를 생성하는 스크립트의 `-Clean`은 절대 `*.png` 전체 삭제로 작성하지 않는다. 실제 캡처 PNG와 같은 폴더에 두는 경우 삭제 패턴은 `device-*-preview*.png`처럼 산출물 전용 접미사로 좁히고, runlog/manifest가 참조하는 실제 캡처 PNG는 건드리지 않는다.
 - 같은 `.csproj`를 대상으로 한 `dotnet test`/빌드는 병렬 실행하지 않는다. Windows/AhnLab 파일 잠금으로 `obj/bin` DLL을 쓰지 못하는 오류가 나면 코드 실패로 보고하지 말고, 병렬 실행 여부를 분리한 뒤 `/nr:false`와 순차 실행으로 재검증한다.
 - Galaxy Note 8(Android 9, SM-N950N) cold launch 최적화에서 Release `RunAOTCompilation=false`는 실패 실험이다. 같은 코드에서 `TotalTime`이 약 2.6~2.8초대에서 5.5초대로 악화되고 `MainPage.InitializeComponent`도 크게 느려졌다. Note 8 2초 목표는 AOT 해제가 아니라 첫 화면 XAML/native view tree 축소, mode-specific layout lazy/deferred attachment, 버튼/셸 shadow 비용 같은 첫 draw 경로를 줄이는 방향으로 접근한다. 2026-06-09 실험에서 첫 portrait basic 렌더 전 landscape/scientific 패널을 `CalculatorContent`에서 제거하고 SCI/가로 전환 때 복원하는 deferred panel은 `TotalTime`을 약 2.6초대에서 2.0초선(`2115/1999/1984ms`)까지 줄였다.
 - Note 8 같은 구형 Android에서 첫 화면이 나온 뒤 계산기 그래픽이 살짝 움직이면, 숨김/지연 표시부터 하지 말고 시작 직후 전체 `ApplyCalculatorContentRows()`가 예약 실행되는지와 `SetViewportSize()` 중간 `PropertyChanged`가 레이아웃을 중복 적용하는지 먼저 확인한다. LCD만 재측정하면 되는 지연 refresh에서 버튼/셸 전체 row를 다시 적용하면 첫 프레임 이후 시각적 이동이 생길 수 있다.
+- 첫 화면 흔들림을 블랙/빈 화면 유지로 숨기지 않는다. 사용자가 지적한 증상은 앱을 force-stop/닫은 뒤 첫 실행에서 기본 화면이 나타나는 순간의 자리잡기 움직임이므로, `CalculatorShell Opacity=0`/reveal 지연보다 첫 `OnSizeAllocated`의 viewport 높이를 이용한 동기 row 계산, 첫 XAML row 기본값 정렬, `QueueLcdContentRefresh` 같은 60/240ms 지연 LCD 재배치 제거를 우선한다.
 - `MainViewModel`의 파생 표시 문자열이 bool 상태와 값 상태를 함께 의존하면, bool이 이미 같은 값인 상태에서 내부 값만 바뀌는 연산에도 `OnPropertyChanged(nameof(...Text))`를 직접 보내야 한다. 예: `MemoryIndicatorText`는 `HasMemoryRegister`가 계속 `true`인 `M+`/`M-` 반복에서도 갱신 알림이 필요하다.
 - `=`를 누르기 전 LCD 결과는 코어 `calculator.Display`가 아니라 `MainViewModel.GetDisplayText()`의 `TryPreviewExpression(Expression)` 결과일 수 있다. 입력 중인 식에서 `M+`/`MS`/`M-` 같은 side-effect 키를 처리한 뒤 화면을 갱신할 때는 미리보기 경로를 보존해야 `2+3 -> M+`가 `0`으로 떨어지지 않는다.
 - 메모리 레지스터는 `decimal` 범위 값뿐 아니라 화면에 표시되는 과학표기/근사값도 사용자 관점의 저장 대상이다. `M+`/`MS`/`MR`/앱 재시작 회귀 테스트에는 `10^100 -> 1E+100` 같은 decimal overflow 케이스를 포함한다.

@@ -3,8 +3,8 @@
 이 문서는 Claude Code와 Codex 어느 쪽이 작업하든 **동일하게** 따라야 할 절차다. 양쪽 진입점(`AGENTS.md`, `CLAUDE.md`)이 이 파일을 가리킨다. 이 문서가 바뀌면 두 에이전트의 행동도 같이 바뀐다.
 
 대상 프로젝트: [src/ScientificCalculator.Mobile/ScientificCalculator.Mobile.csproj](../../src/ScientificCalculator.Mobile/ScientificCalculator.Mobile.csproj)
-패키지: `com.seongji.retroscicalc`
-Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
+패키지: `com.silverbell.retroscicalc`
+Activity: `com.silverbell.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 
 ---
 
@@ -22,6 +22,7 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 - XAML/dp/레이아웃 계산 변경 직후에는 가능하면 먼저 **Tier 0 무에뮬 레이아웃 스펙 게이트**를 실행한다: `scripts/agent-loop/Verify-LayoutSpec.ps1`. 이 게이트는 `ScaleContext`/`MainViewModel`/`S22UltraSizing`의 기기별 계산값을 `LayoutSpecSnapshot.json`과 비교해 scale/gap/font/stroke/radius 드리프트를 수초 안에 잡는다. 기하 후보를 더 좁혀야 하면 **Layout Oracle v1**을 실행한다: `scripts/agent-loop/Measure-LayoutOracle.ps1 -Slug <slug> -Mode <basic|sci> -Orientation <portrait|landscape>`. Oracle v1 trusted 게이트는 과거 분석 JSON backtest에서 좌표계 잔차가 1.2dp 안으로 확인된 `representativeColumnGapDp`와 `representativeRowGapDp`만 포함한다. `lcdToFirstRowGapDp`, A gap, LCD 가로바, 결과 숫자/ink y 위치, 안티앨리어싱, 그림자, 실제 status/navigation inset, PNG 픽셀 위치는 advisory 또는 Android 캡처 필수로 취급한다. Tier 0/Oracle PASS는 캡처 증거나 최종 ColdMatrix를 대체하지 않는다.
 - visible 단일 AVD 안정성 재확인이나 FastDeployment가 부적합한 경우에는 `Deploy-AndCapture.ps1 -Action run -Target emulator` 기본 Embedded 루프를 사용한다. 기본 `DebugDeployMode=Embedded`는 Debug APK에 어셈블리와 에뮬레이터 x86_64 native runtime을 포함해 설치/실행하므로 Release AOT/trim 시간을 피하면서 `No assemblies found` 또는 `libmonosgen-2.0.so not found` 회귀를 막는다.
 - 빌드가 필요 없으면 빌드하지 않는다. 사용자가 "에뮬레이터에 올려줘", "폰에 넣어줘", "확인용으로 올려줘"처럼 기존 빌드 산출물을 실행/설치해 확인하려는 요청을 했고, 직전 코드 변경 이후 이미 맞는 ABI의 APK가 만들어져 있으면 새 빌드를 하지 말고 `-SkipBuild`로 그 APK를 재사용한다. "현재 코드로 새로 빌드해서" 또는 코드/리소스 변경 직후 확인이면 빌드한다.
+- Free/Pro 변형 설치는 `Deploy-AndCapture.ps1 -Edition Free|Pro`로 구분한다. 기본값은 `Free`이며, Pro 실기기 Release 설치는 기존 Pro ARM64 APK가 있으면 `Deploy-AndCapture.ps1 -Action all -Target galaxy -Configuration Release -Edition Pro -SkipBuild`를 사용한다. Pro 패키지는 `com.silverbell.retroscicalc.pro`, Pro APK 경로는 `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/android-arm64/com.silverbell.retroscicalc.pro-Signed.apk`다.
 - 코드 변경 없이 현재 설치된 앱을 다시 전면으로 띄워 화면만 확인할 때는 더 빠른 warm launch를 쓴다: `Deploy-AndCapture.ps1 -Action launch -Target emulator -WarmLaunch`. 이 모드는 앱 프로세스를 `force-stop`하지 않고, 에뮬레이터 `nav3/orientation` 사전 복구도 생략하므로 콜드 스타트나 회전 복구 검증에는 쓰지 않는다.
 - 단일 visible 루프에서 `-Target emulator`를 명시했고 `-DeviceSerial`을 주지 않았으며 emulator가 0대라면 `Deploy-AndCapture.ps1`가 기본 visible AVD `CalcPreview_Pixel6Pro`를 한 번 부팅한다. 이미 1대가 떠 있으면 재사용하고 `last-run.json`에 `emulatorReused=true`, `emulatorBootSeconds=0`을 기록한다. 일반 visible emulator가 2대 이상이면 임의 선택하지 않고 `-DeviceSerial`을 요구한다.
 - visible 에뮬레이터 실행 속도 우선순위: ① 이미 설치된 앱 화면만 볼 때 `launch -WarmLaunch`, ② 기존 APK 재설치만 필요하면 `install -SkipBuild`, ③ 코드/리소스가 바뀐 빠른 개발 확인이면 Debug `run -DebugDeployMode FastDeployment`, ④ FastDeployment가 부적합하거나 안정성 재확인이 필요할 때만 Debug Embedded `run`. 에뮬레이터가 이미 떠 있으면 계속 재사용하고, stale snapshot/ANR 반복/명시 요청이 아니면 불필요한 cold boot를 하지 않는다.
@@ -33,13 +34,13 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 - `Deploy-AndCapture.ps1`의 모든 `dotnet build/publish` 호출은 MSBuild 노드 재사용과 공유 컴파일 서버를 끈다: `/nr:false`, `-p:UseSharedCompilation=false`. 에이전트 타임아웃 뒤 남은 MSBuild/VBCSCompiler 프로세스가 다음 실행 속도를 떨어뜨리는 회귀를 막기 위한 필수 옵션이다.
 - 모든 APK 설치는 Android incremental install을 끄고 실행한다: `adb install --no-incremental -r <apk>`. Incremental install은 에뮬레이터에서 앱이 표시된 뒤 포커스 이벤트 처리 중 ANR을 만들 수 있으므로, `Deploy-AndCapture.ps1`의 설치 경로는 항상 `--no-incremental`을 포함해야 한다.
 - 에뮬레이터 visible 루프에서는 사용자가 "Release", "배포용", "스토어용"이라고 명시한 경우에만 Release universal APK를 빌드/설치/실행한다: `Deploy-AndCapture.ps1 -Action all -Target emulator -Configuration Release`. 단순 UI 확인은 매트릭스/subset 또는 Debug visible 루프를 쓴다.
-- 갤럭시/실기기 설치 요청도 이 프로젝트에서는 빠른 확인이 기본이다. 사용자가 "Release", "배포용", "스토어용", "최종 호환성 확인"이라고 명시하지 않으면 Release ARM64를 새로 만들지 말고 Debug ARM64 embedded APK를 설치한다: `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Debug`. 이 Debug ARM64 빌드는 `-p:EmbedAssembliesIntoApk=true`를 반드시 포함해야 한다. 누락하면 실기기에서 `No assemblies found in '/data/user/0/com.seongji.retroscicalc/files/.__override__/arm64-v8a'`로 즉시 종료된다. 기존 Debug ARM64 APK가 있고 코드/리소스가 바뀌지 않았으면 `-SkipBuild`를 붙인다. 단, 에뮬레이터용 `android-x64` Debug APK는 ARM64 갤럭시에 설치할 수 없으므로 그대로 재사용하지 않는다.
+- 갤럭시/실기기 설치 요청도 이 프로젝트에서는 빠른 확인이 기본이다. 사용자가 "Release", "배포용", "스토어용", "최종 호환성 확인"이라고 명시하지 않으면 Release ARM64를 새로 만들지 말고 Debug ARM64 embedded APK를 설치한다: `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Debug`. 이 Debug ARM64 빌드는 `-p:EmbedAssembliesIntoApk=true`를 반드시 포함해야 한다. 누락하면 실기기에서 `No assemblies found in '/data/user/0/com.silverbell.retroscicalc/files/.__override__/arm64-v8a'`로 즉시 종료된다. 기존 Debug ARM64 APK가 있고 코드/리소스가 바뀌지 않았으면 `-SkipBuild`를 붙인다. 단, 에뮬레이터용 `android-x64` Debug APK는 ARM64 갤럭시에 설치할 수 없으므로 그대로 재사용하지 않는다.
 - 코드가 바뀌지 않았고 기존 APK를 다시 설치/실행만 하면 되는 경우 `-SkipBuild`를 붙여 publish/build를 생략한다. 예: `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Debug -SkipBuild`, `Deploy-AndCapture.ps1 -Action install -Target emulator -Configuration Debug -SkipBuild`.
 - 캡처는 사용자가 화면을 회전 중일 수 있으므로 **기본적으로 회전을 건드리지 않는다**. 양방향 비교가 꼭 필요할 때만 `-Both` 플래그를 사용한다.
 - `-Both`는 `user_rotation`/`accelerometer_rotation`을 임시로 바꾸는 캡처 모드다. 에이전트가 `-Both`를 사용했다면 작업 마지막 상태를 복구해야 한다. 에뮬레이터는 portrait 기준 interactive 상태로 복구하고, 갤럭시 실기기는 캡처 전 회전 설정값을 저장했다가 그대로 복구한다. 사용자가 이어서 직접 조작할 세션에서는 `-Both`를 반복 사용하지 않는다.
 - 갤럭시(실기기)에서는 density/해상도 override 변경, 내비게이션 모드 변경, emulator-only fold/unfold 상태 변경을 거부한다. 허용: UI 검증 목적의 세로/가로 전환, 현재 화면 캡처, 앱 내부 버튼 탭(예: SCI/과학 버튼), 앱 내부 화면 상태 변경 후 캡처. 즉 실기기 검증은 "필요한 방향으로 전환 → 현재 화면 캡처 → 필요 시 앱 안 SCI 버튼 탭 → 다시 캡처" 흐름으로 진행한다.
 - 매트릭스 AVD 캡처는 실기기 Galaxy 비교와 같은 inset 조건을 만들기 위해 캡처 전 3-button navigation을 적용한다. 아래 제스처 바가 남아 있거나 오른쪽 내비게이션 바/inset이 맞지 않는 캡처는 Galaxy 실기기 비교 증거로 쓰지 않는다.
-- 매트릭스는 캡처 전 안정화 게이트를 반드시 통과한다. post-boot/pre-install, post-launch/pre-capture-sequence, pre-capture, pre-recapture 단계에서 `SurfaceFlinger` 응답, ANR focus 부재, 앱 focus 유지(`com.seongji.retroscicalc`, 캡처 직전 단계)를 3회 연속 확인한다. 이 게이트가 통과되지 않은 상태에서 PNG를 비교 증거로 저장하지 않는다.
+- 매트릭스는 캡처 전 안정화 게이트를 반드시 통과한다. post-boot/pre-install, post-launch/pre-capture-sequence, pre-capture, pre-recapture 단계에서 `SurfaceFlinger` 응답, ANR focus 부재, 앱 focus 유지(`com.silverbell.retroscicalc`, 캡처 직전 단계)를 3회 연속 확인한다. 이 게이트가 통과되지 않은 상태에서 PNG를 비교 증거로 저장하지 않는다.
 - 캡처 PNG에 `System UI isn't responding`, `<앱 이름> isn't responding`, `Application Not Responding` 팝업이 보이면 해당 파일은 즉시 무효다. 스크립트는 오염 PNG를 삭제하고 ANR을 `Wait` 처리한 뒤 같은 라벨로 다시 캡처해야 하며, 에이전트는 그런 PNG를 비교/분석/최종 보고에 사용하지 않는다.
 
 ## 1. 디바이스 라우팅
@@ -64,13 +65,14 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
 
 | 디바이스 | 컨피그 | publish 인자 | 산출물 경로 |
 |---|---|---|---|
-| galaxy (실기기) | Debug 빠른 확인 기본값 | `-c Debug -p:RuntimeIdentifier=android-arm64 -p:EmbedAssembliesIntoApk=true -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false` | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-arm64/com.seongji.retroscicalc-Signed.apk` |
-| galaxy (실기기) | Release (배포/스토어/최종 호환성 확인) | `-c Release -p:RuntimeIdentifier=android-arm64 -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false` | `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/android-arm64/com.seongji.retroscicalc-Signed.apk` |
-| emulator | Release (명시적 Release/배포용 확인) | `-c Release -p:UseSharedCompilation=false /nr:false` (universal, x86_64 포함) | `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/com.seongji.retroscicalc-Signed.apk` |
-| emulator | Debug run 기본값: Embedded (개발 중 UI 확인) | `dotnet build -c Debug -p:RuntimeIdentifier=android-x64 -p:EmbedAssembliesIntoApk=true -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false` | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-x64/com.seongji.retroscicalc-Signed.apk` |
-| emulator | Debug run 실험: FastDeployment | `dotnet build -c Debug -p:RuntimeIdentifier=android-x64 -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false`, 설치 후 `files/.__override__` 동기화, 실패 시 Embedded fallback | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-x64/com.seongji.retroscicalc-Signed.apk` |
+| galaxy (실기기) | Debug 빠른 확인 기본값 | `-c Debug -p:RuntimeIdentifier=android-arm64 -p:EmbedAssembliesIntoApk=true -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false` | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-arm64/com.silverbell.retroscicalc-Signed.apk` |
+| galaxy (실기기) | Release (배포/스토어/최종 호환성 확인) | `-c Release -p:RuntimeIdentifier=android-arm64 -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false` | `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/android-arm64/com.silverbell.retroscicalc-Signed.apk` |
+| galaxy (실기기) | Pro Release (`-Edition Pro`) | `-c Release -p:RetroSciCalcEdition=Pro -p:RuntimeIdentifier=android-arm64 -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false` | `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/android-arm64/com.silverbell.retroscicalc.pro-Signed.apk` |
+| emulator | Release (명시적 Release/배포용 확인) | `-c Release -p:UseSharedCompilation=false /nr:false` (universal, x86_64 포함) | `src/ScientificCalculator.Mobile/bin/Release/net9.0-android/com.silverbell.retroscicalc-Signed.apk` |
+| emulator | Debug run 기본값: Embedded (개발 중 UI 확인) | `dotnet build -c Debug -p:RuntimeIdentifier=android-x64 -p:EmbedAssembliesIntoApk=true -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false` | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-x64/com.silverbell.retroscicalc-Signed.apk` |
+| emulator | Debug run 실험: FastDeployment | `dotnet build -c Debug -p:RuntimeIdentifier=android-x64 -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false`, 설치 후 `files/.__override__` 동기화, 실패 시 Embedded fallback | `src/ScientificCalculator.Mobile/bin/Debug/net9.0-android/android-x64/com.silverbell.retroscicalc-Signed.apk` |
 
-에뮬레이터에서 Debug APK를 직접 설치한 뒤 앱이 뜨다가 바로 내려가고 로그에 `No assemblies found in '/data/user/0/com.seongji.retroscicalc/files/.__override__/...'` 또는 `libmonosgen-2.0.so not found`가 나오면 앱 코드 문제가 아니라 잘못된 설치 방식 또는 에뮬레이터 ABI native runtime 누락이다. 개발/에뮬레이터 확인 루프라면 기본 embedded `run`으로 돌아가고, 명시적 Release 확인이라면 Release universal APK로 다시 실행한다:
+에뮬레이터에서 Debug APK를 직접 설치한 뒤 앱이 뜨다가 바로 내려가고 로그에 `No assemblies found in '/data/user/0/com.silverbell.retroscicalc/files/.__override__/...'` 또는 `libmonosgen-2.0.so not found`가 나오면 앱 코드 문제가 아니라 잘못된 설치 방식 또는 에뮬레이터 ABI native runtime 누락이다. 개발/에뮬레이터 확인 루프라면 기본 embedded `run`으로 돌아가고, 명시적 Release 확인이라면 Release universal APK로 다시 실행한다:
 
 ```powershell
 .\scripts\agent-loop\Deploy-AndCapture.ps1 -Action all -Target emulator -Configuration Release
@@ -102,10 +104,10 @@ Activity: `com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity`
   "action": "all",
   "results": [
     { "target": "galaxy", "serial": "R5CT21P7QQA", "configuration": "Release",
-      "apk": "src/.../android-arm64/com.seongji.retroscicalc-Signed.apk",
+      "apk": "src/.../android-arm64/com.silverbell.retroscicalc-Signed.apk",
       "buildExit": 0, "installExit": 0, "launchExit": 0 },
     { "target": "emulator", "serial": "emulator-5554", "configuration": "Release",
-      "apk": "src/.../Release/net9.0-android/com.seongji.retroscicalc-Signed.apk",
+      "apk": "src/.../Release/net9.0-android/com.silverbell.retroscicalc-Signed.apk",
       "buildExit": 0, "installExit": 0, "launchExit": 0 }
   ],
   "lastCapture": null
@@ -275,7 +277,7 @@ dotnet publish src\ScientificCalculator.Mobile\ScientificCalculator.Mobile.cspro
   -p:AndroidPackageFormat=apk -p:UseSharedCompilation=false /nr:false --nologo
 ```
 
-산출물: `src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-x64\com.seongji.retroscicalc-Signed.apk`.
+산출물: `src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-x64\com.silverbell.retroscicalc-Signed.apk`.
 
 ### 9.4 전 매트릭스 실행 (지원 정책 적용)
 
@@ -413,7 +415,7 @@ pwsh -NoProfile -File .\scripts\agent-loop\Capture-AndroidDeviceMatrix.ps1
 baseline은 한국어로 캡처돼 있어 라벨이 `기록`/`메모`/`설정`이다. AVD system image는 `ro.product.locale=en-US`로 빌드돼 시스템 UI를 ko-KR로 바꿀 수 없지만, **앱 단위 locale**은 Android 13+ LocaleManager API로 강제 가능하다. `Capture-AndroidDeviceMatrix.ps1`은 APK 설치 직후 다음 명령을 자동 호출한다:
 
 ```
-adb shell "cmd locale set-app-locales com.seongji.retroscicalc --user current --locales ko-KR"
+adb shell "cmd locale set-app-locales com.silverbell.retroscicalc --user current --locales ko-KR"
 ```
 
 이 설정은 persist되므로 한 번 호출 후 emulator 재부팅에도 유지된다(wipe-data 시 사라짐). 매트릭스 흐름에서는 매 AVD마다 install 직후 한 번 호출되어 모든 캡처가 한국어 라벨로 통일된다.

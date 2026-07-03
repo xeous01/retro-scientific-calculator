@@ -18,6 +18,7 @@ public sealed class ToolViewModelTests
         Assert.DoesNotContain(vm.ThemeOptions, option => option.Theme != CalculatorTheme.ClassicGreen);
         Assert.Equal(0, vm.HapticIntensityLevel);
         Assert.Equal(0, vm.SoundVolumeLevel);
+        Assert.False(vm.IsPro);
         Assert.Contains("1.2", vm.VersionText);
     }
 
@@ -33,7 +34,7 @@ public sealed class ToolViewModelTests
     }
 
     [Fact]
-    public void Settings_HapticsStayDisabledForOneZeroFree()
+    public void Settings_HapticsStayDisabledForFreeEdition()
     {
         var haptics = new FakeHapticSettings();
         var vm = CreateSettingsViewModel(haptics: haptics);
@@ -43,6 +44,18 @@ public sealed class ToolViewModelTests
         Assert.False(haptics.IsEnabled);
         Assert.Equal(0, haptics.IntensityLevel);
         Assert.False(haptics.WasTapped);
+    }
+
+    [Fact]
+    public void Settings_HapticZeroDisablesFeedback()
+    {
+        var haptics = new FakeHapticSettings { IntensityLevel = 8 };
+        var vm = CreateSettingsViewModel(haptics: haptics);
+
+        vm.HapticIntensityLevel = 0;
+
+        Assert.False(haptics.IsEnabled);
+        Assert.Equal(0, haptics.IntensityLevel);
     }
 
     [Fact]
@@ -1141,13 +1154,19 @@ public sealed class ToolViewModelTests
 
     private sealed class FakeHapticSettings : IHapticSettings
     {
+        private int intensityLevel;
+
         public bool IsEnabled
         {
-            get => IntensityLevel > 0;
-            set => IntensityLevel = 0;
+            get => AppEdition.IsPro && IntensityLevel > 0;
+            set => IntensityLevel = AppEdition.IsPro && value ? 5 : 0;
         }
 
-        public int IntensityLevel { get; set; }
+        public int IntensityLevel
+        {
+            get => AppEdition.IsPro ? intensityLevel : 0;
+            set => intensityLevel = AppEdition.IsPro ? Math.Clamp(value, 0, 10) : 0;
+        }
 
         public bool WasTapped { get; private set; }
 
@@ -1158,13 +1177,19 @@ public sealed class ToolViewModelTests
 
     private sealed class FakeSoundSettings : ISoundSettings
     {
+        private int volumeLevel;
+
         public bool IsEnabled
         {
-            get => VolumeLevel > 0;
-            set => VolumeLevel = 0;
+            get => AppEdition.IsPro && VolumeLevel > 0;
+            set => VolumeLevel = AppEdition.IsPro && value ? 4 : 0;
         }
 
-        public int VolumeLevel { get; set; }
+        public int VolumeLevel
+        {
+            get => AppEdition.IsPro ? volumeLevel : 0;
+            set => volumeLevel = AppEdition.IsPro ? Math.Clamp(value, 0, 10) : 0;
+        }
 
         public bool WasClicked { get; private set; }
 

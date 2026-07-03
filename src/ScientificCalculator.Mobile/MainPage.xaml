@@ -114,12 +114,12 @@
                       RowSpacing="0"
                       ColumnSpacing="0">
                     <Grid.RowDefinitions>
-                        <RowDefinition x:Name="CalculatorDisplayRow" Height="188" />
-                        <RowDefinition x:Name="CalculatorDisplayGapRow" Height="4" />
+                        <RowDefinition x:Name="CalculatorDisplayRow" Height="{Binding PortraitDisplayHeight}" />
+                        <RowDefinition x:Name="CalculatorDisplayGapRow" Height="{Binding PortraitKeypadRowGap}" />
                         <RowDefinition x:Name="CalculatorToolbarRow" Height="{Binding PortraitToolbarHeight}" />
-                        <RowDefinition x:Name="CalculatorToolbarGapRow" Height="4" />
-                        <RowDefinition x:Name="CalculatorScientificRow" Height="Auto" />
-                        <RowDefinition x:Name="CalculatorScientificGapRow" Height="4" />
+                        <RowDefinition x:Name="CalculatorToolbarGapRow" Height="{Binding PortraitKeypadRowGap}" />
+                        <RowDefinition x:Name="CalculatorScientificRow" Height="0" />
+                        <RowDefinition x:Name="CalculatorScientificGapRow" Height="0" />
                         <RowDefinition x:Name="CalculatorKeypadRow" Height="*" />
                     </Grid.RowDefinitions>
                     <VisualStateManager.VisualStateGroups>
@@ -457,7 +457,7 @@
                                            Grid.Column="1"
                                            x:Name="LcdAngleIndicator"
                                            AutomationId="Lcd_AngleIndicator"
-                                           Text="{Binding AngleModeText}"
+                                           Text="{Binding AngleModeDisplayText}"
                                            TextColor="{DynamicResource DisplayMutedText}"
                                            FontFamily="{StaticResource LcdMiniHistoryFont}"
                                            FontSize="{Binding LcdStatusFontSize}"

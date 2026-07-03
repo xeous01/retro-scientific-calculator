@@ -24,7 +24,7 @@ description: Use for this MAUI Android project when the user asks to verify a Ga
     -f net9.0-android -c Release `
     -p:AndroidPackageFormat=apk -p:RuntimeIdentifier=android-arm64
   ```
-  산출물: `src\ScientificCalculator.Mobile\bin\Release\net9.0-android\android-arm64\com.seongji.retroscicalc-Signed.apk`.
+  산출물: `src\ScientificCalculator.Mobile\bin\Release\net9.0-android\android-arm64\com.silverbell.retroscicalc-Signed.apk`.
 - 사용자가 폰을 USB 또는 무선으로 연결, `adb devices`에 잡힘.
 - 설치는 SSOT 절차: 빠른 확인은 `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Debug`, 기존 Debug ARM64 APK 재사용은 `-SkipBuild`. Release/배포/스토어/최종 호환성 확인은 `Deploy-AndCapture.ps1 -Action install -Target galaxy -Configuration Release`.
 - 시스템 설정 변경 금지: 내비게이션 모드, density/해상도 override, 개발자 옵션성 설정은 에이전트가 바꾸지 않는다.
@@ -97,7 +97,7 @@ description: Use for this MAUI Android project when the user asks to verify a Ga
 - [ ] Recents에서 kill → 재실행: 마지막 history 복원
 
 ### 10. 크래시 로그 (debug build 한정)
-- [ ] `adb shell am start --es forceCrashLog true -n com.seongji.retroscicalc/...MainActivity`로 강제 크래시
+- [ ] `adb shell am start --es forceCrashLog true -n com.silverbell.retroscicalc/...MainActivity`로 강제 크래시
 - [ ] 재실행 → logcat에 `Crash log present: …/files/crash.log`
 
 ## 결과 정리

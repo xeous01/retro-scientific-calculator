@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1080px;height:1920px;overflow:hidden}
+  body{
+    font-family:"Malgun Gothic","Segoe UI",sans-serif;
+    background:
+      radial-gradient(900px 700px at 50% -10%, rgba(232,162,60,0.18), rgba(0,0,0,0) 60%),
+      linear-gradient(160deg,#17291c 0%, #101d14 55%, #0a130d 100%);
+    position:relative;
+  }
+  .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(207,230,163,.05) 0,rgba(207,230,163,.05) 1px,rgba(0,0,0,0) 2px,rgba(0,0,0,0) 5px);mix-blend-mode:overlay;opacity:.45}
+  .cap{position:absolute;top:96px;left:0;right:0;text-align:center;padding:0 80px}
+  .cap .k{font-family:"Consolas",monospace;letter-spacing:7px;font-size:24px;font-weight:700;color:#E8A23C;text-transform:uppercase;margin-bottom:22px}
+  .cap .t{font-size:62px;font-weight:800;color:#F4EED6;line-height:1.18;letter-spacing:-1px;text-shadow:0 3px 18px rgba(0,0,0,.5)}
+  .cap .t .a{color:#CFE6A3}
+  .stage{position:absolute;top:300px;left:0;right:0;bottom:150px;display:flex;align-items:center;justify-content:center}
+  .frame{border-radius:46px;padding:14px;background:linear-gradient(160deg,#343a35,#0c0f0c);
+    box-shadow:0 50px 90px rgba(0,0,0,.55),0 12px 26px rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,255,255,.06)}
+  .frame img{display:block;width:808px;height:auto;border-radius:34px}
+  .footer{position:absolute;bottom:54px;left:0;right:0;text-align:center;color:#9FB892;font-size:30px;font-weight:600;letter-spacing:1px}
+</style></head>
+<body>
+  <div class="scan"></div>
+  <div class="cap"><div class="k">RETRO SCIENTIFIC</div><div class="t">__CAP__</div></div>
+  <div class="stage"><div class="frame"><img src="__SHOT__"></div></div>
+  <div class="footer">무료 · 광고 없음 · 계정 없음</div>
+</body></html>

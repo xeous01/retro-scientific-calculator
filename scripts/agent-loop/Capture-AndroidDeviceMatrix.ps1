@@ -316,7 +316,7 @@ function Wait-SystemStable {
             Start-Sleep -Seconds 5
             continue
         }
-        if ($RequireAppFocus -and $focus -notmatch 'com\.seongji\.retroscicalc') {
+        if ($RequireAppFocus -and $focus -notmatch 'com\.silverbell\.retroscicalc') {
             Write-Host "      stability gate [$Phase]: waiting for app focus: $focus"
             $clean = 0
             Start-Sleep -Seconds 3
@@ -852,7 +852,7 @@ if (-not $DryRun -and -not $FastMatrix) {
 }
 
 if (-not $Apk) {
-    $Apk = Join-Path $RepoRoot 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-x64\com.seongji.retroscicalc-Signed.apk'
+    $Apk = Join-Path $RepoRoot 'src\ScientificCalculator.Mobile\bin\Debug\net9.0-android\android-x64\com.silverbell.retroscicalc-Signed.apk'
 }
 if (-not (Test-Path $Apk)) {
     throw "APK not found at $Apk. Build first: dotnet publish ... -p:EmbedAssembliesIntoApk=true -p:RuntimeIdentifier=android-x64 -p:AndroidPackageFormat=apk -c Debug"
@@ -1249,8 +1249,8 @@ foreach ($entry in $manifest) {
         # baseline은 한국어 라벨(`기록`/`메모`/`설정`)로 캡처돼 있는데 AVD system image는 `ro.product.locale=en-US`로 빌드돼
         # 시스템 UI를 한국어로 못 바꾼다. 다만 LocaleManager API로 앱 단위 locale을 강제하면 우리 앱만 한국어로 뜬다.
         # 확인 2026-05-29: cmd locale set-app-locales --user current ... 한 줄이면 다음 launch부터 한국어 라벨이 나온다.
-        & $Adb -s $serial shell "cmd locale set-app-locales com.seongji.retroscicalc --user current --locales ko-KR" 2>&1 | Out-Null
-        $appLocale = (& $Adb -s $serial shell "cmd locale get-app-locales com.seongji.retroscicalc --user current" 2>$null | Out-String).Trim()
+        & $Adb -s $serial shell "cmd locale set-app-locales com.silverbell.retroscicalc --user current --locales ko-KR" 2>&1 | Out-Null
+        $appLocale = (& $Adb -s $serial shell "cmd locale get-app-locales com.silverbell.retroscicalc --user current" 2>$null | Out-String).Trim()
         Write-Host "    app locale: $appLocale"
 
         $slugKebab = $slug.Replace('_','-')
@@ -1266,11 +1266,11 @@ foreach ($entry in $manifest) {
         $launchOk = $false
         & $Adb -s $serial logcat -c 2>$null | Out-Null
         for ($attempt = 1; $attempt -le 3 -and -not $launchOk; $attempt++) {
-            & $Adb -s $serial shell am force-stop com.seongji.retroscicalc 2>$null | Out-Null
+            & $Adb -s $serial shell am force-stop com.silverbell.retroscicalc 2>$null | Out-Null
             Start-Sleep -Seconds 2
             # Pre-empt any lingering System UI ANR before re-launching (30s settle, no immediate tap).
             Handle-SystemUiAnr $Adb $serial | Out-Null
-            $launch = & $Adb -s $serial shell am start -W -n 'com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity' 2>&1
+            $launch = & $Adb -s $serial shell am start -W -n 'com.silverbell.retroscicalc/crc641f84ad03e3d4c730.MainActivity' 2>&1
             $launchSummary = (($launch | Select-String 'Status|TotalTime|WaitTime') -join ' ')
             Write-Host ("    launch attempt {0}: {1}" -f $attempt, $launchSummary)
 
@@ -1278,7 +1278,7 @@ foreach ($entry in $manifest) {
             for ($poll = 1; $poll -le 8 -and -not $focusOnApp; $poll++) {
                 Start-Sleep -Seconds 5
                 $focusText = Get-Focus $Adb $serial
-                if ($focusText -match 'com\.seongji\.retroscicalc') {
+                if ($focusText -match 'com\.silverbell\.retroscicalc') {
                     Write-Host ("    focus on app (poll {0}): {1}" -f $poll, $focusText)
                     $focusOnApp = $true
                     break
@@ -1288,10 +1288,10 @@ foreach ($entry in $manifest) {
                     # System UI ANR — wait 30s for SystemUI to recover before tapping (A2 guard).
                     Handle-SystemUiAnr $Adb $serial | Out-Null
                     # Re-foreground our app once the ANR clears.
-                    & $Adb -s $serial shell am start -n 'com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity' 2>$null | Out-Null
+                    & $Adb -s $serial shell am start -n 'com.silverbell.retroscicalc/crc641f84ad03e3d4c730.MainActivity' 2>$null | Out-Null
                 } elseif ($focusText -match 'launcher\.NexusLauncher') {
                     # Launcher came up — just re-foreground the app, no need to dump UI.
-                    & $Adb -s $serial shell am start -n 'com.seongji.retroscicalc/crc641f84ad03e3d4c730.MainActivity' 2>$null | Out-Null
+                    & $Adb -s $serial shell am start -n 'com.silverbell.retroscicalc/crc641f84ad03e3d4c730.MainActivity' 2>$null | Out-Null
                 }
             }
 
@@ -1300,7 +1300,7 @@ foreach ($entry in $manifest) {
                 Dismiss-SystemDialogs $Adb $serial
                 Start-Sleep -Seconds 2
                 $focusText2 = Get-Focus $Adb $serial
-                if ($focusText2 -match 'com\.seongji\.retroscicalc') {
+                if ($focusText2 -match 'com\.silverbell\.retroscicalc') {
                     $launchOk = $true
                     break
                 }
@@ -1689,15 +1689,15 @@ function New-MatrixReport {
     if (Test-Path -LiteralPath (Join-Path $EvidenceDir 'android-device-matrix-analysis.md')) {
         $lines.Add("**숫자 분석:** [android-device-matrix-analysis.md](android-device-matrix-analysis.md)")
     }
-    if ($RunLog.apk) { $lines.Add("**APK:** ``$($RunLog.apk)``") }
+    if ($RunLog.apk) { $lines.Add(('**APK:** ``{0}``' -f $RunLog.apk)) }
     if ($RunLog.seedDisplayFormatted) {
-        $lines.Add("**LCD seed:** ``$($RunLog.seedDisplayFormatted)``")
+        $lines.Add(('**LCD seed:** ``{0}``' -f $RunLog.seedDisplayFormatted))
     } elseif ($RunLog.seedDisplayValue) {
-        $lines.Add("**LCD seed:** ``$($RunLog.seedDisplayValue)``")
+        $lines.Add(('**LCD seed:** ``{0}``' -f $RunLog.seedDisplayValue))
     } else {
         $lines.Add("**LCD seed:** 비활성화")
     }
-    if ($RunLog.totalMinutes) { $lines.Add("**전체 실행:** $($RunLog.totalMinutes)분") }
+    if ($RunLog.totalMinutes) { $lines.Add(('**전체 실행:** {0}분' -f $RunLog.totalMinutes)) }
     $lines.Add('')
 
     $okCount = 0
@@ -1732,15 +1732,19 @@ function New-MatrixReport {
         }
         if ($r.status -eq 'failed') { $failCount++ }
         if ($null -ne $r.dumpCalls -and $r.dumpCalls -gt 7) {
-            $dumpNote = "$($r.dumpCalls) HIGH"
+            $dumpNote = '{0} HIGH' -f $r.dumpCalls
         } else {
-            $dumpNote = "$($r.dumpCalls)"
+            $dumpNote = '{0}' -f $r.dumpCalls
         }
         if ($null -ne $r.dumpCalls -and $r.dumpCalls -gt 7) { $highDumpCount++ }
         if ($null -ne $r.totalSeconds -and $r.totalSeconds -ge 600) { $slow10Count++ }
         if ($null -ne $r.totalSeconds -and $r.totalSeconds -ge 1200) { $slow20Count++ }
         if ($null -ne $r.totalSeconds -and $r.totalSeconds -ge 1800) { $slow30Count++ }
-        $lines.Add("| $($r.slug) | $($r.status) | $(& $emojiFor $pB) | $(& $emojiFor $pS) | $(& $emojiFor $lB) | $(& $emojiFor $lS) | $($r.bootSeconds) | $($r.captureSeconds) | $dumpNote |")
+        $pBLabel = & $emojiFor $pB
+        $pSLabel = & $emojiFor $pS
+        $lBLabel = & $emojiFor $lB
+        $lSLabel = & $emojiFor $lS
+        $lines.Add(('| {0} | {1} | {2} | {3} | {4} | {5} | {6} | {7} | {8} |' -f $r.slug, $r.status, $pBLabel, $pSLabel, $lBLabel, $lSLabel, $r.bootSeconds, $r.captureSeconds, $dumpNote))
     }
 
     $lines.Add('')

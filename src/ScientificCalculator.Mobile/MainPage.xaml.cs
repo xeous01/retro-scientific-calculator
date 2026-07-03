@@ -30,9 +30,9 @@ public partial class MainPage : ContentPage
     private int landscapeBasicKeypadGridIndex;
     private int landscapeScientificKeypadGridIndex;
     private bool portraitRowRefreshQueued;
-    private bool lcdContentRefreshQueued;
     private bool suppressViewportLayoutRefresh;
     private int portraitRowRefreshRetries;
+    private double lastAllocatedViewportHeight;
     private double lastStablePortraitContentHeight;
     private double lastAppliedPortraitContentHeight;
 
@@ -122,6 +122,7 @@ public partial class MainPage : ContentPage
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);
+        lastAllocatedViewportHeight = height;
         if (!firstSizeAllocatedTraced && width > 0 && height > 0)
         {
             firstSizeAllocatedTraced = true;
@@ -139,7 +140,6 @@ public partial class MainPage : ContentPage
         }
 
         ApplyCalculatorContentRows();
-        QueueLcdContentRefresh();
     }
 
     private void ApplyCalculatorContentRows()
@@ -531,26 +531,6 @@ public partial class MainPage : ContentPage
         });
     }
 
-    private void QueueLcdContentRefresh()
-    {
-        if (lcdContentRefreshQueued)
-        {
-            return;
-        }
-
-        lcdContentRefreshQueued = true;
-        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(60), () =>
-        {
-            lcdContentRefreshQueued = false;
-            ApplyLcdContentRows(ViewModel.IsLandscape);
-        });
-
-        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(240), () =>
-        {
-            ApplyLcdContentRows(ViewModel.IsLandscape);
-        });
-    }
-
     private void ApplyPortraitButtonRowHeights(double buttonRowHeight, double portraitGap)
     {
         if (PortraitScientificPanel.RowDefinitions.Count >= 3)
@@ -652,8 +632,32 @@ public partial class MainPage : ContentPage
     private double GetPortraitContentHeight()
     {
         var hostHeight = CalculatorContentHost.Height;
-        var contentHeight = hostHeight > 0 ? hostHeight : CalculatorContent.Height;
+        var contentHeight = hostHeight > 0
+            ? hostHeight
+            : GetEstimatedPortraitContentHostHeight();
         return contentHeight - PortraitFrameSafetyInsetDp;
+    }
+
+    private double GetEstimatedPortraitContentHostHeight()
+    {
+        if (CalculatorContent.Height > 0)
+        {
+            return CalculatorContent.Height;
+        }
+
+        if (lastAllocatedViewportHeight <= 0)
+        {
+            return 0;
+        }
+
+        var frameInset =
+            CalculatorShell.Padding.Top
+            + CalculatorShell.Padding.Bottom
+            + InnerShell.Padding.Top
+            + InnerShell.Padding.Bottom
+            + (CalculatorShell.StrokeThickness * 2)
+            + (InnerShell.StrokeThickness * 2);
+        return Math.Max(0, lastAllocatedViewportHeight - frameInset);
     }
 
     private void OnExpressionEntryFocused(object sender, FocusEventArgs e)
@@ -701,7 +705,6 @@ public partial class MainPage : ContentPage
             }
 
             ApplyCalculatorContentRows();
-            QueueLcdContentRefresh();
         }
     }
 

@@ -19,9 +19,184 @@
                 TextColor="{DynamicResource PrimaryText}" />
             <Label
                 FontSize="12"
-                Text="{loc:Translate AppName}"
+                Text="{Binding EditionSummary}"
                 TextColor="{DynamicResource SecondaryText}" />
         </VerticalStackLayout>
+
+        <Border
+            x:Name="SettingsControlsPanel"
+            Padding="12"
+            BackgroundColor="{DynamicResource PanelBackground}"
+            IsVisible="{Binding IsPro}"
+            Stroke="{DynamicResource PanelStroke}"
+            StrokeThickness="1.2">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="8" />
+            </Border.StrokeShape>
+            <VerticalStackLayout Spacing="10">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Label
+                        FontFamily="OpenSansSemibold"
+                        FontSize="15"
+                        Text="{loc:Translate Settings_General}"
+                        TextColor="{DynamicResource PrimaryText}" />
+                    <Label
+                        Grid.Column="1"
+                        FontFamily="OpenSansSemibold"
+                        FontSize="12"
+                        Text="{Binding EditionBadgeText}"
+                        TextColor="{DynamicResource AccentKey}" />
+                </Grid>
+
+                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="2" ColumnSpacing="10">
+                    <Label
+                        VerticalTextAlignment="Center"
+                        FontFamily="OpenSansSemibold"
+                        Text="{loc:Translate Settings_HapticIntensity}"
+                        TextColor="{DynamicResource PrimaryText}" />
+                    <Label
+                        Grid.Column="1"
+                        MinimumWidthRequest="24"
+                        HorizontalTextAlignment="End"
+                        VerticalTextAlignment="Center"
+                        FontFamily="OpenSansSemibold"
+                        Text="{Binding HapticIntensityLevel, StringFormat='{0:F0}'}"
+                        TextColor="{DynamicResource PrimaryText}" />
+                    <Slider
+                        AutomationId="Settings_HapticIntensitySlider"
+                        Grid.Row="1"
+                        Grid.ColumnSpan="2"
+                        Maximum="10"
+                        Minimum="0"
+                        Value="{Binding HapticIntensityLevel, Mode=TwoWay}"
+                        SemanticProperties.Description="{loc:Translate A11y_Settings_HapticIntensitySlider}" />
+                </Grid>
+
+                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="2" ColumnSpacing="10">
+                    <Label
+                        VerticalTextAlignment="Center"
+                        FontFamily="OpenSansSemibold"
+                        Text="{loc:Translate Settings_SoundVolume}"
+                        TextColor="{DynamicResource PrimaryText}" />
+                    <Label
+                        Grid.Column="1"
+                        MinimumWidthRequest="24"
+                        HorizontalTextAlignment="End"
+                        VerticalTextAlignment="Center"
+                        FontFamily="OpenSansSemibold"
+                        Text="{Binding SoundVolumeLevel, StringFormat='{0:F0}'}"
+                        TextColor="{DynamicResource PrimaryText}" />
+                    <Slider
+                        AutomationId="Settings_SoundVolumeSlider"
+                        Grid.Row="1"
+                        Grid.ColumnSpan="2"
+                        Maximum="10"
+                        Minimum="0"
+                        Value="{Binding SoundVolumeLevel, Mode=TwoWay}"
+                        SemanticProperties.Description="{loc:Translate A11y_Settings_SoundVolumeSlider}" />
+                </Grid>
+
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Label
+                        VerticalTextAlignment="Center"
+                        FontFamily="OpenSansSemibold"
+                        Text="{loc:Translate Settings_Theme}"
+                        TextColor="{DynamicResource PrimaryText}" />
+                    <Picker
+                        AutomationId="Settings_ThemePicker"
+                        Grid.Column="1"
+                        ItemsSource="{Binding ThemeOptions}"
+                        ItemDisplayBinding="{Binding Name, x:DataType=vm:ThemeOption}"
+                        SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                        SemanticProperties.Description="{loc:Translate A11y_Settings_ThemePicker}" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <Border
+            x:Name="SettingsToolsPanel"
+            Padding="12"
+            BackgroundColor="{DynamicResource PanelBackground}"
+            IsVisible="{Binding IsPro}"
+            Stroke="{DynamicResource PanelStroke}"
+            StrokeThickness="1.2">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="8" />
+            </Border.StrokeShape>
+            <VerticalStackLayout Spacing="10">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Label
+                        FontFamily="OpenSansSemibold"
+                        FontSize="15"
+                        Text="{loc:Translate Settings_Pro}"
+                        TextColor="{DynamicResource PrimaryText}" />
+                    <Button
+                        AutomationId="Settings_ProRoadmapButton"
+                        Grid.Column="1"
+                        Padding="12,6"
+                        BackgroundColor="{DynamicResource ToolbarKey}"
+                        Command="{Binding ShowProRoadmapCommand}"
+                        CornerRadius="8"
+                        FontSize="12"
+                        SemanticProperties.Description="{loc:Translate A11y_Settings_ProRoadmap}"
+                        Text="{loc:Translate Settings_Pro_Roadmap}"
+                        TextColor="{DynamicResource ButtonTextLight}" />
+                </Grid>
+
+                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,*,*" RowSpacing="6" ColumnSpacing="6">
+                    <Button
+                        AutomationId="Settings_UnitsButton"
+                        BackgroundColor="{DynamicResource ScientificKey}"
+                        Command="{Binding OpenUnitsCommand}"
+                        CornerRadius="8"
+                        FontSize="12"
+                        SemanticProperties.Description="{loc:Translate A11y_Settings_Units}"
+                        Text="{loc:Translate Settings_Units}"
+                        TextColor="{DynamicResource ButtonTextLight}" />
+                    <Button
+                        AutomationId="Settings_CurrencyButton"
+                        Grid.Column="1"
+                        BackgroundColor="{DynamicResource ScientificKey}"
+                        Command="{Binding OpenCurrencyCommand}"
+                        CornerRadius="8"
+                        FontSize="12"
+                        SemanticProperties.Description="{loc:Translate A11y_Settings_Currency}"
+                        Text="{loc:Translate Settings_Currency}"
+                        TextColor="{DynamicResource ButtonTextLight}" />
+                    <Button
+                        AutomationId="Settings_StatsButton"
+                        Grid.Column="2"
+                        BackgroundColor="{DynamicResource ScientificKey}"
+                        Command="{Binding OpenStatisticsCommand}"
+                        CornerRadius="8"
+                        FontSize="12"
+                        SemanticProperties.Description="{loc:Translate A11y_Settings_Stats}"
+                        Text="{loc:Translate Settings_Stats}"
+                        TextColor="{DynamicResource ButtonTextLight}" />
+                    <Button
+                        AutomationId="Settings_GraphButton"
+                        Grid.Row="1"
+                        BackgroundColor="{DynamicResource ScientificKey}"
+                        Command="{Binding OpenGraphCommand}"
+                        CornerRadius="8"
+                        FontSize="12"
+                        SemanticProperties.Description="{loc:Translate A11y_Settings_Graph}"
+                        Text="{loc:Translate Settings_Graph}"
+                        TextColor="{DynamicResource ButtonTextLight}" />
+                    <Button
+                        AutomationId="Settings_ProgrammerButton"
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        BackgroundColor="{DynamicResource ScientificKey}"
+                        Command="{Binding OpenProgrammerCommand}"
+                        CornerRadius="8"
+                        FontSize="12"
+                        SemanticProperties.Description="{loc:Translate A11y_Settings_Programmer}"
+                        Text="{loc:Translate Settings_Programmer}"
+                        TextColor="{DynamicResource ButtonTextLight}" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
 
         <Border
             x:Name="SettingsInfoPanel"
@@ -32,7 +207,7 @@
             <Border.StrokeShape>
                 <RoundRectangle CornerRadius="8" />
             </Border.StrokeShape>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="8" ColumnSpacing="8">
                 <VerticalStackLayout Spacing="1">
                     <Label
                         FontFamily="OpenSansSemibold"
@@ -55,6 +230,13 @@
                     SemanticProperties.Description="{loc:Translate A11y_Settings_PrivacyPolicy}"
                     Text="{loc:Translate Settings_PrivacyPolicy}"
                     TextColor="{DynamicResource ButtonTextLight}" />
+                <Label
+                    Grid.Row="1"
+                    Grid.ColumnSpan="2"
+                    FontSize="12"
+                    LineBreakMode="TailTruncation"
+                    Text="{loc:Translate Settings_Pro_Body}"
+                    TextColor="{DynamicResource MutedText}" />
             </Grid>
         </Border>
     </Grid>
